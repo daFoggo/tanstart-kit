@@ -13,6 +13,24 @@ const claimsSchema = z.object({
   email: z.optional(z.string()),
 })
 
+const accessTokenSchema = z.object({
+  realm_access: z.object({ roles: z.array(z.string()) }),
+})
+
+// why: Keycloak puts roles only in the access token. The signature is not checked,
+// so pass only a token that came straight from the token endpoint.
+export function realmRoles(accessToken: string): string[] {
+  try {
+    const payload = accessToken.split(".")[1] ?? ""
+    const claims: unknown = JSON.parse(
+      Buffer.from(payload, "base64url").toString()
+    )
+    return accessTokenSchema.parse(claims).realm_access.roles
+  } catch {
+    return []
+  }
+}
+
 function toTokens(
   response: oidc.TokenEndpointResponse & oidc.TokenEndpointResponseHelpers,
   previous?: string
@@ -100,6 +118,7 @@ export function keycloak(options: Options): RedirectProvider {
           id: claims.sub,
           name: claims.name ?? claims.preferred_username ?? claims.sub,
           email: claims.email ?? null,
+          roles: realmRoles(response.access_token),
         },
       }
     },

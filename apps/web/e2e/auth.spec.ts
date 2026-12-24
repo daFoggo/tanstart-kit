@@ -2,12 +2,8 @@ import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
 
 import { loadInParallel } from "./load-in-parallel"
+import { signIn } from "./sign-in"
 
-async function signIn(page: Page, name: string, password = "password") {
-  await page.getByLabel("Email").fill(`${name}@example.test`)
-  await page.getByLabel("Password").fill(password)
-  await page.getByRole("button", { name: "Sign in" }).click()
-}
 const heading = (page: Page) => page.getByRole("heading", { level: 1 })
 
 test("a guest signs in, returns to the page, and signs out", async ({
@@ -154,3 +150,12 @@ for (const [name, path, url] of [
     )
   })
 }
+
+test("reads the roles of a FastAPI user", async ({ page }) => {
+  await page.goto("/login?redirect=/account")
+  await signIn(page, "admin")
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("admin")
+  // why: no page shows the roles, but the page data that React reads holds them
+  const html = await (await page.request.get("/account")).text()
+  expect(html).toMatch(/roles:[^}]*"admin"/)
+})

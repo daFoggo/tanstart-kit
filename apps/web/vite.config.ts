@@ -15,7 +15,19 @@ export default defineConfig({
         client: { files: ["**/*.server.*", "**/features/*/server.ts"] },
       },
     }),
-    nitro(),
+    nitro({
+      // why: static files never reach our middleware
+      routeRules: {
+        "/**": {
+          headers: {
+            "X-Content-Type-Options": "nosniff",
+            "Referrer-Policy": "strict-origin-when-cross-origin",
+            "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+            "Strict-Transport-Security": "max-age=31536000",
+          },
+        },
+      },
+    }),
     viteReact(),
     babel({ presets: [reactCompilerPreset()] }),
   ]),

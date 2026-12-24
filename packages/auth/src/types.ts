@@ -1,4 +1,9 @@
-export type User = { id: string; name: string; email: string | null }
+export type User = {
+  id: string
+  name: string
+  email: string | null
+  roles: string[]
+}
 
 export type Tokens = {
   accessToken: string

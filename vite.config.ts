@@ -180,6 +180,10 @@ export default defineConfig({
         rules: importRules("shared", "functions"), // why: Start strips .server() bodies
       },
       {
+        files: ["apps/web/src/server.ts", "apps/web/src/lib/middleware.ts"],
+        rules: importRules("shared", "server"),
+      },
+      {
         files: ["apps/web/src/features/*/*"],
         rules: importRules("feature"),
       },

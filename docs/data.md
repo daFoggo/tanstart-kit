@@ -56,8 +56,11 @@ Disable the submit button until `useHydrated()` is true. Before that, the browse
 | The thing does not exist               | `throw notFound()` in the server function      | the 404 page, with status 404     |
 | The visitor must go elsewhere          | `throw redirect()` in the server function      | the other page                    |
 | The backend fails while the page loads | nothing: `api()` throws                        | the error page with **Try again** |
+| The user may not do this               | nothing: `api()` and `requireRole` throw       | the page without access, with 403 |
 | A write fails                          | show a message when the mutation has `isError` | the form, with what they typed    |
 
 Queries do not retry by themselves (`router.tsx`). The user gets the error at once, and stale data loads again when the window regains focus.
 
-In the browser, an `ApiError` arrives as a plain `Error`: it keeps the message and loses the status. Decide by status in `server.ts`.
+In the browser, an `ApiError` arrives as a plain `Error`: it keeps the message and loses the status. Decide by status in `server.ts`. Only `ForbiddenError` keeps its type, through the adapter in `src/start.ts`.
+
+The server writes each of these failures to its [log](operations.md#error-log).

@@ -1,6 +1,7 @@
 import { createFileRoute, redirect } from "@tanstack/react-router"
 
 import { auth } from "@/lib/auth.server"
+import { logError } from "@/lib/log.server"
 
 export const Route = createFileRoute("/auth/callback")({
   server: {
@@ -10,7 +11,7 @@ export const Route = createFileRoute("/auth/callback")({
         try {
           await auth.finish(request.url)
         } catch (error) {
-          console.error("[auth] could not finish the sign-in", error)
+          logError("route", request, error)
           throw redirect({
             to: "/login",
             search: { error: "failed", redirect: returnTo },

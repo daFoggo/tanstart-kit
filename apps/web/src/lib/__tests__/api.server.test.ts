@@ -2,6 +2,7 @@ import { afterEach, expect, test, vi } from "vite-plus/test"
 import { z } from "zod/mini"
 
 import { api } from "../api.server"
+import { ForbiddenError } from "../forbidden"
 
 vi.mock("@/env.server", () => ({ env: { API_BASE_URL: "http://api.test/v1" } }))
 
@@ -43,6 +44,15 @@ test.each([
 ])("maps %d %s", async (status, body, message) => {
   fetchMock.mockResolvedValue(new Response(body, { status }))
   await expect(read()).rejects.toMatchObject({ status, message })
+})
+
+test("reports a refused permission without the backend's words", async () => {
+  fetchMock.mockResolvedValue(
+    new Response('{"detail":"lan may not"}', { status: 403 })
+  )
+  const error: unknown = await read().catch((e: unknown) => e)
+  expect(error).toBeInstanceOf(ForbiddenError)
+  expect(error).toMatchObject({ message: "Forbidden" })
 })
 
 test.each(["not json", "{}", ""])("rejects the body %j", async (body) => {

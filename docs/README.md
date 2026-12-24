@@ -8,6 +8,7 @@ Each fact lives in one guide. The code wins when a guide disagrees with it: fix 
 | Add a feature                                          | [Add a feature](add-a-feature.md)         | the steps at its end         |
 | Read, write, filter or stream data                     | [Data](data.md)                           | `pnpm test`, then the page   |
 | Protect data, call the backend, add a sign-in provider | [Sign-in](auth.md)                        | `pnpm test:e2e`              |
+| Read the log, load a script or style, update packages  | [Operations](operations.md)               | `pnpm test:e2e`              |
 | Decide what to test, and run it                        | [Testing](testing.md)                     | `pnpm test`, `pnpm test:e2e` |
 | Know what lint enforces and what we refused            | [Standards](standards.md)                 | `pnpm check`                 |
 

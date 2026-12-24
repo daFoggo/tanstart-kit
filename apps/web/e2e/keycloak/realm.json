@@ -20,6 +20,7 @@
       }
     }
   ],
+  "roles": { "realm": [{ "name": "admin" }] },
   "users": [
     {
       "username": "lan",
@@ -28,7 +29,8 @@
       "emailVerified": true,
       "firstName": "Lan",
       "lastName": "Keycloak",
-      "credentials": [{ "type": "password", "value": "password" }]
+      "credentials": [{ "type": "password", "value": "password" }],
+      "realmRoles": ["admin"]
     }
   ]
 }

@@ -25,7 +25,7 @@ function nextRequest() {
   jar.current = {}
 }
 
-const user = { id: "u1", name: "Lan", email: null }
+const user = { id: "u1", name: "Lan", email: null, roles: ["admin"] }
 const credentials = { email: "lan@example.test", password: "secret1" }
 let issued = 0
 const issue = (lifetime: number): Tokens => {
@@ -99,6 +99,21 @@ test("signs in, and refreshes once for parallel requests near expiry", async () 
     Array.from({ length: 3 }, () => "access-2")
   )
   expect(password.refresh).toHaveBeenCalledExactlyOnceWith("refresh-1")
+})
+
+test("reads a session saved before users had roles", async () => {
+  const { auth, password } = setup()
+  const { roles: _, ...oldUser } = user
+  password.signIn.mockResolvedValueOnce({
+    tokens: issue(90_000),
+    // @ts-expect-error -- the shape that older cookies hold
+    user: oldUser,
+  })
+  await auth.signIn("password", credentials)
+  nextRequest()
+  await expect(auth.load()).resolves.toMatchObject({
+    user: { ...oldUser, roles: [] },
+  })
 })
 
 test("ends the session when the refresh is rejected", async () => {

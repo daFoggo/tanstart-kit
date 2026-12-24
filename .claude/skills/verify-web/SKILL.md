@@ -40,6 +40,9 @@ Update a row when a change adds or alters a feature.
 | Keycloak sign-in | `/login`, "Continue with Keycloak" | returns to the page that asked for it |
 | Protected page | `/account` | a guest goes to `/login` and comes back after sign-in |
 | Session refresh | `/account` as `short@example.test` | five parallel loads stay signed in |
+| No access | `/account` as `forbidden@example.test` | status 403, a way home, sign-out still works |
+| Backend down | `/account` as `down@example.test` | "Try again" |
+| Health | `/api/health` | 200, `{"ok":true}` |
 | Session end | `/account` as `revoked@` or `blocked@example.test` | back to `/login`, cookie gone |
 | Sign out | user bar | `/account` asks for sign-in again |
 | Read failure | go offline, open `/preferences` from `/` | "Try again" recovers |

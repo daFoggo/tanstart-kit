@@ -1,0 +1,127 @@
+import { notFound, redirect } from "@tanstack/react-router"
+import { execValidator } from "@tanstack/react-start"
+import { afterEach, expect, test, vi } from "vite-plus/test"
+import { z } from "zod/mini"
+
+import { ApiError } from "../api.server"
+import { logError } from "../log.server"
+
+vi.mock("@/env.server", () => ({ env: {} }))
+
+const output = vi.spyOn(console, "error").mockReturnValue()
+afterEach(() => {
+  output.mockClear()
+})
+
+const request = new Request("https://app.test/notes?token=secret", {
+  method: "POST",
+  headers: { Cookie: "web=secret", Authorization: "Bearer secret" },
+  body: "secret",
+})
+const lines = () => output.mock.calls.map(([line]) => JSON.parse(String(line)))
+
+test("writes one line for an error, without request secrets", () => {
+  const error = new Error("boom", { cause: new TypeError("fetch failed") })
+  logError("function", request, error)
+  logError("loader", request, error)
+
+  expect(lines()).toEqual([
+    {
+      time: expect.any(String),
+      kind: "function",
+      method: "POST",
+      path: "/notes",
+      name: "Error",
+      message: "boom",
+      stack: error.stack,
+      cause: "TypeError: fetch failed",
+    },
+  ])
+  expect(String(output.mock.calls[0]?.[0])).not.toContain("secret")
+})
+
+test("writes a thrown value that is not an error once", () => {
+  logError("loader", request, logError("function", request, "boom"))
+  expect(lines()).toMatchObject([{ name: "Error", message: "boom" }])
+})
+
+test("writes data that does not match a schema", () => {
+  const { error } = z.object({ id: z.string() }).safeParse({ id: 1 })
+  logError("function", request, error)
+  expect(lines()).toMatchObject([{ name: "$ZodError" }])
+})
+
+test("gives errors a status, so that Start does not print them again", () => {
+  expect(logError("route", request, new Error("boom"))).toHaveProperty(
+    "status",
+    500
+  )
+  const known = new ApiError(503, "The service is unavailable")
+  expect(logError("route", request, known)).toHaveProperty("status", 503)
+})
+
+test("hides the start of an answer that is not JSON", () => {
+  const cause = new SyntaxError(`Unexpected token 'l', "lan@exampl"...`)
+  logError("function", request, new ApiError(502, "Bad answer", { cause }))
+  expect(lines()).toMatchObject([{ cause: "SyntaxError" }])
+})
+
+test("hides what the backend said in a 4xx", () => {
+  logError("function", request, new ApiError(409, "lan@example.test exists"))
+  logError("function", request, new ApiError(503, "The service is unavailable"))
+
+  expect(output.mock.calls.join("\n")).not.toContain("lan@example.test")
+  expect(lines()).toMatchObject([
+    { name: "ApiError", message: "409" },
+    { name: "ApiError", message: "The service is unavailable" },
+  ])
+})
+
+test("writes nothing when the visitor leaves", () => {
+  const visit = new AbortController()
+  const left = new Request("https://app.test/", { signal: visit.signal })
+  visit.abort()
+  const thrown = logError("route", left, left.signal.reason)
+  // why: Start prints an error without a status by itself
+  expect(thrown).toHaveProperty("status")
+  expect(output).not.toHaveBeenCalled()
+
+  logError("route", left, new Error("boom"))
+  expect(output).toHaveBeenCalledOnce()
+})
+
+test("writes nothing for expected results", async () => {
+  const rejected: unknown = await execValidator(
+    z.object({ name: z.string() }),
+    {}
+  ).catch((error: unknown) => error)
+  expect(rejected).toBeInstanceOf(Error)
+
+  for (const thrown of [
+    redirect({ to: "/" }),
+    notFound(),
+    new Response(null, { status: 403 }),
+    rejected,
+  ]) {
+    logError("function", request, thrown)
+  }
+  expect(output).not.toHaveBeenCalled()
+})
+
+test.each([
+  [{ error: "invalid_client", error_description: "lan@example.test" }],
+  [new URLSearchParams("error=invalid_client&error_description=lan@x.test")],
+])("names the reason a sign-in provider refused, and no more", (cause) => {
+  logError("route", request, new Error("refused", { cause }))
+  expect(lines()).toMatchObject([{ cause: "invalid_client" }])
+  expect(output.mock.calls.join()).not.toContain("lan@")
+})
+
+test("hides the text that a SyntaxError quotes, and keeps the place", () => {
+  const error = new SyntaxError(`Unexpected token 'l', "lan@exampl"...`)
+  logError("function", request, error)
+  expect(output.mock.calls.join()).not.toContain("lan@")
+  expect(lines()).toMatchObject([
+    { name: "SyntaxError", stack: expect.stringContaining("log.server.test") },
+  ])
+})

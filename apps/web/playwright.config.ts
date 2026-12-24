@@ -32,8 +32,9 @@ export default defineConfig({
       reuseExistingServer: !isCI,
     },
     {
-      command: `vp build && vp preview --port ${port} --strictPort`,
+      command: "vp build && node .output/server/index.mjs",
       env: {
+        PORT: port,
         APP_URL: baseURL,
         SESSION_SECRET: "end-to-end-tests-only-end-to-end-tests-only",
         API_BASE_URL: backendURL,

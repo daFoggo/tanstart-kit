@@ -1,6 +1,7 @@
 import { z } from "zod/mini"
 
 import { env } from "@/env.server"
+import { ForbiddenError } from "./forbidden"
 
 // why: the message can reach the browser, so only a 4xx may carry the backend's words
 export class ApiError extends Error {
@@ -45,6 +46,7 @@ export async function api<T extends z.ZodMiniType>(
       throw new ApiError(502, "Unexpected response", { cause: error })
     }
   }
+  if (response.status === 403) throw new ForbiddenError()
   if (!response.ok) {
     const problem = problemSchema.safeParse(body)
     throw new ApiError(

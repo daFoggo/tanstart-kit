@@ -8,6 +8,18 @@ Add `.middleware([requireSession])` from `@/lib/session` to every server functio
 
 This is the only protection. Anyone can call a server function without opening the page, and `beforeLoad` only controls what the user sees. Being signed in is not permission either: when the input names a record, let the backend check that it belongs to this user.
 
+## Require a role
+
+```ts
+export const deleteNote = createServerFn({ method: "POST" }).middleware([
+  requireRole("admin"),
+])
+```
+
+`requireRole` from `@/lib/session` includes `requireSession`. Another user gets the page **You do not have access**, with status 403.
+
+`user.roles` holds what the provider reports: `roles` in the FastAPI `user_info`, or the realm roles in Keycloak. It is read at sign-in, so a role you take away stays until the user signs in again. The backend must therefore check the role too; its 403 shows the same page.
+
 ## Protect a page
 
 Put its route under `routes/_authed/`. Guests go to `/login` and come back afterwards. The user is in the route context as `user`; elsewhere, read `currentUserQuery` from `features/auth/queries.ts`.
@@ -22,7 +34,7 @@ export function readProfile(session: { accessToken: string }) {
 }
 ```
 
-`api` from `@/lib/api.server` adds the token, gives up after 10 seconds, and validates the answer. For a write, pass `{ method: "POST", json: data }`. It throws an `ApiError`: 503 when the backend cannot be reached, 502 when the answer does not match the schema, and otherwise the backend's own status. A 401 ends the session.
+`api` from `@/lib/api.server` adds the token, gives up after 10 seconds, and validates the answer. For a write, pass `{ method: "POST", json: data }`. It throws an `ApiError`: 503 when the backend cannot be reached, 502 when the answer does not match the schema, and otherwise the backend's own status. A 401 ends the session, and a 403 throws a `ForbiddenError`.
 
 `profileSchema` is an example: match it to what your `GET /users/me` returns.
 

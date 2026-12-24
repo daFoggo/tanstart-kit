@@ -19,6 +19,8 @@ Find your task, read that section, then load the TanStack skill if you need the 
 | Save something | mutation options that return `invalidateQueries` | [write](../../../docs/data.md#write) | |
 | Handle not found, redirect, failure | `notFound()`, `redirect()`, or let `api()` throw | [errors](../../../docs/data.md#errors) | `@tanstack/router-core#router-core/not-found-and-errors` |
 | Require a signed-in user | `requireSession` on the function, `routes/_authed/` for the page | [protect data](../../../docs/auth.md#protect-data) | |
+| Require a role | `requireRole("admin")` on the function; the backend checks too | [role](../../../docs/auth.md#require-a-role) | |
+| Load a script, style or image from elsewhere | change the policy in `lib/middleware.ts` | [policy](../../../docs/operations.md#content-security-policy) | |
 | Call the backend | `api(session, path, schema)` in the feature's `server.ts` | [backend](../../../docs/auth.md#call-the-backend) | |
 | Add a sign-in provider | a file in `packages/auth/src/providers/`, listed in `auth.server.ts` | [provider](../../../docs/auth.md#add-a-provider) | |
 | Add a server route | a `.ts` file in `routes/`; protect the handler itself | [routes](../../../docs/project-structure.md#routes) | `@tanstack/start-client-core#start-core/server-routes` |

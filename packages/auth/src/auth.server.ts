@@ -32,7 +32,12 @@ export type Session = {
   accessToken: string | null
 }
 
-type SessionCookie = Partial<SignedIn & { provider: string }>
+type SessionCookie = Partial<{
+  provider: string
+  tokens: Tokens
+  // why: cookies saved before users had roles are still valid
+  user: Omit<User, "roles"> & Partial<Pick<User, "roles">>
+}>
 type FlowCookie = Partial<{
   provider: string
   check: RedirectCheck
@@ -107,7 +112,11 @@ export function createAuth(options: Options) {
       if (!id || !provider || !tokens || !user) return null
       setResponseHeader("Cache-Control", "private, no-store")
 
-      const session = { provider: id, user, accessToken: tokens.accessToken }
+      const session = {
+        provider: id,
+        user: { ...user, roles: user.roles ?? [] },
+        accessToken: tokens.accessToken,
+      }
       if (tokens.expiresAt - Date.now() > REFRESH_MARGIN) return session
       try {
         cookie.tokens = await refresh(provider, tokens.refreshToken)

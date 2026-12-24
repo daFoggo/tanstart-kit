@@ -1,10 +1,29 @@
 import { QueryClient } from "@tanstack/react-query"
 import { createRouter } from "@tanstack/react-router"
+import {
+  createIsomorphicFn,
+  getGlobalStartContext,
+} from "@tanstack/react-start"
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query"
 
 import { DefaultError } from "@/components/default-error"
 import { DefaultNotFound } from "@/components/default-not-found"
 import { routeTree } from "./routeTree.gen"
+
+const getNonce = createIsomorphicFn()
+  .server(() => {
+    try {
+      return getGlobalStartContext()?.nonce
+    } catch {
+      // why: Start also builds a router after the request, to resolve a redirect
+      return undefined
+    }
+  })
+  .client(
+    () =>
+      document.querySelector<HTMLMetaElement>('meta[property="csp-nonce"]')
+        ?.content
+  )
 
 export function getRouter() {
   // why: a client shared between requests leaks one visitor's data to another
@@ -15,6 +34,7 @@ export function getRouter() {
   const router = createRouter({
     routeTree,
     context: { queryClient },
+    ssr: { nonce: getNonce() },
     scrollRestoration: true,
     defaultPreload: "intent",
     defaultPreloadStaleTime: 0, // why: Query decides what is fresh

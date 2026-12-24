@@ -43,7 +43,7 @@ const mapped = {
 const credentials = { email: "lan@example.test", password: "secret1" }
 
 test("maps a sign-in", async () => {
-  const user = { id: "u1", name: "Lan", email: credentials.email }
+  const user = { id: "u1", name: "Lan", email: credentials.email, roles: [] }
   reply = {
     status: 200,
     body: JSON.stringify({ ...tokens, user_info: { ...user, avatar_url: "" } }),
@@ -53,6 +53,21 @@ test("maps a sign-in", async () => {
     user,
   })
   expect(received).toEqual(["/api/v1/auth/sign-in", credentials])
+})
+
+test.each([
+  [["admin"], ["admin"]],
+  [undefined, []],
+  [null, []],
+  [[{ name: "admin" }], []],
+])("reads the roles %j as %j", async (roles, expected) => {
+  const info = { id: "u1", name: "Lan", email: null, roles }
+  reply = {
+    status: 200,
+    body: JSON.stringify({ ...tokens, user_info: info }),
+  }
+  const { user } = await provider.signIn(credentials)
+  expect(user.roles).toEqual(expected)
 })
 
 test("maps a refresh", async () => {

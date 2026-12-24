@@ -1,6 +1,7 @@
 import { createFileRoute, redirect } from "@tanstack/react-router"
 
 import { auth } from "@/lib/auth.server"
+import { logError } from "@/lib/log.server"
 
 export const Route = createFileRoute("/auth/start")({
   server: {
@@ -12,7 +13,7 @@ export const Route = createFileRoute("/auth/start")({
         try {
           href = await auth.start(query.get("provider") ?? "", returnTo ?? "/")
         } catch (error) {
-          console.error("[auth] could not start the sign-in", error)
+          logError("route", request, error)
           throw redirect({
             to: "/login",
             search: { error: "failed", redirect: returnTo },

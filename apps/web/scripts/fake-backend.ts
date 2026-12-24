@@ -2,7 +2,12 @@ import { randomUUID } from "node:crypto"
 import { createServer } from "node:http"
 import type { IncomingMessage, ServerResponse } from "node:http"
 
-type Account = { id: string; name: string; email: string | null }
+type Account = {
+  id: string
+  name: string
+  email: string | null
+  roles?: string[]
+}
 
 const port = Number(process.env.FAKE_BACKEND_PORT ?? 4100)
 const issuer = process.env.KEYCLOAK_ISSUER
@@ -73,7 +78,9 @@ async function handle(request: IncomingMessage): Promise<[number, object]> {
         return denied("Incorrect password.")
       }
       const email = String(body.get("email"))
-      const account = { id: email, name: email.split("@")[0] ?? email, email }
+      const name = email.split("@")[0] ?? email
+      const roles = name === "admin" ? ["admin"] : []
+      const account = { id: email, name, email, roles }
       return [200, { ...issue(account), user_info: account }]
     }
     case "POST /api/v1/auth/refresh": {
@@ -87,6 +94,12 @@ async function handle(request: IncomingMessage): Promise<[number, object]> {
     case "GET /api/v1/users/me": {
       const token = request.headers.authorization?.replace("Bearer ", "") ?? ""
       const account = await findAccount(token)
+      if (account?.email?.startsWith("forbidden@")) {
+        return [403, { status: 403, detail: "Not allowed." }]
+      }
+      if (account?.email?.startsWith("down@")) {
+        return [500, { status: 500, detail: "Broken." }]
+      }
       return account ? [200, account] : denied("Invalid token.")
     }
     default:
