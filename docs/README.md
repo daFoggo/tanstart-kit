@@ -2,14 +2,15 @@
 
 Each fact lives in one guide. The code wins when a guide disagrees with it: fix the guide in the same change.
 
-| To do this                                             | Read                                      | Check with                   |
-| ------------------------------------------------------ | ----------------------------------------- | ---------------------------- |
-| Find where code belongs                                | [Project structure](project-structure.md) | `pnpm check`                 |
-| Add a feature                                          | [Add a feature](add-a-feature.md)         | the steps at its end         |
-| Read, write, filter or stream data                     | [Data](data.md)                           | `pnpm test`, then the page   |
-| Protect data, call the backend, add a sign-in provider | [Sign-in](auth.md)                        | `pnpm test:e2e`              |
-| Read the log, load a script or style, update packages  | [Operations](operations.md)               | `pnpm test:e2e`              |
-| Decide what to test, and run it                        | [Testing](testing.md)                     | `pnpm test`, `pnpm test:e2e` |
-| Know what lint enforces and what we refused            | [Standards](standards.md)                 | `pnpm check`                 |
+| To do this                                                               | Read                                                          | Check with                   |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------- | ---------------------------- |
+| Find where code belongs                                                  | [Project structure](project-structure.md)                     | `pnpm check`                 |
+| Add a feature                                                            | [Add a feature](add-a-feature.md)                             | the steps at its end         |
+| Read, write, filter or stream data                                       | [Data](data.md)                                               | `pnpm test`, then the page   |
+| Protect data, call the backend, add a sign-in provider                   | [Sign-in](auth.md)                                            | `pnpm test:e2e`              |
+| Read the log, load a script or style, update packages                    | [Operations](operations.md)                                   | `pnpm test:e2e`              |
+| Write text, link pages, get a page into search results, change the theme | [Languages, theme and search engines](language-and-search.md) | `pnpm test`, `pnpm test:e2e` |
+| Decide what to test, and run it                                          | [Testing](testing.md)                                         | `pnpm test`, `pnpm test:e2e` |
+| Know what lint enforces and what we refused                              | [Standards](standards.md)                                     | `pnpm check`                 |
 
 For how TanStack itself works, load its own guidance for the installed version: `pnpm exec intent list`, then `pnpm exec intent load <id>`.

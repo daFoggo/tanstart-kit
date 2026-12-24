@@ -1,6 +1,7 @@
 import { useMutation } from "@tanstack/react-query"
 import { Button } from "@workspace/ui/components/button"
 
+import { m } from "@/paraglide/messages"
 import { signOutMutation } from "../queries"
 
 export function UserBar({ name }: { name: string }) {
@@ -16,9 +17,9 @@ export function UserBar({ name }: { name: string }) {
           signOut.mutate()
         }}
       >
-        Sign out
+        {m.logout()}
       </Button>
-      {signOut.isError && <p role="alert">Could not sign out. Try again.</p>}
+      {signOut.isError && <p role="alert">{m.logout_failed()}</p>}
     </header>
   )
 }

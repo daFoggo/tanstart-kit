@@ -34,6 +34,9 @@ Update a row when a change adds or alters a feature.
 | Feature | Where | What to check |
 | --- | --- | --- |
 | Home | `/` | heading, button, account link in the bar |
+| Theme | footer, any page | the choice survives a reload; System follows the OS; no flash |
+| Language | footer, any page | the same page at `/vi/…`, all text and `<html lang>` change; sign-in returns in that language |
+| Search engines | `/`, `/vi/`, `/sitemap.xml`, `/robots.txt` | canonical and `hreflang` use `APP_URL`; `/login` is `noindex` |
 | Not found | any unknown URL | status 404, heading `404` |
 | Display name | `/preferences` | a saved name survives a reload; a second browser does not see it; an empty name is refused |
 | Password sign-in | `/login` | any email with `password`; a wrong password shows one general message |

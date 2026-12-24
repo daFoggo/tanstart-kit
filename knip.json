@@ -3,7 +3,10 @@
   "ignore": [".claude/**"],
   "workspaces": {
     ".": { "ignoreDependencies": ["@commitlint/cli"] },
-    "apps/web": { "ignoreDependencies": ["tailwindcss"] },
+    "apps/web": {
+      "entry": ["project.inlang/paraglide.config.js"],
+      "ignoreDependencies": ["tailwindcss", "@inlang/plugin-message-format"]
+    },
     "packages/ui": {
       "ignoreDependencies": ["@tabler/icons-react"]
     }

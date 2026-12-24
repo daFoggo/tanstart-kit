@@ -12,7 +12,7 @@ export function readDisplayName() {
   setResponseHeader("Cache-Control", "private, no-store")
   // why: the visitor can edit the cookie
   const name = displayNameSchema.safeParse(getCookie(COOKIE))
-  return name.success ? name.data : "Guest"
+  return name.success ? name.data : null
 }
 
 export function writeDisplayName(name: string) {

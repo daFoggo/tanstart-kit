@@ -14,4 +14,6 @@ Details: [add a feature](../../docs/add-a-feature.md), [data](../../docs/data.md
 - Give search params with defaults `stripSearchParams`, or every visit redirects.
 - Start secondary queries in the loader without awaiting them, with `.catch(() => {})`, and read them with `useQuery`. `useSuspenseQuery` there turns one failure into an error page.
 - Call server functions through the options in `queries.ts`. A direct call from a component loses the redirect to sign-in.
+- Return codes from server functions, never text: they do not know the visitor's language.
+- Give a public page `publicPage()` and a line in the sitemap. Every other page stays `noindex`.
 - Return the `invalidateQueries` promise from a mutation's `onSuccess`.

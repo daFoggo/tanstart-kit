@@ -35,3 +35,18 @@ test("signs in, refreshes and signs out with Keycloak", async ({
   await page.goto("/account")
   await expect(page).toHaveURL(/\/login/)
 })
+
+test("a refused sign-in returns to the language it came from", async ({
+  page,
+}) => {
+  await page.goto("/vi/account")
+  await page.getByRole("link", { name: "Tiếp tục với Keycloak" }).click()
+  await expect(page.locator("#username")).toBeVisible()
+  await page.goto("/auth/callback?error=access_denied")
+  await expect(page).toHaveURL(
+    "/vi/login?error=failed&redirect=%2Fvi%2Faccount"
+  )
+  await expect(page.getByRole("alert")).toHaveText(
+    "Không đăng nhập được. Hãy thử lại."
+  )
+})

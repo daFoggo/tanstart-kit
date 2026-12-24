@@ -1,17 +1,28 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { Button } from "@workspace/ui/components/button"
 
-export const Route = createFileRoute("/")({ component: App })
+import { publicPage } from "@/lib/seo"
+import { m } from "@/paraglide/messages"
+
+export const Route = createFileRoute("/")({
+  head: () =>
+    publicPage({
+      path: "/",
+      title: m.home_title(),
+      description: m.home_description(),
+    }),
+  component: App,
+})
 
 function App() {
   return (
-    <div className="flex min-h-svh p-6">
+    <div className="flex p-6">
       <div className="flex max-w-md min-w-0 flex-col gap-4 text-sm leading-loose">
         <div>
-          <h1 className="font-medium">Project ready!</h1>
-          <p>You may now add components and start building.</p>
-          <p>We&apos;ve already added the button component for you.</p>
-          <Button className="mt-2">Button</Button>
+          <h1 className="font-medium">{m.home_title()}</h1>
+          <p>{m.home_next()}</p>
+          <p>{m.home_component()}</p>
+          <Button className="mt-2">{m.home_button()}</Button>
         </div>
       </div>
     </div>

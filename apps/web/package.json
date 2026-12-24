@@ -8,6 +8,7 @@
     "dev:api": "node --env-file-if-exists=.env.local scripts/fake-backend.ts",
     "build": "vp build",
     "preview": "vp preview",
+    "messages": "paraglide-js compile --project ./project.inlang",
     "test": "vp test run",
     "test:e2e": "playwright test"
   },
@@ -28,6 +29,8 @@
   },
   "devDependencies": {
     "@babel/core": "^8.1.9",
+    "@inlang/paraglide-js": "3.5.1",
+    "@inlang/plugin-message-format": "^4.6.4",
     "@playwright/test": "^1.66.1",
     "@rolldown/plugin-babel": "^0.3.2",
     "@types/node": "^22.20.8",

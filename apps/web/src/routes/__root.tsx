@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query"
 import type { QueryClient } from "@tanstack/react-query"
 import {
   HeadContent,
@@ -6,11 +7,17 @@ import {
 } from "@tanstack/react-router"
 
 import appCss from "@workspace/ui/globals.css?url"
+import { LanguageSwitch } from "@/components/language-switch"
 import { env } from "@/env"
+import { ThemeSelect } from "@/features/theme/components/theme-select"
+import { themeQuery } from "@/features/theme/queries"
+import { getLocale } from "@/paraglide/runtime"
 
 export const Route = createRootRouteWithContext<{
   queryClient: QueryClient
 }>()({
+  loader: ({ context }) =>
+    context.queryClient.query({ ...themeQuery, staleTime: "static" }),
   head: () => ({
     meta: [
       {
@@ -23,6 +30,8 @@ export const Route = createRootRouteWithContext<{
       {
         title: env.VITE_APP_TITLE,
       },
+      // why: publicPage() overrides it for the pages that search engines should show
+      { name: "robots", content: "noindex" },
     ],
     links: [
       {
@@ -35,13 +44,19 @@ export const Route = createRootRouteWithContext<{
 })
 
 function RootDocument({ children }: { children: React.ReactNode }) {
+  const { data: theme } = useQuery(themeQuery)
+
   return (
-    <html lang="en">
+    <html lang={getLocale()} className={theme === "system" ? undefined : theme}>
       <head>
         <HeadContent />
       </head>
-      <body>
+      <body className="flex min-h-svh flex-col">
         {children}
+        <footer className="mt-auto flex flex-wrap items-center gap-4 border-t px-6 py-2 text-sm">
+          <ThemeSelect />
+          <LanguageSwitch />
+        </footer>
         <Scripts />
       </body>
     </html>

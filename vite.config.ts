@@ -2,7 +2,12 @@ import { defineConfig } from "vite-plus"
 
 import { importRules } from "./lint-boundaries"
 
-const generated = ["**/routeTree.gen.ts", ".agents/**", ".claude/**"]
+const generated = [
+  "**/routeTree.gen.ts",
+  "**/src/paraglide/**",
+  ".agents/**",
+  ".claude/**",
+]
 
 export default defineConfig({
   fmt: {
@@ -96,6 +101,19 @@ export default defineConfig({
         files: ["apps/web/src/**"],
         rules: {
           "oxc/no-barrel-file": ["error", { threshold: 0 }],
+          "react/jsx-no-literals": [
+            "error",
+            {
+              noStrings: true,
+              ignoreProps: true,
+              restrictedAttributes: [
+                "title",
+                "alt",
+                "placeholder",
+                "aria-label",
+              ],
+            },
+          ],
           "node/no-process-env": "error",
           "eslint/no-restricted-globals": [
             "error",

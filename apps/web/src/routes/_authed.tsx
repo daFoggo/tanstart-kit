@@ -8,7 +8,10 @@ export const Route = createFileRoute("/_authed")({
   beforeLoad: async ({ context, location }) => {
     const user = await context.queryClient.query(currentUserQuery)
     if (!user) {
-      throw redirect({ to: "/login", search: { redirect: location.href } })
+      throw redirect({
+        to: "/login",
+        search: { redirect: location.publicHref },
+      })
     }
     return { user }
   },

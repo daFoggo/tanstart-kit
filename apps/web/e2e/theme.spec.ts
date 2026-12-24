@@ -1,0 +1,162 @@
+import { setTimeout } from "node:timers/promises"
+
+import { expect, test } from "@playwright/test"
+import type { Page } from "@playwright/test"
+
+import { recordProblems } from "./problems"
+
+const COLORS = { light: "oklch(1 0 0)", dark: "oklch(0.145 0 0)" }
+
+const background = (page: Page) =>
+  page.evaluate(() => getComputedStyle(document.body).backgroundColor)
+
+const tokens = (page: Page) =>
+  page.evaluate(() => {
+    const style = getComputedStyle(document.documentElement)
+    const names = new Set<string>()
+    const visit = (rules: CSSRuleList) => {
+      for (const rule of rules) {
+        if (rule instanceof CSSStyleRule) {
+          for (const name of rule.style) {
+            if (name.startsWith("--")) names.add(name)
+          }
+        }
+        if ("cssRules" in rule && rule.cssRules instanceof CSSRuleList) {
+          visit(rule.cssRules)
+        }
+      }
+    }
+    for (const sheet of document.styleSheets) visit(sheet.cssRules)
+    return Object.fromEntries(
+      [...names].map((name) => [name, style.getPropertyValue(name)])
+    )
+  })
+
+for (const os of ["light", "dark"] as const) {
+  for (const theme of ["system", "light", "dark"] as const) {
+    const color = COLORS[theme === "system" ? os : theme]
+
+    test(`${theme} on a ${os} OS is right from the first frame`, async ({
+      page,
+      context,
+      baseURL,
+    }) => {
+      await page.emulateMedia({ colorScheme: os })
+      await context.addCookies([
+        { name: "theme", value: theme, url: baseURL ?? "" },
+      ])
+      const problems = recordProblems(page)
+      await page.addInitScript(() => {
+        const frames = new Set<string>()
+        Reflect.set(window, "frames_", frames)
+        const sample = () => {
+          if (document.body && document.styleSheets.length > 0) {
+            const { backgroundColor } = getComputedStyle(document.body)
+            const select = document.querySelector("select")
+            frames.add(`${backgroundColor} ${select?.value ?? ""}`)
+          }
+          requestAnimationFrame(sample)
+        }
+        requestAnimationFrame(sample)
+      })
+      await page.goto("/", { waitUntil: "networkidle" })
+
+      const frames = await page.evaluate(() => {
+        const seen: unknown = Reflect.get(window, "frames_")
+        return seen instanceof Set ? [...seen].map(String) : []
+      })
+      expect(frames.filter((frame) => !frame.endsWith(" "))).toEqual([
+        `${color} ${theme}`,
+      ])
+      expect(frames.every((frame) => frame.startsWith(color))).toBe(true)
+      expect(problems).toEqual([])
+    })
+  }
+
+  test(`system follows a ${os} OS without JavaScript`, async ({ browser }) => {
+    const context = await browser.newContext({
+      colorScheme: os,
+      javaScriptEnabled: false,
+    })
+    const page = await context.newPage()
+    await page.goto("/")
+    expect(await background(page)).toBe(COLORS[os])
+    await context.close()
+  })
+}
+
+test("system follows the OS while the page is open", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" })
+  await page.goto("/", { waitUntil: "networkidle" })
+  expect(await background(page)).toBe(COLORS.light)
+  await page.emulateMedia({ colorScheme: "dark" })
+  await expect.poll(() => background(page)).toBe(COLORS.dark)
+})
+
+test("system on a dark OS has every color of dark", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" })
+  await page.goto("/", { waitUntil: "networkidle" })
+  const system = await tokens(page)
+  expect(Object.keys(system).length).toBeGreaterThan(30)
+  await page.getByLabel("Theme").selectOption("dark")
+  await expect(page.locator("html")).toHaveClass("dark")
+  expect(await tokens(page)).toEqual(system)
+})
+
+test("keeps the last of two quick choices for a year", async ({
+  page,
+  context,
+}) => {
+  await page.emulateMedia({ colorScheme: "light" })
+  await page.goto("/", { waitUntil: "networkidle" })
+  const select = page.getByLabel("Theme")
+  let saved = 0
+  page.on("response", (response) => {
+    if (response.request().method() === "POST") saved += 1
+  })
+  await select.selectOption("light")
+  await select.selectOption("dark")
+  await expect(page.locator("html")).toHaveClass("dark")
+  await expect.poll(() => saved).toBe(2)
+
+  await page.reload()
+  await expect(select).toHaveValue("dark")
+  expect(await background(page)).toBe(COLORS.dark)
+  const cookie = (await context.cookies()).find(({ name }) => name === "theme")
+  expect(cookie).toMatchObject({ value: "dark", httpOnly: true })
+  const days = ((cookie?.expires ?? 0) - Date.now() / 1000) / 86_400
+  expect(days).toBeGreaterThan(360)
+})
+
+test("two quick choices never show the first one again", async ({ page }) => {
+  // why: on a fast network the first save ends before anyone could see the flash
+  await page.route("**/_serverFn/**", async (route) => {
+    await setTimeout(150)
+    await route.continue()
+  })
+  await page.goto("/", { waitUntil: "networkidle" })
+  const seen = await page.evaluateHandle(() => {
+    const classes: string[] = []
+    new MutationObserver(() => {
+      classes.push(document.documentElement.className)
+    }).observe(document.documentElement, { attributeFilter: ["class"] })
+    return classes
+  })
+  const select = page.getByLabel("Theme")
+  const read = page.waitForResponse(async (response) => {
+    const isRead = response.request().method() === "GET"
+    return isRead && (await response.text()).includes("dark")
+  })
+  await select.selectOption("light")
+  await select.selectOption("dark")
+  await read
+  await expect(select).toHaveValue("dark")
+  expect(await seen.jsonValue()).toEqual(["light", "dark"])
+})
+
+test("a choice that is not saved says so", async ({ page }) => {
+  await page.goto("/", { waitUntil: "networkidle" })
+  await page.route("**/_serverFn/**", (route) => route.abort())
+  await page.getByLabel("Theme").selectOption("dark")
+  await expect(page.getByRole("alert")).toBeVisible()
+})

@@ -1,8 +1,10 @@
+import { safeReturnTo } from "@workspace/auth/return-to"
 import { createFileRoute } from "@tanstack/react-router"
 
 import { LoginPage } from "@/features/auth/components/login-page"
 import { signInOptionsQuery } from "@/features/auth/queries"
 import { loginSearchSchema } from "@/features/auth/schemas"
+import { localizeHref } from "@/paraglide/runtime"
 
 export const Route = createFileRoute("/login")({
   validateSearch: loginSearchSchema,
@@ -14,5 +16,10 @@ export const Route = createFileRoute("/login")({
 
 function Login() {
   const { redirect = "/", error } = Route.useSearch()
-  return <LoginPage returnTo={redirect} failed={error !== undefined} />
+  return (
+    <LoginPage
+      returnTo={safeReturnTo(localizeHref(redirect))}
+      failed={error !== undefined}
+    />
+  )
 }

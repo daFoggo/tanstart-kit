@@ -7,8 +7,8 @@
     "prepare": "vp config",
     "dev": "vp run web#dev",
     "build": "vp run --cache -r build",
-    "check": "vp check",
-    "fix": "vp check --fix",
+    "check": "pnpm --filter web messages && vp check",
+    "fix": "pnpm --filter web messages && vp check --fix",
     "test": "vp test run lint-comments.test.ts docs-links.test.ts && vp run --cache -r test",
     "test:e2e": "vp run web#test:e2e",
     "knip": "knip"

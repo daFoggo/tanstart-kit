@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test"
 
 test("each visitor's HTML has only their own name", async ({ request }) => {
-  const names = ["Lan", "Minh", "Guest"]
+  const names = ["Quynh", "Minh", "Guest"]
   const pages = await Promise.all(
     names.map(async (name) => {
       const cookie = name === "Guest" ? "" : `display-name=${name}`

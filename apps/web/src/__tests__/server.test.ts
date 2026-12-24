@@ -7,15 +7,19 @@ import type { AnyRouter } from "@tanstack/react-router"
 import { beforeEach, expect, test, vi } from "vite-plus/test"
 
 import { ForbiddenError } from "@/lib/forbidden"
+import { getUrlOrigin } from "@/paraglide/runtime"
 import server from "../server"
 
-type Render = (context: { request: Request; router: AnyRouter }) => unknown
+type Render = (context: { request: Request; router?: AnyRouter }) => unknown
 
+const current = vi.hoisted((): { router?: AnyRouter } => ({}))
 const setResponseStatus = vi.hoisted(() => vi.fn<(code: number) => void>())
-vi.mock("@/env.server", () => ({ env: {} }))
+const renderPage = vi.hoisted(() => vi.fn<() => string>(() => "page"))
+vi.mock("@/env.server", () => ({ env: { APP_URL: "https://app.test" } }))
 vi.mock("@tanstack/react-start/server", () => ({
-  createStartHandler: (callback: Render) => callback,
-  defaultStreamHandler: () => "page",
+  createStartHandler: (callback: Render) => (request: Request) =>
+    callback({ request, router: current.router }),
+  defaultStreamHandler: renderPage,
   setResponseStatus,
 }))
 vi.mock("@tanstack/react-start/server-entry", () => ({
@@ -28,17 +32,31 @@ beforeEach(() => {
   setResponseStatus.mockClear()
 })
 
-async function render(loader: () => unknown) {
+async function load(loader: () => unknown) {
   const router = createRouter({
     routeTree: createRootRoute({ loader }),
     history: createMemoryHistory(),
     isServer: true,
   })
   await router.load()
-  const request = new Request("https://app.test/")
-  // @ts-expect-error -- the mocked entry takes the render context
-  expect(await server.fetch({ request, router })).toBe("page")
+  return router
 }
+
+async function render(loader: () => unknown) {
+  current.router = await load(loader)
+  const request = new Request("https://app.test/")
+  expect(await server.fetch(request)).toBe("page")
+}
+
+test.each(["//", "///", "//evil.test/"])(
+  "answers %s from our own origin",
+  async (path) => {
+    current.router = await load(() => {})
+    renderPage.mockImplementationOnce(getUrlOrigin)
+    const request = new Request(`https://app.test${path}`)
+    expect(await server.fetch(request)).toBe("https://app.test")
+  }
+)
 
 test("writes one line for a loader that fails", async () => {
   await render(() => {

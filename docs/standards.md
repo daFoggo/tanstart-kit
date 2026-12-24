@@ -16,6 +16,8 @@ CI runs `pnpm check` on the whole repo. The commit hook runs the same checks on 
 | No React effects in the app; a lint waiver needs a reason and must still be needed                                        | `no-restricted-imports`, `comments/why-only`, unused-directive reporting |
 | No timers in the app: wait for the event, promise or query state                                                          | `no-restricted-globals`, `no-restricted-imports`                         |
 | No `any`, `as` (except `as const`) or `!`: validate with a schema or narrow the type                                      | `typescript` rules                                                       |
+| Text comes from messages, not from the JSX                                                                                | `react/jsx-no-literals`                                                  |
+| Every language has every text                                                                                             | `src/__tests__/messages.test.ts`                                         |
 | Only `console.error` in shipped code                                                                                      | `no-console`                                                             |
 | No barrel files, no import cycles, kebab-case names, tests in `__tests__/`, env only through `env.ts` and `env.server.ts` | `oxc`, `import`, `unicorn`, `vitest` and `node` rules                    |
 
@@ -27,6 +29,8 @@ When the same mistake happens twice, stop it with the first of these that can: a
 
 - **Environment variables are read when the server starts**, not in each request. A missing one then fails every request at once, with its name in the log. This works on Node.js and Vercel. An edge runtime such as Cloudflare Workers has no variables at that moment, so change `env.server.ts` before you deploy there.
 - **We do not use `useServerFn`.** Calls go through TanStack Query, which follows redirects. [Details](data.md#call-server-functions-through-queries).
+
+- **The theme is in a cookie, not in `localStorage` with `ScriptOnce`.** We tried both. With `localStorage` the control shows System first and then jumps, and System is wrong without JavaScript.
 
 ## Decided against
 

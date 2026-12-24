@@ -6,6 +6,8 @@ dist
 .tanstack
 test-results
 .wrangler
+**/src/paraglide/
+**/project.inlang/cache/
 *.tsbuildinfo
 *.log
 .DS_Store

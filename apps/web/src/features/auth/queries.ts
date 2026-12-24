@@ -1,6 +1,7 @@
 import { mutationOptions, queryOptions } from "@tanstack/react-query"
 import type { z } from "zod/mini"
 
+import { localizeHref } from "@/paraglide/runtime"
 import { getCurrentUser, getSignInOptions, signIn, signOut } from "./functions"
 import type { signInSchema } from "./schemas"
 
@@ -27,6 +28,6 @@ export const signInMutation = (returnTo: string) =>
 export const signOutMutation = mutationOptions({
   mutationFn: () => signOut(),
   onSuccess: () => {
-    window.location.assign("/login")
+    window.location.assign(localizeHref("/login"))
   },
 })

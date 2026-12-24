@@ -8,6 +8,7 @@ import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query
 
 import { DefaultError } from "@/components/default-error"
 import { DefaultNotFound } from "@/components/default-not-found"
+import { deLocalizeUrl, localizeUrl } from "@/paraglide/runtime"
 import { routeTree } from "./routeTree.gen"
 
 const getNonce = createIsomorphicFn()
@@ -35,6 +36,10 @@ export function getRouter() {
     routeTree,
     context: { queryClient },
     ssr: { nonce: getNonce() },
+    rewrite: {
+      input: ({ url }) => deLocalizeUrl(url),
+      output: ({ url }) => localizeUrl(url),
+    },
     scrollRestoration: true,
     defaultPreload: "intent",
     defaultPreloadStaleTime: 0, // why: Query decides what is fresh

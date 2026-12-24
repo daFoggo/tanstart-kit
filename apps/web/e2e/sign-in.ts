@@ -1,7 +1,14 @@
 import type { Page } from "@playwright/test"
 
-export async function signIn(page: Page, name: string, password = "password") {
-  await page.getByLabel("Email").fill(`${name}@example.test`)
-  await page.getByLabel("Password").fill(password)
-  await page.getByRole("button", { name: "Sign in" }).click()
+const english = { email: "Email", password: "Password", submit: "Sign in" }
+
+export async function signIn(
+  page: Page,
+  name: string,
+  password = "password",
+  labels = english
+) {
+  await page.getByLabel(labels.email).fill(`${name}@example.test`)
+  await page.getByLabel(labels.password).fill(password)
+  await page.getByRole("button", { name: labels.submit }).click()
 }

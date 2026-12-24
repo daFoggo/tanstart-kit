@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query"
 import { useHydrated } from "@tanstack/react-router"
 import { Button } from "@workspace/ui/components/button"
 
+import { m } from "@/paraglide/messages"
 import { signInMutation } from "../queries"
 
 export function PasswordForm({
@@ -29,7 +30,7 @@ export function PasswordForm({
         }
       }}
     >
-      <label htmlFor="email">Email</label>
+      <label htmlFor="email">{m.login_email()}</label>
       <input
         id="email"
         name="email"
@@ -39,7 +40,7 @@ export function PasswordForm({
         maxLength={254}
         className="rounded-md border px-2 py-1"
       />
-      <label htmlFor="password">Password</label>
+      <label htmlFor="password">{m.login_password()}</label>
       <input
         id="password"
         name="password"
@@ -53,12 +54,10 @@ export function PasswordForm({
         type="submit"
         disabled={!hydrated || signIn.isPending || nextPageIsLoading}
       >
-        Sign in
+        {m.login_title()}
       </Button>
-      {signIn.data === false && (
-        <p role="alert">The email or password is wrong.</p>
-      )}
-      {signIn.isError && <p role="alert">Could not sign in. Try again.</p>}
+      {signIn.data === false && <p role="alert">{m.login_rejected()}</p>}
+      {signIn.isError && <p role="alert">{m.login_failed()}</p>}
     </form>
   )
 }

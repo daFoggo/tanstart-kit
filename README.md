@@ -28,6 +28,10 @@ Code is split by feature, and lint enforces the boundaries. The [guides](docs/RE
 
 `apps/web/.env.example` lists them all. When a required one is missing or invalid, every request fails with status 500 and the log names it. Add each `VITE_*` variable to `apps/web/src/env.ts`, which validates it at startup. Secrets go in `apps/web/src/env.server.ts`; never give them the `VITE_` prefix.
 
+## Languages and theme
+
+English is at `/`, Vietnamese at `/vi`. Text is in `apps/web/messages`. The footer switches the language and the theme. [How it works](docs/language-and-search.md).
+
 ## Sign-in
 
 `/account` needs a signed-in user. Set the variables of a FastAPI backend, Keycloak, or both. `docker compose up -d --wait` starts a local Keycloak (user `lan`, password `password`); `E2E_KEYCLOAK=1 pnpm test:e2e` tests against it. [How it works](docs/auth.md).

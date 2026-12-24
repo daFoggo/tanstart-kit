@@ -1,0 +1,56 @@
+# Languages, theme and search engines
+
+## Write text
+
+Every text a visitor reads is a message. Add the same key to `apps/web/messages/en.json` and `vi.json`, then call it:
+
+```tsx
+import { m } from "@/paraglide/messages"
+
+;<h1>{m.preferences_hello({ name })}</h1>
+```
+
+`pnpm dev`, `pnpm check`, `pnpm test` and `pnpm build` compile the messages into `src/paraglide`, which git ignores. [Paraglide](https://paraglidejs.com/) documents plurals and other variants.
+
+A server function runs at a URL without a language, so it always sees English. Return a code or `null`, and let the page choose the text.
+
+`packages/ui` holds no text. Give its components their text as props.
+
+## Link to a page
+
+English is at `/account`, Vietnamese at `/vi/account`. The URL alone decides the language.
+
+- Write routes, `<Link to>` and `redirect({ to })` without `/vi`. The router's `rewrite` adds it.
+- Use `localizeHref("/login")` where the router does not build the URL: a plain `<a>` or `window.location`.
+- To send someone back to a page later, store `location.publicHref`. `location.href` has lost the language.
+- Check an address from a visitor with `safeReturnTo` after `localizeHref`, not before: `/vi//evil.test` turns into `//evil.test`, which is another site.
+
+## Let search engines find a page
+
+A page is `noindex` until its route asks for more:
+
+```tsx
+export const Route = createFileRoute("/pricing")({
+  head: () =>
+    publicPage({
+      path: "/pricing",
+      title: m.pricing_title(),
+      description: m.pricing_description(),
+    }),
+})
+```
+
+`publicPage` adds the canonical link, one `hreflang` link for each language and the Open Graph tags. Add the same path to `paths` in `routes/sitemap[.]xml.ts`. Full URLs come from `APP_URL`, so a forged `Host` header cannot change them.
+
+`robots.txt` blocks nothing: a crawler has to open a page to read its `noindex`.
+
+## Theme
+
+The `theme` cookie holds the choice. The server renders `class="light"` or `class="dark"` on `<html>`, so the first paint is right without a script. System sets no class, and CSS follows the OS.
+
+Use the color tokens (`bg-background`) and Tailwind's `dark:` variant; both cover System. After `shadcn apply`, move the `.dark` block that it adds to `globals.css` into `@variant dark`. Otherwise System keeps the old dark colors, and `e2e/theme.spec.ts` fails.
+
+## Add a language
+
+1. Add it to `locales` in `apps/web/project.inlang/settings.json`.
+2. Add `messages/<locale>.json` with every key.

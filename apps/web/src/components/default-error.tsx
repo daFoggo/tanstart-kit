@@ -4,6 +4,7 @@ import type { ErrorComponentProps } from "@tanstack/react-router"
 import { Button } from "@workspace/ui/components/button"
 
 import { ForbiddenError } from "@/lib/forbidden"
+import { m } from "@/paraglide/messages"
 
 export function DefaultError({ error }: ErrorComponentProps) {
   const router = useRouter()
@@ -12,10 +13,10 @@ export function DefaultError({ error }: ErrorComponentProps) {
   if (error instanceof ForbiddenError) {
     return (
       <main className="container mx-auto p-4 pt-16">
-        <h1>You do not have access</h1>
-        <p>Your account cannot open this page.</p>
+        <h1>{m.error_forbidden_title()}</h1>
+        <p>{m.error_forbidden_text()}</p>
         <Link to="/" className="underline">
-          Go to the home page
+          {m.error_forbidden_home()}
         </Link>
       </main>
     )
@@ -23,7 +24,7 @@ export function DefaultError({ error }: ErrorComponentProps) {
 
   return (
     <main className="container mx-auto p-4 pt-16">
-      <h1>Something went wrong</h1>
+      <h1>{m.error_title()}</h1>
       <Button
         className="mt-2"
         onClick={() => {
@@ -31,7 +32,7 @@ export function DefaultError({ error }: ErrorComponentProps) {
           void router.invalidate()
         }}
       >
-        Try again
+        {m.error_retry()}
       </Button>
     </main>
   )
