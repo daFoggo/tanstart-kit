@@ -2,7 +2,7 @@
   "$schema": "./node_modules/knip/schema.json",
   "ignore": [".claude/**"],
   "workspaces": {
-    ".": { "ignoreDependencies": ["@commitlint/cli"] },
+    ".": { "ignoreDependencies": ["@commitlint/cli", "@tanstack/intent"] },
     "apps/web": { "ignoreDependencies": ["tailwindcss"] },
     "packages/ui": {
       "ignoreDependencies": ["@tabler/icons-react"]
