@@ -1,7 +1,7 @@
 import { RuleTester } from "vite-plus/lint/plugins-dev"
 import { describe, it } from "vite-plus/test"
 
-import plugin from "./lint-comments"
+import { whyOnly } from "./lint-comments"
 
 RuleTester.describe = describe
 RuleTester.it = it
@@ -11,7 +11,7 @@ const noReason = [{ messageId: "noReason" }]
 
 new RuleTester({
   languageOptions: { parserOptions: { lang: "tsx" } },
-}).run("why-only", plugin.rules["why-only"], {
+}).run("why-only", whyOnly, {
   valid: [
     "#!/usr/bin/env node\nrun()",
     "const url = 'https://example.com' // why: the provider rejects a path",

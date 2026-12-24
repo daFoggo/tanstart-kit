@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: third-provider
+expected_outcome: |
+  A third provider that can be on together with the others and that ends a session only on a final refusal.

@@ -22,7 +22,7 @@ The first e2e run needs a browser: `pnpm --filter web exec playwright install ch
 
 ## Structure
 
-Code is split by feature, and lint enforces the boundaries. Read [docs/project-structure.md](docs/project-structure.md) before adding a feature. `/preferences` is a small example you can delete.
+Code is split by feature, and lint enforces the boundaries. The [guides](docs/README.md) say how to add a feature, load data, protect it and test it. `/preferences` is a small example you can delete.
 
 ## Environment variables
 
@@ -30,7 +30,7 @@ Code is split by feature, and lint enforces the boundaries. Read [docs/project-s
 
 ## Sign-in
 
-`/account` needs a signed-in user. Set the variables of a FastAPI backend, Keycloak, or both. `docker compose up -d --wait` starts a local Keycloak (user `lan`, password `password`); `E2E_KEYCLOAK=1 pnpm test:e2e` tests against it. [How it works](docs/project-structure.md#sign-in-and-the-backend).
+`/account` needs a signed-in user. Set the variables of a FastAPI backend, Keycloak, or both. `docker compose up -d --wait` starts a local Keycloak (user `lan`, password `password`); `E2E_KEYCLOAK=1 pnpm test:e2e` tests against it. [How it works](docs/auth.md).
 
 ## Deploy
 
@@ -49,7 +49,7 @@ node apps/web/.output/server/index.mjs
 Add a shadcn/ui component from the repository root:
 
 ```bash
-pnpm dlx shadcn@latest add card -c apps/web
+pnpm dlx shadcn@latest add card -c packages/ui
 ```
 
 Shared components go to `packages/ui/src/components`. Import them from the `ui` package:

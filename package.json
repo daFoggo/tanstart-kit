@@ -9,7 +9,7 @@
     "build": "vp run --cache -r build",
     "check": "vp check",
     "fix": "vp check --fix",
-    "test": "vp test run lint-comments.test.ts && vp run --cache -r test",
+    "test": "vp test run lint-comments.test.ts docs-links.test.ts && vp run --cache -r test",
     "test:e2e": "vp run web#test:e2e",
     "knip": "knip"
   },
@@ -19,6 +19,7 @@
     "@tanstack/eslint-plugin-query": "^5.108.9",
     "@tanstack/eslint-plugin-router": "^1.163.1",
     "@tanstack/intent": "^0.5.7",
+    "@types/node": "^22.20.8",
     "eslint": "^10.17.0",
     "knip": "^6.58.0",
     "typescript": "^7.1.2",

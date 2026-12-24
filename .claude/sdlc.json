@@ -48,6 +48,11 @@
       "glob": ["packages/ui/src/**", "packages/ui/components.json"],
       "skill": "shadcn",
       "label": "Edit the shared UI library"
+    },
+    {
+      "glob": ["apps/web/src/**", "packages/auth/src/**"],
+      "skill": "tanstart-base",
+      "label": "Edit the web app or sign-in"
     }
   ]
 }

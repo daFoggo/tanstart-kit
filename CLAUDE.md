@@ -1,6 +1,6 @@
 # tanstart-kit
 
-TanStack Start monorepo. Read [docs/project-structure.md](docs/project-structure.md) before you add or move code.
+TanStack Start monorepo. Load the `tanstart-base` skill before you add or change app code; the guides are in [docs](docs/README.md).
 
 - Follow the `sdlc` skill. `.claude/sdlc.json` holds this repo's settings; work records go to `docs/work/<date>-<slug>/`.
 - Use pnpm, and `pnpm dlx` for one-off tools.

@@ -1,0 +1,37 @@
+---
+name: tanstart-base
+description: How this TanStack Start monorepo is built - where code goes, features, server functions, loaders and queries, URL filters, sign-in and permissions, backend calls, tests. Use before adding or changing anything in apps/web or packages, including a new page, form, list, API call, sign-in provider or a bug fix there, even when the request does not mention conventions. Also use to answer where code belongs in this repo.
+---
+
+# Work in this base
+
+This is TanStack Start, not Next.js. Loaders also run in the browser, server functions are public endpoints, and there are no server components in use here.
+
+Find your task, read that section, then load the TanStack skill if you need the API itself: `pnpm exec intent load <id>`. When it disagrees with our docs or lint, the repo wins.
+
+| Task | How we do it | Read | TanStack skill |
+| --- | --- | --- | --- |
+| Decide where code goes | feature folder; routes combine features; a feature never imports another | [structure](../../../docs/project-structure.md) | |
+| Add a feature or page | `schemas` → `server` → `functions` → `queries` → `components` → route | [steps](../../../docs/add-a-feature.md) | `@tanstack/start-client-core#start-core/server-functions` |
+| Load page data | await `context.queryClient.query(options)` in the loader, read with `useSuspenseQuery` | [load a page](../../../docs/data.md#load-a-page) | `@tanstack/react-router#compositions/router-query` |
+| Load slower, less important data | start the query without awaiting, read with `useQuery` | [secondary data](../../../docs/data.md#load-secondary-data) | |
+| Filter, sort or page a list | URL search params, `loaderDeps`, `stripSearchParams` | [filters](../../../docs/data.md#keep-filters-in-the-url) | `@tanstack/router-core#router-core/search-params` |
+| Save something | mutation options that return `invalidateQueries` | [write](../../../docs/data.md#write) | |
+| Handle not found, redirect, failure | `notFound()`, `redirect()`, or let `api()` throw | [errors](../../../docs/data.md#errors) | `@tanstack/router-core#router-core/not-found-and-errors` |
+| Require a signed-in user | `requireSession` on the function, `routes/_authed/` for the page | [protect data](../../../docs/auth.md#protect-data) | |
+| Call the backend | `api(session, path, schema)` in the feature's `server.ts` | [backend](../../../docs/auth.md#call-the-backend) | |
+| Add a sign-in provider | a file in `packages/auth/src/providers/`, listed in `auth.server.ts` | [provider](../../../docs/auth.md#add-a-provider) | |
+| Add a server route | a `.ts` file in `routes/`; protect the handler itself | [routes](../../../docs/project-structure.md#routes) | `@tanstack/start-client-core#start-core/server-routes` |
+| Add a shared component | shadcn into `packages/ui` | [README](../../../README.md) | |
+| Test | failing test first; fake backend for e2e | [testing](../../../docs/testing.md) | |
+
+## Rules lint cannot check
+
+Read [the rule card](../../rules/features.md). Reviews fail on these most.
+
+## Before you finish
+
+1. After adding a route, run `pnpm dev` or a build: it regenerates `routeTree.gen.ts`, which you never edit.
+2. `pnpm check && pnpm knip && pnpm test`
+3. `pnpm test:e2e` when a route, a server function or the router changed.
+4. Use the `verify-web` skill to open what you changed, and add a row to its feature map for a new feature.

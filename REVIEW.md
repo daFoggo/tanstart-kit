@@ -1,6 +1,6 @@
 # Review instructions
 
-Read the spec and [docs/project-structure.md](docs/project-structure.md) first. Report a concrete failure, its impact and the smallest fix.
+Read the spec and the [guide](docs/README.md) for the area first. Report a concrete failure, its impact and the smallest fix.
 
 ## Must fix
 

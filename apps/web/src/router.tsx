@@ -9,7 +9,8 @@ import { routeTree } from "./routeTree.gen"
 export function getRouter() {
   // why: a client shared between requests leaks one visitor's data to another
   const queryClient = new QueryClient({
-    defaultOptions: { queries: { staleTime: 30_000 } },
+    // why: a retry waits 7 s before it follows a redirect to sign-in, or shows an error
+    defaultOptions: { queries: { retry: false, staleTime: 30_000 } },
   })
   const router = createRouter({
     routeTree,

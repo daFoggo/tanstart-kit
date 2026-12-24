@@ -95,6 +95,20 @@ for (const [name, reason] of [
   })
 }
 
+test("a background refresh without a session opens the sign-in page", async ({
+  page,
+  context,
+}) => {
+  await page.clock.install()
+  await page.goto("/login?redirect=/account")
+  await signIn(page, "lan")
+  await expect(heading(page)).toHaveText("lan")
+  await context.clearCookies()
+  await page.clock.fastForward(31_000)
+  await page.evaluate(() => window.dispatchEvent(new Event("visibilitychange")))
+  await expect(page).toHaveURL("/login", { timeout: 3000 })
+})
+
 test("stays on this site after sign-in", async ({ page }) => {
   await page.goto("/login?redirect=/.//evil.test")
   await signIn(page, "lan")

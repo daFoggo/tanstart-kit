@@ -5,7 +5,7 @@ const SUPPRESSION = /^\s*(oxlint|eslint)-disable/
 const DIRECTIVE =
   /^\s*(@ts-expect-error|@vitest-environment|[@#]__\w+__|(oxlint|eslint)-enable|\/ *<reference)\b/
 
-const whyOnly = defineRule({
+export const whyOnly = defineRule({
   meta: {
     type: "suggestion",
     messages: {

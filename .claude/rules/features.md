@@ -6,10 +6,12 @@ paths:
 
 # Features and routes: rules lint cannot check
 
-Source of truth: `docs/project-structure.md`.
+Details: [add a feature](../../docs/add-a-feature.md), [data](../../docs/data.md), [sign-in](../../docs/auth.md).
 
 - Add `requireSession` to every server function that needs a user. Anyone can call it directly; `beforeLoad` only controls what the user sees.
 - Validate the input of every server function with `.validator(schema)`. Treat cookies and headers as input too.
 - Send `Cache-Control: private, no-store` with any response that depends on the visitor.
 - Give search params with defaults `stripSearchParams`, or every visit redirects.
+- Start secondary queries in the loader without awaiting them, with `.catch(() => {})`, and read them with `useQuery`. `useSuspenseQuery` there turns one failure into an error page.
+- Call server functions through the options in `queries.ts`. A direct call from a component loses the redirect to sign-in.
 - Return the `invalidateQueries` promise from a mutation's `onSuccess`.
