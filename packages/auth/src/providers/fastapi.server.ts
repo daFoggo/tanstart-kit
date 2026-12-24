@@ -29,14 +29,16 @@ function toTokens(body: z.infer<typeof tokensSchema>): Tokens {
 export function fastapi({
   name,
   url,
+  headers,
 }: {
   name: string
   url: string
+  headers?: () => Record<string, string>
 }): PasswordProvider {
   async function post(path: string, body: object): Promise<unknown> {
     const response = await fetch(`${url}/${path}`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { ...headers?.(), "Content-Type": "application/json" },
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(10_000),
     })

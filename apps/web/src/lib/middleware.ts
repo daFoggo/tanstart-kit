@@ -1,11 +1,12 @@
 import { isRedirect } from "@tanstack/react-router"
 import { createMiddleware } from "@tanstack/react-start"
-import { getRequest } from "@tanstack/react-start/server"
+import { getRequest, setResponseHeaders } from "@tanstack/react-start/server"
 
-import { logError } from "./log.server"
+import { logError, requestIdHeader } from "./log.server"
 
 export const securityMiddleware = createMiddleware().server(
   async ({ next, request }) => {
+    setResponseHeaders(new Headers(requestIdHeader()))
     const nonce = btoa(crypto.randomUUID())
     // why: Vite's error overlay brings its own inline style
     const styles = import.meta.env.DEV ? "'unsafe-inline'" : `'nonce-${nonce}'`

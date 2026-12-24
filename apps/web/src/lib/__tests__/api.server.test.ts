@@ -4,6 +4,7 @@ import { z } from "zod/mini"
 
 import { api } from "../api.server"
 import { ApiError } from "../api-error"
+import { currentRequest } from "../log.server"
 
 vi.mock("@/env.server", () => ({ env: { API_BASE_URL: "http://api.test/v1" } }))
 
@@ -97,4 +98,12 @@ test.each(["not json", "{}", ""])("rejects the body %j", async (body) => {
 test("reports a network failure", async () => {
   fetchMock.mockRejectedValue(new TypeError("fetch failed"))
   await expect(read()).rejects.toMatchObject({ status: 503 })
+})
+
+test("tells the backend which request it works for", async () => {
+  fetchMock.mockResolvedValue(Response.json({ id: "1" }))
+  const request = new Request("https://app.test/")
+  await currentRequest.run({ id: "one", request }, read)
+  const [, init] = fetchMock.mock.calls[0] ?? []
+  expect(new Headers(init?.headers).get("x-request-id")).toBe("one")
 })

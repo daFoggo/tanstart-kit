@@ -1,4 +1,41 @@
+import { AsyncLocalStorage } from "node:async_hooks"
+
 import { isNotFound, isRedirect } from "@tanstack/react-router"
+
+export const currentRequest = new AsyncLocalStorage<{
+  id: string
+  request: Request
+}>()
+
+export function requestIdHeader(): Record<string, string> {
+  const id = currentRequest.getStore()?.id
+  return id === undefined ? {} : { "X-Request-Id": id }
+}
+
+export function writeLine(line: { kind: string } & Record<string, unknown>) {
+  console.error(
+    JSON.stringify({
+      time: new Date().toISOString(),
+      requestId: currentRequest.getStore()?.id,
+      ...line,
+    })
+  )
+}
+
+// why: the message of a SyntaxError quotes the text it could not read
+export function describeError({
+  name,
+  message,
+  stack,
+}: Pick<Error, "name" | "message" | "stack">) {
+  return name === "SyntaxError"
+    ? {
+        name,
+        message: "Could not read the text",
+        stack: stack?.replace(message, ""),
+      }
+    : { name, message, stack }
+}
 
 const logged = new WeakSet<Error>()
 
@@ -13,7 +50,6 @@ function withStatus(error: Error) {
 }
 
 function describeCause(cause: unknown) {
-  // why: the message of a SyntaxError quotes the text it could not read
   if (cause instanceof SyntaxError) return cause.name
   if (cause instanceof Error) return String(cause)
   // why: openid-client puts the provider's answer here, and its description can hold personal data
@@ -26,9 +62,10 @@ function describeCause(cause: unknown) {
 
 // why: callers throw the returned error, which Start does not print a second time
 export function logError(
-  kind: "function" | "loader" | "route",
+  kind: "function" | "loader" | "route" | "console",
   request: Request,
-  thrown: unknown
+  thrown: unknown,
+  note?: string
 ): unknown {
   if (thrown instanceof Response || isRedirect(thrown) || isNotFound(thrown)) {
     return thrown
@@ -42,23 +79,28 @@ export function logError(
   if (logged.has(error) || isRejectedInput(error)) return error
   logged.add(error)
 
-  const { name, cause } = error
-  let { message, stack } = error
-  if (error instanceof SyntaxError) {
-    stack = stack?.replace(message, "")
-    message = "Could not read the text"
-  }
-  console.error(
-    JSON.stringify({
-      time: new Date().toISOString(),
-      kind,
-      method: request.method,
-      path: new URL(request.url).pathname,
-      name,
-      message,
-      stack,
-      cause: describeCause(cause),
-    })
-  )
+  writeLine({
+    kind,
+    method: request.method,
+    path: new URL(request.url).pathname,
+    ...describeError(error),
+    cause: describeCause(error.cause),
+    note,
+  })
   return withStatus(error)
+}
+
+// why: React and packages/auth print an error themselves, without the format and the filter above
+export function logConsole() {
+  const write = console.error
+  console.error = (...values: unknown[]) => {
+    const error = values.find((value) => value instanceof Error)
+    const request = currentRequest.getStore()?.request
+    if (!error || !request) {
+      write(...values)
+      return
+    }
+    const text = values.filter((value) => typeof value === "string")
+    logError("console", request, error, text.join(" ") || undefined)
+  }
 }

@@ -36,6 +36,7 @@
     "@inlang/plugin-message-format": "^4.6.4",
     "@playwright/test": "^1.66.1",
     "@rolldown/plugin-babel": "^0.3.2",
+    "@tanstack/router-core": "^1.173.1",
     "@types/node": "^22.20.8",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",

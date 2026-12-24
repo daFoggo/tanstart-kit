@@ -28,7 +28,7 @@ page=$(curl -fsS "$url/") || fail "no page"
 assets=$(grep -oE '/assets/[^"]+[.](css|js)' <<<"$page" | sort -u || true)
 grep -q '[.]css$' <<<"$assets" || fail "the page links no stylesheet"
 for asset in $assets; do
-  curl -fsS "$url$asset" >/dev/null || fail "the page links a missing file: $asset"
+  curl -fsS "$url$asset" | wc -c >/dev/null || fail "the page links a missing file: $asset"
 done
 [ "$(docker exec "$id" id -u)" = 1000 ] || fail "wrong user"
 

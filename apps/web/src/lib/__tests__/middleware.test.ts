@@ -8,6 +8,7 @@ const setResponseStatus = vi.hoisted(() => vi.fn<(code: number) => void>())
 vi.mock("@/env.server", () => ({ env: {} }))
 vi.mock("@tanstack/react-start/server", () => ({
   getRequest: () => new Request("https://app.test/"),
+  setResponseHeaders: () => {},
   setResponseStatus,
 }))
 

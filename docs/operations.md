@@ -14,11 +14,12 @@ The headers that never change are in `routeRules` in `apps/web/vite.config.ts`. 
 
 ## Error log
 
-Each error in a server function, a loader or a server route is one JSON line on stderr:
+Each error is one JSON line on stderr:
 
 ```json
 {
   "time": "…",
+  "requestId": "…",
   "kind": "function",
   "method": "GET",
   "path": "/account",
@@ -35,7 +36,24 @@ Redirects, other not-found results, rejected input and visitors who leave early 
 
 Watch this log, not only HTTP status codes: when the browser calls a server function that fails, Start still answers 200 and puts the error in the body.
 
-Not covered: an error while React renders on the server, and the two lines of `packages/auth` that start with `[auth]`, for a failed token refresh or a failed sign-out at the provider.
+| `kind`                        | Where the error happened                                                                                                                                                                          |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `function`, `loader`, `route` | in a server function, a loader, a server route                                                                                                                                                    |
+| `backend`                     | the backend answered 404 to a read                                                                                                                                                                |
+| `console`                     | in code that prints the error itself: React while it renders, `packages/auth` when a token refresh or a sign-out at the provider fails. `note` holds the text printed with it. Only in production |
+| `browser`                     | in the browser                                                                                                                                                                                    |
+
+### Follow one request
+
+The server gives each request an id and ignores one that the visitor sends. The id is in the `requestId` of every line, in the `X-Request-Id` header of our response, and in the same header of each call to the backend. Let the backend write it to its log too. Envoy in front of the backend replaces it unless `preserve_external_request_id` is on.
+
+A `browser` line has the id of the request that delivered it, not of the page. Match it by `path` and `time`.
+
+### Errors in the browser
+
+`src/client.tsx` sends errors that nobody caught, and those that an error page caught, to `/api/browser-errors`: at most 5 for each page load. It leaves out an `ApiError`, which the server wrote already. Any other failed server function gives two lines, one of kind `function` and one of kind `browser`.
+
+Anyone can post to this address, so never trust what a `browser` line says. It takes 60 reports a minute for each server process. Add a limit at the proxy when that is too many.
 
 ## Health check
 

@@ -3,6 +3,7 @@ import { z } from "zod/mini"
 
 import { env } from "@/env.server"
 import { ApiError } from "./api-error"
+import { requestIdHeader, writeLine } from "./log.server"
 
 // why: a sentence can hold personal data, an identifier only names the problem
 const identifierSchema = z.string().check(z.regex(/^[\w.-]{1,64}$/))
@@ -42,6 +43,7 @@ export async function api<T extends z.ZodMiniType>(
     response = await fetch(env.API_BASE_URL + path, {
       method: init.method,
       headers: {
+        ...requestIdHeader(),
         ...(session && { Authorization: `Bearer ${session.accessToken}` }),
         ...(init.json !== undefined && { "Content-Type": "application/json" }),
       },
@@ -61,14 +63,11 @@ export async function api<T extends z.ZodMiniType>(
   }
   if (response.status === 404 && (init.method ?? "GET") === "GET") {
     // why: a wrong API_BASE_URL also answers 404, and the page alone would hide it
-    console.error(
-      JSON.stringify({
-        time: new Date().toISOString(),
-        kind: "backend",
-        path: path.replace(/\?.*/, ""),
-        status: 404,
-      })
-    )
+    writeLine({
+      kind: "backend",
+      path: path.replace(/\?.*/, ""),
+      status: 404,
+    })
     throw notFound()
   }
   if (!response.ok) throw new ApiError(response.status, describeProblem(body))

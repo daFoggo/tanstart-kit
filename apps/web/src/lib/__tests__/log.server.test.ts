@@ -4,7 +4,7 @@ import { afterEach, expect, test, vi } from "vite-plus/test"
 import { z } from "zod/mini"
 
 import { ApiError } from "../api-error"
-import { logError } from "../log.server"
+import { currentRequest, logConsole, logError } from "../log.server"
 
 vi.mock("@/env.server", () => ({ env: {} }))
 
@@ -119,5 +119,37 @@ test("hides the text that a SyntaxError quotes, and keeps the place", () => {
   expect(output.mock.calls.join()).not.toContain("lan@")
   expect(lines()).toMatchObject([
     { name: "SyntaxError", stack: expect.stringContaining("log.server.test") },
+  ])
+})
+
+test("names the request that an error belongs to", () => {
+  currentRequest.run({ id: "one", request }, () => {
+    logError("function", request, new Error("boom"))
+  })
+  expect(lines()).toMatchObject([{ requestId: "one" }])
+})
+
+test("turns an error that other code prints into one line", () => {
+  const error = new Error("boom")
+  const before = console.error
+  logConsole()
+  currentRequest.run({ id: "one", request }, () => {
+    console.error("[auth] refresh failed", error)
+    console.error(error)
+    console.error("only text")
+  })
+  console.error("outside a request", error)
+  console.error = before
+
+  expect(JSON.parse(String(output.mock.calls[0]?.[0]))).toMatchObject({
+    kind: "console",
+    requestId: "one",
+    path: "/notes",
+    message: "boom",
+    note: "[auth] refresh failed",
+  })
+  expect(output.mock.calls.slice(1)).toEqual([
+    ["only text"],
+    ["outside a request", error],
   ])
 })

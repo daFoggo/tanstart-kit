@@ -72,6 +72,7 @@ const projects = Array.from({ length: 35 }, (_, index) => ({
 }))
 const created = new Map<string, typeof projects>()
 const visits = new Map<string, number>()
+const requestIds = new Set<unknown>()
 
 function listProjects(account: Account, params: URLSearchParams) {
   const size = Number(params.get("page_size"))
@@ -107,6 +108,9 @@ const denied = (detail: string): [number, object] => [
 
 async function handle(request: IncomingMessage): Promise<[number, object]> {
   const url = new URL(request.url ?? "/", "http://localhost")
+  requestIds.add(request.headers["x-request-id"])
+  const [, asked] = url.pathname.split("/requests/")
+  if (asked) return [requestIds.has(asked) ? 200 : 404, {}]
   switch (`${request.method} ${url.pathname}`) {
     case "POST /api/v1/auth/sign-in": {
       const body = await readBody(request)

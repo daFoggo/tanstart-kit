@@ -1,1 +1,2 @@
 - `packages/auth/src/auth.server.ts`: parallel requests share a token refresh within one process only. Move sessions to a shared store when a provider allows no refresh token reuse, or when sign-out must win over a refresh that runs at the same time.
+- `apps/web/src/lib/browser-errors.server.ts`: the limit of 60 browser errors a minute counts in one process. Move it to the proxy when several instances must share one limit.
