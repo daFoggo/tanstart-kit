@@ -34,3 +34,20 @@ Checks after the fixes: `pnpm check`, `pnpm knip`, 54 unit tests and 16 e2e test
 ## R2, scoped
 
 Snapshot: `d44ff1a`. Verdict: ship. Finding 1 addressed, no new breakage. Counts: must=0 should=0 minor=0. Two of three rounds used.
+
+## Check against the real backends (2026-12-24, after R2)
+
+Throwaway containers ran the code of both backends with empty databases. Nothing in either project changed.
+
+| Check                                                                                 | Result                                       |
+| ------------------------------------------------------------------------------------- | -------------------------------------------- |
+| `anno-bot-merge`: sign-in, wrong password, unknown email, reload, sign-out, next user | Pass, no code change                         |
+| `anno-bot-merge`: 3 rounds of 5 parallel requests with an expiring token              | Pass, 3 refreshes                            |
+| `anno-bot-merge`: JWT in what the browser receives                                    | None                                         |
+| `project-wattprint`: its realm file, account service and Envoy gateway                | Pass, once `profileSchema` reads `full_name` |
+| `project-wattprint`: two servers, `refreshTokenMaxReuse: 0`                           | Fails: users are signed out                  |
+| `project-wattprint`: two servers, `refreshTokenMaxReuse: 5`                           | Pass                                         |
+| `project-wattprint`: Keycloak session after sign-out                                  | Ended                                        |
+
+A cookie copied before sign-out works until its access token expires (up to 15 minutes in that realm), or for 10
+seconds after a shared refresh. The gateway checks the JWT signature only, so the app cannot end it sooner.
