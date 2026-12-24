@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vite-plus/test"
 
-import { ForbiddenError } from "../forbidden"
+import { ApiError } from "../api-error"
 import { errorMiddleware, securityMiddleware } from "../middleware"
 
 const request = new Request("https://app.test/")
@@ -28,7 +28,7 @@ test.each([
 })
 
 test("a refused function does not decide the status of the page", async () => {
-  const error = new ForbiddenError()
+  const error = new ApiError(403)
   const next = () => Promise.reject(error)
   // @ts-expect-error -- only the parts that the middleware reads
   const result: unknown = errorMiddleware.options.server?.({ next, request })

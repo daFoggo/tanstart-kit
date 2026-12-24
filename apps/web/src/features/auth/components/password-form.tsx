@@ -11,9 +11,11 @@ import { signInSchema } from "../schemas"
 
 export function PasswordForm({
   provider,
+  submitLabel,
   returnTo,
 }: {
   provider: string
+  submitLabel: string
   returnTo: string
 }) {
   const signIn = useMutation(signInMutation(returnTo))
@@ -30,7 +32,11 @@ export function PasswordForm({
 
   return (
     <form.AppForm>
-      <form.Form>
+      <form.Form
+        onSubmitCapture={() => {
+          signIn.reset()
+        }}
+      >
         <FieldGroup>
           <form.AppField name="email">
             {(field) => (
@@ -54,7 +60,7 @@ export function PasswordForm({
             type="submit"
             disabled={!hydrated || signIn.isPending || nextPageIsLoading}
           >
-            {m.login_title()}
+            {submitLabel}
           </Button>
           {signIn.data === false && <p role="alert">{m.login_rejected()}</p>}
           {signIn.isError && <p role="alert">{m.login_failed()}</p>}

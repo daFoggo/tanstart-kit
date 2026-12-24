@@ -1,6 +1,7 @@
 **
 !apps/**
 !packages/**
+!patches/**
 !.gitignore
 !package.json
 !pnpm-lock.yaml

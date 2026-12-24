@@ -1,6 +1,6 @@
 import { api } from "@/lib/api.server"
-import { PAGE_SIZE, projectsSchema } from "./schemas"
-import type { ProjectsSearch } from "./schemas"
+import { PAGE_SIZE, projectSchema, projectsSchema } from "./schemas"
+import type { NewProject, ProjectsSearch } from "./schemas"
 
 export function readProjects(
   session: { accessToken: string },
@@ -13,4 +13,14 @@ export function readProjects(
     page_size: String(PAGE_SIZE),
   })
   return api(session, `/projects?${query.toString()}`, projectsSchema)
+}
+
+export function writeProject(
+  session: { accessToken: string },
+  project: NewProject
+) {
+  return api(session, "/projects", projectSchema, {
+    method: "POST",
+    json: project,
+  })
 }

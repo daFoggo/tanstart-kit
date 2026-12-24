@@ -70,18 +70,34 @@ const projects = Array.from({ length: 35 }, (_, index) => ({
   name: `Project ${String(index + 1).padStart(2, "0")}`,
   owner: ["An", "Binh", "Chi"][index % 3] ?? "",
 }))
+const created = new Map<string, typeof projects>()
+const visits = new Map<string, number>()
 
-function listProjects(params: URLSearchParams) {
+function listProjects(account: Account, params: URLSearchParams) {
   const size = Number(params.get("page_size"))
   const start = (Number(params.get("page")) - 1) * size
   const sort = params.get("sort") ?? "name"
   const key = sort.endsWith("owner") ? "owner" : "name"
   const q = (params.get("q") ?? "").toLowerCase()
-  const found = projects
+  const found = [...projects, ...(created.get(account.id) ?? [])]
     .filter(({ name }) => name.toLowerCase().includes(q))
     .toSorted((a, b) => a[key].localeCompare(b[key]))
   if (sort.startsWith("-")) found.reverse()
   return { items: found.slice(start, start + size), total: found.length }
+}
+
+function createProject(account: Account, name: string): [number, object] {
+  if (name.includes("/")) {
+    const detail = [{ loc: ["body", "name"], msg: `Bad: ${name}`, type: "x" }]
+    return [422, { detail, code: "validation_error" }]
+  }
+  const own = created.get(account.id) ?? []
+  if ([...projects, ...own].some((project) => project.name === name)) {
+    return [409, { detail: `${name} exists.`, code: "name_taken" }]
+  }
+  const project = { id: randomUUID(), name, owner: account.name }
+  created.set(account.id, [...own, project])
+  return [201, project]
 }
 
 const denied = (detail: string): [number, object] => [
@@ -120,13 +136,29 @@ async function handle(request: IncomingMessage): Promise<[number, object]> {
       if (account?.email?.startsWith("down@")) {
         return [500, { status: 500, detail: "Broken." }]
       }
+      if (account?.email?.startsWith("gone@")) {
+        return [404, { status: 404, detail: "No such user." }]
+      }
+      // why: the first request fails, so a test can try again
+      if (account?.email?.startsWith("busy")) {
+        const count = (visits.get(account.id) ?? 0) + 1
+        visits.set(account.id, count)
+        if (count === 1) return [503, { status: 503, detail: "Busy." }]
+      }
       return account ? [200, account] : denied("Invalid token.")
     }
     case "GET /api/v1/projects": {
       const token = request.headers.authorization?.replace("Bearer ", "") ?? ""
-      return (await findAccount(token))
-        ? [200, listProjects(url.searchParams)]
+      const account = await findAccount(token)
+      return account
+        ? [200, listProjects(account, url.searchParams)]
         : denied("Invalid token.")
+    }
+    case "POST /api/v1/projects": {
+      const token = request.headers.authorization?.replace("Bearer ", "") ?? ""
+      const account = await findAccount(token)
+      const name = String((await readBody(request)).get("name"))
+      return account ? createProject(account, name) : denied("Invalid token.")
     }
     default:
       return [404, { title: "Not Found", status: 404, detail: "Not Found" }]

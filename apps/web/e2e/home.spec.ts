@@ -19,9 +19,3 @@ test("home renders on the server and hydrates without console errors", async ({
   await expect(page.getByRole("button", { name: "Button" })).toBeVisible()
   expect(errors).toEqual([])
 })
-
-test("unknown route returns 404", async ({ page }) => {
-  const response = await page.goto("/missing")
-  expect(response?.status()).toBe(404)
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("404")
-})

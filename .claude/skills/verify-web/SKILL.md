@@ -33,19 +33,22 @@ Update a row when a change adds or alters a feature.
 
 | Feature | Where | What to check |
 | --- | --- | --- |
-| Home | `/` | heading, button, account link in the bar |
+| Home | `/` | heading, button |
 | Theme | footer, any page | the choice survives a reload; System follows the OS; no flash |
 | Language | footer, any page | the same page at `/vi/…`, all text and `<html lang>` change; sign-in returns in that language |
 | Search engines | `/`, `/vi/`, `/sitemap.xml`, `/robots.txt` | canonical and `hreflang` use `APP_URL`; `/login` is `noindex` |
-| Not found | any unknown URL | status 404, heading `404` |
+| Not found | any unknown URL | status 404, heading "Page not found", link home |
 | Display name | `/preferences` | a saved name survives a reload; a second browser does not see it; a toast confirms it; an empty name shows an error at the field and gets the focus |
-| Project list | `/projects` as any user, fake backend only | search, sort and page change the URL; Back returns; `?page=99` opens the last page |
+| Project list | `/projects` as any user, fake backend only | search, sort and page change the URL; Back returns, and the search box matches the list; `?page=99` opens the last page |
+| New project | `/projects`, below the table | a new name appears in the list; `Project 01` and `a/b` show an error at the field, and can be corrected |
 | Password sign-in | `/login` | any email with `password`; a wrong password shows one general message |
 | Keycloak sign-in | `/login`, "Continue with Keycloak" | returns to the page that asked for it |
 | Protected page | `/account` | a guest goes to `/login` and comes back after sign-in |
 | Session refresh | `/account` as `short@example.test` | five parallel loads stay signed in |
 | No access | `/account` as `forbidden@example.test` | status 403, a way home, sign-out still works |
 | Backend down | `/account` as `down@example.test` | "Try again" |
+| Backend busy | `/account` as `busy-<anything>@example.test` | status 503, "The service is unavailable"; "Try again" opens the page |
+| Missing thing | `/account` as `gone@example.test` | status 404, "Page not found" |
 | Health | `/api/health` | 200, `{"ok":true}` |
 | Session end | `/account` as `revoked@` or `blocked@example.test` | back to `/login`, cookie gone |
 | Sign out | user bar | `/account` asks for sign-in again |

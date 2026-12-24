@@ -20,11 +20,12 @@ Find your task, read that section, then load the TanStack skill if you need the 
 | Build a form | `useAppForm` with the server function's schema; the mutation owns pending and failure | [forms](../../../docs/forms.md#build-a-form) | |
 | Confirm an action | `toast.add` for success only; failures stay next to the form | [toast](../../../docs/forms.md#confirm-with-a-toast) | |
 | Show a table | Table 9, state from the URL, sorted and paged by the backend | [tables](../../../docs/tables.md) | `@tanstack/react-table#getting-started` |
-| Handle not found, redirect, failure | `notFound()`, `redirect()`, or let `api()` throw | [errors](../../../docs/data.md#errors) | `@tanstack/router-core#router-core/not-found-and-errors` |
+| Show what the backend rejects | `fieldErrors(error, { field: { code: message } })` from `onSubmitAsync` | [rejected fields](../../../docs/forms.md#show-what-the-backend-rejects) | |
+| Handle not found, redirect, failure | let `api()` throw: an `ApiError` with `status` and `code`, or the 404 page | [errors](../../../docs/data.md#errors) | `@tanstack/router-core#router-core/not-found-and-errors` |
 | Require a signed-in user | `requireSession` on the function, `routes/_authed/` for the page | [protect data](../../../docs/auth.md#protect-data) | |
 | Require a role | `requireRole("admin")` on the function; the backend checks too | [role](../../../docs/auth.md#require-a-role) | |
 | Load a script, style or image from elsewhere | change the policy in `lib/middleware.ts` | [policy](../../../docs/operations.md#content-security-policy) | |
-| Call the backend | `api(session, path, schema)` in the feature's `server.ts` | [backend](../../../docs/auth.md#call-the-backend) | |
+| Call the backend | `api(session, path, schema)`, or `null` without a user, in the feature's `server.ts` | [backend](../../../docs/auth.md#call-the-backend) | |
 | Add a sign-in provider | a file in `packages/auth/src/providers/`, listed in `auth.server.ts` | [provider](../../../docs/auth.md#add-a-provider) | |
 | Add a server route | a `.ts` file in `routes/`; protect the handler itself | [routes](../../../docs/project-structure.md#routes) | `@tanstack/start-client-core#start-core/server-routes` |
 | Add a shared component | shadcn into `packages/ui` | [README](../../../README.md) | |

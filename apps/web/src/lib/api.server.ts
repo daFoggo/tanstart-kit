@@ -1,22 +1,37 @@
+import { notFound } from "@tanstack/react-router"
 import { z } from "zod/mini"
 
 import { env } from "@/env.server"
-import { ForbiddenError } from "./forbidden"
+import { ApiError } from "./api-error"
 
-// why: the message can reach the browser, so only a 4xx may carry the backend's words
-export class ApiError extends Error {
-  override name = "ApiError"
-  readonly status: number
-  constructor(status: number, message: string, options?: ErrorOptions) {
-    super(message, options)
-    this.status = status
+// why: a sentence can hold personal data, an identifier only names the problem
+const identifierSchema = z.string().check(z.regex(/^[\w.-]{1,64}$/))
+const problemSchema = z.object({
+  code: z.catch(z.optional(identifierSchema), undefined),
+  errors: z.catch(z.array(z.object({ field: z.string() })), []),
+  detail: z.catch(
+    z.array(z.object({ loc: z.array(z.union([z.string(), z.number()])) })),
+    []
+  ),
+})
+
+function describeProblem(body: unknown) {
+  const { data } = problemSchema.safeParse(body)
+  if (!data) return {}
+  const paths = [
+    ...data.errors.map(({ field }) => field),
+    ...data.detail.map(({ loc }) => loc.join(".")),
+  ]
+  return {
+    code: data.code,
+    fields: paths
+      .map((path) => path.replace(/^(body|query|path)\./, ""))
+      .filter((path) => identifierSchema.safeParse(path).success),
   }
 }
 
-const problemSchema = z.object({ detail: z.string() })
-
 export async function api<T extends z.ZodMiniType>(
-  session: { accessToken: string },
+  session: { accessToken: string } | null,
   path: `/${string}`,
   schema: T,
   init: { method?: string; json?: unknown } = {}
@@ -27,7 +42,7 @@ export async function api<T extends z.ZodMiniType>(
     response = await fetch(env.API_BASE_URL + path, {
       method: init.method,
       headers: {
-        Authorization: `Bearer ${session.accessToken}`,
+        ...(session && { Authorization: `Bearer ${session.accessToken}` }),
         ...(init.json !== undefined && { "Content-Type": "application/json" }),
       },
       body: JSON.stringify(init.json),
@@ -35,30 +50,29 @@ export async function api<T extends z.ZodMiniType>(
     })
     text = await response.text()
   } catch (error) {
-    throw new ApiError(503, "The service is unavailable", { cause: error })
+    throw new ApiError(503, { cause: error })
   }
 
   let body: unknown
   try {
     body = text === "" ? undefined : JSON.parse(text)
   } catch (error) {
-    if (response.ok) {
-      throw new ApiError(502, "Unexpected response", { cause: error })
-    }
+    if (response.ok) throw new ApiError(502, { cause: error })
   }
-  if (response.status === 403) throw new ForbiddenError()
-  if (!response.ok) {
-    const problem = problemSchema.safeParse(body)
-    throw new ApiError(
-      response.status,
-      response.status < 500 && problem.success
-        ? problem.data.detail
-        : "The request failed"
+  if (response.status === 404 && (init.method ?? "GET") === "GET") {
+    // why: a wrong API_BASE_URL also answers 404, and the page alone would hide it
+    console.error(
+      JSON.stringify({
+        time: new Date().toISOString(),
+        kind: "backend",
+        path: path.replace(/\?.*/, ""),
+        status: 404,
+      })
     )
+    throw notFound()
   }
+  if (!response.ok) throw new ApiError(response.status, describeProblem(body))
   const result = schema.safeParse(body)
-  if (!result.success) {
-    throw new ApiError(502, "Unexpected response", { cause: result.error })
-  }
+  if (!result.success) throw new ApiError(502, { cause: result.error })
   return result.data
 }

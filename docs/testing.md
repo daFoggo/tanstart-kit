@@ -27,9 +27,11 @@ Wait for something visible, never for a fixed time. A page is ready for input wh
 | `blocked@example.test`   | the API refuses the access token                                              |
 | `forbidden@example.test` | the API answers 403                                                           |
 | `down@example.test`      | the API answers 500                                                           |
+| `gone@example.test`      | the API answers 404                                                           |
+| `busy…@example.test`     | the API answers 503 once for each account, then works                         |
 | `admin@example.test`     | has the role `admin`                                                          |
 
-It also serves 35 projects for the table at `/projects`.
+It also serves 35 projects for `/projects`. A new one is kept for the account that made it. A name that exists gets 409 with a `code`, and a name with a `/` gets a 422.
 
 A new feature adds its endpoints to `apps/web/scripts/fake-backend.ts`.
 

@@ -1,6 +1,6 @@
 # Add a feature
 
-`features/preferences` is the smallest complete example, `features/account` shows one that needs a signed-in user, and `features/projects` shows a [table](tables.md). Create only the files you need, in this order.
+`features/preferences` is the smallest complete example, `features/account` shows one that needs a signed-in user, and `features/projects` shows a [table](tables.md) and a form whose [fields the backend can reject](forms.md#show-what-the-backend-rejects). Create only the files you need, in this order.
 
 1. **`schemas.ts`**: a `zod/mini` schema for every input and every backend answer.
 2. **`server.ts`**: read and write the data. Validate what comes back from cookies or the backend. See [Call the backend](auth.md#call-the-backend).
@@ -34,9 +34,12 @@ Routes under `_authed` inherit that header.
 
 1. Delete the feature folder, its route and its e2e file:
    - the form: `features/preferences`, `routes/preferences.tsx`, `e2e/preferences.spec.ts`
-   - the table: `features/projects`, `routes/_authed/projects.tsx`, `e2e/projects.spec.ts`
+   - the table: `features/projects`, `routes/_authed/projects.tsx`, `e2e/projects.spec.ts`, `e2e/new-project.spec.ts`
 2. Search the repository for `preferences` or `projects`, outside `docs/work`, and remove or change what is left: messages, the fake backend, these guides and the `verify-web` skill.
-3. Some e2e tests check the base through an example page: `forms`, `language`, `security` and `seo`. Point them at a page of your own instead of deleting them.
-4. Run `pnpm knip`. It names the packages that nothing uses any more.
+3. `forms`, `language`, `security` and `seo` in `e2e/` also open an example page. Point those tests at a page of your own. Until you have one, delete only the tests that open it.
+4. Run `pnpm dev` or a build, which updates `routeTree.gen.ts`.
+5. Run `pnpm check` and `pnpm knip`, and remove the imports and packages they name.
+6. Run `pnpm test`. After removing the table it names `@tanstack/react-table`: delete the "Show a table" row in the `tanstart-base` skill, and `docs/tables.md` with the links to it.
+7. Run `pnpm test:e2e`.
 
 `features/account` and `routes/_authed/account.tsx` are an example too, but the e2e tests for sign-in open that page.

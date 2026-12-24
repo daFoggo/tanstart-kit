@@ -22,7 +22,7 @@ The first e2e run needs a browser: `pnpm --filter web exec playwright install ch
 
 ## Structure
 
-Code is split by feature, and lint enforces the boundaries. The [guides](docs/README.md) say how to add a feature, load data, protect it and test it. `/preferences` (a form) and `/projects` (a table, needs the fake backend) are [examples you can delete](docs/add-a-feature.md#remove-the-examples).
+Code is split by feature, and lint enforces the boundaries. The [guides](docs/README.md) say how to add a feature, load data, protect it and test it. `/preferences` (a form) and `/projects` (a table and a form, needs the fake backend) are [examples you can delete](docs/add-a-feature.md#remove-the-examples).
 
 ## Environment variables
 

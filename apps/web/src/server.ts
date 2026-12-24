@@ -6,7 +6,7 @@ import {
 import { createServerEntry } from "@tanstack/react-start/server-entry"
 
 import { env } from "@/env.server"
-import { ForbiddenError } from "@/lib/forbidden"
+import { ApiError } from "@/lib/api-error"
 import { logError } from "@/lib/log.server"
 import { paraglideMiddleware } from "@/paraglide/server"
 
@@ -15,7 +15,9 @@ const fetch = createStartHandler((context) => {
   for (const match of context.router.stores.matches.get()) {
     if (match.status === "error") {
       logError("loader", context.request, match.error)
-      if (match.error instanceof ForbiddenError) setResponseStatus(403)
+      if (match.error instanceof ApiError) {
+        setResponseStatus(match.error.status)
+      }
     }
   }
   return defaultStreamHandler(context)

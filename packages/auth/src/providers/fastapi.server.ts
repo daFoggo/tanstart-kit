@@ -26,7 +26,13 @@ function toTokens(body: z.infer<typeof tokensSchema>): Tokens {
   }
 }
 
-export function fastapi({ url }: { url: string }): PasswordProvider {
+export function fastapi({
+  name,
+  url,
+}: {
+  name: string
+  url: string
+}): PasswordProvider {
   async function post(path: string, body: object): Promise<unknown> {
     const response = await fetch(`${url}/${path}`, {
       method: "POST",
@@ -43,7 +49,7 @@ export function fastapi({ url }: { url: string }): PasswordProvider {
 
   return {
     kind: "password",
-    name: "Password",
+    name,
     signIn: async (credentials) => {
       const body = signInSchema.parse(await post("sign-in", credentials))
       return { tokens: toTokens(body), user: body.user_info }

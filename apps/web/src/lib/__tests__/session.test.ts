@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vite-plus/test"
 
-import { ForbiddenError } from "../forbidden"
+import { ApiError } from "../api-error"
 import { requireRole } from "../session"
 
 vi.mock("../auth.server", () => ({ auth: {} }))
@@ -23,6 +23,6 @@ test("lets a user with the role through", async () => {
 test.each([[[]], [["editor"]], [["administrator"]]])(
   "refuses a user with the roles %j",
   async (roles) => {
-    await expect(call(roles)).rejects.toBeInstanceOf(ForbiddenError)
+    await expect(call(roles)).rejects.toEqual(new ApiError(403))
   }
 )

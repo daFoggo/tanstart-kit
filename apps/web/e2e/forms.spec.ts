@@ -145,3 +145,33 @@ test("a failed save stays next to the form, without a toast", async ({
   )
   await expect(page.getByText("Name saved")).toHaveCount(0)
 })
+
+for (const { path, name, button, failure } of [
+  {
+    path: "/preferences",
+    name: "Display name",
+    button: "Save",
+    failure: "Could not save the name. Try again.",
+  },
+  {
+    path: "/login",
+    name: "Email",
+    button: "Sign in",
+    failure: "The email or password is wrong.",
+  },
+]) {
+  test(`${path} replaces the message of the last failure`, async ({ page }) => {
+    await page.goto(path)
+    if (path === "/login") await signIn(page, "an", "wrong")
+    else {
+      await page.route("**/_serverFn/**", (route) => route.abort())
+      await page.getByLabel(name).fill("An")
+      await page.getByRole("button", { name: button }).click()
+    }
+    await expect(page.getByText(failure)).toBeVisible()
+    await page.getByLabel(name).fill("")
+    await page.getByRole("button", { name: button }).click()
+    await expect(page.getByLabel(name)).toHaveAttribute("aria-invalid", "true")
+    await expect(page.getByText(failure)).toHaveCount(0)
+  })
+}

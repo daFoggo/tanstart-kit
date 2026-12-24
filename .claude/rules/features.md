@@ -17,5 +17,6 @@ Details: [add a feature](../../docs/add-a-feature.md), [data](../../docs/data.md
 - Return codes from server functions, never text: they do not know the visitor's language.
 - Give a public page `publicPage()` and a line in the sitemap. Every other page stays `noindex`.
 - Keep a button that needs JavaScript disabled until `useHydrated()` is true.
-- Confirm with a toast, but show a failure next to the form.
+- Confirm with a toast, but show a failure next to the form, and a rejected value at its field with `fieldErrors`.
+- Decide by the `status` and `code` of an `ApiError`. Never show or log a sentence from the backend.
 - Return the `invalidateQueries` promise from a mutation's `onSuccess`.

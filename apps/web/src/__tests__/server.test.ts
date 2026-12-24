@@ -6,7 +6,7 @@ import {
 import type { AnyRouter } from "@tanstack/react-router"
 import { beforeEach, expect, test, vi } from "vite-plus/test"
 
-import { ForbiddenError } from "@/lib/forbidden"
+import { ApiError } from "@/lib/api-error"
 import { getUrlOrigin } from "@/paraglide/runtime"
 import server from "../server"
 
@@ -70,16 +70,19 @@ test("writes one line for a loader that fails", async () => {
   expect(setResponseStatus).not.toHaveBeenCalled()
 })
 
-test("answers 403 when the page itself is refused", async () => {
-  await render(() => {
-    throw new ForbiddenError()
-  })
-  expect(setResponseStatus).toHaveBeenCalledExactlyOnceWith(403)
-})
+test.each([403, 503])(
+  "answers %d when the page fails with it",
+  async (status) => {
+    await render(() => {
+      throw new ApiError(status)
+    })
+    expect(setResponseStatus).toHaveBeenCalledExactlyOnceWith(status)
+  }
+)
 
 test("keeps the status when only a side query is refused", async () => {
   await render(async () => {
-    await Promise.reject(new ForbiddenError()).catch(() => {})
+    await Promise.reject(new ApiError(403)).catch(() => {})
   })
   expect(setResponseStatus).not.toHaveBeenCalled()
 })

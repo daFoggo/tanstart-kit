@@ -1,0 +1,46 @@
+diff --git a/dist/cjs/Match.cjs b/dist/cjs/Match.cjs
+index ea6fd95d1d7b68d4cb7942b6f55462305e032665..d32f865c8511c044330deb590879d1fc555be33c 100644
+--- a/dist/cjs/Match.cjs
++++ b/dist/cjs/Match.cjs
+@@ -118,16 +118,15 @@ const MatchInner = react.memo(function MatchInnerImpl({ match }) {
+ 	}
+ 	if (match.status === "notFound") return require_renderRouteNotFound.renderRouteNotFound(router, route, match.error);
+ 	if (match.status === "error") {
+-		if (_tanstack_router_core_isServer.isServer ?? router.isServer) {
++		{
+ 			const RouteErrorComponent = (route.options.errorComponent ?? router.options.defaultErrorComponent) || require_CatchBoundary.ErrorComponent;
+ 			const errorElement = /* @__PURE__ */ (0, react_jsx_runtime.jsx)(RouteErrorComponent, {
+ 				error: match.error,
+-				reset: void 0,
++				reset: () => void router.invalidate(),
+ 				info: { componentStack: "" }
+ 			});
+ 			return process.env.NODE_ENV !== "production" ? require_nonRouteComponentContext.wrapInNonRouteComponentContext(errorElement, "errorComponent") : errorElement;
+ 		}
+-		throw match.error;
+ 	}
+ 	return out;
+ });
+diff --git a/dist/esm/Match.js b/dist/esm/Match.js
+index cb2632739560180ae74f0fb2ce79520cf025fae0..151e8b1a7ebe0708e76ab8bb38d59c98d423de06 100644
+--- a/dist/esm/Match.js
++++ b/dist/esm/Match.js
+@@ -116,16 +116,15 @@ const MatchInner = React.memo(function MatchInnerImpl({ match }) {
+ 	}
+ 	if (match.status === "notFound") return renderRouteNotFound(router, route, match.error);
+ 	if (match.status === "error") {
+-		if (isServer ?? router.isServer) {
++		{
+ 			const RouteErrorComponent = (route.options.errorComponent ?? router.options.defaultErrorComponent) || ErrorComponent;
+ 			const errorElement = /* @__PURE__ */ jsx(RouteErrorComponent, {
+ 				error: match.error,
+-				reset: void 0,
++				reset: () => void router.invalidate(),
+ 				info: { componentStack: "" }
+ 			});
+ 			return process.env.NODE_ENV !== "production" ? wrapInNonRouteComponentContext(errorElement, "errorComponent") : errorElement;
+ 		}
+-		throw match.error;
+ 	}
+ 	return out;
+ });

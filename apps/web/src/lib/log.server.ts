@@ -1,7 +1,5 @@
 import { isNotFound, isRedirect } from "@tanstack/react-router"
 
-import { ApiError } from "./api.server"
-
 const logged = new WeakSet<Error>()
 
 // why: Start reports rejected input as a plain Error that holds the JSON list of issues
@@ -46,11 +44,6 @@ export function logError(
 
   const { name, cause } = error
   let { message, stack } = error
-  if (error instanceof ApiError && error.status < 500) {
-    // why: the backend's text for a 4xx can hold personal data, and the stack repeats it
-    message = String(error.status)
-    stack = undefined
-  }
   if (error instanceof SyntaxError) {
     stack = stack?.replace(message, "")
     message = "Could not read the text"

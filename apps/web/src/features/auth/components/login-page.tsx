@@ -13,6 +13,7 @@ export function LoginPage({
   failed: boolean
 }) {
   const { data: options } = useSuspenseQuery(signInOptionsQuery)
+  const forms = options.filter(({ kind }) => kind === "password").length
 
   return (
     <main className="flex max-w-xs flex-col gap-4 p-6 text-sm">
@@ -20,7 +21,14 @@ export function LoginPage({
       {failed && <p role="alert">{m.login_failed()}</p>}
       {options.map(({ id, kind, name }) =>
         kind === "password" ? (
-          <PasswordForm key={id} provider={id} returnTo={returnTo} />
+          <PasswordForm
+            key={id}
+            provider={id}
+            submitLabel={
+              forms > 1 ? m.login_continue({ provider: name }) : m.login_title()
+            }
+            returnTo={returnTo}
+          />
         ) : (
           // why: not a <Link>, the server redirects to the provider's site
           <a

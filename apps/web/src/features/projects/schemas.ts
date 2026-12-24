@@ -18,13 +18,19 @@ export const projectsSearchSchema = z.object({
 
 export type ProjectsSearch = z.output<typeof projectsSearchSchema>
 
-const projectSchema = z.object({
+export const projectSchema = z.object({
   id: z.string(),
   name: z.string(),
   owner: z.string(),
 })
 
 export type Project = z.output<typeof projectSchema>
+
+export const newProjectSchema = z.object({
+  name: z.string().check(z.trim(), z.minLength(1), z.maxLength(100)),
+})
+
+export type NewProject = z.output<typeof newProjectSchema>
 
 export const projectsSchema = z.object({
   items: z.array(projectSchema),

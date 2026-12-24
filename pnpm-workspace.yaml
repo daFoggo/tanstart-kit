@@ -13,3 +13,7 @@ minimumReleaseAgeExclude:
   - "@voidzero-dev/*"
   - "@tanstack/*"
   - knip
+patchedDependencies:
+  # Keeps the error page that the server sent. Drop it when TanStack/router#9281 is released.
+  # See docs/operations.md#router-patch when an install or an e2e test points here.
+  "@tanstack/react-router@1.172.1": patches/@tanstack__react-router.patch

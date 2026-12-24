@@ -1,3 +1,5 @@
+import { EventEmitter, once } from "node:events"
+
 import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
 
@@ -133,5 +135,55 @@ test("a search before the page is ready keeps the sort", async ({ page }) => {
   await page.getByRole("searchbox").press("Enter")
   await expect(page).toHaveURL(/sort=-owner/)
   release()
+  await expect(rows(page)).toHaveCount(6)
+})
+
+test("text that was not sent goes away with the list it was for", async ({
+  page,
+}) => {
+  await open(page, "/projects")
+  const box = page.getByRole("searchbox")
+  await box.fill("unsent")
+  await page.getByRole("link", { name: "Owner" }).click()
+  await expect(page).toHaveURL("/projects?sort=owner")
+  await expect(box).toHaveValue("")
+
+  await box.fill("unsent")
+  await page.goBack()
+  await expect(page).toHaveURL("/projects")
+  await expect(box).toHaveValue("")
+  await page.goForward()
+  await expect(page).toHaveURL("/projects?sort=owner")
+  await expect(box).toHaveValue("")
+})
+
+test("text typed while the results load stays", async ({ page }) => {
+  await open(page, "/projects")
+  const gate = new EventEmitter()
+  const released = once(gate, "release")
+  await page.route("**/_serverFn/**", async (route) => {
+    await released
+    await route.continue()
+  })
+  const box = page.getByRole("searchbox")
+  await box.fill("3")
+  await box.press("Enter")
+  await expect(page).toHaveURL(/q=%223%22/)
+  await box.pressSequentially("5")
+  gate.emit("release")
+  await expect(rows(page).first()).toContainText("Project 03")
+  await expect(box).toHaveValue("35")
+})
+
+test("text typed before the page is ready stays", async ({ page }) => {
+  await open(page, "/projects")
+  const release = await holdScripts(page)
+  await page.reload({ waitUntil: "commit" })
+  const box = page.getByRole("searchbox")
+  await box.fill("project 3")
+  release()
+  await expect(page.getByRole("button", { name: "Sign out" })).toBeEnabled()
+  await expect(box).toHaveValue("project 3")
+  await box.press("Enter")
   await expect(rows(page)).toHaveCount(6)
 })

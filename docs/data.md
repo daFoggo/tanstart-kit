@@ -53,16 +53,23 @@ For the form around it, see [Forms and toasts](forms.md).
 
 ## Errors
 
-| Case                                   | Do this                                        | The user gets                     |
-| -------------------------------------- | ---------------------------------------------- | --------------------------------- |
-| The thing does not exist               | `throw notFound()` in the server function      | the 404 page, with status 404     |
-| The visitor must go elsewhere          | `throw redirect()` in the server function      | the other page                    |
-| The backend fails while the page loads | nothing: `api()` throws                        | the error page with **Try again** |
-| The user may not do this               | nothing: `api()` and `requireRole` throw       | the page without access, with 403 |
-| A write fails                          | show a message when the mutation has `isError` | the form, with what they typed    |
+| Case                                   | Do this                                                        | The user gets                                               |
+| -------------------------------------- | -------------------------------------------------------------- | ----------------------------------------------------------- |
+| The thing does not exist               | nothing: `api()` throws when a read gets a 404                 | the 404 page, with status 404                               |
+| The visitor must go elsewhere          | `throw redirect()` in the server function                      | the other page                                              |
+| The backend fails while the page loads | nothing: `api()` throws                                        | the error page with **Try again**, and the backend's status |
+| The user may not do this               | nothing: `api()` and `requireRole` throw                       | the page without access, with 403                           |
+| The backend rejects a field            | show it [at the field](forms.md#show-what-the-backend-rejects) | the form, with the field to correct                         |
+| A write fails otherwise                | show a message when the mutation has `isError`                 | the form, with what they typed                              |
 
 Queries do not retry by themselves (`router.tsx`). The user gets the error at once, and stale data loads again when the window regains focus.
 
-In the browser, an `ApiError` arrives as a plain `Error`: it keeps the message and loses the status. Decide by status in `server.ts`. Only `ForbiddenError` keeps its type, through the adapter in `src/start.ts`.
+Data that does not come from `api()` needs its own `throw notFound()` in the server function.
+
+An `ApiError` from `@/lib/api-error` is the same on the server and in the browser: `status`, and `code` and `fields` when the backend names them. It never holds the backend's sentences, which can contain personal data and are in one language. Turn `status` and `code` into a message in the component. Another error class needs its own adapter in `src/start.ts`, or it arrives in the browser as a plain `Error` with only its message.
+
+The error page calls the service unavailable for 429, 502, 503 and 504.
+
+A failed loader shows the route's `errorComponent` but does not call its `onCatch`, because of our [patch](operations.md#router-patch).
 
 The server writes each of these failures to its [log](operations.md#error-log).

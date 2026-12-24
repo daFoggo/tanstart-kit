@@ -1,6 +1,6 @@
 import { IconArrowDown, IconArrowUp } from "@tabler/icons-react"
 import { useSuspenseQuery } from "@tanstack/react-query"
-import { Link, useNavigate } from "@tanstack/react-router"
+import { Link, useLocation, useNavigate } from "@tanstack/react-router"
 import {
   createColumnHelper,
   rowPaginationFeature,
@@ -18,11 +18,13 @@ import {
   TableHeader,
   TableRow,
 } from "@workspace/ui/components/table"
+import { useState } from "react"
 
 import { m } from "@/paraglide/messages"
 import { projectsQuery } from "../queries"
-import { PAGE_SIZE, projectsSortSchema } from "../schemas"
+import { PAGE_SIZE, projectsSearchSchema, projectsSortSchema } from "../schemas"
 import type { Project, ProjectsSearch } from "../schemas"
+import { NewProjectForm } from "./new-project-form"
 
 const features = tableFeatures({ rowPaginationFeature, rowSortingFeature })
 const column = createColumnHelper<typeof features, Project>()
@@ -39,6 +41,13 @@ const pageLink = buttonVariants({
 export function ProjectsPage({ search }: { search: ProjectsSearch }) {
   const { data } = useSuspenseQuery(projectsQuery(search))
   const navigate = useNavigate()
+  const visit = useLocation({ select: ({ href }) => href })
+  const q = useLocation({
+    select: (location) => projectsSearchSchema.parse(location.search).q,
+  })
+  const [draft, setDraft] = useState({ visit, text: q })
+  // why: Back, Forward and a sort open another URL, which has its own search text
+  if (draft.visit !== visit) setDraft({ visit, text: q })
   const desc = search.sort.startsWith("-")
   const table = useTable({
     features,
@@ -64,15 +73,10 @@ export function ProjectsPage({ search }: { search: ProjectsSearch }) {
           className="flex max-w-sm gap-2"
           onSubmit={(event) => {
             event.preventDefault()
-            const form = event.currentTarget
-            const q = new FormData(form).get("q")
-            if (typeof q === "string") {
-              void navigate({
-                to: "/projects",
-                search: { ...search, q, page: 1 },
-                // why: an edited input ignores a new defaultValue until a reset
-              }).then(() => form.reset())
-            }
+            void navigate({
+              to: "/projects",
+              search: { ...search, q: draft.text, page: 1 },
+            })
           }}
         >
           <input type="hidden" name="sort" value={search.sort} />
@@ -80,7 +84,16 @@ export function ProjectsPage({ search }: { search: ProjectsSearch }) {
             type="search"
             name="q"
             maxLength={100}
-            defaultValue={search.q}
+            // why: the browser keeps text entered before hydration, React does not know it
+            ref={(input) => {
+              if (input && input.value !== draft.text) {
+                setDraft({ visit, text: input.value })
+              }
+            }}
+            value={draft.text}
+            onChange={(event) => {
+              setDraft({ visit, text: event.target.value })
+            }}
             aria-label={m.projects_search()}
           />
           <Button type="submit" variant="outline">
@@ -168,6 +181,7 @@ export function ProjectsPage({ search }: { search: ProjectsSearch }) {
           {m.projects_next()}
         </Link>
       </nav>
+      <NewProjectForm />
     </main>
   )
 }

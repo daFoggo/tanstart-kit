@@ -8,7 +8,10 @@ import { env } from "@/env.server"
 // why: sessions store these ids, so renaming one signs its users out
 const providers: Record<string, Provider> = {}
 if (env.FASTAPI_AUTH_URL) {
-  providers.password = fastapi({ url: env.FASTAPI_AUTH_URL })
+  providers.password = fastapi({
+    name: "Password",
+    url: env.FASTAPI_AUTH_URL,
+  })
 }
 if (
   env.KEYCLOAK_ISSUER &&

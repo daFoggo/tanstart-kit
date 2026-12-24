@@ -34,7 +34,11 @@ export function readProfile(session: { accessToken: string }) {
 }
 ```
 
-`api` from `@/lib/api.server` adds the token, gives up after 10 seconds, and validates the answer. For a write, pass `{ method: "POST", json: data }`. It throws an `ApiError`: 503 when the backend cannot be reached, 502 when the answer does not match the schema, and otherwise the backend's own status. A 401 ends the session, and a 403 throws a `ForbiddenError`.
+`api` from `@/lib/api.server` adds the token, gives up after 10 seconds, and validates the answer. For a write, pass `{ method: "POST", json: data }`. For data that needs no user, pass `null` instead of the session, and no token is sent.
+
+It throws an `ApiError`: 503 when the backend cannot be reached, 502 when the answer does not match the schema, and otherwise the backend's own status. A 401 ends the session, and a 404 on a `GET` shows the 404 page.
+
+The error also has the `code` and the names of the rejected fields, from these two formats: `errors: [{ field }]`, and FastAPI's `detail: [{ loc }]`. When your backend uses another one, change `problemSchema` in `api.server.ts`.
 
 `profileSchema` is an example: match it to what your `GET /users/me` returns.
 
@@ -46,7 +50,7 @@ Providers are listed in `src/lib/auth.server.ts`. Each is on when its variables 
 2. Add its variables to `src/env.server.ts` and `.env.example`. Also add them to the check in `env.server.ts` that at least one provider is set, or the app refuses to start with only the new one.
 3. List it in `src/lib/auth.server.ts`. Sessions store the id you give it, so renaming the id signs its users out.
 
-The sign-in page is made for one password provider. Before you turn on a second one, give `PasswordForm` a title and its own input ids, or users cannot tell the two forms apart.
+With one password provider the button says **Sign in**. With more, each button has the `name` of its provider, so give each one a name that users know.
 
 Give each app its own `cookieName`.
 

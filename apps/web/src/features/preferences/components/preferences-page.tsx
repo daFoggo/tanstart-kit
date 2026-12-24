@@ -34,7 +34,12 @@ export function PreferencesPage() {
         {m.preferences_hello({ name: shownName })}
       </h1>
       <form.AppForm>
-        <form.Form className="max-w-xs">
+        <form.Form
+          className="max-w-xs"
+          onSubmitCapture={() => {
+            save.reset()
+          }}
+        >
           <FieldGroup>
             <form.AppField name="name">
               {(field) => <field.TextField label={m.preferences_name()} />}

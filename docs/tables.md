@@ -29,6 +29,8 @@ const table = useTable({
 - Set `aria-sort` on the sorted header, and show the direction with an icon as well.
 - A new search or sort goes back to page 1.
 
+- The search box holds its own text and takes the text of the URL again when the URL changes. With only a `defaultValue`, it shows the old search after Back.
+
 A text field in the search schema needs `z.coerce.string<string>()`, because the router reads `?q=35` as a number.
 
 Much of the advice online is for Table 8, which has other names (`useReactTable`, `getCoreRowModel`). Load `pnpm exec intent load @tanstack/react-table#getting-started` for this version.

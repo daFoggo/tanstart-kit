@@ -1,8 +1,9 @@
+import { isNotFound } from "@tanstack/react-router"
 import { afterEach, expect, test, vi } from "vite-plus/test"
 import { z } from "zod/mini"
 
 import { api } from "../api.server"
-import { ForbiddenError } from "../forbidden"
+import { ApiError } from "../api-error"
 
 vi.mock("@/env.server", () => ({ env: { API_BASE_URL: "http://api.test/v1" } }))
 
@@ -35,24 +36,57 @@ test("sends JSON and accepts an empty answer", async () => {
   })
 })
 
-test.each([
-  [409, '{"title":"Conflict","detail":"Taken"}', "Taken"],
-  [404, '{"detail":"Not found","code":"x"}', "Not found"],
-  [422, '{"detail":[{"msg":"bad"}]}', "The request failed"],
-  [502, "<html>", "The request failed"],
-  [500, '{"detail":"SELECT * FROM users"}', "The request failed"],
-])("maps %d %s", async (status, body, message) => {
-  fetchMock.mockResolvedValue(new Response(body, { status }))
-  await expect(read()).rejects.toMatchObject({ status, message })
+test("calls a public endpoint without a token", async () => {
+  fetchMock.mockResolvedValue(Response.json({ id: "1" }))
+  await api(null, "/items/1", schema)
+  const [, init] = fetchMock.mock.calls[0] ?? []
+  expect(new Headers(init?.headers).has("authorization")).toBe(false)
 })
 
-test("reports a refused permission without the backend's words", async () => {
-  fetchMock.mockResolvedValue(
-    new Response('{"detail":"lan may not"}', { status: 403 })
+async function failure(status: number, body: string, method?: string) {
+  fetchMock.mockResolvedValue(new Response(body, { status }))
+  return api(session, "/items/1?q=lan", schema, { method }).catch(
+    (error: unknown) => error
   )
-  const error: unknown = await read().catch((e: unknown) => e)
-  expect(error).toBeInstanceOf(ForbiddenError)
-  expect(error).toMatchObject({ message: "Forbidden" })
+}
+
+test.each([
+  [409, '{"type":"about:blank","detail":"lan exists"}', undefined, []],
+  [409, '{"detail":"lan exists","code":"name_taken"}', "name_taken", []],
+  [
+    422,
+    '{"detail":"lan","errors":[{"field":"body.email","message":"lan"}]}',
+    undefined,
+    ["email"],
+  ],
+  [
+    422,
+    '{"code":"validation_error","detail":[{"loc":["body","items",0,"name"],"msg":"lan","type":"missing"},{"loc":["query","page"],"msg":"lan"}]}',
+    "validation_error",
+    ["items.0.name", "page"],
+  ],
+  [403, '{"detail":"lan may not"}', undefined, []],
+  [500, '{"detail":"SELECT lan"}', undefined, []],
+  [502, "<html>lan", undefined, []],
+  [400, '{"code":"lan may not do this","errors":"lan"}', undefined, []],
+])("maps %d %s", async (status, body, code, fields) => {
+  const error = await failure(status, body)
+  expect(error).toBeInstanceOf(ApiError)
+  expect(error).toMatchObject({ status, code, fields })
+  expect(JSON.stringify([String(error), error])).not.toContain("lan")
+})
+
+test("a missing thing is not found when it is read, and leaves a log line", async () => {
+  const output = vi.spyOn(console, "error").mockReturnValue()
+  expect(await failure(404, '{"detail":"lan"}')).toSatisfy(isNotFound)
+  expect(output).toHaveBeenCalledOnce()
+  const line = String(output.mock.calls[0]?.[0])
+  expect(JSON.parse(line)).toMatchObject({ path: "/items/1", status: 404 })
+  expect(line).not.toContain("lan")
+})
+
+test("a missing thing is an error when it is written", async () => {
+  expect(await failure(404, "{}", "PUT")).toMatchObject({ status: 404 })
 })
 
 test.each(["not json", "{}", ""])("rejects the body %j", async (body) => {

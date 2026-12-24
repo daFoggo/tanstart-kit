@@ -1,6 +1,6 @@
 import { createCsrfMiddleware, createStart } from "@tanstack/react-start"
 
-import { forbiddenAdapter } from "@/lib/forbidden"
+import { apiErrorAdapter } from "@/lib/api-error"
 import { errorMiddleware, securityMiddleware } from "@/lib/middleware"
 import { sessionMiddleware } from "@/lib/session"
 
@@ -12,5 +12,5 @@ const csrfMiddleware = createCsrfMiddleware({
 export const startInstance = createStart(() => ({
   requestMiddleware: [securityMiddleware, csrfMiddleware, sessionMiddleware],
   functionMiddleware: [errorMiddleware],
-  serializationAdapters: [forbiddenAdapter],
+  serializationAdapters: [apiErrorAdapter],
 }))

@@ -1,9 +1,8 @@
 import { redirect } from "@tanstack/react-router"
 import { createMiddleware } from "@tanstack/react-start"
 
-import { ApiError } from "./api.server"
+import { ApiError } from "./api-error"
 import { auth } from "./auth.server"
-import { ForbiddenError } from "./forbidden"
 
 // why: Start runs this once per request, so the token refreshes once
 export const sessionMiddleware = createMiddleware().server(async ({ next }) =>
@@ -15,9 +14,7 @@ export const requireSession = createMiddleware({ type: "function" })
   .server(async ({ next, context: { session } }) => {
     if (!session) throw redirect({ to: "/login" })
     const { accessToken } = session
-    if (accessToken === null) {
-      throw new ApiError(503, "The service is unavailable")
-    }
+    if (accessToken === null) throw new ApiError(503)
     try {
       return await next({ context: { session: { ...session, accessToken } } })
     } catch (error) {
@@ -31,6 +28,6 @@ export const requireRole = (role: string) =>
   createMiddleware({ type: "function" })
     .middleware([requireSession])
     .server(async ({ next, context: { session } }) => {
-      if (!session.user.roles.includes(role)) throw new ForbiddenError()
+      if (!session.user.roles.includes(role)) throw new ApiError(403)
       return next()
     })

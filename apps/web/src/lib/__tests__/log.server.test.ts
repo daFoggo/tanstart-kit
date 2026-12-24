@@ -3,7 +3,7 @@ import { execValidator } from "@tanstack/react-start"
 import { afterEach, expect, test, vi } from "vite-plus/test"
 import { z } from "zod/mini"
 
-import { ApiError } from "../api.server"
+import { ApiError } from "../api-error"
 import { logError } from "../log.server"
 
 vi.mock("@/env.server", () => ({ env: {} }))
@@ -56,24 +56,20 @@ test("gives errors a status, so that Start does not print them again", () => {
     "status",
     500
   )
-  const known = new ApiError(503, "The service is unavailable")
+  const known = new ApiError(503)
   expect(logError("route", request, known)).toHaveProperty("status", 503)
 })
 
 test("hides the start of an answer that is not JSON", () => {
   const cause = new SyntaxError(`Unexpected token 'l', "lan@exampl"...`)
-  logError("function", request, new ApiError(502, "Bad answer", { cause }))
+  logError("function", request, new ApiError(502, { cause }))
   expect(lines()).toMatchObject([{ cause: "SyntaxError" }])
 })
 
-test("hides what the backend said in a 4xx", () => {
-  logError("function", request, new ApiError(409, "lan@example.test exists"))
-  logError("function", request, new ApiError(503, "The service is unavailable"))
-
-  expect(output.mock.calls.join("\n")).not.toContain("lan@example.test")
+test("names the status and the code of a failed request", () => {
+  logError("function", request, new ApiError(409, { code: "name_taken" }))
   expect(lines()).toMatchObject([
-    { name: "ApiError", message: "409" },
-    { name: "ApiError", message: "The service is unavailable" },
+    { name: "ApiError", message: "Request failed: 409 name_taken" },
   ])
 })
 

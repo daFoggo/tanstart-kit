@@ -22,7 +22,10 @@ beforeAll(async () => {
   })
   const address = server.address()
   if (address === null || typeof address === "string") throw new Error("port")
-  provider = fastapi({ url: `http://127.0.0.1:${address.port}/api/v1/auth` })
+  provider = fastapi({
+    name: "Staff",
+    url: `http://127.0.0.1:${address.port}/api/v1/auth`,
+  })
 })
 afterAll(() => {
   server.close()
