@@ -1,5 +1,7 @@
 import { defineConfig } from "vite-plus"
 
+import { importRules } from "./lint-boundaries"
+
 const generated = ["**/routeTree.gen.ts", ".agents/**", ".claude/**"]
 
 export default defineConfig({
@@ -28,7 +30,10 @@ export default defineConfig({
       "unicorn",
       "vitest",
     ],
-    jsPlugins: ["@tanstack/eslint-plugin-router"],
+    jsPlugins: [
+      "@tanstack/eslint-plugin-router",
+      "@tanstack/eslint-plugin-query",
+    ],
     categories: { correctness: "error", suspicious: "error", perf: "error" },
     options: { typeAware: true, typeCheck: true, denyWarnings: true },
     ignorePatterns: [...generated, "**/dist/**"],
@@ -42,8 +47,121 @@ export default defineConfig({
       "typescript/no-floating-promises": "error",
       "typescript/no-misused-promises": "error",
       "typescript/switch-exhaustiveness-check": "error",
+      "typescript/no-deprecated": "error",
+      "promise/valid-params": "off", // mistakes zod's z.catch() for Promise.catch()
+
+      // @tanstack/eslint-plugin-router: react-recommended
       "@tanstack/router/create-route-property-order": "error",
+      "@tanstack/router/route-param-names": "error",
+      "@tanstack/router/no-unselected-router-state": "error",
+
+      // @tanstack/eslint-plugin-query: recommended-strict, minus no-void-query-fn,
+      // which needs type information oxlint does not give JS plugins
+      "@tanstack/query/exhaustive-deps": "error",
+      "@tanstack/query/stable-query-client": "error",
+      "@tanstack/query/no-rest-destructuring": "error",
+      "@tanstack/query/no-unstable-deps": "error",
+      "@tanstack/query/infinite-query-property-order": "error",
+      "@tanstack/query/mutation-property-order": "error",
+      "@tanstack/query/prefer-query-options": "error",
     },
+    // Later overrides win. docs/project-structure.md explains the layers.
+    overrides: [
+      {
+        files: ["apps/web/src/**"],
+        rules: {
+          "oxc/no-barrel-file": ["error", { threshold: 0 }],
+          "node/no-process-env": "error",
+          "vitest/consistent-test-filename": [
+            "error",
+            {
+              allTestPattern: "\\.test\\.tsx?$",
+              pattern: "[\\\\/]__tests__[\\\\/][^\\\\/]+\\.test\\.tsx?$",
+            },
+          ],
+          "unicorn/filename-case": ["error", { case: "kebabCase" }],
+          ...importRules("shared"),
+        },
+      },
+      {
+        files: ["apps/web/src/routes/**"],
+        rules: {
+          "unicorn/filename-case": "off", // file names are the URL
+          // Any name but Route: other exports are not code-split. oxlint has no lookahead.
+          "no-restricted-exports": [
+            "error",
+            {
+              restrictDefaultExports: { direct: true },
+              restrictedNamedExportsPattern:
+                "^([^R]|R($|[^o]|o($|[^u]|u($|[^t]|t($|[^e]|e.)))))",
+            },
+          ],
+          ...importRules("route"),
+        },
+      },
+      {
+        files: ["apps/web/src/routes/**/*.ts"],
+        rules: importRules("route", "server"), // no component: a server route
+      },
+      {
+        files: ["apps/web/src/routes/**/-*", "apps/web/src/routes/**/-*/**"],
+        rules: { "no-restricted-exports": "off" }, // "-" marks files that are not routes
+      },
+      {
+        // no-barrel-file only sees `export *`
+        files: ["apps/web/src/{components,features,lib}/**/index.{ts,tsx}"],
+        rules: {
+          "no-restricted-exports": [
+            "error",
+            { restrictedNamedExportsPattern: ".*" },
+          ],
+        },
+      },
+      {
+        files: ["apps/web/src/env.server.ts"],
+        rules: { "node/no-process-env": "off" },
+      },
+      {
+        files: [
+          "apps/web/src/lib/**/*.server.ts",
+          "apps/web/src/lib/**/__tests__/**",
+          "apps/web/src/__tests__/**",
+        ],
+        rules: importRules("shared", "server"),
+      },
+      {
+        files: ["apps/web/src/lib/session.ts"],
+        rules: importRules("shared", "functions"), // Start strips .server() bodies
+      },
+      {
+        files: ["apps/web/src/features/*/*"],
+        rules: importRules("feature"),
+      },
+      {
+        files: ["apps/web/src/features/*/*/**"],
+        rules: importRules("featureFolder"),
+      },
+      {
+        files: ["apps/web/src/features/*/*/*/**"],
+        rules: importRules("featureSubfolder"),
+      },
+      {
+        files: ["apps/web/src/features/*/__tests__/**"],
+        rules: importRules("featureFolder", "server"),
+      },
+      {
+        files: ["apps/web/src/features/*/functions.ts"],
+        rules: importRules("feature", "functions"),
+      },
+      {
+        files: ["apps/web/src/features/*/server.ts"],
+        rules: importRules("feature", "server"),
+      },
+      {
+        files: ["apps/web/src/features/*/queries.ts"],
+        rules: importRules("feature", "queries"),
+      },
+    ],
   },
   staged: { "*": "vp check --fix" },
 })

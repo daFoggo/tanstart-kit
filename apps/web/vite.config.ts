@@ -9,7 +9,12 @@ export default defineConfig({
   resolve: { tsconfigPaths: true },
   plugins: lazyPlugins(() => [
     tailwindcss(),
-    tanstackStart(),
+    tanstackStart({
+      importProtection: {
+        // "**/*.server.*" is Start's default; the other covers features/<name>/server.ts.
+        client: { files: ["**/*.server.*", "**/features/*/server.ts"] },
+      },
+    }),
     nitro(),
     viteReact(),
     babel({ presets: [reactCompilerPreset()] }),

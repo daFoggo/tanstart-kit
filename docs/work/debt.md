@@ -1,0 +1,1 @@
+- `packages/auth/src/auth.server.ts`: parallel requests share a token refresh within one process only. Move sessions to a shared store when a provider allows no refresh token reuse, or when sign-out must win over a refresh that runs at the same time.

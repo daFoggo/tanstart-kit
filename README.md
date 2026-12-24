@@ -1,12 +1,14 @@
 # tanstart-kit
 
-TanStack Start monorepo: `apps/web` (app) and `packages/ui` (shared shadcn/ui components).
+TanStack Start monorepo: `apps/web` (app), `packages/ui` (shared shadcn/ui components) and `packages/auth` (sessions and sign-in).
 
 Requires Node.js 22.22.1 or later and pnpm. npm and yarn are not supported.
 
 ```bash
 pnpm install
-pnpm dev      # http://localhost:3000
+cp apps/web/.env.example apps/web/.env.local
+pnpm --filter web dev:api # fake backend; any email, password "password"
+pnpm dev      # http://localhost:3000, in a second terminal
 pnpm check    # format, lint, types (`pnpm fix` repairs what it can)
 pnpm test     # unit tests, cached
 pnpm test:e2e # Playwright against a production build
@@ -18,15 +20,23 @@ pnpm build    # cached
 
 The first e2e run needs a browser: `pnpm --filter web exec playwright install chromium`.
 
+## Structure
+
+Code is split by feature, and lint enforces the boundaries. Read [docs/project-structure.md](docs/project-structure.md) before adding a feature. `/preferences` is a small example you can delete.
+
 ## Environment variables
 
-Copy `apps/web/.env.example` to `apps/web/.env.local`. Add each variable to `apps/web/src/env.ts`, which validates it at startup.
+`apps/web/.env.example` lists them all. When a required one is missing or invalid, every request fails with status 500 and the log names it. Add each `VITE_*` variable to `apps/web/src/env.ts`, which validates it at startup. Secrets go in `apps/web/src/env.server.ts`; never give them the `VITE_` prefix.
+
+## Sign-in
+
+`/account` needs a signed-in user. Set the variables of a FastAPI backend, Keycloak, or both. `docker compose up -d --wait` starts a local Keycloak (user `lan`, password `password`); `E2E_KEYCLOAK=1 pnpm test:e2e` tests against it. [How it works](docs/project-structure.md#sign-in-and-the-backend).
 
 ## Deploy
 
 [Nitro](https://nitro.build/) builds the server. Vercel deploys `main` to <https://tanstart-kit.vercel.app> on every push once CI passes, and gives each pull request a preview.
 
-To set up another Vercel project, import the repository and set **Root Directory** to `apps/web`. Add the variables from `.env.example` in the project settings.
+To set up another Vercel project, import the repository and set **Root Directory** to `apps/web`. Add the variables from `.env.example` in the project settings, with a new `SESSION_SECRET` and the public `APP_URL`. Sign-in through Keycloak returns to `APP_URL`, so it does not work on a preview unless that preview has its own `APP_URL` and Keycloak allows its `/auth/callback`.
 
 Anywhere else, run the Node.js server after `pnpm build`:
 

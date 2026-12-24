@@ -28,4 +28,7 @@ jobs:
       - run: pnpm knip
       - run: pnpm test
       - run: pnpm --filter web exec playwright install --with-deps chromium
+      - run: docker compose up -d --wait
       - run: pnpm test:e2e # builds the app first
+        env:
+          E2E_KEYCLOAK: "1"

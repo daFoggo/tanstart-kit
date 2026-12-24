@@ -1,0 +1,142 @@
+import { expect, test } from "@playwright/test"
+import type { Page } from "@playwright/test"
+
+import { loadInParallel } from "./load-in-parallel"
+
+async function signIn(page: Page, name: string, password = "password") {
+  await page.getByLabel("Email").fill(`${name}@example.test`)
+  await page.getByLabel("Password").fill(password)
+  await page.getByRole("button", { name: "Sign in" }).click()
+}
+const heading = (page: Page) => page.getByRole("heading", { level: 1 })
+
+test("a guest signs in, returns to the page, and signs out", async ({
+  page,
+  context,
+}) => {
+  const bodies: Promise<string>[] = []
+  page.on("response", (response) => {
+    bodies.push(response.text().catch(() => "")) // redirects have no body
+  })
+
+  await page.goto("/account")
+  await expect(page).toHaveURL("/login?redirect=%2Faccount")
+
+  await signIn(page, "lan", "wrong")
+  await expect(page.getByRole("alert")).toHaveText(
+    "The email or password is wrong."
+  )
+
+  await signIn(page, "lan")
+  await expect(page).toHaveURL("/account")
+  await expect(heading(page)).toHaveText("lan")
+  const response = await page.reload({ waitUntil: "networkidle" })
+  expect(response?.headers()["cache-control"]).toBe("private, no-store")
+  await expect(heading(page)).toHaveText("lan")
+
+  const [cookie] = await context.cookies()
+  expect(cookie).toMatchObject({ httpOnly: true, sameSite: "Lax" })
+  const text = (await Promise.all(bodies)).join("\n")
+  expect(text).toContain("lan@example.test")
+  expect(text).not.toMatch(/fake-(access|refresh)-/)
+
+  await page.getByRole("button", { name: "Sign out" }).click()
+  await expect(page).toHaveURL("/login")
+  expect(await context.cookies()).toEqual([])
+  await page.goto("/account")
+  await expect(page).toHaveURL(/\/login/)
+})
+
+test("the next user does not see the previous one", async ({ page }) => {
+  const visit = async (name: string) => {
+    await page.goto("/login?redirect=/account")
+    await signIn(page, name)
+    await expect(heading(page)).toHaveText(name)
+    await page.getByRole("button", { name: "Sign out" }).click()
+    await expect(page).toHaveURL("/login")
+  }
+  await visit("lan")
+  await visit("minh")
+})
+
+test("parallel requests share a refresh", async ({ page }) => {
+  await page.goto("/login?redirect=/account")
+  await signIn(page, "short")
+  await expect(heading(page)).toHaveText("short")
+
+  await loadInParallel(page)
+  await loadInParallel(page)
+  await loadInParallel(page)
+})
+
+test("signs out when the same request made the session larger", async ({
+  page,
+  context,
+}) => {
+  await page.goto("/login?redirect=/account")
+  await signIn(page, "growing")
+  await expect(heading(page)).toHaveText("growing")
+  const before = (await context.cookies()).length
+  expect(before).toBeGreaterThan(1)
+  await page.getByRole("button", { name: "Sign out" }).click()
+  await expect(page).toHaveURL("/login")
+  expect(await context.cookies()).toEqual([])
+})
+
+for (const [name, reason] of [
+  ["revoked", "the refresh is refused"],
+  ["blocked", "the API refuses the token"],
+] as const) {
+  test(`the session ends when ${reason}`, async ({ page, context }) => {
+    await page.goto("/login?redirect=/account")
+    await signIn(page, name)
+    await expect(page).toHaveURL(/\/login/)
+    await expect.poll(() => context.cookies()).toEqual([])
+  })
+}
+
+test("stays on this site after sign-in", async ({ page }) => {
+  await page.goto("/login?redirect=/.//evil.test")
+  await signIn(page, "lan")
+  await expect(page).toHaveURL("/")
+})
+
+test("refuses a sign-in posted by another site", async ({ page, request }) => {
+  await page.goto("/login")
+  const posted = page.waitForRequest((r) => r.method() === "POST")
+  await signIn(page, "lan")
+  const original = await posted
+  const send = (origin: string, site: string) =>
+    request.post(original.url(), {
+      headers: {
+        ...original.headers(),
+        origin,
+        "sec-fetch-site": site,
+      },
+      data: original.postData() ?? "",
+    })
+  const own = new URL(original.url()).origin
+  expect((await send(own, "same-origin")).status()).toBe(200)
+  expect((await send("https://evil.test", "cross-site")).status()).toBe(403)
+})
+
+for (const [name, path, url] of [
+  [
+    "a callback nobody started",
+    "/auth/callback?code=x&state=y",
+    "/login?error=failed",
+  ],
+  [
+    "an unknown provider",
+    "/auth/start?provider=nope&redirect=/account",
+    "/login?error=failed&redirect=%2Faccount",
+  ],
+] as const) {
+  test(`${name} returns to the sign-in page`, async ({ page }) => {
+    await page.goto(path)
+    await expect(page).toHaveURL(url)
+    await expect(page.getByRole("alert")).toHaveText(
+      "Could not sign in. Try again."
+    )
+  })
+}

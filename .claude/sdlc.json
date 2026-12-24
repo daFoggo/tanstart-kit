@@ -1,0 +1,53 @@
+{
+  "verify": "pnpm check && pnpm knip && pnpm test",
+  "verifyTimeout": 540,
+  "check": [
+    {
+      "glob": "**/*.{ts,tsx,mjs}",
+      "cwd": ".",
+      "run": "pnpm exec vp check {file}"
+    }
+  ],
+  "protect": [
+    {
+      "glob": "apps/web/src/routeTree.gen.ts",
+      "reason": "generated from src/routes by `pnpm dev` and `pnpm build`"
+    },
+    {
+      "glob": "pnpm-lock.yaml",
+      "reason": "written by pnpm: change dependencies with `pnpm add <pkg> --filter <package>`"
+    }
+  ],
+  "denyBash": [
+    {
+      "pattern": "(^|[;&|\\s])(npm|yarn|npx)\\s",
+      "reason": "pnpm only: `pnpm add <pkg> --filter <package>`, `pnpm dlx <cmd>` instead of npx"
+    }
+  ],
+  "approve": [
+    {
+      "pattern": "\\bvercel\\b.*(--prod\\b|\\bpromote\\b)",
+      "reason": "skips the CI gate: the repo owner approves. Production normally deploys from main"
+    }
+  ],
+  "tests": ["**/__tests__/**", "apps/web/e2e/**"],
+  "riskyPaths": [
+    "apps/web/src/router.tsx",
+    "apps/web/src/start.ts",
+    "apps/web/src/env.server.ts",
+    "apps/web/src/lib/*.ts",
+    "packages/auth/**",
+    "apps/web/vite.config.ts"
+  ],
+  "secrets": true,
+  "artifacts": "docs/work",
+  "debt": "docs/work/debt.md",
+  "providers": {},
+  "skills": [
+    {
+      "glob": ["packages/ui/src/**", "packages/ui/components.json"],
+      "skill": "shadcn",
+      "label": "Edit the shared UI library"
+    }
+  ]
+}

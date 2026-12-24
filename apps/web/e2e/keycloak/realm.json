@@ -1,0 +1,34 @@
+{
+  "realm": "tanstart",
+  "enabled": true,
+  "sslRequired": "none",
+  "revokeRefreshToken": true,
+  "refreshTokenMaxReuse": 5,
+  "clients": [
+    {
+      "clientId": "web",
+      "secret": "development-only",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": [
+        "http://localhost:3000/auth/callback",
+        "http://localhost:4173/auth/callback"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "access.token.lifespan": "50"
+      }
+    }
+  ],
+  "users": [
+    {
+      "username": "lan",
+      "enabled": true,
+      "email": "lan@example.test",
+      "emailVerified": true,
+      "firstName": "Lan",
+      "lastName": "Keycloak",
+      "credentials": [{ "type": "password", "value": "password" }]
+    }
+  ]
+}

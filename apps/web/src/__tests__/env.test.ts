@@ -10,6 +10,6 @@ test.each([
   ["", "TanStack Start Starter"],
 ])("VITE_APP_TITLE=%j gives the title %j", async (value, title) => {
   vi.stubEnv("VITE_APP_TITLE", value)
-  const { env } = await import("./env")
+  const { env } = await import("../env")
   expect(env.VITE_APP_TITLE).toBe(title)
 })

@@ -1,0 +1,78 @@
+import { createServer } from "node:http"
+import { afterAll, beforeAll, expect, test } from "vite-plus/test"
+
+import { fastapi } from "../providers/fastapi.server"
+import { AuthRejected } from "../types"
+
+let reply = { status: 200, body: "" }
+let received: unknown
+const server = createServer((request, response) => {
+  const chunks: Buffer[] = []
+  request.on("data", (chunk: Buffer) => chunks.push(chunk))
+  request.on("end", () => {
+    received = [request.url, JSON.parse(Buffer.concat(chunks).toString())]
+    response.writeHead(reply.status).end(reply.body)
+  })
+})
+let provider: ReturnType<typeof fastapi>
+
+beforeAll(async () => {
+  await new Promise<void>((resolve) => {
+    server.listen(0, "127.0.0.1", resolve)
+  })
+  const address = server.address()
+  if (address === null || typeof address === "string") throw new Error("port")
+  provider = fastapi({ url: `http://127.0.0.1:${address.port}/api/v1/auth` })
+})
+afterAll(() => {
+  server.close()
+})
+
+// The shape anno-bot-merge returns: Python's isoformat(), with microseconds.
+const tokens = {
+  access_token: "access",
+  expiration: "2026-12-24T10:30:00.123456+00:00",
+  refresh_token: "refresh",
+  refresh_expiration: "2026-12-31T10:00:00.123456+00:00",
+}
+const mapped = {
+  accessToken: "access",
+  refreshToken: "refresh",
+  expiresAt: Date.UTC(2026, 11, 24, 10, 30, 0, 123),
+}
+const credentials = { email: "lan@example.test", password: "secret1" }
+
+test("maps a sign-in", async () => {
+  const user = { id: "u1", name: "Lan", email: credentials.email }
+  reply = {
+    status: 200,
+    body: JSON.stringify({ ...tokens, user_info: { ...user, avatar_url: "" } }),
+  }
+  await expect(provider.signIn(credentials)).resolves.toEqual({
+    tokens: mapped,
+    user,
+  })
+  expect(received).toEqual(["/api/v1/auth/sign-in", credentials])
+})
+
+test("maps a refresh", async () => {
+  reply = { status: 200, body: JSON.stringify(tokens) }
+  await expect(provider.refresh("old")).resolves.toEqual(mapped)
+  expect(received).toEqual(["/api/v1/auth/refresh", { refresh_token: "old" }])
+})
+
+test.each([401, 422])("%d is a rejection", async (status) => {
+  reply = { status, body: "{}" }
+  await expect(provider.refresh("old")).rejects.toBeInstanceOf(AuthRejected)
+})
+
+test.each([
+  [500, "{}"],
+  [200, "not json"],
+  [200, "{}"],
+])("%d with body %j is an outage", async (status, body) => {
+  reply = { status, body }
+  const error: unknown = await provider.refresh("old").catch((e: unknown) => e)
+  expect(error).toBeInstanceOf(Error)
+  expect(error).not.toBeInstanceOf(AuthRejected)
+})

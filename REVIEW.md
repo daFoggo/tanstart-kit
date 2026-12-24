@@ -1,0 +1,21 @@
+# Review instructions
+
+Read the spec and [docs/project-structure.md](docs/project-structure.md) first. Report a concrete failure, its impact and the smallest fix.
+
+## Must fix
+
+- A server function reads or writes protected data without checking permissions, or accepts input it does not validate.
+- One visitor's data can reach another: a shared `QueryClient`, module-level state, a cacheable personal response.
+- A failure looks like valid empty data, or a write can lose data.
+- A rule card in `.claude/rules/` is broken.
+
+## Should fix
+
+- Risky logic has no test that fails when it breaks.
+
+## Do not report
+
+- Formatting, types, import boundaries, file names: `pnpm check` enforces them.
+- Generated or vendored files: `routeTree.gen.ts`, `pnpm-lock.yaml`, `.claude/skills/`.
+
+Report at most five minor findings; summarize the rest as a count.
