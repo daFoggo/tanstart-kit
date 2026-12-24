@@ -1,11 +1,14 @@
 # Guides
 
+These guides hold for every product built on this base. The reasons for what one product chose, such as its brand color, its typeface or its tone, go in `docs/product/`, which the base leaves out. The values stay in the code.
+
 Each fact lives in one guide. The code wins when a guide disagrees with it: fix the guide in the same change.
 
 | To do this                                                                  | Read                                                          | Check with                   |
 | --------------------------------------------------------------------------- | ------------------------------------------------------------- | ---------------------------- |
 | Find where code belongs                                                     | [Project structure](project-structure.md)                     | `pnpm check`                 |
 | Add a feature                                                               | [Add a feature](add-a-feature.md)                             | the steps at its end         |
+| Build, change or review what users see                                      | [User interface](ui.md)                                       | the steps for your task      |
 | Read, write, filter or stream data                                          | [Data](data.md)                                               | `pnpm test`, then the page   |
 | Build a form, confirm with a toast                                          | [Forms and toasts](forms.md)                                  | `pnpm test:e2e`              |
 | Show a list that the backend sorts and pages                                | [Tables](tables.md)                                           | `pnpm test:e2e`              |

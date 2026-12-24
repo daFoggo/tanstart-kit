@@ -96,6 +96,7 @@ export default defineConfig({
       ),
       "outtrue/logical-properties": "off", // why: every language here reads left to right
       "outtrue/index-in-sync": "off", // why: we keep no INDEX.md of components
+      "outtrue/semantic-tokens-only": "error",
 
       // why: the complete react-recommended set of the router plugin
       "@tanstack/router/create-route-property-order": "error",

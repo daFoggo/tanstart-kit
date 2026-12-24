@@ -28,7 +28,9 @@ Find your task, read that section, then load the TanStack skill if you need the 
 | Call the backend | `api(session, path, schema)`, or `null` without a user, in the feature's `server.ts` | [backend](../../../docs/auth.md#call-the-backend) | |
 | Add a sign-in provider | a file in `packages/auth/src/providers/`, listed in `auth.server.ts` | [provider](../../../docs/auth.md#add-a-provider) | |
 | Add a server route | a `.ts` file in `routes/`; protect the handler itself | [routes](../../../docs/project-structure.md#routes) | `@tanstack/start-client-core#start-core/server-routes` |
-| Add a shared component | shadcn into `packages/ui` | [README](../../../README.md) | |
+| Build or change what users see | find the kind of work in the guide; it names the steps and the skill | [user interface](../../../docs/ui.md#steps-for-each-kind-of-work) | |
+| Add a shared component | shadcn into `packages/ui`; a new look is a variant there | [shared component](../../../docs/ui.md#add-or-change-a-shared-component) | |
+| Review a screen | `better-interface`, then the list lint cannot check | [review](../../../docs/ui.md#review-a-screen) | |
 | Show text | a message in both `messages/*.json`, then `m.key()`; server functions return codes | [text](../../../docs/language-and-search.md#write-text) | |
 | Link or redirect across languages | routes without `/vi`; `localizeHref` outside the router; `location.publicHref` to return | [links](../../../docs/language-and-search.md#link-to-a-page) | |
 | Make a page public | `publicPage()` in `head`, its path in the sitemap | [search](../../../docs/language-and-search.md#let-search-engines-find-a-page) | |

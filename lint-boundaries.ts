@@ -26,7 +26,14 @@ const layers: Record<Layer, Pattern[]> = {
 // why: an oxlint override replaces a rule's options, so each group of files needs the
 // complete set.
 export function importRules(layer: Layer, role?: Role) {
-  const patterns = [...layers[layer]]
+  const patterns: Pattern[] = [
+    ...layers[layer],
+    {
+      regex: "^@base-ui/",
+      message:
+        "Use the component from @workspace/ui, or add one to packages/ui.",
+    },
+  ]
   const paths: Path[] = [
     {
       name: "react",
