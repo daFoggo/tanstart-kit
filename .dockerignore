@@ -1,0 +1,14 @@
+**
+!apps/**
+!packages/**
+!.gitignore
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!tsconfig.json
+!vite.config.ts
+**/node_modules
+**/.output
+**/.env*
+**/e2e
+**/test-results

@@ -17,6 +17,9 @@ Find your task, read that section, then load the TanStack skill if you need the 
 | Load slower, less important data | start the query without awaiting, read with `useQuery` | [secondary data](../../../docs/data.md#load-secondary-data) | |
 | Filter, sort or page a list | URL search params, `loaderDeps`, `stripSearchParams` | [filters](../../../docs/data.md#keep-filters-in-the-url) | `@tanstack/router-core#router-core/search-params` |
 | Save something | mutation options that return `invalidateQueries` | [write](../../../docs/data.md#write) | |
+| Build a form | `useAppForm` with the server function's schema; the mutation owns pending and failure | [forms](../../../docs/forms.md#build-a-form) | |
+| Confirm an action | `toast.add` for success only; failures stay next to the form | [toast](../../../docs/forms.md#confirm-with-a-toast) | |
+| Show a table | Table 9, state from the URL, sorted and paged by the backend | [tables](../../../docs/tables.md) | `@tanstack/react-table#getting-started` |
 | Handle not found, redirect, failure | `notFound()`, `redirect()`, or let `api()` throw | [errors](../../../docs/data.md#errors) | `@tanstack/router-core#router-core/not-found-and-errors` |
 | Require a signed-in user | `requireSession` on the function, `routes/_authed/` for the page | [protect data](../../../docs/auth.md#protect-data) | |
 | Require a role | `requireRole("admin")` on the function; the backend checks too | [role](../../../docs/auth.md#require-a-role) | |
@@ -29,6 +32,7 @@ Find your task, read that section, then load the TanStack skill if you need the 
 | Link or redirect across languages | routes without `/vi`; `localizeHref` outside the router; `location.publicHref` to return | [links](../../../docs/language-and-search.md#link-to-a-page) | |
 | Make a page public | `publicPage()` in `head`, its path in the sitemap | [search](../../../docs/language-and-search.md#let-search-engines-find-a-page) | |
 | Style for dark mode, change colors | tokens or `dark:`; dark tokens stay in `@variant dark` | [theme](../../../docs/language-and-search.md#theme) | |
+| Build or run the Docker image | `docker build -t web .`, then `bash scripts/check-image.sh web` | [image](../../../docs/operations.md#docker-image) | |
 | Test | failing test first; fake backend for e2e | [testing](../../../docs/testing.md) | |
 
 ## Rules lint cannot check

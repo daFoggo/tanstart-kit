@@ -38,7 +38,8 @@ Update a row when a change adds or alters a feature.
 | Language | footer, any page | the same page at `/vi/…`, all text and `<html lang>` change; sign-in returns in that language |
 | Search engines | `/`, `/vi/`, `/sitemap.xml`, `/robots.txt` | canonical and `hreflang` use `APP_URL`; `/login` is `noindex` |
 | Not found | any unknown URL | status 404, heading `404` |
-| Display name | `/preferences` | a saved name survives a reload; a second browser does not see it; an empty name is refused |
+| Display name | `/preferences` | a saved name survives a reload; a second browser does not see it; a toast confirms it; an empty name shows an error at the field and gets the focus |
+| Project list | `/projects` as any user, fake backend only | search, sort and page change the URL; Back returns; `?page=99` opens the last page |
 | Password sign-in | `/login` | any email with `password`; a wrong password shows one general message |
 | Keycloak sign-in | `/login`, "Continue with Keycloak" | returns to the page that asked for it |
 | Protected page | `/account` | a guest goes to `/login` and comes back after sign-in |

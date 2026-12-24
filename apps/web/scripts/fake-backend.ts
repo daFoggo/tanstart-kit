@@ -65,13 +65,33 @@ async function findAccount(token: string): Promise<Account | undefined> {
   }
 }
 
+const projects = Array.from({ length: 35 }, (_, index) => ({
+  id: String(index + 1),
+  name: `Project ${String(index + 1).padStart(2, "0")}`,
+  owner: ["An", "Binh", "Chi"][index % 3] ?? "",
+}))
+
+function listProjects(params: URLSearchParams) {
+  const size = Number(params.get("page_size"))
+  const start = (Number(params.get("page")) - 1) * size
+  const sort = params.get("sort") ?? "name"
+  const key = sort.endsWith("owner") ? "owner" : "name"
+  const q = (params.get("q") ?? "").toLowerCase()
+  const found = projects
+    .filter(({ name }) => name.toLowerCase().includes(q))
+    .toSorted((a, b) => a[key].localeCompare(b[key]))
+  if (sort.startsWith("-")) found.reverse()
+  return { items: found.slice(start, start + size), total: found.length }
+}
+
 const denied = (detail: string): [number, object] => [
   401,
   { type: "about:blank", title: "Unauthorized", status: 401, detail },
 ]
 
 async function handle(request: IncomingMessage): Promise<[number, object]> {
-  switch (`${request.method} ${request.url}`) {
+  const url = new URL(request.url ?? "/", "http://localhost")
+  switch (`${request.method} ${url.pathname}`) {
     case "POST /api/v1/auth/sign-in": {
       const body = await readBody(request)
       if (body.get("password") !== "password") {
@@ -101,6 +121,12 @@ async function handle(request: IncomingMessage): Promise<[number, object]> {
         return [500, { status: 500, detail: "Broken." }]
       }
       return account ? [200, account] : denied("Invalid token.")
+    }
+    case "GET /api/v1/projects": {
+      const token = request.headers.authorization?.replace("Bearer ", "") ?? ""
+      return (await findAccount(token))
+        ? [200, listProjects(url.searchParams)]
+        : denied("Invalid token.")
     }
     default:
       return [404, { title: "Not Found", status: 404, detail: "Not Found" }]

@@ -2,13 +2,12 @@
   "$schema": "./node_modules/knip/schema.json",
   "ignore": [".claude/**"],
   "workspaces": {
-    ".": { "ignoreDependencies": ["@commitlint/cli"] },
+    ".": {
+      "ignoreDependencies": ["@commitlint/cli"]
+    },
     "apps/web": {
       "entry": ["project.inlang/paraglide.config.js"],
       "ignoreDependencies": ["tailwindcss", "@inlang/plugin-message-format"]
-    },
-    "packages/ui": {
-      "ignoreDependencies": ["@tabler/icons-react"]
     }
   }
 }

@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
 
+import { holdScripts } from "./hold-scripts"
 import { loadInParallel } from "./load-in-parallel"
 import { signIn } from "./sign-in"
 
@@ -41,6 +42,19 @@ test("a guest signs in, returns to the page, and signs out", async ({
   expect(await context.cookies()).toEqual([])
   await page.goto("/account")
   await expect(page).toHaveURL(/\/login/)
+})
+
+test("sign-out waits until the page can handle it", async ({ page }) => {
+  await page.goto("/login?redirect=/account")
+  await signIn(page, "lan")
+  await expect(heading(page)).toHaveText("lan")
+  const release = await holdScripts(page)
+  await page.reload({ waitUntil: "commit" })
+  const signOut = page.getByRole("button", { name: "Sign out" })
+  await expect(signOut).toBeDisabled()
+  release()
+  await signOut.click()
+  await expect(page).toHaveURL("/login")
 })
 
 test("the next user does not see the previous one", async ({ page }) => {

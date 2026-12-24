@@ -1,9 +1,13 @@
 import { useMutation } from "@tanstack/react-query"
 import { useHydrated } from "@tanstack/react-router"
 import { Button } from "@workspace/ui/components/button"
+import { FieldGroup } from "@workspace/ui/components/field"
+import { z } from "zod/mini"
 
+import { useAppForm, validationLogic } from "@/components/form"
 import { m } from "@/paraglide/messages"
 import { signInMutation } from "../queries"
+import { signInSchema } from "../schemas"
 
 export function PasswordForm({
   provider,
@@ -15,49 +19,47 @@ export function PasswordForm({
   const signIn = useMutation(signInMutation(returnTo))
   const hydrated = useHydrated()
   const nextPageIsLoading = signIn.data === true
+  const form = useAppForm({
+    defaultValues: { email: "", password: "" },
+    validationLogic,
+    validators: { onDynamic: z.omit(signInSchema, { provider: true }) },
+    onSubmit: ({ value }) => {
+      signIn.mutate({ provider, ...value })
+    },
+  })
 
   return (
-    <form
-      method="post"
-      className="flex flex-col gap-2"
-      onSubmit={(event) => {
-        event.preventDefault()
-        const form = new FormData(event.currentTarget)
-        const email = form.get("email")
-        const password = form.get("password")
-        if (typeof email === "string" && typeof password === "string") {
-          signIn.mutate({ provider, email, password })
-        }
-      }}
-    >
-      <label htmlFor="email">{m.login_email()}</label>
-      <input
-        id="email"
-        name="email"
-        type="email"
-        autoComplete="username"
-        required
-        maxLength={254}
-        className="rounded-md border px-2 py-1"
-      />
-      <label htmlFor="password">{m.login_password()}</label>
-      <input
-        id="password"
-        name="password"
-        type="password"
-        autoComplete="current-password"
-        required
-        maxLength={128}
-        className="rounded-md border px-2 py-1"
-      />
-      <Button
-        type="submit"
-        disabled={!hydrated || signIn.isPending || nextPageIsLoading}
-      >
-        {m.login_title()}
-      </Button>
-      {signIn.data === false && <p role="alert">{m.login_rejected()}</p>}
-      {signIn.isError && <p role="alert">{m.login_failed()}</p>}
-    </form>
+    <form.AppForm>
+      <form.Form>
+        <FieldGroup>
+          <form.AppField name="email">
+            {(field) => (
+              <field.TextField
+                label={m.login_email()}
+                type="email"
+                autoComplete="username"
+              />
+            )}
+          </form.AppField>
+          <form.AppField name="password">
+            {(field) => (
+              <field.TextField
+                label={m.login_password()}
+                type="password"
+                autoComplete="current-password"
+              />
+            )}
+          </form.AppField>
+          <Button
+            type="submit"
+            disabled={!hydrated || signIn.isPending || nextPageIsLoading}
+          >
+            {m.login_title()}
+          </Button>
+          {signIn.data === false && <p role="alert">{m.login_rejected()}</p>}
+          {signIn.isError && <p role="alert">{m.login_failed()}</p>}
+        </FieldGroup>
+      </form.Form>
+    </form.AppForm>
   )
 }

@@ -36,6 +36,9 @@ When the same mistake happens twice, stop it with the first of these that can: a
 
 - **TanStack Redact** (2026-12-24, version 0.5.0): six of eight open bugs we tried still happened. Before you look again, check that issues 81, 115, 119, 150 and 153 in `TanStack/redact` are closed.
 
+- **`sonner` for toasts** (2026-12-25): its code adds a `<style>` without a nonce, which our Content Security Policy blocks. The toast in `packages/ui` runs on Base UI, which we already have.
+- **A shared `DataTable`** (2026-12-25): there is one table. Extract the shared part when a second one needs the same code.
+
 ## How to write here
 
 - Write a standard down only after it ran in this repository, and name the check that keeps it true.

@@ -40,6 +40,8 @@ test("no page breaks the policy", async ({ page }) => {
   const violations = await recordViolations(page)
   await page.goto("/", { waitUntil: "networkidle" })
   await page.goto("/preferences", { waitUntil: "networkidle" })
+  await page.getByRole("button", { name: "Save" }).click()
+  await expect(page.getByText("Name saved")).toBeVisible()
   await page.goto("/missing", { waitUntil: "networkidle" })
   await page.goto("/login?redirect=/account")
   await signIn(page, "lan")

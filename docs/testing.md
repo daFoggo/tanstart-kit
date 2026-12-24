@@ -29,6 +29,8 @@ Wait for something visible, never for a fixed time. A page is ready for input wh
 | `down@example.test`      | the API answers 500                                                           |
 | `admin@example.test`     | has the role `admin`                                                          |
 
+It also serves 35 projects for the table at `/projects`.
+
 A new feature adds its endpoints to `apps/web/scripts/fake-backend.ts`.
 
 ## Keycloak

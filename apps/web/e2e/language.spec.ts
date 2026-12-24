@@ -42,12 +42,13 @@ test("the switch keeps the path and the search string", async ({ page }) => {
 })
 
 test("the switch follows a navigation in the browser", async ({ page }) => {
-  await page.goto("/vi/account")
-  await signInVietnamese(page, "forbidden")
-  await page.getByRole("link", { name: "Về trang chủ" }).click()
-  await expect(page).toHaveURL(/\/vi\/?$/)
+  await page.goto("/vi/projects")
+  await signInVietnamese(page, "an")
+  await expect(page.getByRole("button", { name: "Đăng xuất" })).toBeEnabled()
+  await page.getByRole("link", { name: "Người phụ trách" }).click()
+  await expect(page).toHaveURL("/vi/projects?sort=owner")
   await page.getByRole("link", { name: "English" }).click()
-  await expect(page).toHaveURL("/")
+  await expect(page).toHaveURL("/projects?sort=owner")
 })
 
 test("sign-in and sign-out keep the language", async ({ page }) => {

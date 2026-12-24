@@ -6,11 +6,13 @@ import {
   createRootRouteWithContext,
 } from "@tanstack/react-router"
 
+import { Toaster } from "@workspace/ui/components/toast"
 import appCss from "@workspace/ui/globals.css?url"
 import { LanguageSwitch } from "@/components/language-switch"
 import { env } from "@/env"
 import { ThemeSelect } from "@/features/theme/components/theme-select"
 import { themeQuery } from "@/features/theme/queries"
+import { m } from "@/paraglide/messages"
 import { getLocale } from "@/paraglide/runtime"
 
 export const Route = createRootRouteWithContext<{
@@ -57,6 +59,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
           <ThemeSelect />
           <LanguageSwitch />
         </footer>
+        <Toaster label={m.toast_region()} closeLabel={m.toast_close()} />
         <Scripts />
       </body>
     </html>

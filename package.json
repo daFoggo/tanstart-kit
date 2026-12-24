@@ -43,6 +43,8 @@
       "@tanstack/react-start#react-start/server-components",
       "@tanstack/react-start#lifecycle/migrate-from-nextjs",
       "@tanstack/react-router#lifecycle/migrate-from-react-router",
+      "@tanstack/react-table#migrate-v8-to-v9",
+      "@tanstack/table-core#migrate-v8-to-v9",
       "@tanstack/virtual-file-routes"
     ]
   }

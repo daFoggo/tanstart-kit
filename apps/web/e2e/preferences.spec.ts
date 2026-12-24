@@ -37,7 +37,7 @@ test("hydrates without a second read and refreshes after a save", async ({
   const save = page.getByRole("button", { name: "Save" })
   await input.fill("   ")
   await save.click()
-  await expect(input).toHaveJSProperty("validity.valid", false)
+  await expect(page.getByRole("alert")).toHaveText("Fill in this field")
   expect(calls).toEqual([])
 
   await input.fill("Hương")

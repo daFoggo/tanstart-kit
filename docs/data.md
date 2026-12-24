@@ -43,11 +43,13 @@ export const Route = createFileRoute("/items")({
 - `stripSearchParams` keeps defaults out of the URL. Without it, every visit to `/items` redirects to `/items?q=&page=1`.
 - `loaderDeps` picks the fields the query uses. The same values go into the query key.
 
+For a list with sorting and pages, see [Tables](tables.md).
+
 ## Write
 
 Return the `invalidateQueries` promise from the mutation's `onSuccess`. The mutation then stays pending until the new data has arrived, so the button does not become active over old data.
 
-Disable the submit button until `useHydrated()` is true. Before that, the browser would submit the form by itself.
+For the form around it, see [Forms and toasts](forms.md).
 
 ## Errors
 

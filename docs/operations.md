@@ -39,6 +39,17 @@ Not covered: an error while React renders on the server, and the two lines of `p
 
 `GET /api/health` answers `{"ok":true}` when the server runs. It does not call the backend, so an outage there does not restart this app.
 
+## Docker image
+
+```bash
+docker build -t web --build-arg VITE_APP_TITLE="My app" .
+docker run --read-only --cap-drop ALL -p 3000:3000 --env-file <file> web
+```
+
+The file holds the variables from `apps/web/.env.example`, without quotes around the values: Docker keeps quotes as part of the value, and every request then fails. None of them is needed to build, and none ends up in the image. `VITE_*` values are the exception: they are fixed at build time. Add an `ARG` for each new one to the `Dockerfile`, and pass it with `--build-arg`.
+
+The image runs as user 1000, writes nothing to disk, and uses `/api/health` as its health check. `bash scripts/check-image.sh web` proves all of this, and CI runs it on every change. `.dockerignore` lets in only what the build needs: when a new file or folder at the root is part of the build, add it there.
+
 ## Updates
 
 Dependabot opens pull requests every week, with minor and patch versions together. CI fails when a production dependency has a known vulnerability (`pnpm audit --prod`).

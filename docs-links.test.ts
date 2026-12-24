@@ -63,6 +63,7 @@ test("our skills follow the Agent Skills format", () => {
   }
 })
 
+// why: it starts a process, which can take over 5 s on a busy machine
 test("every TanStack skill we name is installed", () => {
   const named = files.flatMap(
     (file) => read(file).match(/@tanstack\/[\w-]+#[\w/-]+/g) ?? []
@@ -73,4 +74,4 @@ test("every TanStack skill we name is installed", () => {
     { encoding: "utf8" }
   )
   expect(named.filter((id) => !installed.includes(`"${id}"`))).toEqual([])
-})
+}, 30_000)
