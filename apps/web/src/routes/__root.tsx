@@ -4,8 +4,10 @@ import {
   HeadContent,
   Scripts,
   createRootRouteWithContext,
+  useRouter,
 } from "@tanstack/react-router"
 
+import { NonceProvider } from "@workspace/ui/components/csp"
 import { Toaster } from "@workspace/ui/components/toast"
 import appCss from "@workspace/ui/globals.css?url"
 import { LanguageSwitch } from "@/components/language-switch"
@@ -47,6 +49,7 @@ export const Route = createRootRouteWithContext<{
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   const { data: theme } = useQuery(themeQuery)
+  const nonce = useRouter().options.ssr?.nonce
 
   return (
     <html lang={getLocale()} className={theme === "system" ? undefined : theme}>
@@ -54,12 +57,14 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <HeadContent />
       </head>
       <body className="flex min-h-svh flex-col">
-        {children}
-        <footer className="mt-auto flex flex-wrap items-center gap-4 border-t px-6 py-2 text-sm">
-          <ThemeSelect />
-          <LanguageSwitch />
-        </footer>
-        <Toaster label={m.toast_region()} closeLabel={m.toast_close()} />
+        <NonceProvider nonce={nonce}>
+          {children}
+          <footer className="mt-auto flex flex-wrap items-center gap-4 border-t px-6 py-2 text-sm">
+            <ThemeSelect />
+            <LanguageSwitch />
+          </footer>
+          <Toaster label={m.toast_region()} closeLabel={m.toast_close()} />
+        </NonceProvider>
         <Scripts />
       </body>
     </html>

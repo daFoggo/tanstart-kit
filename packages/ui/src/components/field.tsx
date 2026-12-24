@@ -74,7 +74,6 @@ function Field({
 }: React.ComponentProps<"div"> & VariantProps<typeof fieldVariants>) {
   return (
     <div
-      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- why: a fieldset needs a legend, this is shadcn's layout group around one control
       role="group"
       data-slot="field"
       data-orientation={orientation}

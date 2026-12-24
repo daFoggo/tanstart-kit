@@ -5,7 +5,7 @@
 `securityMiddleware` in `src/lib/middleware.ts` sends the policy with every page. The browser then runs only our own files and the inline scripts and styles that carry the nonce of this request. TanStack adds the nonce to what it renders.
 
 - **Something from another host** (a script, an image, a font, an API that the browser calls): add the host to the matching directive in `securityMiddleware`. Without it the browser blocks the request and says so in its console.
-- **An inline style on the server:** `style={{ … }}` in server-rendered HTML is blocked. Use a class. A style that React sets in the browser works.
+- **A `<style>` or `<script>` element in a component:** give it the nonce from `useNonce()` in `packages/ui`. The Base UI components take theirs from `NonceProvider` in the root route. A `style` attribute needs nothing: shared components rely on it, for example to hide the real checkbox behind the drawn one.
 - **A form that ends on another host:** `form-action 'self'` blocks it. Use a link, as the Keycloak sign-in does.
 
 HTML must not be cached and served again, because its nonce is valid once. In `pnpm dev`, inline styles are allowed, so that Vite can style its error overlay. Test a new style against the production build.

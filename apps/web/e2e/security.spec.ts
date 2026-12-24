@@ -30,7 +30,7 @@ test("every page has a policy with a new nonce", async ({ request }) => {
     expect(nonce.length).toBeGreaterThan(20)
     nonces.add(nonce)
     expect(policy).toBe(
-      `default-src 'self'; script-src 'self' 'nonce-${nonce}'; style-src 'self' 'nonce-${nonce}'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'`
+      `default-src 'self'; script-src 'self' 'nonce-${nonce}'; style-src 'self' 'nonce-${nonce}'; style-src-attr 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'`
     )
   }
   expect(nonces.size).toBe(4)
