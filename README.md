@@ -40,7 +40,7 @@ English is at `/`, Vietnamese at `/vi`. Text is in `apps/web/messages`. The foot
 
 [Nitro](https://nitro.build/) builds the server. Vercel deploys `main` to <https://tanstart-kit.vercel.app> on every push once CI passes, and gives each pull request a preview.
 
-To set up another Vercel project, import the repository and set **Root Directory** to `apps/web`. Add the variables from `.env.example` in the project settings, with a new `SESSION_SECRET` and the public `APP_URL`. Sign-in through Keycloak returns to `APP_URL`, so it does not work on a preview unless that preview has its own `APP_URL` and Keycloak allows its `/auth/callback`.
+To set up another Vercel project, import the repository and set **Root Directory** to `apps/web` and **Node.js Version** to the one in `.nvmrc`. Add the variables from `.env.example` in the project settings, with a new `SESSION_SECRET` and the public `APP_URL`. Sign-in through Keycloak returns to `APP_URL`, so it does not work on a preview unless that preview has its own `APP_URL` and Keycloak allows its `/auth/callback`.
 
 Anywhere else, run the Node.js server after `pnpm build`:
 

@@ -8,7 +8,18 @@ updates:
     # Matches pnpm, which refuses versions younger than a day
     cooldown:
       default-days: 1
+    ignore:
+      - dependency-name: "@types/node" # follows .nvmrc
+        update-types: ["version-update:semver-major"]
     groups:
+      # Alone, because the patch in patches/ stops each new router version
+      router:
+        patterns:
+          [
+            "@tanstack/react-router*",
+            "@tanstack/react-start",
+            "@tanstack/router-core",
+          ]
       minor-and-patch:
         update-types: [minor, patch]
   - package-ecosystem: github-actions
@@ -23,6 +34,10 @@ updates:
         update-types: [minor, patch]
   - package-ecosystem: docker
     directory: /
+    # Change the Node major by hand, with .nvmrc and Vercel's Node.js Version
+    ignore:
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
     schedule:
       interval: weekly
     open-pull-requests-limit: 5

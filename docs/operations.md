@@ -79,4 +79,4 @@ The image runs as user 1000, writes nothing to disk, and uses `/api/health` as i
 
 ## Updates
 
-Dependabot opens pull requests every week, with minor and patch versions together. CI fails when a production dependency has a known vulnerability (`pnpm audit --prod`).
+Dependabot opens pull requests every week, with minor and patch versions together and the router on its own. Change the Node major by hand: `.nvmrc`, `Dockerfile`, `@types/node` and the setting in Vercel. CI fails when a production dependency has a known vulnerability (`pnpm audit --prod`).
