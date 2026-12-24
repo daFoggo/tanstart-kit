@@ -18,6 +18,7 @@ CI runs `pnpm check` on the whole repo. The commit hook runs the same checks on 
 | No `any`, `as` (except `as const`) or `!`: validate with a schema or narrow the type                                      | `typescript` rules                                                       |
 | Text comes from messages, not from the JSX                                                                                | `react/jsx-no-literals`                                                  |
 | Every language has every text                                                                                             | `src/__tests__/messages.test.ts`                                         |
+| UI: theme colors and scale steps, no restyling of shared components from the app, accessible names, visible focus         | `outtrue` recommended rules; `packages/ui` keeps shadcn's own classes    |
 | Only `console.error` in shipped code                                                                                      | `no-console`                                                             |
 | No barrel files, no import cycles, kebab-case names, tests in `__tests__/`, env only through `env.ts` and `env.server.ts` | `oxc`, `import`, `unicorn`, `vitest` and `node` rules                    |
 

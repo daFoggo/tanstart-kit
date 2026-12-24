@@ -1,3 +1,4 @@
+import outtrue from "outtrue/configs/recommended.json" with { type: "json" }
 import { defineConfig } from "vite-plus"
 
 import { importRules } from "./lint-boundaries"
@@ -39,7 +40,16 @@ export default defineConfig({
       "@tanstack/eslint-plugin-router",
       "@tanstack/eslint-plugin-query",
       "./lint-comments.ts",
+      ...outtrue.jsPlugins,
     ],
+    settings: {
+      outtrue: {
+        primitives: "src/components",
+        // why: without the ui alias and the theme, rules skip the app without a warning
+        alias: { "@/": "src/", "@workspace/ui/": "src/" },
+        theme: ["../../packages/ui/src/styles/globals.css"],
+      },
+    },
     categories: { correctness: "error", suspicious: "error", perf: "error" },
     options: {
       typeAware: true,
@@ -80,6 +90,12 @@ export default defineConfig({
       "eslint/no-console": ["error", { allow: ["error"] }],
       "comments/why-only": "error",
       "promise/valid-params": "off", // why: it mistakes zod's z.catch() for Promise.catch()
+
+      ...Object.fromEntries(
+        Object.keys(outtrue.rules).map((rule) => [rule, "error" as const])
+      ),
+      "outtrue/logical-properties": "off", // why: every language here reads left to right
+      "outtrue/index-in-sync": "off", // why: we keep no INDEX.md of components
 
       // why: the complete react-recommended set of the router plugin
       "@tanstack/router/create-route-property-order": "error",
@@ -175,6 +191,16 @@ export default defineConfig({
             "error",
             { restrictedNamedExportsPattern: ".*" },
           ],
+        },
+      },
+      {
+        // why: shadcn copies stay as upstream writes them, so they can be updated
+        files: ["packages/ui/src/components/**"],
+        rules: {
+          "outtrue/layout-only-classname": "off",
+          "outtrue/no-raw-values": "off",
+          "outtrue/no-reach-in-selectors": "off",
+          "outtrue/text-contrast": "off",
         },
       },
       {
