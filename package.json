@@ -1,0 +1,35 @@
+{
+  "name": "tanstart-kit",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepare": "vp config",
+    "dev": "vp run web#dev",
+    "build": "vp run --cache -r build",
+    "check": "vp check",
+    "fix": "vp check --fix",
+    "test": "vp run --cache -r test",
+    "test:e2e": "vp run web#test:e2e",
+    "knip": "knip"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@tanstack/eslint-plugin-router": "^1.163.1",
+    "eslint": "^10.17.0",
+    "knip": "^6.58.0",
+    "typescript": "^7.1.2",
+    "vite-plus": "catalog:"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.30.1"
+    }
+  },
+  "engines": {
+    "node": ">=22.22.1"
+  },
+  "packageManager": "pnpm@12.30.1"
+}
