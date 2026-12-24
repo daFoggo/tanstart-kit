@@ -24,7 +24,7 @@ Copy `apps/web/.env.example` to `apps/web/.env.local`. Add each variable to `app
 
 ## Deploy
 
-[Nitro](https://nitro.build/) builds the server. Vercel deploys `main` to <https://tanstart-kit.vercel.app> on every push, and gives each pull request a preview.
+[Nitro](https://nitro.build/) builds the server. Vercel deploys `main` to <https://tanstart-kit.vercel.app> on every push once CI passes, and gives each pull request a preview.
 
 To set up another Vercel project, import the repository and set **Root Directory** to `apps/web`. Add the variables from `.env.example` in the project settings.
 
