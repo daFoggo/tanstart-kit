@@ -4,7 +4,6 @@ import type { z } from "zod/mini"
 import { getCurrentUser, getSignInOptions, signIn, signOut } from "./functions"
 import type { signInSchema } from "./schemas"
 
-/** For the UI only. Server functions check the session themselves. */
 export const currentUserQuery = queryOptions({
   queryKey: ["auth", "user"],
   queryFn: () => getCurrentUser(),
@@ -16,7 +15,7 @@ export const signInOptionsQuery = queryOptions({
   staleTime: Infinity,
 })
 
-// Both end with a page load, which drops everything cached for the previous user.
+// why: a page load drops everything cached for the previous user
 export const signInMutation = (returnTo: string) =>
   mutationOptions({
     mutationFn: (data: z.input<typeof signInSchema>) => signIn({ data }),

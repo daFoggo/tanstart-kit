@@ -2,7 +2,6 @@ import { expect, test } from "@playwright/test"
 
 import { loadInParallel } from "./load-in-parallel"
 
-// Needs `docker compose up -d --wait` and E2E_KEYCLOAK=1.
 test("signs in, refreshes and signs out with Keycloak", async ({
   page,
   context,
@@ -17,7 +16,7 @@ test("signs in, refreshes and signs out with Keycloak", async ({
   const heading = page.getByRole("heading", { level: 1 })
   await expect(heading).toHaveText("Lan Keycloak")
 
-  // Tokens live 50 s in this realm, so each round refreshes.
+  // why: tokens live 50 s in this realm, so each round refreshes
   await loadInParallel(page)
   await loadInParallel(page)
   await loadInParallel(page)
@@ -27,7 +26,7 @@ test("signs in, refreshes and signs out with Keycloak", async ({
   await page.getByRole("button", { name: "Sign out" }).click()
   await expect(page).toHaveURL("/login")
 
-  // Keycloak ended the session, so a copy of the cookie is useless.
+  // why: Keycloak ended the session, so a copy of the cookie must be useless
   await context.addCookies(stolen)
   await page.goto("/account")
   await expect(page).toHaveURL(/\/login/)

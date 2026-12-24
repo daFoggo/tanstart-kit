@@ -5,7 +5,7 @@ import type { Provider } from "@workspace/auth/types"
 
 import { env } from "@/env.server"
 
-// A provider is on when its variables are set. Sessions store these ids.
+// why: sessions store these ids, so renaming one signs its users out
 const providers: Record<string, Provider> = {}
 if (env.FASTAPI_AUTH_URL) {
   providers.password = fastapi({ url: env.FASTAPI_AUTH_URL })

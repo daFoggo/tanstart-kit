@@ -9,7 +9,7 @@ export const displayNameQuery = queryOptions({
 
 export const saveDisplayNameMutation = mutationOptions({
   mutationFn: (name: string) => saveDisplayName({ data: name }),
-  // Returning the promise keeps the mutation pending until the new name arrives.
+  // why: the returned promise keeps the mutation pending until the new name arrives
   onSuccess: (_data, _name, _onMutateResult, { client }) =>
     client.invalidateQueries({ queryKey: displayNameQuery.queryKey }),
 })

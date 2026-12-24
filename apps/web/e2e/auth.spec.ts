@@ -16,7 +16,7 @@ test("a guest signs in, returns to the page, and signs out", async ({
 }) => {
   const bodies: Promise<string>[] = []
   page.on("response", (response) => {
-    bodies.push(response.text().catch(() => "")) // redirects have no body
+    bodies.push(response.text().catch(() => "")) // why: redirects have no body
   })
 
   await page.goto("/account")

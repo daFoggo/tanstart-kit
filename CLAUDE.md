@@ -6,4 +6,4 @@ TanStack Start monorepo. Read [docs/project-structure.md](docs/project-structure
 - Use pnpm, and `pnpm dlx` for one-off tools.
 - Verify with `pnpm check && pnpm knip && pnpm test`; each exits 0. CI also runs `pnpm test:e2e`, so run it when a route, a server function or the router changes.
 - Check an API in the current docs or the installed package before you use it. These libraries change fast.
-- Use Conventional Commits without attribution lines. Commit or push only when asked.
+- Use Conventional Commits without attribution lines. Commit a change once its checks pass and its review is closed. Push only when asked: `main` deploys to production.

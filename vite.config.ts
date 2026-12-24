@@ -33,14 +33,20 @@ export default defineConfig({
     jsPlugins: [
       "@tanstack/eslint-plugin-router",
       "@tanstack/eslint-plugin-query",
+      "./lint-comments.ts",
     ],
     categories: { correctness: "error", suspicious: "error", perf: "error" },
-    options: { typeAware: true, typeCheck: true, denyWarnings: true },
+    options: {
+      typeAware: true,
+      typeCheck: true,
+      denyWarnings: true,
+      reportUnusedDisableDirectives: "error",
+    },
     ignorePatterns: [...generated, "**/dist/**"],
     rules: {
-      "react/react-in-jsx-scope": "off", // automatic JSX runtime
-      "import/no-unassigned-import": "off", // CSS imports
-      "eslint/no-underscore-dangle": ["error", { allow: ["_default"] }], // zod/mini
+      "react/react-in-jsx-scope": "off", // why: the JSX runtime is automatic
+      "import/no-unassigned-import": "off", // why: CSS imports
+      "eslint/no-underscore-dangle": ["error", { allow: ["_default"] }], // why: zod/mini exports it
       "import/no-cycle": "error",
       "typescript/consistent-type-imports": "error",
       "typescript/no-explicit-any": "error",
@@ -48,15 +54,34 @@ export default defineConfig({
       "typescript/no-misused-promises": "error",
       "typescript/switch-exhaustiveness-check": "error",
       "typescript/no-deprecated": "error",
-      "promise/valid-params": "off", // mistakes zod's z.catch() for Promise.catch()
+      "typescript/no-non-null-assertion": "error",
+      "typescript/consistent-type-assertions": [
+        "error",
+        { assertionStyle: "never" },
+      ],
+      "typescript/ban-ts-comment": "error",
+      "typescript/only-throw-error": [
+        "error",
+        {
+          allow: [
+            {
+              from: "package",
+              package: "@tanstack/router-core",
+              name: ["Redirect", "NotFoundError"],
+            },
+          ],
+        },
+      ],
+      "eslint/no-console": ["error", { allow: ["error"] }],
+      "comments/why-only": "error",
+      "promise/valid-params": "off", // why: it mistakes zod's z.catch() for Promise.catch()
 
-      // @tanstack/eslint-plugin-router: react-recommended
+      // why: the complete react-recommended set of the router plugin
       "@tanstack/router/create-route-property-order": "error",
       "@tanstack/router/route-param-names": "error",
       "@tanstack/router/no-unselected-router-state": "error",
 
-      // @tanstack/eslint-plugin-query: recommended-strict, minus no-void-query-fn,
-      // which needs type information oxlint does not give JS plugins
+      // why: recommended-strict of the query plugin, minus no-void-query-fn, which needs type information oxlint does not give JS plugins
       "@tanstack/query/exhaustive-deps": "error",
       "@tanstack/query/stable-query-client": "error",
       "@tanstack/query/no-rest-destructuring": "error",
@@ -65,13 +90,29 @@ export default defineConfig({
       "@tanstack/query/mutation-property-order": "error",
       "@tanstack/query/prefer-query-options": "error",
     },
-    // Later overrides win. docs/project-structure.md explains the layers.
+    // why: later overrides win, so the order matters
     overrides: [
       {
         files: ["apps/web/src/**"],
         rules: {
           "oxc/no-barrel-file": ["error", { threshold: 0 }],
           "node/no-process-env": "error",
+          "eslint/no-restricted-globals": [
+            "error",
+            {
+              globals: [
+                "setTimeout",
+                "setInterval",
+                "requestAnimationFrame",
+                "requestIdleCallback",
+              ].map((name) => ({
+                name,
+                message:
+                  "A timer hides an ordering problem. Wait for the event, promise or query state itself.",
+              })),
+              checkGlobalObject: true,
+            },
+          ],
           "vitest/consistent-test-filename": [
             "error",
             {
@@ -86,8 +127,9 @@ export default defineConfig({
       {
         files: ["apps/web/src/routes/**"],
         rules: {
-          "unicorn/filename-case": "off", // file names are the URL
-          // Any name but Route: other exports are not code-split. oxlint has no lookahead.
+          "unicorn/filename-case": "off", // why: file names are the URL
+          // why: other exports are not code-split. The pattern means "any name but Route",
+          // since oxlint has no lookahead.
           "no-restricted-exports": [
             "error",
             {
@@ -101,14 +143,14 @@ export default defineConfig({
       },
       {
         files: ["apps/web/src/routes/**/*.ts"],
-        rules: importRules("route", "server"), // no component: a server route
+        rules: importRules("route", "server"), // why: a .ts route has no component, only server handlers
       },
       {
         files: ["apps/web/src/routes/**/-*", "apps/web/src/routes/**/-*/**"],
-        rules: { "no-restricted-exports": "off" }, // "-" marks files that are not routes
+        rules: { "no-restricted-exports": "off" }, // why: "-" marks files that are not routes
       },
       {
-        // no-barrel-file only sees `export *`
+        // why: no-barrel-file only sees `export *`
         files: ["apps/web/src/{components,features,lib}/**/index.{ts,tsx}"],
         rules: {
           "no-restricted-exports": [
@@ -116,6 +158,10 @@ export default defineConfig({
             { restrictedNamedExportsPattern: ".*" },
           ],
         },
+      },
+      {
+        files: ["apps/web/scripts/**"],
+        rules: { "eslint/no-console": "off" },
       },
       {
         files: ["apps/web/src/env.server.ts"],
@@ -131,7 +177,7 @@ export default defineConfig({
       },
       {
         files: ["apps/web/src/lib/session.ts"],
-        rules: importRules("shared", "functions"), // Start strips .server() bodies
+        rules: importRules("shared", "functions"), // why: Start strips .server() bodies
       },
       {
         files: ["apps/web/src/features/*/*"],

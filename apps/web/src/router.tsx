@@ -7,7 +7,7 @@ import { DefaultNotFound } from "@/components/default-not-found"
 import { routeTree } from "./routeTree.gen"
 
 export function getRouter() {
-  // One client per request: a shared one could leak one visitor's data to another.
+  // why: a client shared between requests leaks one visitor's data to another
   const queryClient = new QueryClient({
     defaultOptions: { queries: { staleTime: 30_000 } },
   })
@@ -16,7 +16,7 @@ export function getRouter() {
     context: { queryClient },
     scrollRestoration: true,
     defaultPreload: "intent",
-    defaultPreloadStaleTime: 0, // Query decides what is fresh
+    defaultPreloadStaleTime: 0, // why: Query decides what is fresh
     defaultErrorComponent: DefaultError,
     defaultNotFoundComponent: DefaultNotFound,
   })

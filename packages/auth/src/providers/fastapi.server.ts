@@ -24,7 +24,6 @@ function toTokens(body: z.infer<typeof tokensSchema>): Tokens {
   }
 }
 
-/** A backend that owns its users and issues JWTs. `url` ends before `/sign-in`. */
 export function fastapi({ url }: { url: string }): PasswordProvider {
   async function post(path: string, body: object): Promise<unknown> {
     const response = await fetch(`${url}/${path}`, {

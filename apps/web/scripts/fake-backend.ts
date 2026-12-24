@@ -1,9 +1,3 @@
-// A stand-in for the backend: `pnpm --filter web dev:api`, and the e2e tests.
-// Any email signs in with the password "password". These have a special behavior:
-//   short@example.test    access tokens are about to expire, so each request refreshes
-//   revoked@example.test  as above, and the refresh is refused
-//   growing@example.test  as short@, and each refresh returns a token 3000 characters longer
-//   blocked@example.test  the API refuses the access token
 import { randomUUID } from "node:crypto"
 import { createServer } from "node:http"
 import type { IncomingMessage, ServerResponse } from "node:http"
@@ -85,7 +79,7 @@ async function handle(request: IncomingMessage): Promise<[number, object]> {
     case "POST /api/v1/auth/refresh": {
       const token = String((await readBody(request)).get("refresh_token"))
       const account = refresh.get(token)
-      refresh.delete(token) // one use, as strict providers do
+      refresh.delete(token) // why: one use, as strict providers do
       return !account || account.email?.startsWith("revoked@")
         ? denied("Invalid refresh token.")
         : [200, issue(account, grow(account, token))]

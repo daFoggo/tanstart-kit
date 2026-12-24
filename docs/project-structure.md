@@ -66,9 +66,18 @@ The browser never sees a token. It holds an encrypted `httpOnly` cookie, and ser
 - **Protect a page:** put its route under `routes/_authed/`. This only sends guests to `/login`.
 - **Know the user in the UI:** `currentUserQuery` in `features/auth/queries.ts`.
 
-`features/account` shows all four.
+`features/account` shows all four. Its `profileSchema` is an example: match it to what your `GET /users/me` returns.
 
-Providers are listed in `src/lib/auth.server.ts`. Each is on when its variables are set, and several can be on at once. To add one, write a file in `packages/auth/src/providers/` that returns a `PasswordProvider` or a `RedirectProvider`, then list it. Give each app its own `cookieName`.
+`pnpm --filter web dev:api` starts a fake backend. Any email signs in with the password `password`, and these behave differently:
+
+| Email                  | Behavior                                                                      |
+| ---------------------- | ----------------------------------------------------------------------------- |
+| `short@example.test`   | the access token is about to expire, so each request refreshes it             |
+| `revoked@example.test` | the same, and the backend refuses the refresh                                 |
+| `growing@example.test` | the same as `short@`, and each refresh returns a token 3000 characters longer |
+| `blocked@example.test` | the API refuses the access token                                              |
+
+Providers are listed in `src/lib/auth.server.ts`. Each is on when its variables are set, and several can be on at once. To add one, write a file in `packages/auth/src/providers/` that returns a `PasswordProvider` or a `RedirectProvider`, then list it. Give each app its own `cookieName`. Sessions store the provider ids, so renaming one signs its users out.
 
 Throw `AuthRejected` from a provider only when the answer is a final no. Any other error counts as an outage, which keeps the session.
 
@@ -76,7 +85,7 @@ Throw `AuthRejected` from a provider only when the answer is a final no. Any oth
 
 ## What enforces this
 
-`pnpm check` runs in the commit hook and in CI. The rules are in `vite.config.ts`; the import rules are in `lint-boundaries.ts`.
+CI runs `pnpm check` on the whole repo. The commit hook runs the same checks on staged files and fixes what it can. The rules are in `vite.config.ts`; the import rules are in `lint-boundaries.ts`.
 
 | Standard                                                                                                                  | Enforced by                                                              |
 | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
@@ -86,9 +95,20 @@ Throw `AuthRejected` from a provider only when the answer is a final no. Any oth
 | TanStack Router and Query practices                                                                                       | their official ESLint plugins                                            |
 | Rules of React and React Compiler                                                                                         | oxlint's `react` rules                                                   |
 | No deprecated API from any library                                                                                        | `typescript/no-deprecated`                                               |
+| Comments give a reason the code cannot show: `// why: …`, or `// shortcut: <limit>, <when to upgrade>`                    | `comments/why-only` in `lint-comments.ts`                                |
+| No React effects in the app; a lint waiver needs a reason and must still be needed                                        | `no-restricted-imports`, `comments/why-only`, unused-directive reporting |
+| No timers in the app: wait for the event, promise or query state                                                          | `no-restricted-globals`, `no-restricted-imports`                         |
+| No `any`, `as` (except `as const`) or `!`: validate with a schema or narrow the type                                      | `typescript` rules                                                       |
+| Only `console.error` in shipped code                                                                                      | `no-console`                                                             |
 | No barrel files, no import cycles, kebab-case names, tests in `__tests__/`, env only through `env.ts` and `env.server.ts` | `oxc`, `import`, `unicorn`, `vitest` and `node` rules                    |
 
-Reviewers still check two things: permissions in server functions, and `stripSearchParams`.
+Reviewers still check three things: permissions in server functions, `stripSearchParams`, and whether a `why:` excuses a problem the change could fix.
+
+When the same mistake happens twice, stop it with the first of these that can: a type, a lint rule whose message names the fix, a test, then a line in the docs. Show that the new check fails on the real mistake.
+
+## Decided against
+
+- **TanStack Redact** (2026-12-24, version 0.5.0): six of eight open bugs we tried still happened. Before you look again, check that issues 81, 115, 119, 150 and 153 in `TanStack/redact` are closed.
 
 ## Remove the example
 

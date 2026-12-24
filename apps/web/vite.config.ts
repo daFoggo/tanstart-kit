@@ -11,7 +11,7 @@ export default defineConfig({
     tailwindcss(),
     tanstackStart({
       importProtection: {
-        // "**/*.server.*" is Start's default; the other covers features/<name>/server.ts.
+        // why: setting this replaces Start's default, "**/*.server.*"
         client: { files: ["**/*.server.*", "**/features/*/server.ts"] },
       },
     }),

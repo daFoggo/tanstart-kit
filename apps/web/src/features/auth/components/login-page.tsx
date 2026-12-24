@@ -21,7 +21,7 @@ export function LoginPage({
         kind === "password" ? (
           <PasswordForm key={id} provider={id} returnTo={returnTo} />
         ) : (
-          // A page load, not a <Link>: the server answers with the provider's address.
+          // why: not a <Link>, the server redirects to the provider's site
           <a
             key={id}
             href={`/auth/start?${new URLSearchParams({ provider: id, redirect: returnTo }).toString()}`}

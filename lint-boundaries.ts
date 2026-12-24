@@ -23,17 +23,33 @@ const layers: Record<Layer, Pattern[]> = {
   shared: [upward],
 }
 
-/**
- * Import rules for one group of files in apps/web/src. An oxlint override replaces
- * the options of a rule, so each group gets the complete set.
- */
+// why: an oxlint override replaces a rule's options, so each group of files needs the
+// complete set.
 export function importRules(layer: Layer, role?: Role) {
   const patterns = [...layers[layer]]
   const paths: Path[] = [
+    {
+      name: "react",
+      importNames: [
+        "default",
+        "useEffect",
+        "useLayoutEffect",
+        "useInsertionEffect",
+      ],
+      message:
+        "Import what you need by name. Instead of an effect, load data in the route loader or a query, react to the user in the event handler, and compute the rest while rendering.",
+    },
     ...["zod", "zod/v4"].map((name) => ({
       name,
       message: 'Import from "zod/mini": it adds less client JS.',
     })),
+    ...["timers", "timers/promises"].flatMap((name) =>
+      [name, `node:${name}`].map((specifier) => ({
+        name: specifier,
+        message:
+          "A timer hides an ordering problem. Wait for the event, promise or query state itself.",
+      }))
+    ),
     {
       name: "@tanstack/react-router",
       importNames: ["createLazyFileRoute", "createLazyRoute"],

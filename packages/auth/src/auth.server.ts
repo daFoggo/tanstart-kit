@@ -18,16 +18,14 @@ import type {
 } from "./types"
 
 type Options = {
-  /** Unique per app: apps on one host share cookies. */
+  // why: apps on one host share cookies, so each needs its own name
   cookieName: string
-  /** At least 32 characters. */
   secret: string
-  /** This app's public address. The callback is `<appUrl>/auth/callback`. */
   appUrl: string
   providers: Record<string, Provider>
 }
 
-/** `accessToken` is null while an outage stops the refresh of an expired token. */
+// why: accessToken is null while an outage stops the refresh of an expired token
 export type Session = {
   provider: string
   user: User
@@ -46,7 +44,7 @@ const SHARE_REFRESH = 10_000
 const SESSION_TTL = 30 * 24 * 60 * 60
 const FLOW_TTL = 10 * 60
 
-// iron-session expires only the cookies it can read. A session may be written twice in
+// why: iron-session expires only the cookies it can read. A session may be written twice in
 // one request, in another number of cookies, so reads include what was just written.
 const written = new WeakMap<Request, Map<string, string>>()
 const cookies = {
@@ -82,7 +80,7 @@ export function createAuth(options: Options) {
       : undefined
   }
 
-  // Requests of one page load carry the same cookie, and a refresh token may work once.
+  // why: requests of one page load carry the same cookie, and a refresh token may work once.
   // shortcut: shared within one process, move to a shared store when a provider allows no reuse
   const refreshes = new Map<string, Promise<Tokens>>()
   function refresh(provider: Provider, token: string) {
@@ -102,7 +100,6 @@ export function createAuth(options: Options) {
   }
 
   return {
-    /** The visitor's session, with its token refreshed when it is about to expire. */
     async load(): Promise<Session | null> {
       const cookie = await openSession()
       const { provider: id, tokens, user } = cookie
@@ -128,7 +125,6 @@ export function createAuth(options: Options) {
       }
     },
 
-    /** What the sign-in page offers. Safe to send to the browser. */
     options: () =>
       Object.entries(options.providers).map(([id, { kind, name }]) => ({
         id,
@@ -142,7 +138,6 @@ export function createAuth(options: Options) {
       await saveSession(id, await provider.signIn(credentials))
     },
 
-    /** Returns the provider's address to send the browser to. */
     async start(id: string, returnTo: string) {
       const provider = find(id)
       if (provider?.kind !== "redirect") throw new AuthRejected()
@@ -155,7 +150,7 @@ export function createAuth(options: Options) {
       return url
     },
 
-    /** Where the sign-in in progress continues. Read it before `finish`. */
+    // why: read this before finish(), which drops it
     async returnTo() {
       const { returnTo } = await openFlow()
       return returnTo === undefined ? undefined : safeReturnTo(returnTo)
@@ -169,7 +164,7 @@ export function createAuth(options: Options) {
       if (!id || !check || provider?.kind !== "redirect") {
         throw new AuthRejected("No sign-in in progress")
       }
-      // Behind a proxy the request has another host than the browser used.
+      // why: behind a proxy the request has another host than the browser used.
       const callback = new URL("/auth/callback", options.appUrl)
       callback.search = new URL(requestUrl).search
       await saveSession(id, await provider.finish(callback, check))
@@ -187,7 +182,7 @@ export function createAuth(options: Options) {
       }
     },
 
-    /** Drops the session here only, when the backend no longer accepts it. */
+    // why: for a session the backend already refuses, so the provider is not told
     async clear() {
       const cookie = await openSession()
       cookie.destroy()

@@ -13,7 +13,7 @@ export function PasswordForm({
 }) {
   const signIn = useMutation(signInMutation(returnTo))
   const hydrated = useHydrated()
-  const accepted = signIn.data === true // the next page is loading
+  const nextPageIsLoading = signIn.data === true
 
   return (
     <form
@@ -51,7 +51,7 @@ export function PasswordForm({
       />
       <Button
         type="submit"
-        disabled={!hydrated || signIn.isPending || accepted}
+        disabled={!hydrated || signIn.isPending || nextPageIsLoading}
       >
         Sign in
       </Button>

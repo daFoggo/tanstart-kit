@@ -2,7 +2,7 @@ import { z } from "zod/mini"
 
 import { env } from "@/env.server"
 
-/** `message` can reach the browser, so it holds the backend's words for a 4xx only. */
+// why: the message can reach the browser, so only a 4xx may carry the backend's words
 export class ApiError extends Error {
   override name = "ApiError"
   readonly status: number
@@ -14,7 +14,6 @@ export class ApiError extends Error {
 
 const problemSchema = z.object({ detail: z.string() })
 
-/** Calls the backend as the signed-in user and validates what it returns. */
 export async function api<T extends z.ZodMiniType>(
   session: { accessToken: string },
   path: `/${string}`,
@@ -31,7 +30,7 @@ export async function api<T extends z.ZodMiniType>(
         ...(init.json !== undefined && { "Content-Type": "application/json" }),
       },
       body: JSON.stringify(init.json),
-      signal: AbortSignal.timeout(10_000), // covers the body too
+      signal: AbortSignal.timeout(10_000),
     })
     text = await response.text()
   } catch (error) {

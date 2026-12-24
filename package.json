@@ -9,7 +9,7 @@
     "build": "vp run --cache -r build",
     "check": "vp check",
     "fix": "vp check --fix",
-    "test": "vp run --cache -r test",
+    "test": "vp test run lint-comments.test.ts && vp run --cache -r test",
     "test:e2e": "vp run web#test:e2e",
     "knip": "knip"
   },

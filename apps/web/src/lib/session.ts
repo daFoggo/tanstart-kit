@@ -4,12 +4,11 @@ import { createMiddleware } from "@tanstack/react-start"
 import { ApiError } from "./api.server"
 import { auth } from "./auth.server"
 
-/** Runs once per request, from start.ts. It is the only place that refreshes tokens. */
+// why: Start runs this once per request, so the token refreshes once
 export const sessionMiddleware = createMiddleware().server(async ({ next }) =>
   next({ context: { session: await auth.load() } })
 )
 
-/** Add this to every server function that needs a signed-in user. */
 export const requireSession = createMiddleware({ type: "function" })
   .middleware([sessionMiddleware])
   .server(async ({ next, context: { session } }) => {

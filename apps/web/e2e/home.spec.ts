@@ -11,7 +11,7 @@ test("home renders on the server and hydrates without console errors", async ({
 
   const response = await page.goto("/", { waitUntil: "networkidle" })
 
-  // The client re-renders after a server error, so check the server HTML too.
+  // why: the client re-renders after a server error, which hides it from the page
   expect(await response?.text()).toContain("Project ready!")
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Project ready!"

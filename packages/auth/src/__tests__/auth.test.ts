@@ -16,7 +16,6 @@ vi.mock("@tanstack/react-start/server", () => ({
   setResponseHeader: () => {},
 }))
 
-/** The browser sends back the cookies it received. */
 function nextRequest() {
   for (const [name, value] of jar.response) {
     if (value) jar.request.set(name, value)

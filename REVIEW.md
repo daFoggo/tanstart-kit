@@ -12,6 +12,7 @@ Read the spec and [docs/project-structure.md](docs/project-structure.md) first. 
 ## Should fix
 
 - Risky logic has no test that fails when it breaks.
+- A `why:`, a `shortcut:` or a lint waiver excuses a problem the change could fix.
 
 ## Do not report
 

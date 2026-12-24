@@ -10,7 +10,7 @@ export function readUser(session: Session | null) {
   return session?.user ?? null
 }
 
-/** False for any rejection: saying which part was wrong reveals who has an account. */
+// why: one answer for every rejection, or it reveals who has an account
 export async function signInWith(provider: string, credentials: Credentials) {
   try {
     await auth.signIn(provider, credentials)

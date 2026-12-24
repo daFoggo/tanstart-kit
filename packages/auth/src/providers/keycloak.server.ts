@@ -51,14 +51,13 @@ export function keycloak(options: Options): RedirectProvider {
         {
           timeout: 10,
           execute: options.issuer.startsWith("http:")
-            ? // Deprecated only as a warning; Keycloak on localhost has no TLS.
-              // oxlint-disable-next-line typescript/no-deprecated
+            ? // oxlint-disable-next-line typescript/no-deprecated -- deprecated only as a warning; Keycloak on localhost has no TLS
               [oidc.allowInsecureRequests]
             : [],
         }
       )
       .catch((error: unknown) => {
-        discovery = undefined // the next request tries again
+        discovery = undefined // why: the next request tries again
         throw error
       })
     return discovery
@@ -111,7 +110,7 @@ export function keycloak(options: Options): RedirectProvider {
           .catch(rejectInvalidGrant),
         refreshToken
       ),
-    // Revoking the refresh token ends the whole Keycloak session.
+    // why: revoking the refresh token ends the whole Keycloak session.
     signOut: async (refreshToken) => {
       await oidc.tokenRevocation(await config(), refreshToken, {
         token_type_hint: "refresh_token",

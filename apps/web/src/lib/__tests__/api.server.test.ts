@@ -35,7 +35,6 @@ test("sends JSON and accepts an empty answer", async () => {
 })
 
 test.each([
-  // problem+json from FastAPI, {detail, code}, a validation list, a proxy's HTML page
   [409, '{"title":"Conflict","detail":"Taken"}', "Taken"],
   [404, '{"detail":"Not found","code":"x"}', "Not found"],
   [422, '{"detail":[{"msg":"bad"}]}', "The request failed"],
