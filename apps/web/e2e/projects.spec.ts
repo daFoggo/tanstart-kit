@@ -11,6 +11,8 @@ async function open(page: Page, path: string) {
   await page.goto(path)
   await signIn(page, "an")
   await expect(page).toHaveURL(path)
+  // why: a search sent before hydration loads a new document, which loses the focus
+  await expect(page.getByRole("button", { name: "Sign out" })).toBeEnabled()
 }
 
 const rows = (page: Page) => page.locator("tbody tr")
