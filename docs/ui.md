@@ -122,4 +122,3 @@ The repository wins. These skills are written for any React project, so expect t
 
 - **`/variant`, `/break`, `/state-machine`** add temporary code and routes. Remove them before you commit; `git status` shows what is left.
 - **`/viewport-audit`** takes long, edits the code it finds at fault, and saves its screenshots outside the repository. It adds an overflow test here; keep it or remove it on purpose. Its script imports `playwright`: this repository has `@playwright/test`.
-- **`/afk`** works alone for hours and commits to its own branch. Start it only on purpose.
