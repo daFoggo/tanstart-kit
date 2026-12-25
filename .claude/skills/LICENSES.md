@@ -56,7 +56,7 @@ SOFTWARE.
 
 ```
 
-## jakubkrehel/skills, jakubkrehel/make-interfaces-feel-better, jakubkrehel/oklch-skill
+## jakubkrehel/skills
 
 ```text
 MIT License

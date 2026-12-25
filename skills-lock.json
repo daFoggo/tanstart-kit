@@ -197,22 +197,6 @@
       "source": "cursor/plugins",
       "sourceType": "github"
     },
-    "make-interfaces-feel-better": {
-      "commit": "e692f3aae73cc36bbc0575b0c2492be0eea42824",
-      "computedHash": "59fae6e68350a61031048ec68eb503e790a9ebf39fb5ac9508092b75e22c94f6",
-      "installMode": "copy",
-      "skillPath": "skills/make-interfaces-feel-better/SKILL.md",
-      "source": "jakubkrehel/make-interfaces-feel-better",
-      "sourceType": "github"
-    },
-    "oklch-skill": {
-      "commit": "50eae510b2f7dfd112d549a6159ba3bfbb038c37",
-      "computedHash": "b182e7e02a3411268cdd8fb9cea6839062c6673ef6ec1adcdd3e5e66554a63ef",
-      "installMode": "copy",
-      "skillPath": "skills/oklch-skill/SKILL.md",
-      "source": "jakubkrehel/oklch-skill",
-      "sourceType": "github"
-    },
     "prototype": {
       "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
       "computedHash": "3401d13909707b567ebffae8759651699929ab1a4a771b71a2de9730712c6361",
