@@ -68,7 +68,7 @@ docker run --read-only --cap-drop ALL -p 3000:3000 --env-file <file> web
 
 The file holds the variables from `apps/web/.env.example`, without quotes around the values: Docker keeps quotes as part of the value, and every request then fails. None of them is needed to build, and none ends up in the image. `VITE_*` values are the exception: they are fixed at build time. Add an `ARG` for each new one to the `Dockerfile`, and pass it with `--build-arg`.
 
-The image runs as user 1000, writes nothing to disk, and uses `/api/health` as its health check. `bash scripts/check-image.sh web` proves all of this, and CI runs it on every change. `.dockerignore` lets in only what the build needs: when a new file or folder at the root is part of the build, add it there.
+The image runs as user 1000, writes nothing to disk, and uses `/api/health` as its health check. `bash tooling/check-image.sh web` proves all of this, and CI runs it on every change. `.dockerignore` lets in only what the build needs: when a new file or folder at the root is part of the build, add it there.
 
 ## Router patch
 

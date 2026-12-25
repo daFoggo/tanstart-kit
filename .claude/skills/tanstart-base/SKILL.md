@@ -35,7 +35,7 @@ Find your task, read that section, then load the TanStack skill if you need the 
 | Link or redirect across languages | routes without `/vi`; `localizeHref` outside the router; `location.publicHref` to return | [links](../../../docs/language-and-search.md#link-to-a-page) | |
 | Make a page public | `publicPage()` in `head`, its path in the sitemap | [search](../../../docs/language-and-search.md#let-search-engines-find-a-page) | |
 | Style for dark mode, change colors | tokens or `dark:`; dark tokens stay in `@variant dark` | [theme](../../../docs/language-and-search.md#theme) | |
-| Build or run the Docker image | `docker build -t web .`, then `bash scripts/check-image.sh web` | [image](../../../docs/operations.md#docker-image) | |
+| Build or run the Docker image | `docker build -t web .`, then `bash tooling/check-image.sh web` | [image](../../../docs/operations.md#docker-image) | |
 | Test | failing test first; fake backend for e2e | [testing](../../../docs/testing.md) | |
 
 ## Rules lint cannot check

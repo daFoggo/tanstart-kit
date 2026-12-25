@@ -3,7 +3,8 @@ import { EventEmitter, once } from "node:events"
 import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
 
-import { signIn } from "./sign-in"
+import { holdRequests } from "./helpers/hold-requests"
+import { signIn } from "./helpers/sign-in"
 
 const field = (page: Page) => page.getByRole("textbox", { name: "Name" })
 
@@ -80,15 +81,10 @@ for (const way of ["a click", "Enter"]) {
 }
 
 test("text typed while a project is saved stays", async ({ page }) => {
-  const gate = new EventEmitter()
-  const released = once(gate, "release")
-  await page.route("**/_serverFn/**", async (route) => {
-    await released
-    await route.continue()
-  })
+  const release = await holdRequests(page, "**/_serverFn/**")
   await create(page, "Alpha")
   await field(page).fill("Beta")
-  gate.emit("release")
+  release()
   await expect(page.getByText("Project created")).toBeVisible()
   await expect(field(page)).toHaveValue("Beta")
 })

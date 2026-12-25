@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test"
 
-import { holdScripts } from "./hold-scripts"
-import { recordProblems } from "./problems"
-import { signIn } from "./sign-in"
+import { holdScripts } from "./helpers/hold-requests"
+import { recordProblems } from "./helpers/problems"
+import { signIn } from "./helpers/sign-in"
 
 for (const { path, name, save, required, tooLong } of [
   {

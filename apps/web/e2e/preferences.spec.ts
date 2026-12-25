@@ -34,6 +34,7 @@ test("hydrates without a second read and refreshes after a save", async ({
   expect(calls).toEqual([])
 
   const input = page.getByLabel("Display name")
+  await expect(input).toHaveValue("")
   const save = page.getByRole("button", { name: "Save" })
   await input.fill("   ")
   await save.click()

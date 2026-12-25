@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
 
-import { signIn } from "./sign-in"
+import { signIn } from "./helpers/sign-in"
 
 async function recordViolations(page: Page) {
   const violations: string[] = []
@@ -40,6 +40,7 @@ test("no page breaks the policy", async ({ page }) => {
   const violations = await recordViolations(page)
   await page.goto("/", { waitUntil: "networkidle" })
   await page.goto("/preferences", { waitUntil: "networkidle" })
+  await page.getByLabel("Display name").fill("Lan")
   await page.getByRole("button", { name: "Save" }).click()
   await expect(page.getByText("Name saved")).toBeVisible()
   await page.goto("/missing", { waitUntil: "networkidle" })

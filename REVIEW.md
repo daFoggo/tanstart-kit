@@ -17,6 +17,6 @@ Read the spec and the [guide](docs/README.md) for the area first. Report a concr
 ## Do not report
 
 - Formatting, types, import boundaries, file names: `pnpm check` enforces them.
-- Generated or vendored files: `routeTree.gen.ts`, `pnpm-lock.yaml`, `.claude/skills/`.
+- Generated or vendored files: `routeTree.gen.ts`, `pnpm-lock.yaml`, `.claude/skills/` except `tanstart-base` and `verify-web`.
 
 Report at most five minor findings; summarize the rest as a count.

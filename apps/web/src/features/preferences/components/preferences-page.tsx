@@ -12,11 +12,10 @@ import { displayNameSchema } from "../schemas"
 
 export function PreferencesPage() {
   const { data: name } = useSuspenseQuery(displayNameQuery)
-  const shownName = name ?? m.preferences_guest()
   const save = useMutation(saveDisplayNameMutation)
   const hydrated = useHydrated()
   const form = useAppForm({
-    defaultValues: { name: shownName },
+    defaultValues: { name: name ?? "" },
     validationLogic,
     validators: { onDynamic: z.object({ name: displayNameSchema }) },
     onSubmit: ({ value }) => {
@@ -31,7 +30,7 @@ export function PreferencesPage() {
   return (
     <main className="flex flex-col gap-4 p-6 text-sm">
       <h1 className="font-medium">
-        {m.preferences_hello({ name: shownName })}
+        {m.preferences_hello({ name: name ?? m.preferences_guest() })}
       </h1>
       <form.AppForm>
         <form.Form

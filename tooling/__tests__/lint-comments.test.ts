@@ -1,7 +1,7 @@
 import { RuleTester } from "vite-plus/lint/plugins-dev"
 import { describe, it } from "vite-plus/test"
 
-import { whyOnly } from "./lint-comments"
+import { whyOnly } from "../lint-comments"
 
 RuleTester.describe = describe
 RuleTester.it = it

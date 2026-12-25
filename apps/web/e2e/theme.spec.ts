@@ -3,7 +3,8 @@ import { setTimeout } from "node:timers/promises"
 import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
 
-import { recordProblems } from "./problems"
+import { holdScripts } from "./helpers/hold-requests"
+import { recordProblems } from "./helpers/problems"
 
 const COLORS = { light: "oklch(1 0 0)", dark: "oklch(0.145 0 0)" }
 
@@ -101,6 +102,16 @@ test("system on a dark OS has every color of dark", async ({ page }) => {
   await page.getByLabel("Theme").selectOption("dark")
   await expect(page.locator("html")).toHaveClass("dark")
   expect(await tokens(page)).toEqual(system)
+})
+
+test("a theme cannot be chosen before the page is ready", async ({ page }) => {
+  const release = await holdScripts(page)
+  await page.goto("/", { waitUntil: "commit" })
+  const select = page.getByLabel("Theme")
+  await expect(select).toBeDisabled()
+  release()
+  await select.selectOption("dark")
+  await expect(page.locator("html")).toHaveClass("dark")
 })
 
 test("keeps the last of two quick choices for a year", async ({

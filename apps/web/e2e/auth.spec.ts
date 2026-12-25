@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
 
-import { holdScripts } from "./hold-scripts"
-import { loadInParallel } from "./load-in-parallel"
-import { signIn } from "./sign-in"
+import { holdScripts } from "./helpers/hold-requests"
+import { loadInParallel } from "./helpers/load-in-parallel"
+import { signIn } from "./helpers/sign-in"
 
 const heading = (page: Page) => page.getByRole("heading", { level: 1 })
 

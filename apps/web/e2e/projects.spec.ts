@@ -1,11 +1,9 @@
-import { EventEmitter, once } from "node:events"
-
 import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
 
-import { holdScripts } from "./hold-scripts"
-import { recordProblems } from "./problems"
-import { signIn } from "./sign-in"
+import { holdRequests, holdScripts } from "./helpers/hold-requests"
+import { recordProblems } from "./helpers/problems"
+import { signIn } from "./helpers/sign-in"
 
 async function open(page: Page, path: string) {
   await page.goto(path)
@@ -161,18 +159,13 @@ test("text that was not sent goes away with the list it was for", async ({
 
 test("text typed while the results load stays", async ({ page }) => {
   await open(page, "/projects")
-  const gate = new EventEmitter()
-  const released = once(gate, "release")
-  await page.route("**/_serverFn/**", async (route) => {
-    await released
-    await route.continue()
-  })
+  const release = await holdRequests(page, "**/_serverFn/**")
   const box = page.getByRole("searchbox")
   await box.fill("3")
   await box.press("Enter")
   await expect(page).toHaveURL(/q=%223%22/)
   await box.pressSequentially("5")
-  gate.emit("release")
+  release()
   await expect(rows(page).first()).toContainText("Project 03")
   await expect(box).toHaveValue("35")
 })

@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test"
 
-import { holdScripts } from "./hold-scripts"
-import { recordProblems } from "./problems"
-import { signIn } from "./sign-in"
+import { holdScripts } from "./helpers/hold-requests"
+import { recordProblems } from "./helpers/problems"
+import { signIn } from "./helpers/sign-in"
 
 test("shows a refused permission, and the way home", async ({ page }) => {
   await page.goto("/login?redirect=/account")
@@ -34,6 +34,7 @@ test("offers another try when the backend is down", async ({ page }) => {
 const languages = [
   {
     path: "",
+    lang: "en",
     unavailable: "The service is unavailable",
     retry: "Try again",
     missing: "Page not found",
@@ -42,6 +43,7 @@ const languages = [
   },
   {
     path: "/vi",
+    lang: "vi",
     unavailable: "Dịch vụ tạm thời không hoạt động",
     retry: "Thử lại",
     missing: "Không tìm thấy trang",
@@ -70,6 +72,7 @@ for (const text of languages) {
   test(`${name}: a missing page leads home`, async ({ page }) => {
     const response = await page.goto(`${text.path}/missing`)
     expect(response?.status()).toBe(404)
+    await expect(page.locator("html")).toHaveAttribute("lang", text.lang)
     const heading = page.getByRole("heading", { level: 1 })
     await expect(heading).toHaveText(text.missing)
     await page.getByRole("link", { name: text.home }).click()

@@ -1,20 +1,52 @@
 # Project structure
 
-The app is split by feature. Routes stay thin: they load data and combine features.
+```text
+apps/web/          the app
+packages/          code shared between apps
+  ui/              components, theme and fonts
+  auth/            sessions and sign-in providers
+  typescript-config/  the base tsconfig
+tooling/           our lint rules, the test of the guides, the check of the Docker image
+patches/           a fix to a dependency, applied by pnpm
+docs/              the guides; docs/work/ holds the record of each change
+.claude/           skills, rules and settings for coding agents
+```
+
+The other files at the root are there because a tool looks for them there. Put a new script or lint rule in `tooling/`, not at the root.
+
+## The app
+
+```text
+apps/web/
+  src/             the code, see below
+  messages/        the text, one file for each language
+  project.inlang/  settings of the translation tool
+  public/          files served as they are
+  scripts/         the fake backend and the Keycloak realm, for development and e2e
+  e2e/             browser tests, one <topic>.spec.ts for each topic
+    helpers/       code that several of them share
+```
+
+The code is split by feature. Routes stay thin: they load data and combine features.
 
 ```text
 apps/web/src/
-  routes/        URLs, loaders, search params
-  features/      one folder per business feature
-  components/    shared inside the app
-  lib/           shared code: auth, session, backend client
-  router.tsx     router and a QueryClient per request
-  start.ts       middleware for every request
-  env.ts         validated public variables (VITE_*)
-  env.server.ts  validated secrets
-packages/ui/     components shared between apps
-packages/auth/   sessions and sign-in providers
+  routes/          URLs, loaders, search params
+  features/        one folder per business feature
+  components/      shared inside the app
+  lib/             shared code: auth, session, backend client
+  router.tsx       router and a QueryClient per request
+  start.ts         middleware for every request
+  server.ts        server entry
+  client.tsx       browser entry
+  env.ts           validated public variables (VITE_*)
+  env.server.ts    validated secrets
+  routeTree.gen.ts, paraglide/  generated: never edit them
 ```
+
+TanStack Start looks for `router.tsx`, `start.ts`, `server.ts` and `client.tsx` in `src/`.
+
+Unit tests sit in a `__tests__/` folder next to the file they test, in the app, the packages and `tooling/`.
 
 Imports go one way:
 

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test"
 
-import { loadInParallel } from "./load-in-parallel"
+import { loadInParallel } from "./helpers/load-in-parallel"
 
 test("signs in, refreshes and signs out with Keycloak", async ({
   page,

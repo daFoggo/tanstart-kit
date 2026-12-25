@@ -3,7 +3,7 @@
 set -euo pipefail
 export MSYS_NO_PATHCONV=1 # Git Bash on Windows rewrites /paths otherwise
 
-image=${1:?usage: scripts/check-image.sh <image>}
+image=${1:?usage: tooling/check-image.sh <image>}
 fail() {
   echo "FAIL: $1" >&2
   docker logs "$id" >&2 || true

@@ -28,7 +28,7 @@ jobs:
       - run: pnpm check
       - run: pnpm knip
       - run: pnpm test
-      - run: docker build -t web . && bash scripts/check-image.sh web
+      - run: docker build -t web . && bash tooling/check-image.sh web
       - run: pnpm --filter web exec playwright install --with-deps chromium
       - run: docker compose up -d --wait
       - run: pnpm test:e2e # builds the app first

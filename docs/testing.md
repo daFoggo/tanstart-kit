@@ -7,13 +7,15 @@ Write the failing test first for new logic and for every bug. Copy, configuratio
 | What                                         | Where                                | Run             |
 | -------------------------------------------- | ------------------------------------ | --------------- |
 | Schemas, parsing, calculations               | `__tests__/<file>.test.ts` beside it | `pnpm test`     |
-| Session and provider logic                   | `packages/auth/src/__tests__/`       | `pnpm test`     |
+| Session and provider logic                   | `__tests__/` in `packages/auth/src/` | `pnpm test`     |
 | Pages, redirects, cookies, two users at once | `apps/web/e2e/`                      | `pnpm test:e2e` |
-| Lint rules, links in these guides            | the repository root                  | `pnpm test`     |
+| Lint rules, links in these guides            | `tooling/__tests__/`                 | `pnpm test`     |
 
 E2E tests run against the production server on port 4173 and start their own fake backend on 4174. Pass a name to run one file: `pnpm --filter web exec playwright test auth`.
 
 Wait for something visible, never for a fixed time. A page is ready for input when its submit button is enabled.
+
+Playwright stops when one of these ports is taken, so that it never tests an old build. End the other process first.
 
 ## The fake backend
 

@@ -1,6 +1,6 @@
 import { expect, test } from "vite-plus/test"
 
-import { realmRoles } from "../providers/keycloak.server"
+import { realmRoles } from "../keycloak.server"
 
 const jwt = (claims: object) =>
   `e30.${Buffer.from(JSON.stringify(claims)).toString("base64url")}.signature`

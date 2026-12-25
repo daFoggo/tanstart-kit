@@ -1,7 +1,7 @@
 import outtrue from "outtrue/configs/recommended.json" with { type: "json" }
 import { defineConfig } from "vite-plus"
 
-import { importRules } from "./lint-boundaries"
+import { importRules } from "./tooling/lint-boundaries"
 
 const generated = [
   "**/routeTree.gen.ts",
@@ -39,7 +39,7 @@ export default defineConfig({
     jsPlugins: [
       "@tanstack/eslint-plugin-router",
       "@tanstack/eslint-plugin-query",
-      "./lint-comments.ts",
+      "./tooling/lint-comments.ts",
       ...outtrue.jsPlugins,
     ],
     settings: {
@@ -115,6 +115,19 @@ export default defineConfig({
     // why: later overrides win, so the order matters
     overrides: [
       {
+        files: ["{apps,packages}/*/src/**", "tooling/**"],
+        rules: {
+          "vitest/consistent-test-filename": [
+            "error",
+            {
+              allTestPattern: "\\.test\\.tsx?$",
+              pattern: "[\\\\/]__tests__[\\\\/][^\\\\/]+\\.test\\.tsx?$",
+            },
+          ],
+          "unicorn/filename-case": ["error", { case: "kebabCase" }],
+        },
+      },
+      {
         files: ["apps/web/src/**"],
         rules: {
           "oxc/no-barrel-file": ["error", { threshold: 0 }],
@@ -148,14 +161,6 @@ export default defineConfig({
               checkGlobalObject: true,
             },
           ],
-          "vitest/consistent-test-filename": [
-            "error",
-            {
-              allTestPattern: "\\.test\\.tsx?$",
-              pattern: "[\\\\/]__tests__[\\\\/][^\\\\/]+\\.test\\.tsx?$",
-            },
-          ],
-          "unicorn/filename-case": ["error", { case: "kebabCase" }],
           ...importRules("shared"),
         },
       },

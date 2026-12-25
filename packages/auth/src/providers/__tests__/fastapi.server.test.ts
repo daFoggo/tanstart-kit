@@ -1,8 +1,8 @@
 import { createServer } from "node:http"
 import { afterAll, beforeAll, expect, test } from "vite-plus/test"
 
-import { fastapi } from "../providers/fastapi.server"
-import { AuthRejected } from "../types"
+import { fastapi } from "../fastapi.server"
+import { AuthRejected } from "../../types"
 
 let reply = { status: 200, body: "" }
 let received: unknown

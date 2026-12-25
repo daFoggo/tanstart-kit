@@ -9,7 +9,7 @@ services:
     ports:
       - "127.0.0.1:8080:8080"
     volumes:
-      - ./apps/web/e2e/keycloak/realm.json:/opt/keycloak/data/import/realm.json:ro
+      - ./apps/web/scripts/keycloak-realm.json:/opt/keycloak/data/import/realm.json:ro
     healthcheck:
       # The image has no curl.
       test: exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.0\r\n\r\n' >&3 && grep -q '200 OK' <&3

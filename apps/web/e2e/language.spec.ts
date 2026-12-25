@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
 
-import { recordProblems } from "./problems"
-import { signIn } from "./sign-in"
+import { recordProblems } from "./helpers/problems"
+import { signIn } from "./helpers/sign-in"
 
 const signInVietnamese = (page: Page, name: string) =>
   signIn(page, name, "password", {
@@ -17,7 +17,9 @@ for (const [path, lang, heading] of [
 ] as const) {
   test(`${path} is a page in ${lang}`, async ({ page }) => {
     const problems = recordProblems(page)
-    await page.goto(path, { waitUntil: "networkidle" })
+    const response = await page.goto(path, { waitUntil: "networkidle" })
+    // why: the client re-renders after a server error, which hides it from the page
+    expect(await response?.text()).toContain(`${heading}</h1>`)
     await expect(page.locator("html")).toHaveAttribute("lang", lang)
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading)
     await expect(page).toHaveTitle(heading)
@@ -36,13 +38,6 @@ test("each page has its own title in the tab", async ({ page }) => {
   await expect(page).toHaveTitle("Account")
   await page.goto("/projects")
   await expect(page).toHaveTitle("Projects")
-})
-
-test("an unknown Vietnamese page is a Vietnamese 404", async ({ page }) => {
-  const response = await page.goto("/vi/missing")
-  expect(response?.status()).toBe(404)
-  await expect(page.locator("html")).toHaveAttribute("lang", "vi")
-  await expect(page.getByText("Không tìm thấy trang")).toBeVisible()
 })
 
 test("the switch keeps the path and the search string", async ({ page }) => {

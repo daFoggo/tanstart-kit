@@ -9,7 +9,7 @@
     "build": "vp run --cache -r build",
     "check": "pnpm --filter web messages && vp check",
     "fix": "pnpm --filter web messages && vp check --fix",
-    "test": "vp test run lint-comments.test.ts docs-links.test.ts && vp run --cache -r test",
+    "test": "vp test run --dir tooling && vp run --cache -r test",
     "test:e2e": "vp run web#test:e2e",
     "knip": "knip"
   },
@@ -25,6 +25,11 @@
     "outtrue": "^1.1.1",
     "typescript": "^7.1.2",
     "vite-plus": "catalog:"
+  },
+  "commitlint": {
+    "extends": [
+      "@commitlint/config-conventional"
+    ]
   },
   "devEngines": {
     "packageManager": {

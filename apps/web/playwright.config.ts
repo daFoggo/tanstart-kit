@@ -29,7 +29,7 @@ export default defineConfig({
       command: "node scripts/fake-backend.ts",
       env: { FAKE_BACKEND_PORT: backendPort, ...keycloak },
       port: Number(backendPort),
-      reuseExistingServer: !isCI,
+      reuseExistingServer: false,
     },
     {
       command: "vp build && node .output/server/index.mjs",
@@ -42,7 +42,7 @@ export default defineConfig({
         ...keycloak,
       },
       url: baseURL,
-      reuseExistingServer: !isCI,
+      reuseExistingServer: false,
     },
   ],
 })

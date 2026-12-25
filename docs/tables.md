@@ -28,7 +28,6 @@ const table = useTable({
 - Make the headers and the page controls `Link`s, not buttons. They then work before the page is interactive, and a link can be opened in a new tab.
 - Set `aria-sort` on the sorted header, and show the direction with an icon as well.
 - A new search or sort goes back to page 1.
-
 - The search box holds its own text and takes the text of the URL again when the URL changes. With only a `defaultValue`, it shows the old search after Back.
 
 A text field in the search schema needs `z.coerce.string<string>()`, because the router reads `?q=35` as a number.

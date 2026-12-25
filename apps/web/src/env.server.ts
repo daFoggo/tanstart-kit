@@ -2,6 +2,10 @@ import { createEnv } from "@t3-oss/env-core"
 import { z } from "zod/mini"
 
 const httpUrl = z.url({ protocol: /^https?$/ })
+// why: callers add "/path", and many backends answer 404 to "//path"
+const backendUrl = httpUrl.check(
+  z.overwrite((value) => value.replace(/\/+$/, ""))
+)
 
 export const env = createEnv({
   server: {
@@ -12,8 +16,8 @@ export const env = createEnv({
       }, "must use https, except on localhost")
     ),
     SESSION_SECRET: z.string().check(z.minLength(32)),
-    API_BASE_URL: httpUrl,
-    FASTAPI_AUTH_URL: z.optional(httpUrl),
+    API_BASE_URL: backendUrl,
+    FASTAPI_AUTH_URL: z.optional(backendUrl),
     KEYCLOAK_ISSUER: z.optional(httpUrl),
     KEYCLOAK_CLIENT_ID: z.optional(z.string()),
     KEYCLOAK_CLIENT_SECRET: z.optional(z.string()),

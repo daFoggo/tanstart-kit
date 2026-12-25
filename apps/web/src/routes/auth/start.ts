@@ -1,8 +1,8 @@
 import { createFileRoute, redirect } from "@tanstack/react-router"
 
+import { signInFailed } from "@/features/auth/server"
 import { auth } from "@/lib/auth.server"
 import { logError } from "@/lib/log.server"
-import { signInFailed } from "@/lib/sign-in-failed"
 
 export const Route = createFileRoute("/auth/start")({
   server: {

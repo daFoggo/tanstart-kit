@@ -36,7 +36,7 @@ Routes under `_authed` inherit that header.
    - the form: `features/preferences`, `routes/preferences.tsx`, `e2e/preferences.spec.ts`
    - the table: `features/projects`, `routes/_authed/projects.tsx`, `e2e/projects.spec.ts`, `e2e/new-project.spec.ts`
 2. Search the repository for `preferences` or `projects`, outside `docs/work`, and remove or change what is left: messages, the fake backend, these guides and the `verify-web` skill.
-3. `forms`, `language`, `security` and `seo` in `e2e/` also open an example page. Point those tests at a page of your own. Until you have one, delete only the tests that open it.
+3. `forms`, `language`, `log`, `security` and `seo` in `e2e/` also open an example page. Point those tests at a page of your own. Until you have one, delete only the tests that open it.
 4. Run `pnpm dev` or a build, which updates `routeTree.gen.ts`.
 5. Run `pnpm check` and `pnpm knip`, and remove the imports and packages they name.
 6. Run `pnpm test`. After removing the table it names `@tanstack/react-table`: delete the "Show a table" row in the `tanstart-base` skill, and `docs/tables.md` with the links to it.

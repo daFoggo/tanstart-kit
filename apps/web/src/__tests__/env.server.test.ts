@@ -32,6 +32,15 @@ test.each([
   await expect(load(changes)).resolves.toBeDefined()
 })
 
+test("drops the slash at the end of a backend URL", async () => {
+  const { env } = await load({
+    API_BASE_URL: "https://api.test/v1/",
+    FASTAPI_AUTH_URL: "https://api.test/v1/auth//",
+  })
+  expect(env.API_BASE_URL).toBe("https://api.test/v1")
+  expect(env.FASTAPI_AUTH_URL).toBe("https://api.test/v1/auth")
+})
+
 test.each([
   ["no provider", { FASTAPI_AUTH_URL: "" }],
   ["half a Keycloak", { ...keycloak, KEYCLOAK_CLIENT_SECRET: "" }],
