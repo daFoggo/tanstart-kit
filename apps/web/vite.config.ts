@@ -9,7 +9,11 @@ import { defineConfig, lazyPlugins } from "vite-plus"
 export default defineConfig({
   resolve: { tsconfigPaths: true },
   plugins: lazyPlugins(() => [
-    paraglideVitePlugin({ project: "./project.inlang" }),
+    paraglideVitePlugin({
+      project: "./project.inlang",
+      // why: by default dev and build write different files to one folder, so a build breaks a running dev server
+      outputStructure: "virtual-modules",
+    }),
     tailwindcss(),
     tanstackStart({
       importProtection: {
