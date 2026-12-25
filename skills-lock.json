@@ -8,15 +8,6 @@
       "source": "jakubkrehel/skills",
       "sourceType": "github"
     },
-    "benchmark-checklist": {
-      "commit": "3f7f415a493a0d5d42c8a178469f0146e8e7f6a1",
-      "computedHash": "adc8a48e433402b97a9b6f9393496ee0c02ae437cfc1aba709411c56fd6fb778",
-      "installMode": "copy",
-      "ref": "main",
-      "skillPath": "pstack/skills/benchmark-checklist/SKILL.md",
-      "source": "cursor/plugins",
-      "sourceType": "github"
-    },
     "better-accessibility": {
       "commit": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
       "computedHash": "c2abc1bad387f7ba4a051b7fa0c7afb5fedda8a87e75c30388747b5713eb1ea5",
@@ -79,15 +70,6 @@
       "installMode": "copy",
       "skillPath": "skills/better-writing/SKILL.md",
       "source": "jakubkrehel/skills",
-      "sourceType": "github"
-    },
-    "blast-radius": {
-      "commit": "3f7f415a493a0d5d42c8a178469f0146e8e7f6a1",
-      "computedHash": "f9ec7353939c4449f2edb1cd195049f477b9ba6c0a869de75c7b440e27295f01",
-      "installMode": "copy",
-      "ref": "main",
-      "skillPath": "pstack/skills/blast-radius/SKILL.md",
-      "source": "cursor/plugins",
       "sourceType": "github"
     },
     "break": {
@@ -163,15 +145,6 @@
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
-    "how": {
-      "commit": "3f7f415a493a0d5d42c8a178469f0146e8e7f6a1",
-      "computedHash": "68d69cebe27179ed5fe090d44aa4841ea808ac0b68c41be2a09d36de6169fc4e",
-      "installMode": "copy",
-      "ref": "main",
-      "skillPath": "pstack/skills/how/SKILL.md",
-      "source": "cursor/plugins",
-      "sourceType": "github"
-    },
     "improve-codebase-architecture": {
       "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
       "computedHash": "ba3c687d1f7e318ce14494332edac52d2ee8acc79ed5026b2772ee2fbc4212d3",
@@ -186,15 +159,6 @@
       "installMode": "copy",
       "skillPath": "skills/interface-review/SKILL.md",
       "source": "jakubkrehel/skills",
-      "sourceType": "github"
-    },
-    "maintain-verification-skill": {
-      "commit": "3f7f415a493a0d5d42c8a178469f0146e8e7f6a1",
-      "computedHash": "7e8fa052ad6e9935e53225dcadf7e1c29f2a9c1efc82bb8dd73d4d019fb2cb21",
-      "installMode": "copy",
-      "ref": "main",
-      "skillPath": "pstack/skills/maintain-verification-skill/SKILL.md",
-      "source": "cursor/plugins",
       "sourceType": "github"
     },
     "prototype": {
@@ -236,15 +200,6 @@
       "installMode": "copy",
       "skillPath": "skills/state-machine/SKILL.md",
       "source": "jakubkrehel/skills",
-      "sourceType": "github"
-    },
-    "typescript-best-practices": {
-      "commit": "3f7f415a493a0d5d42c8a178469f0146e8e7f6a1",
-      "computedHash": "fb35e49d1b6a48fa42d81fff0e4e9834b8f98e0ebcf188203680f1f4265df690",
-      "installMode": "copy",
-      "ref": "main",
-      "skillPath": "pstack/skills/typescript-best-practices/SKILL.md",
-      "source": "cursor/plugins",
       "sourceType": "github"
     },
     "upskill": {
