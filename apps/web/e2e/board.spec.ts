@@ -102,3 +102,18 @@ for (const path of ["/board", "/vi/board"]) {
     })
   }
 }
+
+test("each skill can be taken off the board and put back", async ({ page }) => {
+  const background = () =>
+    page.evaluate(() => getComputedStyle(document.body).backgroundColor)
+  const styled = await background()
+  await page.getByRole("button", { name: "better-colors" }).click()
+  await expect.poll(background).not.toBe(styled)
+  await page.getByRole("button", { name: "After", exact: true }).click()
+  await expect.poll(background).toBe(styled)
+  await page.getByRole("button", { name: "Before", exact: true }).click()
+  await expect(page.getByRole("button", { name: "better-ui" })).toHaveAttribute(
+    "aria-pressed",
+    "false"
+  )
+})
