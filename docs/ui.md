@@ -49,12 +49,12 @@ Load the one skill that owns the topic, make the change, and look at it in the b
 
 ### Review a screen
 
-Use `better-interface` for a new screen with several parts. It loads the topic skills itself, which is a lot of text, so for a small static page use the one topic skill that fits. It only reports: fix what it finds, then look again. For a change to an existing screen, ask for `/interface-review`, which reviews the diff.
+Use `better-interface` for a new screen with several parts. It loads the topic skills itself, which is a lot of text, so for a small static page use the one topic skill that fits. It only reports: fix what it finds, then look again. For a change to an existing screen, ask for `/interface-review`, which reviews the diff. For a quick check of the code of a few files, use `web-design-guidelines`: it lists faults by file and line, and does not open the page.
 
 ### Add or change a shared component
 
 1. Look in `packages/ui` first: it holds almost every shadcn component, with fixes for contrast, focus and the security policy. Use `toast` there, not `sonner`, which the policy blocks. For anything else, load `shadcn` and [add it](../README.md#components).
-2. Give a new look a `variant`, not a class from the app.
+2. Give a new look a `variant`, not a class from the app. When a component of your own collects boolean props, or its parts must share state, load `vercel-composition-patterns`.
 3. Read what `shadcn` added. Never let it overwrite an existing file: that drops the fixes, and `git diff` shows it. Then run `pnpm exec vp check --fix` for the format.
 4. Pass every text it shows. Some components carry English words, such as "Close", "More" or "Loading", and give the text a screen reader hears.
 5. Check it with `better-accessibility`: keyboard, focus, name, contrast. shadcn's defaults do not always reach 4.5:1.
@@ -117,6 +117,8 @@ The repository wins. These skills are written for any React project, so expect t
 | `build-design`: leave out states the design does not draw, or write a missing component in the screen | build every state; add the component to `packages/ui`                                       |
 | Lucide icons, Radix                                                                                   | Tabler icons, Base UI                                                                       |
 | `npx`                                                                                                 | `pnpm dlx`                                                                                  |
+| Title Case for headings and buttons                                                                   | only the first word has a capital                                                           |
+| `nuqs` for state in the URL                                                                           | the search params of [the router](data.md#keep-filters-in-the-url)                          |
 
 ## Skills to handle with care
 

@@ -159,12 +159,36 @@
       "source": "jakubkrehel/skills",
       "sourceType": "github"
     },
+    "vercel-cli": {
+      "commit": "1171826449869b98c484b5932583f70cace3f924",
+      "computedHash": "89bc7dc7aed726d90ce3f4001a263f533a549d3cbc365695880eec8ea5693524",
+      "installMode": "copy",
+      "skillPath": "skills/vercel-cli/SKILL.md",
+      "source": "vercel/vercel",
+      "sourceType": "github"
+    },
+    "vercel-composition-patterns": {
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "computedHash": "b65525acaa709f7565aefd21d5def822cb4169cb1e78cd0e4fef630f084ff088",
+      "installMode": "copy",
+      "skillPath": "skills/composition-patterns/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
+    },
     "viewport-audit": {
       "commit": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
       "computedHash": "1a831b88c03ca334217cd80a4ecae3f821087592b54c5e7ca2f0d8bab4795be5",
       "installMode": "copy",
       "skillPath": "skills/viewport-audit/SKILL.md",
       "source": "jakubkrehel/skills",
+      "sourceType": "github"
+    },
+    "web-design-guidelines": {
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "computedHash": "5994e4cfd86144903d2ba750f862b9e36af15e3297aac983679e347b99f6cb71",
+      "installMode": "copy",
+      "skillPath": "skills/web-design-guidelines/SKILL.md",
+      "source": "vercel-labs/agent-skills",
       "sourceType": "github"
     }
   },
