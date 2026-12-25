@@ -8,6 +8,7 @@ const skillFiles = globSync(
   ".agents/skills/{tanstart-base,verify-web}/SKILL.md"
 )
 const files = [
+  "AGENTS.md",
   "CLAUDE.md",
   "README.md",
   "REVIEW.md",

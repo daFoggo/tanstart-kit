@@ -1,0 +1,45 @@
+{
+  "extraKnownMarketplaces": {
+    "ai-native-sdlc": {
+      "source": {
+        "source": "github",
+        "repo": "daFoggo/ai-native-sdlc"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "sdlc@ai-native-sdlc": true
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/require-sdlc.mjs"
+            ],
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/require-sdlc.mjs"
+            ],
+            "timeout": 10,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ]
+  }
+}

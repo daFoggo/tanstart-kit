@@ -34,6 +34,27 @@ On Windows, turn on Developer Mode and clone with symlinks, or Claude Code finds
 git clone -c core.symlinks=true https://github.com/daFoggo/tanstart-kit.git
 ```
 
+## Required: the sdlc plugin
+
+Every change made with an agent follows the [sdlc process](https://github.com/daFoggo/ai-native-sdlc). Install its plugin once per clone, for each tool you use:
+
+```bash
+# Claude Code
+claude plugin marketplace add daFoggo/ai-native-sdlc
+claude plugin install sdlc@ai-native-sdlc --scope project
+
+# Codex, then trust its hooks with /hooks
+codex plugin marketplace add daFoggo/ai-native-sdlc
+codex plugin add sdlc@ai-native-sdlc
+
+# Antigravity, for this repository only
+git clone https://github.com/daFoggo/ai-native-sdlc .agents/plugins/sdlc
+```
+
+Start Claude Code at the repository root: a session started in a subfolder loads neither the plugin nor this check. Until the plugin is installed, Claude Code and Antigravity refuse to edit files here. Codex only reads the rule in `AGENTS.md`.
+
+Whatever tool made it, a commit that changes code, lint rules, hooks or CI must include its `docs/sdlc/<date>-<slug>/review.md`. The commit hook and CI refuse it otherwise. Two trailers cover the other cases: `Sdlc-Review: <path>` cites a review that is already committed, and `Sdlc-Lane: S` marks a change with no new logic. Merges and `git revert` pass.
+
 ## Environment variables
 
 `apps/web/.env.example` lists them all. When a required one is missing or invalid, every request fails with status 500 and the log names it. Add each `VITE_*` variable to `apps/web/src/env.ts`, which validates it at startup. Secrets go in `apps/web/src/env.server.ts`; never give them the `VITE_` prefix.
