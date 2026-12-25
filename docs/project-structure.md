@@ -8,7 +8,7 @@ packages/          code shared between apps
   typescript-config/  the base tsconfig
 tooling/           our lint rules, the test of the guides, the check of the Docker image
 patches/           a fix to a dependency, applied by pnpm
-docs/              the guides; docs/work/ holds the record of each change
+docs/              the guides; docs/sdlc/ holds the record of each change
 .claude/           skills, rules and settings for coding agents
 ```
 

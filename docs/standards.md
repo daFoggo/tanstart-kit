@@ -43,5 +43,5 @@ When the same mistake happens twice, stop it with the first of these that can: a
 ## How to write here
 
 - Write a standard down only after it ran in this repository, and name the check that keeps it true.
-- Describe what the code does today. Plans go in `docs/work/`.
+- Describe what the code does today. Plans go in `docs/sdlc/`.
 - Put each fact in one guide and link to it. Leave TanStack's basics to its own skills.

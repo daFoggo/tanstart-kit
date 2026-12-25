@@ -40,8 +40,8 @@
     "apps/web/vite.config.ts"
   ],
   "secrets": true,
-  "artifacts": "docs/work",
-  "debt": "docs/work/debt.md",
+  "artifacts": "docs/sdlc",
+  "debt": "docs/sdlc/debt.md",
   "providers": {},
   "skills": [
     {

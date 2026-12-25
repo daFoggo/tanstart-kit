@@ -81,7 +81,7 @@ These runs start about 6 agents per round, two at a time.
 
 - Lint already stops many mistakes, so the skill may add little on simple tasks. The evaluation decides.
 - `CLAUDE.md`, the rule card and the skill could repeat each other. `CLAUDE.md` keeps commands and pointers only.
-- The split moves headings. Links from `docs/work/` are history and are not updated.
+- The split moves headings. Links from `docs/sdlc/` are history and are not updated.
 
 ## Not included
 
