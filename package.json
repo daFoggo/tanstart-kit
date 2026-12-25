@@ -11,7 +11,8 @@
     "fix": "pnpm --filter web messages && vp check --fix",
     "test": "vp test run --dir tooling && vp run --cache -r test",
     "test:e2e": "vp run web#test:e2e",
-    "knip": "knip"
+    "knip": "knip",
+    "graph": "node tooling/graph.ts"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",

@@ -14,6 +14,7 @@ pnpm test     # unit tests, cached
 pnpm test:e2e # Playwright against a production build
 pnpm knip     # unused files, exports and dependencies
 pnpm build    # cached
+pnpm graph impact <file> # what depends on a file, needs uv
 ```
 
 [Vite+](https://viteplus.dev/guide/) runs all of it except Playwright and Knip. Lint, format and staged-file rules live in the root `vite.config.ts`; app plugins live in `apps/web/vite.config.ts`. Git hooks are in `.vite-hooks`; commit messages follow Conventional Commits.

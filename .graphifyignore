@@ -1,0 +1,10 @@
+*
+!apps/
+!apps/**
+!packages/
+!packages/**
+!tooling/
+!tooling/**
+*.md
+*.json
+routeTree.gen.ts

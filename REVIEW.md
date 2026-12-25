@@ -2,6 +2,8 @@
 
 Read the spec and the [guide](docs/README.md) for the area first. Report a concrete failure, its impact and the smallest fix.
 
+When the change alters what a shared file exports or does, run `pnpm graph impact <file>` and check the direct dependents that the diff leaves out.
+
 ## Must fix
 
 - A server function reads or writes protected data without checking permissions, or accepts input it does not validate.

@@ -5,6 +5,7 @@ TanStack Start monorepo. Load the `tanstart-base` skill before you add or change
 - Follow the `sdlc` skill; it is required for everyone. If it is missing, stop and ask the user to [install it](README.md#required-the-sdlc-plugin). `.claude/sdlc.json` holds this repo's settings; work records go to `docs/sdlc/<date>-<slug>/`.
 - Use pnpm, and `pnpm dlx` for one-off tools.
 - Verify with `pnpm check && pnpm knip && pnpm test`; each exits 0. CI also runs `pnpm test:e2e`, so run it when a route, a server function or the router changes.
+- Before you change or review a file that others import, run `pnpm graph impact <file>`. It changes no tracked file, and it counts every import except the few that its last line names, so do not rebuild its list by searching. For the uses of one name, use `git grep`. [Details](docs/project-structure.md#see-what-a-change-reaches).
 - Check an API in the current docs or the installed package before you use it. These libraries change fast.
 - TanStack ships skills with the installed version; load them as described below. When one disagrees with this repo's docs or lint, the repo wins.
 - Use Conventional Commits without attribution lines. Commit a change once its checks pass and its review is closed. Push only when asked: `main` deploys to production.

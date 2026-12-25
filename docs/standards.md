@@ -40,6 +40,8 @@ When the same mistake happens twice, stop it with the first of these that can: a
 - **`sonner` for toasts** (2026-12-25): its code adds a `<style>` without a nonce, which our Content Security Policy blocks. The toast in `packages/ui` runs on Base UI, which we already have.
 - **A shared `DataTable`** (2026-12-25): there is one table. Extract the shared part when a second one needs the same code.
 
+- **graphify's own setup for agents** (2026-12-26, version 0.9.133): `graphify install` adds hooks that slow every read and search by 0.7 s and tells agents to trust answers that are wrong here: `callers requireSession` finds none, and `importers` mixes up files of the same name (Graphify-Labs/graphify#5824). [`pnpm graph`](project-structure.md#see-what-a-change-reaches) uses the part that we measured. After a new `VERSION` in `tooling/graph.ts`, compare the direct files of `impact` with `git grep` on a few shared files.
+
 ## How to write here
 
 - Write a standard down only after it ran in this repository, and name the check that keeps it true.

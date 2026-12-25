@@ -12,6 +12,7 @@ Find your task, read that section, then load the TanStack skill if you need the 
 | Task | How we do it | Read | TanStack skill |
 | --- | --- | --- | --- |
 | Decide where code goes | feature folder; routes combine features; a feature never imports another | [structure](../../../docs/project-structure.md) | |
+| Change something shared | `pnpm graph impact <file>` lists every file that depends on it | [reach](../../../docs/project-structure.md#see-what-a-change-reaches) | |
 | Add a feature or page | `schemas` → `server` → `functions` → `queries` → `components` → route | [steps](../../../docs/add-a-feature.md) | `@tanstack/start-client-core#start-core/server-functions` |
 | Load page data | await `context.queryClient.query(options)` in the loader, read with `useSuspenseQuery` | [load a page](../../../docs/data.md#load-a-page) | `@tanstack/react-router#compositions/router-query` |
 | Load slower, less important data | start the query without awaiting, read with `useQuery` | [secondary data](../../../docs/data.md#load-secondary-data) | |

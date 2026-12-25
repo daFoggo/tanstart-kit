@@ -6,10 +6,11 @@ packages/          code shared between apps
   ui/              components, theme and fonts
   auth/            sessions and sign-in providers
   typescript-config/  the base tsconfig
-tooling/           our lint rules, the test of the guides, the check of the Docker image
+tooling/           our lint rules, the test of the guides, the checks of commits and the Docker image, the code graph
 patches/           a fix to a dependency, applied by pnpm
 docs/              the guides; docs/sdlc/ holds the record of each change
-.claude/           skills, rules and settings for coding agents
+.agents/skills/    skills for coding agents; .claude/skills links to them
+.claude/           rules, hooks and settings for coding agents
 ```
 
 The other files at the root are there because a tool looks for them there. Put a new script or lint rule in `tooling/`, not at the root.
@@ -55,6 +56,20 @@ routes  ->  features  ->  components, lib  ->  packages/*
 ```
 
 `lib/` holds shared code; name its server-only files `<name>.server.ts`. A feature never imports another feature. When a page needs two, combine them in the route. Use relative imports inside a feature and `@/` outside it.
+
+## See what a change reaches
+
+Before you change a file that others import, list everything that depends on it:
+
+```bash
+pnpm graph impact apps/web/src/lib/session.ts # direct, indirect and test files
+```
+
+- `impact` follows imports from file to file in `apps`, `packages` and `tooling`. It also lists files that use another export: read the direct ones and decide.
+- `impact` does not see `routeTree.gen.ts`, which imports every route, so a route file shows no dependents. It also misses `typeof import()`, a test that only names the file in `vi.mock`, and a file that reads it through a glob.
+- For the uses of one name, and for text such as a URL, a message key or a CSS class, use `git grep`.
+
+The command runs [graphify](https://github.com/Graphify-Labs/graphify) on this machine and sends no code anywhere. It needs only [uv](https://docs.astral.sh/uv/getting-started/installation/), which downloads the rest on the first run. The graph is in `graphify-out/`, outside git, and is rebuilt when the code changed.
 
 ## Files in a feature
 
