@@ -47,3 +47,7 @@ Base: `ef62711`. Snapshot: 17a4d09b665e1b671f8a3e717acf4ad30c41f30f (for the nex
 Not checked: screen readers, touch devices, Safari and Firefox.
 
 ## R3, scoped: finding 25 closed. Verdict: ship
+
+## Afterwards
+
+The board was a demo and was removed on 2026-12-25 with its tests. The shared components and their fixes stay in `packages/ui`. To see it again: `git show fd3d81d:apps/web/src/features/board/components/board-page.tsx`.

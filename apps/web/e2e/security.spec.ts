@@ -42,11 +42,6 @@ test("no page breaks the policy", async ({ page }) => {
   await page.goto("/preferences", { waitUntil: "networkidle" })
   await page.getByRole("button", { name: "Save" }).click()
   await expect(page.getByText("Name saved")).toBeVisible()
-  // why: the board shows the shared components that add their own styles
-  await page.goto("/board", { waitUntil: "networkidle" })
-  await expect(page.locator("main")).not.toHaveAttribute("inert")
-  const bar = page.locator(".recharts-bar-rectangle path").first()
-  await expect(bar).toHaveCSS("fill", /^(?!rgb\(0, 0, 0\))/)
   await page.goto("/missing", { waitUntil: "networkidle" })
   await page.goto("/login?redirect=/account")
   await signIn(page, "lan")

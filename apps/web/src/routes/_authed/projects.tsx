@@ -11,6 +11,7 @@ import {
   projectsSearchDefaults,
   projectsSearchSchema,
 } from "@/features/projects/schemas"
+import { m } from "@/paraglide/messages"
 
 export const Route = createFileRoute("/_authed/projects")({
   validateSearch: projectsSearchSchema,
@@ -23,6 +24,7 @@ export const Route = createFileRoute("/_authed/projects")({
       throw redirect({ to: "/projects", search: { ...deps, page: last } })
     }
   },
+  head: () => ({ meta: [{ title: m.projects_title() }] }),
   component: Projects,
 })
 

@@ -2,6 +2,10 @@
 
 How to build, change and review what users see. This guide holds for every product. If `docs/product/design-system.md` exists, read it first: it says what this product chose.
 
+## What the skills give you
+
+The skills in `.claude/skills` hold rules for polish and correctness. They do not choose a look: without a direction the result stays close to shadcn's defaults. So settle the direction first, from a design, from a page you like with `/explain-interface <link>`, or by comparing three versions with `/variant`. Then let the `better-*` skills carry it out.
+
 ## Where a decision goes
 
 | Decision                                     | Put it in                                                                                                                                    |
@@ -49,16 +53,16 @@ Use `better-interface` for a new screen with several parts. It loads the topic s
 
 ### Add or change a shared component
 
-1. Load `shadcn`. Look for the component there before you write one, and [add it](../README.md#components) to `packages/ui`.
+1. Look in `packages/ui` first: it holds almost every shadcn component, with fixes for contrast, focus and the security policy. Use `toast` there, not `sonner`, which the policy blocks. For anything else, load `shadcn` and [add it](../README.md#components).
 2. Give a new look a `variant`, not a class from the app.
-3. Read what `shadcn` added. `git diff` shows whether it replaced a file this repository had changed. Then run `pnpm exec vp check --fix` for the format.
+3. Read what `shadcn` added. Never let it overwrite an existing file: that drops the fixes, and `git diff` shows it. Then run `pnpm exec vp check --fix` for the format.
 4. Pass every text it shows. Some components carry English words, such as "Close", "More" or "Loading", and give the text a screen reader hears.
 5. Check it with `better-accessibility`: keyboard, focus, name, contrast. shadcn's defaults do not always reach 4.5:1.
 6. For a component with many states or unpredictable content, ask for `/break` (hostile content) or `/state-machine` (every state side by side).
 
 ### Set the theme of a product
 
-1. Choose the tokens with `better-colors` and `better-typography`, or apply a preset with `shadcn`.
+1. Choose the direction, then the tokens with `better-colors` and `better-typography`, or apply a preset with `shadcn`.
 2. Change them in `globals.css`. Keep shadcn's token names, because its components use them, and keep the dark values in [`@variant dark`](language-and-search.md#theme).
 3. Write the reasons in `docs/product/design-system.md`.
 
@@ -95,7 +99,7 @@ Check the look on a production build: `pnpm --filter web build`, then `pnpm --fi
 - [ ] Headings go down one level at a time. A notice that is not urgent has `role="note"`; shadcn's `Alert` is `role="alert"`.
 - [ ] Every shortcut the page shows works.
 - [ ] One main action stands out, and things that belong together stand together.
-- [ ] The text says what happens, in every language.
+- [ ] The text says what happens, in every language. The tab shows the page's own title, from `head` in the route.
 
 These reviews do not replace the code review. For a change to many screens, ask for `/viewport-audit` too.
 

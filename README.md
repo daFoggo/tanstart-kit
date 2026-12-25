@@ -52,10 +52,10 @@ Or build the [Docker image](docs/operations.md#docker-image).
 
 ## Components
 
-Add a shadcn/ui component from the repository root:
+`packages/ui` already holds almost every shadcn/ui component, so look there first. Add a missing one from the repository root:
 
 ```bash
-pnpm dlx shadcn@latest add card -c packages/ui
+pnpm dlx shadcn@latest add <name> -c packages/ui
 ```
 
 Shared components go to `packages/ui/src/components`. Import them from the `ui` package:

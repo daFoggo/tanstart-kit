@@ -25,6 +25,19 @@ for (const [path, lang, heading] of [
   })
 }
 
+test("each page has its own title in the tab", async ({ page }) => {
+  await page.goto("/preferences")
+  await expect(page).toHaveTitle("Preferences")
+  await page.goto("/vi/preferences")
+  await expect(page).toHaveTitle("Tùy chọn")
+  await page.goto("/login?redirect=/account")
+  await expect(page).toHaveTitle("Sign in")
+  await signIn(page, "lan")
+  await expect(page).toHaveTitle("Account")
+  await page.goto("/projects")
+  await expect(page).toHaveTitle("Projects")
+})
+
 test("an unknown Vietnamese page is a Vietnamese 404", async ({ page }) => {
   const response = await page.goto("/vi/missing")
   expect(response?.status()).toBe(404)
