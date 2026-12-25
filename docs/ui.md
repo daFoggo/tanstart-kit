@@ -4,7 +4,7 @@ How to build, change and review what users see. This guide holds for every produ
 
 ## What the skills give you
 
-The skills in `.claude/skills` hold rules for polish and correctness. They do not choose a look: without a direction the result stays close to shadcn's defaults. So settle the direction first, from a design, from a page you like with `/explain-interface <link>`, or by comparing three versions with `/variant`. Then let the `better-*` skills carry it out.
+The skills in `.agents/skills` hold rules for polish and correctness. They do not choose a look: without a direction the result stays close to shadcn's defaults. So settle the direction first, from a design, from a page you like with `/explain-interface <link>`, or by comparing three versions with `/variant`. Then let the `better-*` skills carry it out.
 
 ## Where a decision goes
 
@@ -20,7 +20,7 @@ The skills in `.claude/skills` hold rules for polish and correctness. They do no
 
 ## Steps for each kind of work
 
-Every kind ends with [Before you finish](#before-you-finish). The skills named in the steps below are in `.claude/skills`. One with a slash, such as `/variant`, starts only when a person types it: an agent asks for it and says why.
+Every kind ends with [Before you finish](#before-you-finish). The skills named in the steps below are in `.agents/skills`. One with a slash, such as `/variant`, starts only when a person types it: an agent asks for it and says why.
 
 ### Change a detail
 

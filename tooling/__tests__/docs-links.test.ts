@@ -5,7 +5,7 @@ import { basename, dirname, join } from "node:path"
 import { expect, test } from "vite-plus/test"
 
 const skillFiles = globSync(
-  ".claude/skills/{tanstart-base,verify-web}/SKILL.md"
+  ".agents/skills/{tanstart-base,verify-web}/SKILL.md"
 )
 const files = [
   "CLAUDE.md",
@@ -61,6 +61,15 @@ test("our skills follow the Agent Skills format", () => {
     expect(field("description").length).toBeLessThanOrEqual(1024)
     expect(text.split("\n").length).toBeLessThan(500)
   }
+})
+
+test("Claude Code has a link to every skill", () => {
+  const skills = globSync("*/SKILL.md", { cwd: ".agents/skills" }).toSorted()
+  const linked = globSync("*", { cwd: ".claude/skills" })
+    .map((name) => join(name, "SKILL.md"))
+    .filter((file) => existsSync(join(".claude/skills", file)))
+    .toSorted()
+  expect(linked).toEqual(skills)
 })
 
 test("every TanStack skill we name is installed", () => {

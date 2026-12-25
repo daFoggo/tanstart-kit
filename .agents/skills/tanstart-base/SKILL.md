@@ -40,7 +40,7 @@ Find your task, read that section, then load the TanStack skill if you need the 
 
 ## Rules lint cannot check
 
-Read [the rule card](../../rules/features.md). Reviews fail on these most.
+Read [the rule card](../../../.claude/rules/features.md). Reviews fail on these most.
 
 ## Before you finish
 

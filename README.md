@@ -24,6 +24,16 @@ The first e2e run needs a browser: `pnpm --filter web exec playwright install ch
 
 Code is split by feature, and lint enforces the boundaries. The [guides](docs/README.md) say how to add a feature, load data, protect it and test it. `/preferences` (a form) and `/projects` (a table and a form, needs the fake backend) are [examples you can delete](docs/add-a-feature.md#remove-the-examples).
 
+## Agent skills
+
+Skills live in `.agents/skills`, which Codex and Antigravity read. Claude Code reads `.claude/skills`, which holds one relative symlink per skill, so edit only `.agents/skills` and add a link with each new skill. `skills-lock.json` records where the copied ones come from.
+
+On Windows, turn on Developer Mode and clone with symlinks, or Claude Code finds no skills:
+
+```bash
+git clone -c core.symlinks=true https://github.com/daFoggo/tanstart-kit.git
+```
+
 ## Environment variables
 
 `apps/web/.env.example` lists them all. When a required one is missing or invalid, every request fails with status 500 and the log names it. Add each `VITE_*` variable to `apps/web/src/env.ts`, which validates it at startup. Secrets go in `apps/web/src/env.server.ts`; never give them the `VITE_` prefix.

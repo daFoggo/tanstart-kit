@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/knip/schema.json",
-  "ignore": [".claude/**"],
+  "ignore": [".agents/**"],
   "workspaces": {
     ".": {
       "ignoreDependencies": ["@commitlint/cli"]
