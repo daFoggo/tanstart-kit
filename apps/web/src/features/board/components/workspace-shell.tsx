@@ -174,7 +174,7 @@ export function WorkspaceShell() {
                               />
                             }
                           >
-                            <ItemContent className="min-w-0">
+                            <ItemContent>
                               <ItemTitle>{name}</ItemTitle>
                               <ItemDescription>
                                 {m.board_shell_subject()}

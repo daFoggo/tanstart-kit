@@ -1,4 +1,4 @@
-import { IconLayoutGrid, IconList } from "@tabler/icons-react"
+import { IconDots, IconLayoutGrid, IconList } from "@tabler/icons-react"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import {
@@ -14,7 +14,15 @@ import {
   ContextMenuTrigger,
 } from "@workspace/ui/components/context-menu"
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@workspace/ui/components/dropdown-menu"
+import {
   Item,
+  ItemActions,
   ItemContent,
   ItemDescription,
   ItemTitle,
@@ -34,7 +42,7 @@ import {
   TabsTrigger,
 } from "@workspace/ui/components/tabs"
 import { toast } from "@workspace/ui/components/toast"
-import { useState } from "react"
+import { useRef, useState } from "react"
 
 import { m } from "@/paraglide/messages"
 import { getLocale } from "@/paraglide/runtime"
@@ -57,7 +65,12 @@ const access = (shared: boolean) => (
   </Badge>
 )
 
+const copied = () => {
+  toast.add({ title: m.board_files_copied() })
+}
+
 export function FileLibrary() {
+  const title = useRef<HTMLHeadingElement>(null)
   const [selected, setSelected] = useState<string[]>([])
   const size = new Intl.NumberFormat(getLocale(), {
     style: "unit",
@@ -70,19 +83,29 @@ export function FileLibrary() {
       render={<section aria-labelledby="board-files" />}
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="board-files" className="text-lg font-semibold tracking-tight">
+        <h2
+          id="board-files"
+          ref={title}
+          tabIndex={-1}
+          className="text-lg font-semibold tracking-tight"
+        >
           {m.board_files_title()}
         </h2>
         <div className="flex flex-wrap items-center gap-3">
+          <p aria-live="polite" className="sr-only">
+            {selected.length > 0 &&
+              m.board_files_selected({ count: selected.length })}
+          </p>
           {selected.length > 0 && (
             <ButtonGroup>
-              <ButtonGroupText aria-live="polite">
+              <ButtonGroupText>
                 {m.board_files_selected({ count: selected.length })}
               </ButtonGroupText>
               <Button
                 variant="outline"
                 onClick={() => {
                   setSelected([])
+                  title.current?.focus()
                 }}
               >
                 {m.board_files_clear()}
@@ -171,14 +194,34 @@ export function FileLibrary() {
                   <ItemDescription>{size.format(file.size)}</ItemDescription>
                   {access(file.shared)}
                 </ItemContent>
+                <ItemActions>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger
+                      render={
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label={m.board_files_actions({
+                            name: file.name,
+                          })}
+                        />
+                      }
+                    >
+                      <IconDots />
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuGroup>
+                        <DropdownMenuItem onClick={copied}>
+                          {m.board_files_copy()}
+                        </DropdownMenuItem>
+                      </DropdownMenuGroup>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </ItemActions>
               </ContextMenuTrigger>
               <ContextMenuContent>
                 <ContextMenuGroup>
-                  <ContextMenuItem
-                    onClick={() => {
-                      toast.add({ title: m.board_files_copied() })
-                    }}
-                  >
+                  <ContextMenuItem onClick={copied}>
                     {m.board_files_copy()}
                   </ContextMenuItem>
                 </ContextMenuGroup>

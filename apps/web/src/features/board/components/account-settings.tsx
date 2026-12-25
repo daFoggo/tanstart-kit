@@ -106,7 +106,10 @@ export function AccountSettings() {
               {m.board_settings_zone()}
             </FieldLabel>
             <Combobox items={cities} defaultValue="Asia/Ho_Chi_Minh">
-              <ComboboxInput id="board-zone" showTrigger={false} />
+              <ComboboxInput
+                id="board-zone"
+                triggerLabel={m.board_settings_zone_show()}
+              />
               <ComboboxContent>
                 <ComboboxEmpty>{m.board_settings_zone_empty()}</ComboboxEmpty>
                 <ComboboxList>

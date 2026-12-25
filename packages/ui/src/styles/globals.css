@@ -77,7 +77,7 @@
   --destructive: oklch(0.505 0.213 27.518);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --ring: oklch(0.6 0 0);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -91,7 +91,7 @@
   --sidebar-accent: oklch(0.97 0 0);
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --sidebar-ring: oklch(0.6 0 0);
 }
 
 :root {
@@ -149,4 +149,23 @@
 /* why: the policy blocks the style element that Base UI adds for this */
 .base-ui-disable-scrollbar {
   scrollbar-width: none;
+}
+
+/* why: shared components move in many ways; one rule stops them all and keeps the fades */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    --tw-enter-scale: 1 !important;
+    --tw-enter-translate-x: 0 !important;
+    --tw-enter-translate-y: 0 !important;
+    --tw-exit-scale: 1 !important;
+    --tw-exit-translate-x: 0 !important;
+    --tw-exit-translate-y: 0 !important;
+    transition-property:
+      opacity, color, background-color, border-color, box-shadow !important;
+  }
+  [data-slot="accordion-content"] {
+    animation: none !important;
+  }
 }

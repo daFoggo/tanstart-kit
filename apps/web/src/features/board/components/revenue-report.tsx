@@ -74,7 +74,11 @@ export function RevenueReport() {
             amount: { label: m.board_revenue_title(), color: "var(--primary)" },
           }}
         >
-          <BarChart accessibilityLayer data={shown}>
+          <BarChart
+            accessibilityLayer
+            title={m.board_revenue_title()}
+            data={shown}
+          >
             <CartesianGrid vertical={false} />
             <XAxis
               dataKey="month"

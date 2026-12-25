@@ -75,6 +75,8 @@ const owner = "Mai Trần"
 
 export function OverlayActions() {
   const [name, setName] = useState("Atlas")
+  const [renaming, setRenaming] = useState(false)
+  const [deleting, setDeleting] = useState(false)
 
   return (
     <Card>
@@ -100,7 +102,7 @@ export function OverlayActions() {
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-wrap gap-3">
-        <Dialog>
+        <Dialog open={renaming} onOpenChange={setRenaming}>
           <DialogTrigger render={<Button variant="outline" />}>
             {m.board_project_rename()}
           </DialogTrigger>
@@ -110,7 +112,8 @@ export function OverlayActions() {
               onSubmit={(event) => {
                 event.preventDefault()
                 const next = new FormData(event.currentTarget).get("project")
-                if (typeof next === "string") setName(next)
+                if (typeof next === "string") setName(next.trim())
+                setRenaming(false)
               }}
             >
               <DialogHeader>
@@ -127,6 +130,10 @@ export function OverlayActions() {
                   id="board-project"
                   name="project"
                   autoComplete="off"
+                  required
+                  // why: spaces alone are not a name
+                  pattern=".*\S.*"
+                  title={m.board_project_name_hint()}
                   defaultValue={name}
                 />
               </Field>
@@ -134,9 +141,7 @@ export function OverlayActions() {
                 <DialogClose render={<Button variant="outline" />}>
                   {m.board_cancel()}
                 </DialogClose>
-                <DialogClose type="submit" render={<Button />}>
-                  {m.board_save()}
-                </DialogClose>
+                <Button type="submit">{m.board_save()}</Button>
               </DialogFooter>
             </form>
           </DialogContent>
@@ -200,7 +205,7 @@ export function OverlayActions() {
         </Popover>
       </CardContent>
       <CardFooter>
-        <AlertDialog>
+        <AlertDialog open={deleting} onOpenChange={setDeleting}>
           <AlertDialogTrigger render={<Button variant="destructive" />}>
             {m.board_project_delete()}
           </AlertDialogTrigger>
@@ -218,6 +223,7 @@ export function OverlayActions() {
               <AlertDialogAction
                 variant="destructive"
                 onClick={() => {
+                  setDeleting(false)
                   toast.add({ title: m.board_project_deleted() })
                 }}
               >

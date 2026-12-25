@@ -6,6 +6,8 @@ import type { TooltipValueType } from "recharts"
 
 // Format: { THEME_NAME: CSS_SELECTOR }
 const THEMES = { light: "", dark: ".dark" } as const
+// why: without a theme class the page follows the system, as the dark variant does
+const SYSTEM_DARK = ":root:not(.light, .dark)"
 
 const INITIAL_DIMENSION = { width: 320, height: 200 } as const
 type TooltipNameType = number | string
@@ -93,9 +95,9 @@ const ChartStyle = ({ id, config }: { id: string; config: ChartConfig }) => {
     <style
       nonce={nonce}
       dangerouslySetInnerHTML={{
-        __html: Object.entries(THEMES)
-          .map(
-            ([theme, prefix]) => `
+        __html: [...Object.entries(THEMES), ["dark", SYSTEM_DARK] as const]
+          .map(([theme, prefix]) => {
+            const rule = `
 ${prefix} [data-chart=${id}] {
 ${colorConfig
   .map(([key, itemConfig]) => {
@@ -107,7 +109,10 @@ ${colorConfig
   .join("\n")}
 }
 `
-          )
+            return prefix === SYSTEM_DARK
+              ? `@media (prefers-color-scheme: dark) {${rule}}`
+              : rule
+          })
           .join("\n"),
       }}
     />

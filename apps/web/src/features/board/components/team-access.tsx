@@ -39,7 +39,7 @@ import {
   ItemTitle,
 } from "@workspace/ui/components/item"
 import { toast } from "@workspace/ui/components/toast"
-import { useState } from "react"
+import { useRef, useState } from "react"
 
 import { m } from "@/paraglide/messages"
 import { initials, people } from "../people"
@@ -52,12 +52,15 @@ const roles = {
 
 export function TeamAccess() {
   const [members, setMembers] = useState(people)
+  const title = useRef<HTMLHeadingElement>(null)
 
   return (
     <Card>
       <CardHeader>
         <CardTitle>
-          <h2>{m.board_team_title()}</h2>
+          <h2 ref={title} tabIndex={-1}>
+            {m.board_team_title()}
+          </h2>
         </CardTitle>
         <CardDescription>{m.board_team_text()}</CardDescription>
       </CardHeader>
@@ -94,7 +97,7 @@ export function TeamAccess() {
           </InputGroup>
         </form>
         <ItemGroup>
-          {members.map((person) => (
+          {members.map((person, index) => (
             <Item key={person.email} size="xs">
               <ItemMedia>
                 <Avatar>
@@ -106,7 +109,7 @@ export function TeamAccess() {
                   )}
                 </Avatar>
               </ItemMedia>
-              <ItemContent className="min-w-0">
+              <ItemContent>
                 <ItemTitle>{person.name}</ItemTitle>
                 <ItemDescription>{roles[person.role]()}</ItemDescription>
               </ItemContent>
@@ -155,12 +158,17 @@ export function TeamAccess() {
                           setMembers((all) =>
                             all.filter((one) => one.email !== person.email)
                           )
+                          title.current?.focus()
                           toast.add({
                             title: m.board_team_removed({ name: person.name }),
                             actionProps: {
                               children: m.board_undo(),
                               onClick: () => {
-                                setMembers(members)
+                                setMembers((all) =>
+                                  all.some((one) => one.email === person.email)
+                                    ? all
+                                    : all.toSpliced(index, 0, person)
+                                )
                               },
                             },
                           })

@@ -32,7 +32,7 @@ import {
 } from "@workspace/ui/components/empty"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { Spinner } from "@workspace/ui/components/spinner"
-import { useState } from "react"
+import { useRef, useState } from "react"
 
 import { m } from "@/paraglide/messages"
 
@@ -62,12 +62,15 @@ const icon = (state: Upload["state"]) => {
 
 export function UploadQueue() {
   const [uploads, setUploads] = useState(example)
+  const title = useRef<HTMLHeadingElement>(null)
 
   return (
     <Card>
       <CardHeader>
         <CardTitle>
-          <h2>{m.board_upload_title()}</h2>
+          <h2 ref={title} tabIndex={-1}>
+            {m.board_upload_title()}
+          </h2>
         </CardTitle>
         <CardDescription>{m.board_upload_text()}</CardDescription>
       </CardHeader>
@@ -85,6 +88,7 @@ export function UploadQueue() {
               <Button
                 onClick={() => {
                   setUploads(example)
+                  title.current?.focus()
                 }}
               >
                 {m.board_upload_add()}
@@ -96,8 +100,10 @@ export function UploadQueue() {
           <Attachment key={name} state={state} className="w-full">
             <AttachmentMedia>{icon(state)}</AttachmentMedia>
             <AttachmentContent>
-              <AttachmentTitle title={name}>{name}</AttachmentTitle>
-              <AttachmentDescription>{status[state]()}</AttachmentDescription>
+              <AttachmentTitle>{name}</AttachmentTitle>
+              <AttachmentDescription aria-live="polite">
+                {status[state]()}
+              </AttachmentDescription>
             </AttachmentContent>
             <AttachmentActions>
               {state === "error" && (
@@ -109,6 +115,7 @@ export function UploadQueue() {
                         one.name === name ? { name, state: "processing" } : one
                       )
                     )
+                    title.current?.focus()
                   }}
                 >
                   <IconRefresh />
@@ -118,6 +125,7 @@ export function UploadQueue() {
                 aria-label={m.board_upload_remove({ name })}
                 onClick={() => {
                   setUploads((all) => all.filter((one) => one.name !== name))
+                  title.current?.focus()
                 }}
               >
                 <IconX />

@@ -78,7 +78,7 @@ Use `better-interface` for a new screen with several parts. It loads the topic s
 
 Waive a rule only when it is wrong at that spot: `// oxlint-disable-next-line outtrue/<rule> -- why: <reason>`. Between JSX elements, write it as `{/* … */}`.
 
-The components in `packages/ui` keep shadcn's own classes, so four of the rules are off there. The list is in `vite.config.ts`.
+The components in `packages/ui` keep shadcn's own classes, so many of the class rules are off there. The list and the folders are in `vite.config.ts`.
 
 ## Before you finish
 
@@ -90,7 +90,7 @@ Check the look on a production build: `pnpm --filter web build`, then `pnpm --fi
 - [ ] A 320 px and a wide window: nothing overflows. The text of every language and a very long name still fit.
 - [ ] Light and dark. Lint compares a text color only with a background on the same element.
 - [ ] Keyboard only: the focus is visible and moves in reading order.
-- [ ] Movement stops when the system asks for reduced motion; fades and spinners may stay. In a shared component, use `motion-safe:` on the animation, because `motion-reduce:animate-none` can lose to a state class.
+- [ ] Movement stops when the system asks for reduced motion; fades and spinners may stay. `globals.css` does this for every CSS transition and for the `tw-animate-css` classes. Movement from JavaScript or your own `@keyframes` needs its own check.
 - [ ] Controls that need JavaScript are disabled [until the page is ready](forms.md#build-a-form).
 - [ ] Headings go down one level at a time. A notice that is not urgent has `role="note"`; shadcn's `Alert` is `role="alert"`.
 - [ ] Every shortcut the page shows works.

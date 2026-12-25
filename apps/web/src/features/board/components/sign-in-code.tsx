@@ -42,7 +42,9 @@ export function SignInCode() {
             event.preventDefault()
             const complete = code.length === CODE_LENGTH
             setInvalid(!complete)
-            if (complete) {
+            if (!complete) {
+              event.currentTarget.querySelector("input")?.focus()
+            } else {
               toast.add({ type: "success", title: m.board_code_done() })
               setCode("")
             }

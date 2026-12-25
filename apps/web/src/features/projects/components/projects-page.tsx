@@ -149,7 +149,9 @@ export function ProjectsPage({ search }: { search: ProjectsSearch }) {
             <TableRow key={row.id}>
               {row.getAllCells().map((cell) => (
                 <TableCell key={cell.id}>
-                  <table.FlexRender cell={cell} />
+                  <div className="min-w-24 wrap-anywhere whitespace-normal">
+                    <table.FlexRender cell={cell} />
+                  </div>
                 </TableCell>
               ))}
             </TableRow>

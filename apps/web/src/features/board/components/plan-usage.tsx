@@ -41,7 +41,7 @@ export function PlanUsage() {
           <ProgressLabel>{m.board_plan_seats()}</ProgressLabel>
           <ProgressValue />
         </Progress>
-        <Alert>
+        <Alert role="note">
           <IconAlertTriangle />
           <AlertTitle>{m.board_plan_warning()}</AlertTitle>
           <AlertDescription>{m.board_plan_warning_text()}</AlertDescription>
