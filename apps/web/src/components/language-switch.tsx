@@ -10,7 +10,6 @@ export function LanguageSwitch() {
   return (
     <nav aria-label={m.language_label()} className="flex gap-2">
       {locales.map((locale) => (
-        // why: not a <Link>, a page load gives every text and <html> the new language
         <a
           key={locale}
           href={localizeHref(href, { locale })}

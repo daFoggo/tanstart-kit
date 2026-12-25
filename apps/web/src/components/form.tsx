@@ -13,7 +13,6 @@ import { z } from "zod/mini"
 import { ApiError } from "@/lib/api-error"
 import { m } from "@/paraglide/messages"
 
-// why: zod/mini has no messages, this runs per check so it follows the language
 z.config({
   customError: (issue) => {
     const isText = "origin" in issue && issue.origin === "string"
@@ -41,8 +40,6 @@ function TextField({
   const id = useId()
   const { errors, isValid } = field.state.meta
 
-  // why: no onBlur, it would remove the message and move the button away from under a click
-
   return (
     <Field data-invalid={!isValid}>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
@@ -50,7 +47,6 @@ function TextField({
         {...props}
         id={id}
         name={field.name}
-        // why: the browser keeps text entered before hydration, the form does not know it
         ref={(input) => {
           if (input && input.value !== field.state.value) {
             field.handleChange(input.value)
@@ -74,13 +70,11 @@ function Form(props: Omit<ComponentProps<"form">, "onSubmit" | "method">) {
   return (
     <form
       {...props}
-      // why: a submit before hydration must not put the values in the URL
       method="post"
       noValidate
       onSubmit={(event) => {
         event.preventDefault()
         const element = event.currentTarget
-        // why: the last answer of the backend would block sending the same value again
         for (const name of Object.keys(form.state.fieldMeta)) {
           form.setFieldMeta(name, (meta) => ({
             ...meta,
@@ -104,10 +98,8 @@ export const { useAppForm } = createFormHook({
   formComponents: { Form },
 })
 
-// why: errors appear on the first submit, then follow each change
 export const validationLogic = revalidateLogic()
 
-// why: undefined when no field is at fault, so the form can show a general failure
 export function fieldErrors<Name extends string>(
   error: unknown,
   texts: Record<Name, Record<string, string>>

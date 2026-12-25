@@ -42,6 +42,8 @@ The error also has the `code` and the names of the rejected fields, from these t
 
 `profileSchema` is an example: match it to what your `GET /users/me` returns.
 
+Sign-in and sign-out load a new page instead of navigating in the browser. That drops everything cached for the previous user.
+
 ## Add a provider
 
 Providers are listed in `src/lib/auth.server.ts`. Each is on when its variables are set, and several can be on at once. To add one:

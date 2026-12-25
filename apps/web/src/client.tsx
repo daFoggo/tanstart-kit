@@ -4,7 +4,6 @@ import { hydrateRoot } from "react-dom/client"
 
 import { reportError } from "@/lib/report-error"
 
-// why: React also sends the errors that nobody caught to this event
 addEventListener("error", ({ error }) => {
   reportError(error)
 })

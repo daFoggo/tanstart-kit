@@ -46,7 +46,6 @@ export function ProjectsPage({ search }: { search: ProjectsSearch }) {
     select: (location) => projectsSearchSchema.parse(location.search).q,
   })
   const [draft, setDraft] = useState({ visit, text: q })
-  // why: Back, Forward and a sort open another URL, which has its own search text
   if (draft.visit !== visit) setDraft({ visit, text: q })
   const desc = search.sort.startsWith("-")
   const table = useTable({
@@ -84,7 +83,6 @@ export function ProjectsPage({ search }: { search: ProjectsSearch }) {
             type="search"
             name="q"
             maxLength={100}
-            // why: the browser keeps text entered before hydration, React does not know it
             ref={(input) => {
               if (input && input.value !== draft.text) {
                 setDraft({ visit, text: input.value })

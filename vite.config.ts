@@ -3,6 +3,8 @@ import { defineConfig } from "vite-plus"
 
 import { importRules } from "./tooling/lint-boundaries"
 
+const anyNameButRoute = "^([^R]|R($|[^o]|o($|[^u]|u($|[^t]|t($|[^e]|e.)))))"
+
 const generated = [
   "**/routeTree.gen.ts",
   "**/src/paraglide/**",
@@ -45,7 +47,6 @@ export default defineConfig({
     settings: {
       outtrue: {
         primitives: "src/components",
-        // why: without the ui alias and the theme, rules skip the app without a warning
         alias: { "@/": "src/", "@workspace/ui/": "src/" },
         theme: ["../../packages/ui/src/styles/globals.css"],
       },
@@ -59,9 +60,9 @@ export default defineConfig({
     },
     ignorePatterns: [...generated, "**/dist/**"],
     rules: {
-      "react/react-in-jsx-scope": "off", // why: the JSX runtime is automatic
-      "import/no-unassigned-import": "off", // why: CSS imports
-      "eslint/no-underscore-dangle": ["error", { allow: ["_default"] }], // why: zod/mini exports it
+      "react/react-in-jsx-scope": "off",
+      "import/no-unassigned-import": "off",
+      "eslint/no-underscore-dangle": ["error", { allow: ["_default"] }],
       "import/no-cycle": "error",
       "typescript/consistent-type-imports": "error",
       "typescript/no-explicit-any": "error",
@@ -89,21 +90,19 @@ export default defineConfig({
       ],
       "eslint/no-console": ["error", { allow: ["error"] }],
       "comments/why-only": "error",
-      "promise/valid-params": "off", // why: it mistakes zod's z.catch() for Promise.catch()
+      "promise/valid-params": "off",
 
       ...Object.fromEntries(
         Object.keys(outtrue.rules).map((rule) => [rule, "error" as const])
       ),
-      "outtrue/logical-properties": "off", // why: every language here reads left to right
-      "outtrue/index-in-sync": "off", // why: we keep no INDEX.md of components
+      "outtrue/logical-properties": "off",
+      "outtrue/index-in-sync": "off",
       "outtrue/semantic-tokens-only": "error",
 
-      // why: the complete react-recommended set of the router plugin
       "@tanstack/router/create-route-property-order": "error",
       "@tanstack/router/route-param-names": "error",
       "@tanstack/router/no-unselected-router-state": "error",
 
-      // why: recommended-strict of the query plugin, minus no-void-query-fn, which needs type information oxlint does not give JS plugins
       "@tanstack/query/exhaustive-deps": "error",
       "@tanstack/query/stable-query-client": "error",
       "@tanstack/query/no-rest-destructuring": "error",
@@ -112,7 +111,6 @@ export default defineConfig({
       "@tanstack/query/mutation-property-order": "error",
       "@tanstack/query/prefer-query-options": "error",
     },
-    // why: later overrides win, so the order matters
     overrides: [
       {
         files: ["{apps,packages}/*/src/**", "tooling/**"],
@@ -167,15 +165,12 @@ export default defineConfig({
       {
         files: ["apps/web/src/routes/**"],
         rules: {
-          "unicorn/filename-case": "off", // why: file names are the URL
-          // why: other exports are not code-split. The pattern means "any name but Route",
-          // since oxlint has no lookahead.
+          "unicorn/filename-case": "off",
           "no-restricted-exports": [
             "error",
             {
               restrictDefaultExports: { direct: true },
-              restrictedNamedExportsPattern:
-                "^([^R]|R($|[^o]|o($|[^u]|u($|[^t]|t($|[^e]|e.)))))",
+              restrictedNamedExportsPattern: anyNameButRoute,
             },
           ],
           ...importRules("route"),
@@ -183,14 +178,13 @@ export default defineConfig({
       },
       {
         files: ["apps/web/src/routes/**/*.ts"],
-        rules: importRules("route", "server"), // why: a .ts route has no component, only server handlers
+        rules: importRules("route", "server"),
       },
       {
         files: ["apps/web/src/routes/**/-*", "apps/web/src/routes/**/-*/**"],
-        rules: { "no-restricted-exports": "off" }, // why: "-" marks files that are not routes
+        rules: { "no-restricted-exports": "off" },
       },
       {
-        // why: no-barrel-file only sees `export *`
         files: ["apps/web/src/{components,features,lib}/**/index.{ts,tsx}"],
         rules: {
           "no-restricted-exports": [
@@ -200,7 +194,6 @@ export default defineConfig({
         },
       },
       {
-        // why: shadcn copies stay as upstream writes them, so they can be updated
         files: ["packages/ui/src/{components,hooks,lib}/**"],
         rules: {
           "outtrue/layout-only-classname": "off",
@@ -245,7 +238,7 @@ export default defineConfig({
       },
       {
         files: ["apps/web/src/lib/session.ts"],
-        rules: importRules("shared", "functions"), // why: Start strips .server() bodies
+        rules: importRules("shared", "functions"),
       },
       {
         files: ["apps/web/src/server.ts", "apps/web/src/lib/middleware.ts"],

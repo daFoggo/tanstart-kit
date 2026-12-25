@@ -4,7 +4,6 @@ import { apiErrorAdapter } from "@/lib/api-error"
 import { errorMiddleware, securityMiddleware } from "@/lib/middleware"
 import { sessionMiddleware } from "@/lib/session"
 
-// why: Start adds this check by itself only when this file does not exist
 const csrfMiddleware = createCsrfMiddleware({
   filter: (context) => context.handlerType === "serverFn",
 })

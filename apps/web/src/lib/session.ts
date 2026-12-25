@@ -4,7 +4,6 @@ import { createMiddleware } from "@tanstack/react-start"
 import { ApiError } from "./api-error"
 import { auth } from "./auth.server"
 
-// why: Start runs this once per request, so the token refreshes once
 export const sessionMiddleware = createMiddleware().server(async ({ next }) =>
   next({ context: { session: await auth.load() } })
 )

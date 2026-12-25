@@ -8,14 +8,10 @@ export const securityMiddleware = createMiddleware().server(
   async ({ next, request }) => {
     setResponseHeaders(new Headers(requestIdHeader()))
     const nonce = btoa(crypto.randomUUID())
-    // why: Vite's error overlay brings its own inline style
     const styles = import.meta.env.DEV ? "'unsafe-inline'" : `'nonce-${nonce}'`
-    // why: components render style attributes on the server, and a nonce does not cover those
     try {
       const result = await next({ context: { nonce } })
-      // why: Start still has to fill in the address, and a copy loses its options
       if (isRedirect(result.response)) return result
-      // why: the headers of a plain redirect cannot be changed, those of a copy can
       const response = new Response(result.response.body, result.response)
       response.headers.set(
         "Content-Security-Policy",

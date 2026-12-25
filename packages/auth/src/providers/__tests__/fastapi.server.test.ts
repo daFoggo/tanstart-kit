@@ -31,7 +31,6 @@ afterAll(() => {
   server.close()
 })
 
-// why: Python's isoformat() has microseconds, which Date must parse
 const tokens = {
   access_token: "access",
   expiration: "2026-12-24T10:30:00.123456+00:00",

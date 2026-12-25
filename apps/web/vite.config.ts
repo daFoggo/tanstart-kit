@@ -11,18 +11,17 @@ export default defineConfig({
   plugins: lazyPlugins(() => [
     paraglideVitePlugin({
       project: "./project.inlang",
-      // why: by default dev and build write different files to one folder, so a build breaks a running dev server
+      // why: dev and build default to different layouts in one folder, so a build breaks a running dev server, https://paraglidejs.com/compiler-options#outputstructure
       outputStructure: "virtual-modules",
     }),
     tailwindcss(),
     tanstackStart({
       importProtection: {
-        // why: setting this replaces Start's default, "**/*.server.*"
+        // why: this replaces the default "**/*.server.*", https://tanstack.com/start/latest/docs/framework/react/guide/import-protection
         client: { files: ["**/*.server.*", "**/features/*/server.ts"] },
       },
     }),
     nitro({
-      // why: static files never reach our middleware
       routeRules: {
         "/**": {
           headers: {

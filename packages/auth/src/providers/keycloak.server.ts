@@ -17,9 +17,7 @@ const accessTokenSchema = z.object({
   realm_access: z.object({ roles: z.array(z.string()) }),
 })
 
-// why: Keycloak puts roles only in the access token. The signature is not checked,
-// so pass only a token that came straight from the token endpoint.
-export function realmRoles(accessToken: string): string[] {
+export function unverifiedRealmRoles(accessToken: string): string[] {
   try {
     const payload = accessToken.split(".")[1] ?? ""
     const claims: unknown = JSON.parse(
@@ -75,7 +73,7 @@ export function keycloak(options: Options): RedirectProvider {
         }
       )
       .catch((error: unknown) => {
-        discovery = undefined // why: the next request tries again
+        discovery = undefined
         throw error
       })
     return discovery
@@ -118,7 +116,7 @@ export function keycloak(options: Options): RedirectProvider {
           id: claims.sub,
           name: claims.name ?? claims.preferred_username ?? claims.sub,
           email: claims.email ?? null,
-          roles: realmRoles(response.access_token),
+          roles: unverifiedRealmRoles(response.access_token),
         },
       }
     },
@@ -129,7 +127,6 @@ export function keycloak(options: Options): RedirectProvider {
           .catch(rejectInvalidGrant),
         refreshToken
       ),
-    // why: revoking the refresh token ends the whole Keycloak session.
     signOut: async (refreshToken) => {
       await oidc.tokenRevocation(await config(), refreshToken, {
         token_type_hint: "refresh_token",

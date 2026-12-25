@@ -13,7 +13,7 @@ test("a guest signs in, returns to the page, and signs out", async ({
 }) => {
   const bodies: Promise<string>[] = []
   page.on("response", (response) => {
-    bodies.push(response.text().catch(() => "")) // why: redirects have no body
+    bodies.push(response.text().catch(() => ""))
   })
 
   await page.goto("/account")
@@ -169,7 +169,6 @@ test("reads the roles of a FastAPI user", async ({ page }) => {
   await page.goto("/login?redirect=/account")
   await signIn(page, "admin")
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("admin")
-  // why: no page shows the roles, but the page data that React reads holds them
   const html = await (await page.request.get("/account")).text()
   expect(html).toMatch(/roles:[^}]*"admin"/)
 })

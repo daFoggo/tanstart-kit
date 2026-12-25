@@ -92,7 +92,6 @@ test("a thing that the backend does not have is a missing page", async ({
 
   await page.getByRole("link", { name: "Go to the home page" }).click()
   await expect(heading).toHaveText("Project ready!")
-  // why: Back is a navigation in the browser, the server renders nothing
   await page.goBack()
   await expect(page).toHaveURL("/account")
   await expect(heading).toHaveText("Page not found")
@@ -115,12 +114,10 @@ for (const [user, role, name] of [
     const release = await holdScripts(page)
     await page.reload({ waitUntil: "commit" })
     const sent = await control.elementHandle()
-    // why: a button without its script would lose the click, a link works
     expect(await sent?.isDisabled()).toBe(role === "button")
     release()
     await expect(page.getByRole("button", { name: "Sign out" })).toBeEnabled()
     expect(await sent?.evaluate((element) => element.isConnected)).toBe(true)
-    // why: Chromium reports the status of the page itself as an error
     expect(problems.filter((text) => !text.includes("status of"))).toEqual([])
   })
 }

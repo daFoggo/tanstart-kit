@@ -140,7 +140,6 @@ test("keeps the last of two quick choices for a year", async ({
 })
 
 test("two quick choices never show the first one again", async ({ page }) => {
-  // why: on a fast network the first save ends before anyone could see the flash
   await page.route("**/_serverFn/**", async (route) => {
     await setTimeout(150)
     await route.continue()

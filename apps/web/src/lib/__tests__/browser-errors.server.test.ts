@@ -7,7 +7,6 @@ beforeEach(() => {
   vi.useFakeTimers()
 })
 afterEach(() => {
-  // why: the limit counts per minute, and each test starts a new one
   vi.advanceTimersByTime(60_000)
   output.mockClear()
 })

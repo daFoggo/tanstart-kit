@@ -18,14 +18,12 @@ import type {
 } from "./types"
 
 type Options = {
-  // why: apps on one host share cookies, so each needs its own name
   cookieName: string
   secret: string
   appUrl: string
   providers: Record<string, Provider>
 }
 
-// why: accessToken is null while an outage stops the refresh of an expired token
 export type Session = {
   provider: string
   user: User
@@ -35,7 +33,6 @@ export type Session = {
 type SessionCookie = Partial<{
   provider: string
   tokens: Tokens
-  // why: cookies saved before users had roles are still valid
   user: Omit<User, "roles"> & Partial<Pick<User, "roles">>
 }>
 type FlowCookie = Partial<{
@@ -49,8 +46,6 @@ const SHARE_REFRESH = 10_000
 const SESSION_TTL = 30 * 24 * 60 * 60
 const FLOW_TTL = 10 * 60
 
-// why: iron-session expires only the cookies it can read. A session may be written twice in
-// one request, in another number of cookies, so reads include what was just written.
 const written = new WeakMap<Request, Map<string, string>>()
 const cookies = {
   read: (name: string) =>
@@ -85,7 +80,6 @@ export function createAuth(options: Options) {
       : undefined
   }
 
-  // why: requests of one page load carry the same cookie, and a refresh token may work once.
   // shortcut: shared within one process, move to a shared store when a provider allows no reuse
   const refreshes = new Map<string, Promise<Tokens>>()
   function refresh(provider: Provider, token: string) {
@@ -159,7 +153,6 @@ export function createAuth(options: Options) {
       return url
     },
 
-    // why: read this before finish(), which drops it
     async returnTo() {
       const { returnTo } = await openFlow()
       return returnTo === undefined ? undefined : safeReturnTo(returnTo)
@@ -173,7 +166,6 @@ export function createAuth(options: Options) {
       if (!id || !check || provider?.kind !== "redirect") {
         throw new AuthRejected("No sign-in in progress")
       }
-      // why: behind a proxy the request has another host than the browser used.
       const callback = new URL("/auth/callback", options.appUrl)
       callback.search = new URL(requestUrl).search
       await saveSession(id, await provider.finish(callback, check))
@@ -191,7 +183,6 @@ export function createAuth(options: Options) {
       }
     },
 
-    // why: for a session the backend already refuses, so the provider is not told
     async clear() {
       const cookie = await openSession()
       cookie.destroy()

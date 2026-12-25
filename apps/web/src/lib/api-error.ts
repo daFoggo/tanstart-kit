@@ -2,7 +2,6 @@ import { createSerializationAdapter } from "@tanstack/react-router"
 
 type Details = { code?: string; fields?: string[] }
 
-// why: it reaches the browser and the log, so it never holds the backend's own words
 export class ApiError extends Error {
   override name = "ApiError"
   readonly status: number
@@ -19,7 +18,6 @@ export class ApiError extends Error {
   }
 }
 
-// why: without it the browser gets a plain Error that has only the message
 export const apiErrorAdapter = createSerializationAdapter({
   key: "api-error",
   test: (value): value is ApiError => value instanceof ApiError,

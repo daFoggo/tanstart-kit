@@ -2,7 +2,6 @@ import { createEnv } from "@t3-oss/env-core"
 import { z } from "zod/mini"
 
 const httpUrl = z.url({ protocol: /^https?$/ })
-// why: callers add "/path", and many backends answer 404 to "//path"
 const backendUrl = httpUrl.check(
   z.overwrite((value) => value.replace(/\/+$/, ""))
 )

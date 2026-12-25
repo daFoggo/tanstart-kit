@@ -2,11 +2,11 @@ import { EventEmitter, once } from "node:events"
 
 import type { Page } from "@playwright/test"
 
-export async function holdRequests(page: Page, url: string) {
+export async function holdRequests(page: Page, url: string, method?: string) {
   const gate = new EventEmitter()
   const released = once(gate, "release")
   await page.route(url, async (route) => {
-    await released
+    if (!method || route.request().method() === method) await released
     await route.continue()
   })
   return () => gate.emit("release")

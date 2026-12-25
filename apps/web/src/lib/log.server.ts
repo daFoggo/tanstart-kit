@@ -22,7 +22,6 @@ export function writeLine(line: { kind: string } & Record<string, unknown>) {
   )
 }
 
-// why: the message of a SyntaxError quotes the text it could not read
 export function describeError({
   name,
   message,
@@ -39,11 +38,9 @@ export function describeError({
 
 const logged = new WeakSet<Error>()
 
-// why: Start reports rejected input as a plain Error that holds the JSON list of issues
 const isRejectedInput = (error: Error) =>
   error.name === "Error" && /^\[\s*\{/.test(error.message)
 
-// why: Start prints an error without a status by itself, unfiltered
 function withStatus(error: Error) {
   if (!("status" in error)) Reflect.set(error, "status", 500)
   return error
@@ -52,7 +49,6 @@ function withStatus(error: Error) {
 function describeCause(cause: unknown) {
   if (cause instanceof SyntaxError) return cause.name
   if (cause instanceof Error) return String(cause)
-  // why: openid-client puts the provider's answer here, and its description can hold personal data
   const code =
     cause instanceof URLSearchParams
       ? cause.get("error")
@@ -60,7 +56,6 @@ function describeCause(cause: unknown) {
   return typeof code === "string" ? code : undefined
 }
 
-// why: callers throw the returned error, which Start does not print a second time
 export function logError(
   kind: "function" | "loader" | "route" | "console",
   request: Request,
@@ -71,11 +66,9 @@ export function logError(
     return thrown
   }
   const error = thrown instanceof Error ? thrown : new Error(String(thrown))
-  // why: Start stops the work when the visitor leaves
   if (request.signal.aborted && thrown === request.signal.reason) {
     return withStatus(error)
   }
-  // why: a loader rethrows the error of the server function it called
   if (logged.has(error) || isRejectedInput(error)) return error
   logged.add(error)
 
@@ -90,7 +83,6 @@ export function logError(
   return withStatus(error)
 }
 
-// why: React and packages/auth print an error themselves, without the format and the filter above
 export function logConsole() {
   const write = console.error
   console.error = (...values: unknown[]) => {

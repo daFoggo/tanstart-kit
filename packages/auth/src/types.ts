@@ -8,7 +8,6 @@ export type User = {
 export type Tokens = {
   accessToken: string
   refreshToken: string
-  // why: epoch milliseconds, while backends send seconds or ISO dates
   expiresAt: number
 }
 
@@ -22,7 +21,6 @@ export type RedirectCheck = {
   codeVerifier: string
 }
 
-// why: this ends the session, so a provider must throw any other error for an outage
 export class AuthRejected extends Error {
   override name = "AuthRejected"
 }

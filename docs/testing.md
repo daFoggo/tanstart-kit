@@ -39,4 +39,6 @@ A new feature adds its endpoints to `apps/web/scripts/fake-backend.ts`.
 
 ## Keycloak
 
+The test realm accepts redirects to ports 3000 and 4173 only, so leave `E2E_PORT` unset for these tests.
+
 `docker compose up -d --wait` starts a local one: user `lan`, password `password`. `E2E_KEYCLOAK=1 pnpm test:e2e` includes its tests, and CI always does.

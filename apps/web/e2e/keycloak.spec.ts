@@ -16,11 +16,9 @@ test("signs in, refreshes and signs out with Keycloak", async ({
   const heading = page.getByRole("heading", { level: 1 })
   await expect(heading).toHaveText("Lan Keycloak")
 
-  // why: no page shows the roles, but the page data that React reads holds them
   const html = await (await page.request.get("/account")).text()
   expect(html).toMatch(/roles:[^}]*"admin"/)
 
-  // why: tokens live 50 s in this realm, so each round refreshes
   await loadInParallel(page)
   await loadInParallel(page)
   await loadInParallel(page)
@@ -30,7 +28,6 @@ test("signs in, refreshes and signs out with Keycloak", async ({
   await page.getByRole("button", { name: "Sign out" }).click()
   await expect(page).toHaveURL("/login")
 
-  // why: Keycloak ended the session, so a copy of the cookie must be useless
   await context.addCookies(stolen)
   await page.goto("/account")
   await expect(page).toHaveURL(/\/login/)

@@ -78,7 +78,6 @@ test("writes nothing when the visitor leaves", () => {
   const left = new Request("https://app.test/", { signal: visit.signal })
   visit.abort()
   const thrown = logError("route", left, left.signal.reason)
-  // why: Start prints an error without a status by itself
   expect(thrown).toHaveProperty("status")
   expect(output).not.toHaveBeenCalled()
 

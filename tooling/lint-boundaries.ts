@@ -23,8 +23,6 @@ const layers: Record<Layer, Pattern[]> = {
   shared: [upward],
 }
 
-// why: an oxlint override replaces a rule's options, so each group of files needs the
-// complete set.
 export function importRules(layer: Layer, role?: Role) {
   const patterns: Pattern[] = [
     ...layers[layer],

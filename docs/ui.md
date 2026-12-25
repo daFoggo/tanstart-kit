@@ -80,7 +80,7 @@ Use `better-interface` for a new screen with several parts. It loads the topic s
 | `icon-button-label`: a button without a name              | add an `aria-label` from the messages                                                                                       |
 | `text-contrast`: text too close to its background         | use the matching `-foreground` token, or change the token                                                                   |
 
-Waive a rule only when it is wrong at that spot: `// oxlint-disable-next-line outtrue/<rule> -- why: <reason>`. Between JSX elements, write it as `{/* … */}`.
+Waive a rule only when it is wrong at that spot: `// oxlint-disable-next-line outtrue/<rule> -- <reason>`. Between JSX elements, write it as `{/* … */}`.
 
 The components in `packages/ui` keep shadcn's own classes, so many of the class rules are off there. The list and the folders are in `vite.config.ts`.
 

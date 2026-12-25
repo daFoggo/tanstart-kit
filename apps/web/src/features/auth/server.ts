@@ -17,7 +17,6 @@ export function readUser(session: Session | null) {
   return session?.user ?? null
 }
 
-// why: one answer for every rejection, or it reveals who has an account
 export async function signInWith(provider: string, credentials: Credentials) {
   try {
     await auth.signIn(provider, credentials)
@@ -28,7 +27,6 @@ export async function signInWith(provider: string, credentials: Credentials) {
   }
 }
 
-// why: the /auth URLs have no language, so it comes from the page the visitor left
 export function signInFailed(returnTo?: string) {
   const search = new URLSearchParams({ error: "failed" })
   const path = returnTo === undefined ? "/" : safeReturnTo(returnTo)

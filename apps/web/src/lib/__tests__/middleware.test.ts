@@ -28,6 +28,19 @@ test.each([
   expect(JSON.parse(String(output.mock.calls[0]?.[0]))).toMatchObject({ kind })
 })
 
+test("a redirect with fixed headers gets the policy", async () => {
+  const response = Response.redirect("https://app.test/login")
+  const next = () => Promise.resolve({ response })
+  // @ts-expect-error -- only the parts that the middleware reads
+  const result: unknown = securityMiddleware.options.server?.({ next, request })
+  await expect(result).resolves.toHaveProperty(
+    "response.headers",
+    expect.toSatisfy((headers: Headers) =>
+      headers.has("Content-Security-Policy")
+    )
+  )
+})
+
 test("a refused function does not decide the status of the page", async () => {
   const error = new ApiError(403)
   const next = () => Promise.reject(error)

@@ -19,7 +19,6 @@ export const saveThemeMutation = mutationOptions({
     client.setQueryData(themeQuery.queryKey, theme)
   },
   onSettled: async (_data, _error, _theme, _result, { client }) => {
-    // why: a read between two saves would bring the first choice back
     if (client.isMutating({ mutationKey: saveKey }) > 1) return
     await client.invalidateQueries({ queryKey: themeQuery.queryKey })
   },

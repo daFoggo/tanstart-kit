@@ -18,7 +18,6 @@ for (const [path, lang, heading] of [
   test(`${path} is a page in ${lang}`, async ({ page }) => {
     const problems = recordProblems(page)
     const response = await page.goto(path, { waitUntil: "networkidle" })
-    // why: the client re-renders after a server error, which hides it from the page
     expect(await response?.text()).toContain(`${heading}</h1>`)
     await expect(page.locator("html")).toHaveAttribute("lang", lang)
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading)

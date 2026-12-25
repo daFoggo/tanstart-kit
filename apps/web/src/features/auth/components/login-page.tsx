@@ -30,7 +30,6 @@ export function LoginPage({
             returnTo={returnTo}
           />
         ) : (
-          // why: not a <Link>, the server redirects to the provider's site
           <a
             key={id}
             href={`/auth/start?${new URLSearchParams({ provider: id, redirect: returnTo }).toString()}`}

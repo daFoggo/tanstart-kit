@@ -13,7 +13,6 @@ const signInSchema = z.extend(tokensSchema, {
     id: z.string(),
     name: z.string(),
     email: z.nullable(z.string()),
-    // why: roles are optional, and an unknown shape must grant nothing
     roles: z.catch(z.array(z.string()), []),
   }),
 })

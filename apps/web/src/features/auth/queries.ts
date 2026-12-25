@@ -16,7 +16,6 @@ export const signInOptionsQuery = queryOptions({
   staleTime: Infinity,
 })
 
-// why: a page load drops everything cached for the previous user
 export const signInMutation = (returnTo: string) =>
   mutationOptions({
     mutationFn: (data: z.input<typeof signInSchema>) => signIn({ data }),

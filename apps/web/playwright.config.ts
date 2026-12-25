@@ -1,7 +1,6 @@
 import { defineConfig, devices } from "@playwright/test"
 
 const isCI = !!process.env.CI
-// why: the Keycloak realm accepts redirects to 4173 only
 const port = process.env.E2E_PORT ?? "4173"
 const baseURL = `http://localhost:${port}`
 const backendPort = "4174"

@@ -126,7 +126,7 @@ async function handle(request: IncomingMessage): Promise<[number, object]> {
     case "POST /api/v1/auth/refresh": {
       const token = String((await readBody(request)).get("refresh_token"))
       const account = refresh.get(token)
-      refresh.delete(token) // why: one use, as strict providers do
+      refresh.delete(token)
       return !account || account.email?.startsWith("revoked@")
         ? denied("Invalid refresh token.")
         : [200, issue(account, grow(account, token))]
@@ -143,7 +143,6 @@ async function handle(request: IncomingMessage): Promise<[number, object]> {
       if (account?.email?.startsWith("gone@")) {
         return [404, { status: 404, detail: "No such user." }]
       }
-      // why: the first request fails, so a test can try again
       if (account?.email?.startsWith("busy")) {
         const count = (visits.get(account.id) ?? 0) + 1
         visits.set(account.id, count)

@@ -27,7 +27,6 @@ export function NewProjectForm() {
           const fields = rejected(error)
           return fields && { fields }
         }
-        // why: the visitor may have typed the next name in the meantime
         if (formApi.state.values.name === value.name) formApi.reset()
         toast.add({ type: "success", title: m.projects_created() })
         return undefined

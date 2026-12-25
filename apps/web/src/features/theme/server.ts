@@ -11,7 +11,6 @@ const COOKIE = "theme"
 
 export function readTheme(): Theme {
   setResponseHeader("Cache-Control", "private, no-store")
-  // why: the visitor can edit the cookie
   const theme = themeSchema.safeParse(getCookie(COOKIE))
   return theme.success ? theme.data : "system"
 }

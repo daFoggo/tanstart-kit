@@ -5,7 +5,6 @@ import { env } from "@/env.server"
 import { ApiError } from "./api-error"
 import { requestIdHeader, writeLine } from "./log.server"
 
-// why: a sentence can hold personal data, an identifier only names the problem
 const identifierSchema = z.string().check(z.regex(/^[\w.-]{1,64}$/))
 const problemSchema = z.object({
   code: z.catch(z.optional(identifierSchema), undefined),
@@ -62,7 +61,6 @@ export async function api<T extends z.ZodMiniType>(
     if (response.ok) throw new ApiError(502, { cause: error })
   }
   if (response.status === 404 && (init.method ?? "GET") === "GET") {
-    // why: a wrong API_BASE_URL also answers 404, and the page alone would hide it
     writeLine({
       kind: "backend",
       path: path.replace(/\?.*/, ""),

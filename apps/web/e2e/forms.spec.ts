@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test"
 
-import { holdScripts } from "./helpers/hold-requests"
+import { holdRequests, holdScripts } from "./helpers/hold-requests"
 import { recordProblems } from "./helpers/problems"
 import { signIn } from "./helpers/sign-in"
 
@@ -77,6 +77,22 @@ test("a name typed before the page is ready is the one saved", async ({
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Hello, Early"
   )
+})
+
+test("a save goes on until the new name has arrived", async ({ page }) => {
+  await page.goto("/preferences")
+  const save = page.getByRole("button", { name: "Save" })
+  await expect(save).toBeEnabled()
+  const release = await holdRequests(page, "**/_serverFn/**", "GET")
+  const reload = page.waitForRequest((request) => request.method() === "GET")
+  await page.getByLabel("Display name").fill("Lan")
+  await save.click()
+  await reload
+  await expect(save).toBeDisabled()
+  await expect(page.getByText("Hello, Lan")).toHaveCount(0)
+  release()
+  await expect(page.getByText("Hello, Lan")).toBeVisible()
+  await expect(save).toBeEnabled()
 })
 
 test("credentials filled before the page is ready sign the user in", async ({

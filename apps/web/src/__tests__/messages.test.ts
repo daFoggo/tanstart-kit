@@ -14,7 +14,6 @@ test("every language has a file", () => {
   )
 })
 
-// why: a missing text falls back to English without an error
 test.each(Object.entries(files))("%s has every text", (_file, texts) => {
   expect(Object.keys(texts).toSorted()).toEqual(Object.keys(en).toSorted())
   expect(Object.values(texts)).not.toContain("")

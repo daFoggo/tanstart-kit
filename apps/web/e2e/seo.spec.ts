@@ -1,7 +1,6 @@
 import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
 
-// why: the same address the server gets as APP_URL
 const site = `http://localhost:${process.env.E2E_PORT ?? "4173"}`
 
 const attributes = (page: Page, selector: string, name: string) =>

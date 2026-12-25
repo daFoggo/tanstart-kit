@@ -18,7 +18,6 @@ const getNonce = createIsomorphicFn()
     try {
       return getGlobalStartContext()?.nonce
     } catch {
-      // why: Start also builds a router after the request, to resolve a redirect
       return undefined
     }
   })
@@ -33,9 +32,7 @@ const watchErrors = createIsomorphicFn().client((router: AnyRouter) => {
 })
 
 export function getRouter() {
-  // why: a client shared between requests leaks one visitor's data to another
   const queryClient = new QueryClient({
-    // why: a retry waits 7 s before it follows a redirect to sign-in, or shows an error
     defaultOptions: { queries: { retry: false, staleTime: 30_000 } },
   })
   const router = createRouter({
@@ -48,7 +45,8 @@ export function getRouter() {
     },
     scrollRestoration: true,
     defaultPreload: "intent",
-    defaultPreloadStaleTime: 0, // why: Query decides what is fresh
+    // why: Query decides what is fresh, https://tanstack.com/router/latest/docs/guide/preloading#preloading-with-external-libraries
+    defaultPreloadStaleTime: 0,
     defaultErrorComponent: DefaultError,
     defaultNotFoundComponent: DefaultNotFound,
   })
@@ -65,7 +63,6 @@ declare module "@tanstack/react-router" {
 }
 
 declare module "@tanstack/router-core" {
-  // why: react-router adds this method in the browser, but ships no type for it
   interface RouterReadableStore<TValue> {
     subscribe: (listener: (value: TValue) => void) => unknown
   }

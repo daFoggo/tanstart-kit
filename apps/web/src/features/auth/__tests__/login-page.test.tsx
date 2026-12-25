@@ -7,19 +7,25 @@ import { signInOptionsQuery } from "../queries"
 
 vi.mock("../functions", () => ({}))
 
-function buttons(names: string[]) {
+function render(names: string[]) {
   const client = new QueryClient()
   client.setQueryData(
     signInOptionsQuery.queryKey,
     names.map((name) => ({ id: name, kind: "password" as const, name }))
   )
-  const html = renderToStaticMarkup(
+  return renderToStaticMarkup(
     <QueryClientProvider client={client}>
       <LoginPage returnTo="/" failed={false} />
     </QueryClientProvider>
   )
-  return [...html.matchAll(/<button[^>]*>([^<]*)/g)].map(([, text]) => text)
 }
+
+const buttons = (names: string[]) =>
+  [...render(names).matchAll(/<button[^>]*>([^<]*)/g)].map(([, text]) => text)
+
+test("a password sent without JavaScript stays out of the URL", () => {
+  expect(render(["Staff"])).toMatch(/<form[^>]* method="post"/)
+})
 
 test("one password provider needs no name", () => {
   expect(buttons(["Staff"])).toEqual(["Sign in"])

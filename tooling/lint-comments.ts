@@ -1,6 +1,6 @@
 import { definePlugin, defineRule } from "vite-plus/lint/plugins"
 
-const EXPLAINED = /^\s*(why|shortcut): *\S/
+const EXPLAINED = /^\s*(shortcut: *\S|why:.*https:\/\/\w)/
 const SUPPRESSION = /^\s*(oxlint|eslint)-disable/
 const DIRECTIVE =
   /^\s*(@ts-expect-error|@vitest-environment|[@#]__\w+__|(oxlint|eslint)-enable|\/ *<reference)\b/
@@ -10,7 +10,7 @@ export const whyOnly = defineRule({
     type: "suggestion",
     messages: {
       unexplained:
-        "Say it in code: a better name, a type or a test. If a comment excuses a workaround, fix the cause. Keep only a reason the code cannot show, as `why: <reason>`.",
+        "Delete it, or say it in code: a better name, a type, or a test that fails without this line. If it excuses a workaround, fix the cause. Only a fault outside this repo stays, with its source on the same line: `why: <reason>, https://…`.",
       noReason:
         "Fix what the rule found. If the rule is wrong here, add the reason: `-- <reason>`.",
     },

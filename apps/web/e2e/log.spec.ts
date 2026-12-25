@@ -96,7 +96,6 @@ test("reports an error that a reload in the background causes", async ({
   const { pathname } = new URL((await loaded).url())
   await expect(page).toHaveURL(/sort=/)
 
-  // why: Query keeps the first list fresh for 30 seconds
   await page.clock.setFixedTime(Date.now() + 60_000)
   await page.route(`**${pathname}*`, (route) => route.abort())
   expect(await nextReport(page, () => page.goBack())).toMatchObject({

@@ -7,7 +7,6 @@ export const projectsSortSchema = z.enum(["name", "-name", "owner", "-owner"])
 export const projectsSearchDefaults = { q: "", sort: "name", page: 1 } as const
 
 export const projectsSearchSchema = z.object({
-  // why: the router reads ?q=35 as a number
   q: z._default(
     z.catch(z.coerce.string<string>().check(z.trim(), z.maxLength(100)), ""),
     ""

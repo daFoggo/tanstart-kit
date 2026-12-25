@@ -175,6 +175,16 @@ test.each(["signOut", "clear", "signIn"] as const)(
   }
 )
 
+test("clear ends a session that the backend refuses, without telling the provider", async () => {
+  const { auth, password } = setup()
+  await auth.signIn("password", credentials)
+  nextRequest()
+  await auth.clear()
+  nextRequest()
+  await expect(auth.load()).resolves.toBeNull()
+  expect(password.signOut).not.toHaveBeenCalled()
+})
+
 test("finishes a redirect sign-in once, on this app's address", async () => {
   const { auth, sso } = setup()
   await expect(auth.start("sso", "/account")).resolves.toBe(

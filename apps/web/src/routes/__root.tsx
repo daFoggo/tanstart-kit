@@ -34,7 +34,6 @@ export const Route = createRootRouteWithContext<{
       {
         title: env.VITE_APP_TITLE,
       },
-      // why: publicPage() overrides it for the pages that search engines should show
       { name: "robots", content: "noindex" },
     ],
     links: [

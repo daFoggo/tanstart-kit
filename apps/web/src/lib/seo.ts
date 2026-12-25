@@ -7,7 +7,6 @@ import {
 } from "@/paraglide/runtime"
 import type { Locale } from "@/paraglide/runtime"
 
-// why: server.ts sets this origin from APP_URL, so the request's host cannot change it
 export const siteUrl = (path: string, locale: Locale = baseLocale) =>
   localizeUrl(new URL(path, getUrlOrigin()), { locale }).href
 
