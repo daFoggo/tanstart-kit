@@ -2,7 +2,7 @@
 # Its access tokens live 50 s, so every request goes through a refresh.
 services:
   keycloak:
-    image: quay.io/keycloak/keycloak:26.4.7
+    image: quay.io/keycloak/keycloak:26.8.4-2
     command: start-dev --import-realm
     environment:
       KC_HEALTH_ENABLED: "true"
