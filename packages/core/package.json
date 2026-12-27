@@ -35,9 +35,9 @@
   "dependencies": {
     "@redis/client": "6.4.0",
     "@t3-oss/env-core": "^0.13.11",
-    "@tabler/icons-react": "^3.61.0",
+    "@tabler/icons-react": "^3.62.0",
     "@tanstack/react-form": "^1.33.6",
-    "@tanstack/react-query": "^5.108.9",
+    "@tanstack/react-query": "^5.108.10",
     "@tanstack/react-router": "^1.172.1",
     "@tanstack/react-start": "^1.170.3",
     "@tanstack/router-core": "^1.173.1",

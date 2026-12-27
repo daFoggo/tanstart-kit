@@ -11,6 +11,8 @@ updates:
     ignore:
       - dependency-name: "@types/node" # follows .nvmrc
         update-types: ["version-update:semver-major"]
+      - dependency-name: recharts # the version that shadcn's chart is written for
+      - dependency-name: vite # the version inside vite-plus: change both by hand
     groups:
       # Alone, because the patch in patches/ stops each new router version
       router:
