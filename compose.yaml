@@ -27,7 +27,7 @@ services:
     ports:
       - "127.0.0.1:8025:8025"
   redis:
-    image: redis:8.4-alpine
+    image: redis:8.12-alpine
     command: redis-server --save "" --appendonly no
     ports:
       - "127.0.0.1:6379:6379"
