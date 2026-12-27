@@ -208,8 +208,8 @@ importers:
         specifier: ^21.3.0
         version: 21.3.0
       '@tanstack/eslint-plugin-query':
-        specifier: ^5.108.9
-        version: 5.108.9(eslint@10.17.0(jiti@2.7.0))(tsrs@7.1.0)(typescript@7.1.2)
+        specifier: ^5.108.10
+        version: 5.108.10(eslint@10.17.0(jiti@2.7.0))(tsrs@7.1.0)(typescript@7.1.2)
       '@tanstack/eslint-plugin-router':
         specifier: ^1.163.1
         version: 1.163.1(eslint@10.17.0(jiti@2.7.0))(tsrs@7.1.0)(typescript@7.1.2)
@@ -241,26 +241,26 @@ importers:
         specifier: ^0.13.11
         version: 0.13.11(typescript@7.1.2)(valibot@1.6.0(typescript@7.1.2))(zod@4.6.7)
       '@tabler/icons-react':
-        specifier: ^3.61.0
-        version: 3.61.0(react@19.3.1)
+        specifier: ^3.62.0
+        version: 3.62.0(react@19.3.1)
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@22.20.8)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1))
       '@tanstack/react-query':
-        specifier: ^5.108.9
-        version: 5.108.9(@types/react@19.3.4)(react@19.3.1)
+        specifier: ^5.108.10
+        version: 5.108.10(@types/react@19.3.4)(react@19.3.1)
       '@tanstack/react-router':
         specifier: ^1.172.1
         version: 1.172.1(patch_hash=fb48ae269fee9adeb677f256b9e088ddc1bfa208ccec230deb81eb846009e632)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-router-ssr-query':
         specifier: ^1.167.4
-        version: 1.167.4(@tanstack/query-core@5.108.9)(@tanstack/react-query@5.108.9(@types/react@19.3.4)(react@19.3.1))(@tanstack/react-router@1.172.1(patch_hash=fb48ae269fee9adeb677f256b9e088ddc1bfa208ccec230deb81eb846009e632)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/router-core@1.173.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 1.167.4(@tanstack/query-core@5.108.10)(@tanstack/react-query@5.108.10(@types/react@19.3.4)(react@19.3.1))(@tanstack/react-router@1.172.1(patch_hash=fb48ae269fee9adeb677f256b9e088ddc1bfa208ccec230deb81eb846009e632)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/router-core@1.173.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-start':
         specifier: ^1.170.3
         version: 1.170.3(@types/react@19.3.4)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@22.20.8)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.5.1)
       '@tanstack/react-table':
-        specifier: ^9.3.7
-        version: 9.3.7(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^9.3.8
+        version: 9.3.8(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@workspace/auth':
         specifier: workspace:*
         version: link:../../packages/auth
@@ -271,8 +271,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/ui
       nitro:
-        specifier: 3.0.261221-rc
-        version: 3.0.261221-rc
+        specifier: 3.0.26122300
+        version: 3.0.26122300
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -329,11 +329,11 @@ importers:
   apps/keycloak-theme:
     dependencies:
       '@tabler/icons':
-        specifier: ^3.61.0
-        version: 3.61.0
+        specifier: ^3.62.0
+        version: 3.62.0
       '@tabler/icons-react':
-        specifier: ^3.61.0
-        version: 3.61.0(react@19.3.1)
+        specifier: ^3.62.0
+        version: 3.62.0(react@19.3.1)
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(vite@8.4.5(@types/node@22.20.8)(jiti@2.7.0)(yaml@2.9.1))
@@ -387,20 +387,20 @@ importers:
         specifier: ^0.13.11
         version: 0.13.11(typescript@7.1.2)(valibot@1.6.0(typescript@7.1.2))(zod@4.6.7)
       '@tabler/icons-react':
-        specifier: ^3.61.0
-        version: 3.61.0(react@19.3.1)
+        specifier: ^3.62.0
+        version: 3.62.0(react@19.3.1)
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@22.20.8)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1))
       '@tanstack/react-query':
-        specifier: ^5.108.9
-        version: 5.108.9(@types/react@19.3.4)(react@19.3.1)
+        specifier: ^5.108.10
+        version: 5.108.10(@types/react@19.3.4)(react@19.3.1)
       '@tanstack/react-router':
         specifier: ^1.172.1
         version: 1.172.1(patch_hash=fb48ae269fee9adeb677f256b9e088ddc1bfa208ccec230deb81eb846009e632)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-router-ssr-query':
         specifier: ^1.167.4
-        version: 1.167.4(@tanstack/query-core@5.108.9)(@tanstack/react-query@5.108.9(@types/react@19.3.4)(react@19.3.1))(@tanstack/react-router@1.172.1(patch_hash=fb48ae269fee9adeb677f256b9e088ddc1bfa208ccec230deb81eb846009e632)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/router-core@1.173.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 1.167.4(@tanstack/query-core@5.108.10)(@tanstack/react-query@5.108.10(@types/react@19.3.4)(react@19.3.1))(@tanstack/react-router@1.172.1(patch_hash=fb48ae269fee9adeb677f256b9e088ddc1bfa208ccec230deb81eb846009e632)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/router-core@1.173.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-start':
         specifier: ^1.170.3
         version: 1.170.3(@types/react@19.3.4)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@22.20.8)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.5.1)
@@ -414,8 +414,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/ui
       nitro:
-        specifier: 3.0.261221-rc
-        version: 3.0.261221-rc
+        specifier: 3.0.26122300
+        version: 3.0.26122300
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -518,14 +518,14 @@ importers:
         specifier: ^0.13.11
         version: 0.13.11(typescript@7.1.2)(valibot@1.6.0(typescript@7.1.2))(zod@4.6.7)
       '@tabler/icons-react':
-        specifier: ^3.61.0
-        version: 3.61.0(react@19.3.1)
+        specifier: ^3.62.0
+        version: 3.62.0(react@19.3.1)
       '@tanstack/react-form':
         specifier: ^1.33.6
         version: 1.33.6(@tanstack/react-start@1.170.3(@types/react@19.3.4)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@22.20.8)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.5.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-query':
-        specifier: ^5.108.9
-        version: 5.108.9(@types/react@19.3.4)(react@19.3.1)
+        specifier: ^5.108.10
+        version: 5.108.10(@types/react@19.3.4)(react@19.3.1)
       '@tanstack/react-router':
         specifier: ^1.172.1
         version: 1.172.1(patch_hash=fb48ae269fee9adeb677f256b9e088ddc1bfa208ccec230deb81eb846009e632)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -575,8 +575,8 @@ importers:
         specifier: ^0.3.1
         version: 0.3.1(@types/react@19.3.4)(react@19.3.1)
       '@tabler/icons-react':
-        specifier: ^3.61.0
-        version: 3.61.0(react@19.3.1)
+        specifier: ^3.62.0
+        version: 3.62.0(react@19.3.1)
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
@@ -605,11 +605,11 @@ importers:
         specifier: ^19.3.1
         version: 19.3.1(react@19.3.1)
       react-resizable-panels:
-        specifier: ^4.28.0
-        version: 4.28.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^4.28.1
+        version: 4.28.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       recharts:
-        specifier: 3.8.0
-        version: 3.8.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react-is@17.0.2)(react@19.3.1)(redux@5.0.1)
+        specifier: 3.11.3
+        version: 3.11.3(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react-is@17.0.2)(react@19.3.1)(redux@5.0.1)
       shadcn:
         specifier: ^4.24.1
         version: 4.24.1
@@ -2250,13 +2250,13 @@ packages:
       zod:
         optional: true
 
-  '@tabler/icons-react@3.61.0':
-    resolution: {integrity: sha512-xvR4JpW3p12u5qYmTmGK4v3G3IuVy9DxlvNBFsxyE/95BlmXJhwUjBEvPqDP5QXNx4NttbakCjCFTIFYxJBXaQ==}
+  '@tabler/icons-react@3.62.0':
+    resolution: {integrity: sha512-dUnf3UBlla14pFLC6m+Z7ar3ybIRV0bS3XQVmtTORXX63vR5LF2Dy4146ONomirARg+A9ejUUwotosfs/kCczg==}
     peerDependencies:
       react: '>= 16'
 
-  '@tabler/icons@3.61.0':
-    resolution: {integrity: sha512-WDY6TLfaGrMV4KP9w7YrHWupMK2pwVRYlQxinosm9v8LYGnpIvRh8rqg1CalUWfHZJUVbax23gFb/ndDjynyWg==}
+  '@tabler/icons@3.62.0':
+    resolution: {integrity: sha512-GAnd989Zdn/Vsdddi2qTyMYrAjCcdkU2+Wmct2YCU4VOJEbYO0f4jbK2GnuQLsCFCezcTV/IHe3o8WteVNgSSg==}
 
   '@tailwindcss/node@4.3.5':
     resolution: {integrity: sha512-yT53FzV4ke0cr/BguDxhWMpm5MJu1O2muzk+tKw6lKHjODAsYArBbWwFbJiaksfzFv1tpkO9QHGzmfs1hJT66g==}
@@ -2355,8 +2355,8 @@ packages:
     resolution: {integrity: sha512-FKOQ6l5f8W7NtV2E+lrzI3cShSP4zYGTjypI1Zf1dQChD0txt6i7/qpdS3q05Fcfqff29VD/WNFPnVO6lvxX4g==}
     engines: {node: '>=18'}
 
-  '@tanstack/eslint-plugin-query@5.108.9':
-    resolution: {integrity: sha512-rrujhkb+jY5GO1ugGNXBvLokbSQLu9nswvz9bJFmNsseu2ii7fTSDL/tHwPuHZKP4B3567vqomLRo1WjVSYb+Q==}
+  '@tanstack/eslint-plugin-query@5.108.10':
+    resolution: {integrity: sha512-cmBc5Bi5Urqc7WQE84+b7o8X3McDrp9JesDZ8nxRJ9+B00Pl9/lSNUHBwQci4y8iIZMe42WM+9tllGt3BI2/Qg==}
     peerDependencies:
       eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
       typescript: ^5.6.0 || ^6.0.0 || ^7.0.0
@@ -2385,8 +2385,8 @@ packages:
     resolution: {integrity: sha512-y/xtNPNt/YeyoVxE/JCx+T7yjEzpezmbb+toK8DDD1P4m7Kzs5YR956+7OKexG3f8aXgC3rLZl7b1V+yNUSy5w==}
     engines: {node: '>=18'}
 
-  '@tanstack/query-core@5.108.9':
-    resolution: {integrity: sha512-ymbA7PTXmWQPAxCnw6FyOzsQuUQih6RbA0SE3hUIVitjIbgR0uni2RBg/hmCs5TiPJlQTidtDfwK6DRUrb7zRw==}
+  '@tanstack/query-core@5.108.10':
+    resolution: {integrity: sha512-/zvNRtTcdAwooC1zwUYbKBGS+/hEb2cBDqYK7fNjVIa4MiNlURN6LL4Eagb3ZQexJoIGcgSq8j2rW4SyFMFGEg==}
 
   '@tanstack/react-form@1.33.6':
     resolution: {integrity: sha512-4JRcQZ0uQrsvkVEd2uZ/d6xIb711Jj/+MQjBLCFpK29xvSIRzz1h6YrA+BsQ+ZjQZNYoOugp1idLmoWpelUSgQ==}
@@ -2397,8 +2397,8 @@ packages:
       '@tanstack/react-start':
         optional: true
 
-  '@tanstack/react-query@5.108.9':
-    resolution: {integrity: sha512-YXyY8FDAJhBCoHvvHjbNCHsjIOgUMNMMmzrV+SMGzkMrLtxFOgPP7C0bvtEOQhYFmNqWVQa07xf93IbaX8aiww==}
+  '@tanstack/react-query@5.108.10':
+    resolution: {integrity: sha512-HkZpBMJxoi8ueAC2Zyz3QjcOIB6I0S6F2fkF07tH4M0SigD84rr+5VrIcavhfXgP9ihm67RE8WOiP53EpgzM6w==}
     peerDependencies:
       '@types/react': ^18 || ^19
       react: ^18 || ^19
@@ -2481,8 +2481,8 @@ packages:
       '@types/react':
         optional: true
 
-  '@tanstack/react-table@9.3.7':
-    resolution: {integrity: sha512-x9LUOPHPDDa7wj7xy+0NxCjOM2/UvwFokgiQhtdQjjd1LgG7mUl6XWAHP+RIWmAs9S/fAtHTkO60RlF55UrpnQ==}
+  '@tanstack/react-table@9.3.8':
+    resolution: {integrity: sha512-dlxThf2gP41ZHmmxSSB3xK42mSgWC5B0GHZz7onaEP5R0ELinUxfgrVAFyE1MsBwx0W/PcKqLYBDAc71NynqVw==}
     engines: {node: '>=20'}
     peerDependencies:
       react: '>=18'
@@ -2558,8 +2558,8 @@ packages:
   '@tanstack/store@0.11.3':
     resolution: {integrity: sha512-/Mt3h2Qe67HmRMc5SJ+8jM2Fp7O4fBbwOlS0ujUvx34KgAvkvdLSHrJatv0PJG5fbvlDsACTawMMY4ptCpVI8w==}
 
-  '@tanstack/table-core@9.3.7':
-    resolution: {integrity: sha512-0D9ii8HNe+Age0UbklhwG3AJfim+vXwuwljfa+UNfuNHG0nKFeVCahryRTKkLgBp5K5/gbhLkgz2nOE6uD1TEA==}
+  '@tanstack/table-core@9.3.8':
+    resolution: {integrity: sha512-+6gvQJKRrKdoxXqwCxM1SLsLtH+BnwhcyqrPWlsIxnoqufhPPTgN2TwDm3acYBhZbSNv6zs8eM+5PfAXNVMplA==}
     engines: {node: '>=20'}
 
   '@tanstack/virtual-file-routes@1.162.1':
@@ -3515,8 +3515,8 @@ packages:
     resolution: {integrity: sha512-+h1lkLKhZMTYjog1VEpJNG7NZJWcuc2DDk/qsqSTRRCOXiLjeQ1d1/udrUGhqMxUgAlwKNZ0cf2uqan5GLuS2A==}
     engines: {node: '>=6'}
 
-  env-runner@0.3.14:
-    resolution: {integrity: sha512-TVqb1idML8ak6OyweVMEMrJ1evl8pbEYx3kF60Scb8jkoDib/hSLZeTaAjQM+JRi6/SheBY0AdxkpX0tETB1EA==}
+  env-runner@0.3.15:
+    resolution: {integrity: sha512-5BDKWx8imeh01y6xqKfuXKoWY3/gtXCYUPIi7RwTd/p0euaLoY3xICjQWKxmMd3nvledRvKKjFxT9HbYvmgSnQ==}
     hasBin: true
 
   error-ex@1.3.4:
@@ -3793,9 +3793,6 @@ packages:
   ignore@5.3.2:
     resolution: {integrity: sha512-hsBTNUqQTDwkWtcdYI2i06Y/nUBEsNEDJKjWdigLvegy8kDuJAS8uRlpkkcQpyEXL0Z/pjDy5HBmMjRCJ2gq+g==}
     engines: {node: '>= 4'}
-
-  immer@10.2.0:
-    resolution: {integrity: sha512-d/+XTN3zfODyjr89gM3mPq1WNX2B8pYsu7eORitdwyA2sBubnTl3laYlBk4sXY5FUa5qTZGBDPJICVbvqzjlbw==}
 
   immer@11.2.26:
     resolution: {integrity: sha512-NHZ1azJ8XTJY0eShnZuSFlvWY+jwtmpx1J69sXHssT9Fl9teTT1en/Majtd/2Ya6JlQwdlwBgKXECybMjgPdqw==}
@@ -4169,8 +4166,8 @@ packages:
   natural-compare@1.4.0:
     resolution: {integrity: sha512-OWND8ei3VtNC9h7V60qff3SVobHr996CTwgxubgyQYEpg290h9J0buyECNNJexkFm5sOajh5G116RYA1c8ZMSw==}
 
-  nitro@3.0.261221-rc:
-    resolution: {integrity: sha512-iiZXZBLUR1uRmwlW4njWnqdif7bDIskybuVitfxfZMnS4Q0R6BFPOpxXysri9ot9MhLeu75vkrRO38T1GgO7RA==}
+  nitro@3.0.26122300:
+    resolution: {integrity: sha512-VSoemesx9g+tH+/HjroMywLaBc8XEBoQf3GKKf4r/ihlxM2OfBnIhVXl9Yj3LpTj2qvgufd3DLDB/OOEJ2oavQ==}
     engines: {node: '>=22.22.0'}
     hasBin: true
 
@@ -4476,8 +4473,8 @@ packages:
       '@types/react':
         optional: true
 
-  react-resizable-panels@4.28.0:
-    resolution: {integrity: sha512-T3YxqUz7R8izbqt8BWrloyOu7HQqjotpGCTM1YOla+5Zs3dmLk83ZZS8JciDT+cMYN9VKKg6VhfSb6MCBd9DBQ==}
+  react-resizable-panels@4.28.1:
+    resolution: {integrity: sha512-MhZDec3uecjpBppPfxTWovfVNHXaH4mojLmoOPUIjqvo/KHTyRa9xpXM9PbPIRRaaRj7z5cSPVqKViZI1aK6tA==}
     peerDependencies:
       '@types/react': ^18.2.6 || ^19.0.0
       react: ^18.0.0 || ^19.0.0
@@ -4508,13 +4505,17 @@ packages:
     resolution: {integrity: sha512-mFAyJq9vUbSTARLZUvAEf1z3YxlvAwswbmxMx2mPA/MSm4KmpwvwvhsH/NIrZhyOuwD60Lzyw2qh83uCbgTPYw==}
     engines: {node: '>= 4'}
 
-  recharts@3.8.0:
-    resolution: {integrity: sha512-Z/m38DX3L73ExO4Tpc9/iZWHmHnlzWG4njQbxsF5aSjwqmHNDDIm0rdEBArkwsBvR8U6EirlEHiQNYWCVh9sGQ==}
+  recharts@3.11.3:
+    resolution: {integrity: sha512-W/ofl60Bw7Catpq1RkAHqHTbYCddYj4zDno/ay4HOy4vYd3rvD+RmwFifNbs3XaU5s8Exbv2w5iLERBeCCrLeQ==}
     engines: {node: '>=18'}
     peerDependencies:
+      '@types/react': '*'
       react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
       react-dom: ^16.0.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
       react-is: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
 
   redux-thunk@3.1.0:
     resolution: {integrity: sha512-NW2r5T6ksUKXCabzhL9z+h206HQw/NJkcLm1GPImRQ8IzfXwRGqjVhKJGauHirT0DAuyy6hjdnMZaRoAcy0Klw==}
@@ -4537,8 +4538,8 @@ packages:
     resolution: {integrity: sha512-Xf0nWe6RseziFMu+Ap9biiUbmplq6S9/p+7w7YXP/JBHhrUDDUhwa+vANyubuqfZWTveU//DYVGsDG7RKL/vEw==}
     engines: {node: '>=0.10.0'}
 
-  reselect@5.1.1:
-    resolution: {integrity: sha512-K/BG6eIky/SBpzfHZv/dd+9JBFiS4SWV7FIujVyJRux6e45+73RaUHXLmIR1f7WOMaQ0U1km6qwklRQxpJJY0w==}
+  reselect@5.2.0:
+    resolution: {integrity: sha512-AgZ3UOZm3YndfrJ4OYjgrT7bmCm/1iqkjvEfH/oYjzh6PD2qw4QuT3jjnXIrpdt4MTpMXclMT3lXbmRY+XRakw==}
 
   reselect@5.4.0:
     resolution: {integrity: sha512-ctMQkknXkJENJBshtyFPQ649/icfW2AwdPI5yKPUaRXeCgjm0a+TSfVv+KCin5BrvMp6j58VCnfU4gDXiFEQEQ==}
@@ -4943,8 +4944,8 @@ packages:
   vfile@6.0.3:
     resolution: {integrity: sha512-KzIbH/9tXat2u30jf+smMwFCsno4wHVdNmzFyL+T/L3UGqqk6JKfVqOFOZEpZSHADH1k40ab6NUIXZq422ov3Q==}
 
-  victory-vendor@37.4.1:
-    resolution: {integrity: sha512-geV4p2GVfVM9lgm9ZRS3pvsbAPS+BUGhM9W9nPzPHTKi+/+KjNrFXdgP6KkG+XspNZuvcXmchcrtklfuQ4gniw==}
+  victory-vendor@38.2.1:
+    resolution: {integrity: sha512-AMD64YCnyRqgt5h8eGSgUgUcixKyS2mwb2cTbcrUvyuyn3I+tBloZIOtTN+yc2T4jLfy+GwydNGcRkGMOTeBpQ==}
 
   vite-plus@1.12.0:
     resolution: {integrity: sha512-J0WhghI4/pbrmVAfdOOXcd7GdHJR2qyClgSLVPv/xY3OIw+vSmZ+WZctJTw2o2KMQfSvsSv1eFzHuR3q8vN+RA==}
@@ -6541,12 +6542,12 @@ snapshots:
       valibot: 1.6.0(typescript@7.1.2)
       zod: 4.6.7
 
-  '@tabler/icons-react@3.61.0(react@19.3.1)':
+  '@tabler/icons-react@3.62.0(react@19.3.1)':
     dependencies:
-      '@tabler/icons': 3.61.0
+      '@tabler/icons': 3.62.0
       react: 19.3.1
 
-  '@tabler/icons@3.61.0': {}
+  '@tabler/icons@3.62.0': {}
 
   '@tailwindcss/node@4.3.5':
     dependencies:
@@ -6625,7 +6626,7 @@ snapshots:
 
   '@tanstack/devtools-event-client@0.5.2': {}
 
-  '@tanstack/eslint-plugin-query@5.108.9(eslint@10.17.0(jiti@2.7.0))(tsrs@7.1.0)(typescript@7.1.2)':
+  '@tanstack/eslint-plugin-query@5.108.10(eslint@10.17.0(jiti@2.7.0))(tsrs@7.1.0)(typescript@7.1.2)':
     dependencies:
       '@typescript-eslint/utils': 8.77.0(eslint@10.17.0(jiti@2.7.0))(tsrs@7.1.0)(typescript@7.1.2)
       eslint: 10.17.0(jiti@2.7.0)
@@ -6658,7 +6659,7 @@ snapshots:
 
   '@tanstack/pacer-lite@0.1.1': {}
 
-  '@tanstack/query-core@5.108.9': {}
+  '@tanstack/query-core@5.108.10': {}
 
   '@tanstack/react-form@1.33.6(@tanstack/react-start@1.170.3(@types/react@19.3.4)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@22.20.8)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.5.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
@@ -6671,19 +6672,19 @@ snapshots:
       - '@types/react'
       - react-dom
 
-  '@tanstack/react-query@5.108.9(@types/react@19.3.4)(react@19.3.1)':
+  '@tanstack/react-query@5.108.10(@types/react@19.3.4)(react@19.3.1)':
     dependencies:
-      '@tanstack/query-core': 5.108.9
+      '@tanstack/query-core': 5.108.10
       react: 19.3.1
     optionalDependencies:
       '@types/react': 19.3.4
 
-  '@tanstack/react-router-ssr-query@1.167.4(@tanstack/query-core@5.108.9)(@tanstack/react-query@5.108.9(@types/react@19.3.4)(react@19.3.1))(@tanstack/react-router@1.172.1(patch_hash=fb48ae269fee9adeb677f256b9e088ddc1bfa208ccec230deb81eb846009e632)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/router-core@1.173.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@tanstack/react-router-ssr-query@1.167.4(@tanstack/query-core@5.108.10)(@tanstack/react-query@5.108.10(@types/react@19.3.4)(react@19.3.1))(@tanstack/react-router@1.172.1(patch_hash=fb48ae269fee9adeb677f256b9e088ddc1bfa208ccec230deb81eb846009e632)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/router-core@1.173.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@tanstack/query-core': 5.108.9
-      '@tanstack/react-query': 5.108.9(@types/react@19.3.4)(react@19.3.1)
+      '@tanstack/query-core': 5.108.10
+      '@tanstack/react-query': 5.108.10(@types/react@19.3.4)(react@19.3.1)
       '@tanstack/react-router': 1.172.1(patch_hash=fb48ae269fee9adeb677f256b9e088ddc1bfa208ccec230deb81eb846009e632)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@tanstack/router-ssr-query-core': 1.169.4(@tanstack/query-core@5.108.9)(@tanstack/router-core@1.173.1)
+      '@tanstack/router-ssr-query-core': 1.169.4(@tanstack/query-core@5.108.10)(@tanstack/router-core@1.173.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
     transitivePeerDependencies:
@@ -6783,10 +6784,10 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.3.4
 
-  '@tanstack/react-table@9.3.7(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@tanstack/react-table@9.3.8(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@tanstack/react-store': 0.11.4(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@tanstack/table-core': 9.3.7
+      '@tanstack/table-core': 9.3.8
       react: 19.3.1
     transitivePeerDependencies:
       - '@types/react'
@@ -6837,9 +6838,9 @@ snapshots:
       - supports-color
       - unloader
 
-  '@tanstack/router-ssr-query-core@1.169.4(@tanstack/query-core@5.108.9)(@tanstack/router-core@1.173.1)':
+  '@tanstack/router-ssr-query-core@1.169.4(@tanstack/query-core@5.108.10)(@tanstack/router-core@1.173.1)':
     dependencies:
-      '@tanstack/query-core': 5.108.9
+      '@tanstack/query-core': 5.108.10
       '@tanstack/router-core': 1.173.1
 
   '@tanstack/router-utils@1.163.1':
@@ -6918,7 +6919,7 @@ snapshots:
 
   '@tanstack/store@0.11.3': {}
 
-  '@tanstack/table-core@9.3.7':
+  '@tanstack/table-core@9.3.8':
     dependencies:
       '@tanstack/store': 0.11.3
 
@@ -7196,6 +7197,19 @@ snapshots:
       - utf-8-validate
       - vite
 
+  '@vitest/browser-preview@5.1.2(@vitest/ui@5.1.2)(vite@8.4.5(@types/node@22.20.8)(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.2)':
+    dependencies:
+      '@testing-library/dom': 10.4.2
+      '@testing-library/user-event': 14.6.15(@testing-library/dom@10.4.2)
+      '@vitest/browser': 5.1.2(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.5(@types/node@22.20.8)(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.2)
+      vitest: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(happy-dom@20.14.6)(vite@8.4.5(@types/node@22.20.8)(jiti@2.7.0)(yaml@2.9.1))
+    transitivePeerDependencies:
+      - '@vitest/ui'
+      - bufferutil
+      - msw
+      - utf-8-validate
+      - vite
+
   '@vitest/browser@5.1.2(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@22.20.8)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1))(vitest@5.1.2)':
     dependencies:
       '@blazediff/core': 1.10.0
@@ -7216,6 +7230,26 @@ snapshots:
       - utf-8-validate
       - vite
 
+  '@vitest/browser@5.1.2(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.5(@types/node@22.20.8)(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.2)':
+    dependencies:
+      '@blazediff/core': 1.10.0
+      '@vitest/mocker': 5.1.2(vite@8.4.5(@types/node@22.20.8)(jiti@2.7.0)(yaml@2.9.1))
+      '@vitest/ui': 5.1.2(@vitest/browser-preview@5.1.2)(vite@8.4.5(@types/node@22.20.8)(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.2)
+      '@vitest/utils': 5.1.2
+      magic-string: 1.5.3
+      pngjs: 7.0.0
+      sirv: 3.0.2
+      tinyrainbow: 3.2.1
+      vitest: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(happy-dom@20.14.6)(vite@8.4.5(@types/node@22.20.8)(jiti@2.7.0)(yaml@2.9.1))
+      ws: 8.23.4
+    transitivePeerDependencies:
+      - '@vitest/browser-preview'
+      - '@vitest/ui'
+      - bufferutil
+      - msw
+      - utf-8-validate
+      - vite
+
   '@vitest/mocker@5.1.2(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@22.20.8)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
@@ -7224,6 +7258,15 @@ snapshots:
       magic-string: 1.5.3
     optionalDependencies:
       vite: '@voidzero-dev/vite-plus-core@8.4.5000(@types/node@22.20.8)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1)'
+
+  '@vitest/mocker@5.1.2(vite@8.4.5(@types/node@22.20.8)(jiti@2.7.0)(yaml@2.9.1))':
+    dependencies:
+      '@jridgewell/trace-mapping': 0.3.31
+      '@vitest/spy': 5.1.2
+      estree-walker: 3.0.3
+      magic-string: 1.5.3
+    optionalDependencies:
+      vite: 8.4.5(@types/node@22.20.8)(jiti@2.7.0)(yaml@2.9.1)
 
   '@vitest/pretty-format@5.1.2':
     dependencies:
@@ -7247,6 +7290,19 @@ snapshots:
       sirv: 3.0.2
       tinyrainbow: 3.2.1
       vitest: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@22.20.8)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1))(happy-dom@20.14.6)
+    transitivePeerDependencies:
+      - '@vitest/browser-preview'
+      - vite
+
+  '@vitest/ui@5.1.2(@vitest/browser-preview@5.1.2)(vite@8.4.5(@types/node@22.20.8)(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.2)':
+    dependencies:
+      '@vitest/utils': 5.1.2
+      fflate: 0.8.4
+      flatted: 3.6.1
+      pathe: 2.0.3
+      sirv: 3.0.2
+      tinyrainbow: 3.2.1
+      vitest: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(happy-dom@20.14.6)(vite@8.4.5(@types/node@22.20.8)(jiti@2.7.0)(yaml@2.9.1))
     transitivePeerDependencies:
       - '@vitest/browser-preview'
       - vite
@@ -7674,7 +7730,7 @@ snapshots:
 
   env-paths@2.2.1: {}
 
-  env-runner@0.3.14:
+  env-runner@0.3.15:
     dependencies:
       crossws: 0.4.17(srvx@1.0.11)
       srvx: 1.0.11
@@ -7972,8 +8028,6 @@ snapshots:
 
   ignore@5.3.2: {}
 
-  immer@10.2.0: {}
-
   immer@11.2.26: {}
 
   import-fresh@3.3.1:
@@ -8263,10 +8317,10 @@ snapshots:
 
   natural-compare@1.4.0: {}
 
-  nitro@3.0.261221-rc:
+  nitro@3.0.26122300:
     dependencies:
       crossws: 0.4.17(srvx@1.0.11)
-      env-runner: 0.3.14
+      env-runner: 0.3.15
       h3: 2.1.2(crossws@0.4.17(srvx@1.0.11))(ocache@0.3.3)
       ocache: 0.3.3
       rou3: 1.0.0
@@ -8619,7 +8673,7 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.3.4
 
-  react-resizable-panels@4.28.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  react-resizable-panels@4.28.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
@@ -8646,24 +8700,24 @@ snapshots:
       tiny-invariant: 1.3.3
       tslib: 2.9.1
 
-  recharts@3.8.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react-is@17.0.2)(react@19.3.1)(redux@5.0.1):
+  recharts@3.11.3(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react-is@17.0.2)(react@19.3.1)(redux@5.0.1):
     dependencies:
       '@reduxjs/toolkit': 2.17.0(@types/react@19.3.4)(react-redux@9.3.2(@types/react@19.3.4)(react@19.3.1)(redux@5.0.1))(react@19.3.1)
-      clsx: 2.1.1
       decimal.js-light: 2.5.1
       es-toolkit: 1.54.0
       eventemitter3: 5.0.4
-      immer: 10.2.0
+      immer: 11.2.26
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       react-is: 17.0.2
       react-redux: 9.3.2(@types/react@19.3.4)(react@19.3.1)(redux@5.0.1)
-      reselect: 5.1.1
+      reselect: 5.2.0
       tiny-invariant: 1.3.3
       use-sync-external-store: 1.7.0(react@19.3.1)
-      victory-vendor: 37.4.1
+      victory-vendor: 38.2.1
+    optionalDependencies:
+      '@types/react': 19.3.4
     transitivePeerDependencies:
-      - '@types/react'
       - redux
 
   redux-thunk@3.1.0(redux@5.0.1):
@@ -8684,7 +8738,7 @@ snapshots:
 
   require-from-string@2.0.2: {}
 
-  reselect@5.1.1: {}
+  reselect@5.2.0: {}
 
   reselect@5.4.0: {}
 
@@ -9069,7 +9123,7 @@ snapshots:
       '@types/unist': 3.0.3
       vfile-message: 4.0.4
 
-  victory-vendor@37.4.1:
+  victory-vendor@38.2.1:
     dependencies:
       '@types/d3-array': 3.2.2
       '@types/d3-ease': 3.0.2
@@ -9191,6 +9245,31 @@ snapshots:
       '@types/node': 22.20.8
       '@vitest/browser-preview': 5.1.2(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@22.20.8)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1))(vitest@5.1.2)
       '@vitest/ui': 5.1.2(@vitest/browser-preview@5.1.2)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@22.20.8)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1))(vitest@5.1.2)
+      happy-dom: 20.14.6
+    transitivePeerDependencies:
+      - msw
+
+  vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(happy-dom@20.14.6)(vite@8.4.5(@types/node@22.20.8)(jiti@2.7.0)(yaml@2.9.1)):
+    dependencies:
+      '@types/chai': 5.2.3
+      '@vitest/mocker': 5.1.2(vite@8.4.5(@types/node@22.20.8)(jiti@2.7.0)(yaml@2.9.1))
+      chai: 6.3.0
+      es-module-lexer: 2.3.2
+      expect-type: 1.4.0
+      magic-string: 1.5.3
+      obug: 3.0.0
+      picomatch: 4.0.7
+      std-env: 4.3.0
+      tinybench: 6.2.6
+      tinyexec: 1.6.0
+      tinyglobby: 0.2.17
+      vite: 8.4.5(@types/node@22.20.8)(jiti@2.7.0)(yaml@2.9.1)
+      why-is-node-running: 3.2.1
+    optionalDependencies:
+      '@opentelemetry/api': 1.9.1
+      '@types/node': 22.20.8
+      '@vitest/browser-preview': 5.1.2(@vitest/ui@5.1.2)(vite@8.4.5(@types/node@22.20.8)(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.2)
+      '@vitest/ui': 5.1.2(@vitest/browser-preview@5.1.2)(vite@8.4.5(@types/node@22.20.8)(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.2)
       happy-dom: 20.14.6
     transitivePeerDependencies:
       - msw
