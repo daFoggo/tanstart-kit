@@ -44,7 +44,5 @@
   "theme_failed": "Không lưu được giao diện. Hãy thử lại.",
   "theme_label": "Giao diện",
   "theme_light": "Sáng",
-  "theme_system": "Theo hệ thống",
-  "toast_close": "Đóng thông báo",
-  "toast_region": "Thông báo"
+  "theme_system": "Theo hệ thống"
 }

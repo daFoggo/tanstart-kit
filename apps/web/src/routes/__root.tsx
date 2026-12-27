@@ -9,10 +9,8 @@ import {
 
 import { themeQuery } from "@workspace/core/theme/queries"
 import { NonceProvider } from "@workspace/ui/components/csp"
-import { Toaster } from "@workspace/ui/components/toast"
 import appCss from "@workspace/ui/globals.css?url"
 import { env } from "@/env"
-import { m } from "@/paraglide/messages"
 import { getLocale } from "@/paraglide/runtime"
 
 export const Route = createRootRouteWithContext<{
@@ -54,10 +52,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <HeadContent />
       </head>
       <body className="flex min-h-svh flex-col">
-        <NonceProvider nonce={nonce}>
-          {children}
-          <Toaster label={m.toast_region()} closeLabel={m.toast_close()} />
-        </NonceProvider>
+        <NonceProvider nonce={nonce}>{children}</NonceProvider>
         <Scripts />
       </body>
     </html>

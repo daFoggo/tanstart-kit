@@ -44,7 +44,5 @@
   "theme_failed": "Could not save the theme. Try again.",
   "theme_label": "Theme",
   "theme_light": "Light",
-  "theme_system": "System",
-  "toast_close": "Close notification",
-  "toast_region": "Notifications"
+  "theme_system": "System"
 }

@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query"
 import { FailureAlert } from "@workspace/ui/components/failure-alert"
 import { validationLogic } from "@workspace/core/form/create-app-form"
 import { FieldGroup } from "@workspace/ui/components/field"
+import { useRef } from "react"
 import { z } from "zod/mini"
 
 import { useAppForm } from "@/components/form"
@@ -20,12 +21,13 @@ export function PasswordForm({
   returnTo: string
 }) {
   const signIn = useMutation(signInMutation(returnTo))
+  const submitted = useRef({ email: "", password: "" })
   const form = useAppForm({
     defaultValues: { email: "", password: "" },
     validationLogic,
     validators: { onDynamic: z.omit(signInSchema, { provider: true }) },
-    onSubmit: ({ value }) => {
-      signIn.mutate({ provider, ...value })
+    onSubmit: () => {
+      signIn.mutate({ provider, ...submitted.current })
     },
   })
 
@@ -34,6 +36,7 @@ export function PasswordForm({
       <form.Form
         onSubmitCapture={() => {
           signIn.reset()
+          submitted.current = form.state.values
         }}
       >
         <FieldGroup>

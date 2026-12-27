@@ -10,7 +10,7 @@ Components use the options in `queries.ts` with `useQuery`, `useSuspenseQuery` o
 
 Await what the page cannot do without in the loader, with `context.queryClient.query(options)`, and read it with `useSuspenseQuery(options)`. The browser gets it with the HTML and does not ask again.
 
-When a loader can take longer than a second, give the route a `pendingComponent`. The router shows it after one second on a navigation in the browser.
+While a loader runs, the dashboard keeps the page and shows a progress bar at the top. A `pendingComponent` replaces the page after one second. Do not give one to a route with `loaderDeps`: it also appears on a slow sort or search, and the search text, the focus and an open dialog are lost.
 
 ## Load secondary data
 

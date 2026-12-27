@@ -1,4 +1,7 @@
-import { getCookie } from "@tanstack/react-start/server"
+import { getCookie, setResponseHeader } from "@tanstack/react-start/server"
 import { SIDEBAR_COOKIE_NAME } from "@workspace/ui/components/sidebar"
 
-export const readSidebarOpen = () => getCookie(SIDEBAR_COOKIE_NAME) !== "false"
+export function readSidebarOpen() {
+  setResponseHeader("Cache-Control", "private, no-store")
+  return getCookie(SIDEBAR_COOKIE_NAME) !== "false"
+}

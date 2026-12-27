@@ -22,7 +22,10 @@ export function LanguageSwitch<Locale extends string>({
   current: Locale
   localize: (href: string, options: { locale: Locale }) => string
 }) {
-  const href = useLocation({ select: (location) => location.publicHref })
+  const href = useLocation({
+    select: ({ publicHref, searchStr }) =>
+      publicHref.replace(/[?#].*/s, "") + searchStr,
+  })
 
   return (
     <ButtonGroup aria-label={label}>

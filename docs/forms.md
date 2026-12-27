@@ -106,4 +106,4 @@ save.mutate(submitted.current.name, {
 
 Use a toast only for good news that the user may miss. It disappears, so a failure stays next to the form, in an element with `role="alert"`.
 
-`toast` comes from `@workspace/ui/components/toast`. The root route renders its `Toaster` and gives it the translated labels.
+`toast` comes from `@workspace/ui/components/toast`. The root route of the dashboard renders its `Toaster` and gives it the translated labels. `apps/web` shows no toast, so it has none: copy that line, its import and the two `toast_` messages when it needs one.

@@ -33,3 +33,5 @@
 - 2026-12-27 `test-looks-at-nothing` a new test failed on the old code because its selector matched nothing, not because of the bug (apps/web/e2e/access.spec.ts) | guard: none
 - 2026-12-27 `override-leaks-to-other-language` an English text of ours replaced the Vietnamese one (apps/keycloak-theme/src/login/i18n.ts) | guard: `apps/keycloak-theme/src/login/__tests__/pages.test.tsx`
 - 2026-12-27 `other-node-than-ci` the checks ran on Node 26, CI and production use 22: a test needed a global that 22 lacks (packages/core/src/request/**tests**/url-patterns.test.ts) | guard: CI on the pull request, before main
+- 2026-12-27 `gain-not-measured` a loader was changed for speed on a claim read from code; the first page gains nothing and it added a race (apps/dashboard/src/routes/_authed/index.tsx) | guard: none
+- 2026-12-27 `production-hides-mismatch` the browser tests run production builds, where React does not report attributes that differ at hydration (packages/core/src/components/language-switch.tsx) | guard: `apps/web/src/components/__tests__/language-switch.test.tsx`, for these links only
