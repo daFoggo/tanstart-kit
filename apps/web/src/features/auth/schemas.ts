@@ -11,5 +11,5 @@ export const loginSearchSchema = z.object({
   redirect: z.optional(
     z.catch(z.pipe(z.string(), z.transform(safeReturnTo)), "/")
   ),
-  error: z.optional(z.catch(z.literal("failed"), "failed")),
+  error: z.optional(z.catch(z.enum(["failed", "ended"]), "failed")),
 })

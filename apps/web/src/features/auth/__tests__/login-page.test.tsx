@@ -1,4 +1,10 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import {
+  RouterContextProvider,
+  createMemoryHistory,
+  createRootRoute,
+  createRouter,
+} from "@tanstack/react-router"
 import { renderToStaticMarkup } from "react-dom/server"
 import { expect, test, vi } from "vite-plus/test"
 
@@ -6,6 +12,7 @@ import { LoginPage } from "../components/login-page"
 import { signInOptionsQuery } from "../queries"
 
 vi.mock("../functions", () => ({}))
+vi.mock("@workspace/auth/functions", () => ({}))
 
 function render(names: string[]) {
   const client = new QueryClient()
@@ -13,15 +20,23 @@ function render(names: string[]) {
     signInOptionsQuery.queryKey,
     names.map((name) => ({ id: name, kind: "password" as const, name }))
   )
+  const router = createRouter({
+    routeTree: createRootRoute(),
+    history: createMemoryHistory(),
+  })
   return renderToStaticMarkup(
-    <QueryClientProvider client={client}>
-      <LoginPage returnTo="/" failed={false} />
-    </QueryClientProvider>
+    <RouterContextProvider router={router}>
+      <QueryClientProvider client={client}>
+        <LoginPage returnTo="/" error={undefined} />
+      </QueryClientProvider>
+    </RouterContextProvider>
   )
 }
 
 const buttons = (names: string[]) =>
-  [...render(names).matchAll(/<button[^>]*>([^<]*)/g)].map(([, text]) => text)
+  [...render(names).matchAll(/<button[^>]* type="submit"[^>]*>([^<]*)/g)].map(
+    ([, text]) => text
+  )
 
 test("a password sent without JavaScript stays out of the URL", () => {
   expect(render(["Staff"])).toMatch(/<form[^>]* method="post"/)

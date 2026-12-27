@@ -1,10 +1,17 @@
 # Project structure
 
 ```text
-apps/web/          the app
+apps/web/          the site, with the sign-in pages
+apps/dashboard/    a second app under /dashboard, see apps.md
+apps/keycloak-theme/  the look of Keycloak's sign-in pages, see auth.md
 packages/          code shared between apps
   ui/              components, theme and fonts
-  auth/            sessions and sign-in providers
+  auth/            sessions, sign-in providers and the guards of server functions
+  core/            what every app needs, one folder for each subject
+    errors/        the error the apps share, its pages, its report
+    request/       the way in and out: middleware, log, backend client
+    theme/         the theme, laid out like a feature
+    components/    parts that need the router, with their texts as props
   typescript-config/  the base tsconfig
 tooling/           our lint rules, the test of the guides, the checks of commits and the Docker image, the code graph
 patches/           a fix to a dependency, applied by pnpm
@@ -26,6 +33,7 @@ apps/web/
   scripts/         the fake backend and the Keycloak realm, for development and e2e
   e2e/             browser tests, one <topic>.spec.ts for each topic
     helpers/       code that several of them share
+    broken/        a second build in which chosen places throw
 ```
 
 The code is split by feature. Routes stay thin: they load data and combine features.
@@ -35,11 +43,12 @@ apps/web/src/
   routes/          URLs, loaders, search params
   features/        one folder per business feature
   components/      shared inside the app
-  lib/             shared code: auth, session, backend client
+  lib/             shared inside the app: error page, SEO
   router.tsx       router and a QueryClient per request
   start.ts         middleware for every request
   server.ts        server entry
   client.tsx       browser entry
+  error-handler.ts failures that never reach the server entry
   env.ts           validated public variables (VITE_*)
   env.server.ts    validated secrets
   routeTree.gen.ts, paraglide/  generated: never edit them
@@ -55,6 +64,10 @@ Imports go one way:
 routes  ->  features  ->  components, lib  ->  packages/*
 ```
 
+Packages go one way too: `packages/auth` may import `packages/core`, never the other way round. `packages/ui` never imports `packages/core`: it holds the look and no text.
+
+The import path of a package is its folder path without `.server`: `@workspace/core/theme/queries` is `packages/core/src/theme/queries.ts`.
+
 `lib/` holds shared code; name its server-only files `<name>.server.ts`. A feature never imports another feature. When a page needs two, combine them in the route. Use relative imports inside a feature and `@/` outside it.
 
 ## See what a change reaches
@@ -62,7 +75,7 @@ routes  ->  features  ->  components, lib  ->  packages/*
 Before you change a file that others import, list everything that depends on it:
 
 ```bash
-pnpm graph impact apps/web/src/lib/session.ts # direct, indirect and test files
+pnpm graph impact packages/auth/src/session.ts # direct, indirect and test files
 ```
 
 - `impact` follows imports from file to file in `apps`, `packages` and `tooling`. It also lists files that use another export: read the direct ones and decide.

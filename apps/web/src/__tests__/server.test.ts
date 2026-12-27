@@ -6,7 +6,7 @@ import {
 import type { AnyRouter } from "@tanstack/react-router"
 import { beforeEach, expect, test, vi } from "vite-plus/test"
 
-import { ApiError } from "@/lib/api-error"
+import { ApiError } from "@workspace/core/errors/api-error"
 import { getUrlOrigin } from "@/paraglide/runtime"
 import server from "../server"
 
@@ -15,7 +15,7 @@ type Render = (context: { request: Request; router?: AnyRouter }) => unknown
 const current = vi.hoisted((): { router?: AnyRouter } => ({}))
 const setResponseStatus = vi.hoisted(() => vi.fn<(code: number) => void>())
 const renderPage = vi.hoisted(() => vi.fn<() => string>(() => "page"))
-vi.mock("@/env.server", () => ({ env: { APP_URL: "https://app.test" } }))
+vi.mock("@/env.server", () => ({ appUrl: "https://app.test" }))
 vi.mock("@tanstack/react-start/server", () => ({
   createStartHandler: (callback: Render) => (request: Request) =>
     callback({ request, router: current.router }),
@@ -85,4 +85,27 @@ test("keeps the status when only a side query is refused", async () => {
     await Promise.reject(new ApiError(403)).catch(() => {})
   })
   expect(setResponseStatus).not.toHaveBeenCalled()
+})
+
+async function openPage() {
+  const request = new Request("https://app.test/", {
+    headers: { Accept: "text/html" },
+  })
+  return (await server.fetch(request)).text()
+}
+
+test("a repeated error shows the reference that is in the log", async () => {
+  vi.stubEnv("DEV", false)
+  const error = new Error("chunk does not load")
+  renderPage.mockImplementation(() => {
+    throw error
+  })
+  current.router = await load(() => {})
+  const pages = [await openPage(), await openPage()]
+  renderPage.mockImplementation(() => "page")
+  vi.unstubAllEnvs()
+
+  expect(output).toHaveBeenCalledOnce()
+  const { requestId } = JSON.parse(String(output.mock.calls[0]?.[0]))
+  for (const page of pages) expect(page).toContain(requestId)
 })

@@ -1,6 +1,6 @@
 # Tables
 
-`features/projects` is the example: a list that the backend searches, sorts and pages. The URL holds the state, as in [Keep filters in the URL](data.md#keep-filters-in-the-url), and TanStack Table 9 turns it into headers and rows.
+`features/projects` in the dashboard is the example: a list that the backend searches, sorts and pages. The URL holds the state, as in [Keep filters in the URL](data.md#keep-filters-in-the-url), and TanStack Table 9 turns it into headers and rows.
 
 ## Build a table
 
@@ -27,6 +27,8 @@ const table = useTable({
 - `manualPagination` and `manualSorting` say that the backend did the work. Without them, Table sorts and cuts the ten rows it has.
 - Make the headers and the page controls `Link`s, not buttons. They then work before the page is interactive, and a link can be opened in a new tab.
 - Set `aria-sort` on the sorted header, and show the direction with an icon as well.
+- Put `TablePages` under the table and keep it there when nothing was found. It shows links when there is more than one page, and its text tells a screen reader how many rows there are.
+- Take `PAGE_SIZE` and `lastPage` from `lib/pages.ts` in the dashboard.
 - A new search or sort goes back to page 1.
 - The search box holds its own text and takes the text of the URL again when the URL changes. With only a `defaultValue`, it shows the old search after Back.
 

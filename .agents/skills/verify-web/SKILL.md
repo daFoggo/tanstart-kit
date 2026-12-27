@@ -33,26 +33,39 @@ Update a row when a change adds or alters a feature.
 
 | Feature | Where | What to check |
 | --- | --- | --- |
-| Home | `/` | heading, button |
-| Theme | footer, any page | the choice survives a reload; System follows the OS; no flash |
-| Language | footer, any page | the same page at `/vi/…`, all text and `<html lang>` change; sign-in returns in that language |
+| Landing | `/` | a guest gets "Sign in"; signed in, "Open dashboard" and "Sign out" |
+| Theme | landing, sign-in, sidebar, preferences | the choice survives a reload and holds in both apps; System follows the OS; no flash |
+| Language | landing, sign-in, sidebar, preferences | the same page at `/vi/…` or `/dashboard/vi/…`, all text and `<html lang>` change; sign-in returns in that language |
 | Search engines | `/`, `/vi/`, `/sitemap.xml`, `/robots.txt` | canonical and `hreflang` use `APP_URL`; `/login` is `noindex` |
 | Not found | any unknown URL | status 404, heading "Page not found", link home |
-| Display name | `/preferences` | a saved name survives a reload; a second browser does not see it; a toast confirms it; an empty name shows an error at the field and gets the focus |
-| Project list | `/projects` as any user, fake backend only | search, sort and page change the URL; Back returns, and the search box matches the list; `?page=99` opens the last page |
-| New project | `/projects`, below the table | a new name appears in the list; `Project 01` and `a/b` show an error at the field, and can be corrected |
+| Display name | `/dashboard/preferences` | the overview greets with it, also after a reload; empty uses the name of the account; a toast confirms it; 51 characters show an error at the field; signing out removes it |
+| Project list | `/dashboard/projects` as any user, fake backend only | search, sort and page change the URL; Back returns, and the search box matches the list; `?page=99` opens the last page; a search without a match offers "Clear search" |
+| New project | `/dashboard/projects`, the button beside the title | the dialog closes and the new name leads the full list; `Project 01` and `a/b` show an error at the field, and can be corrected |
 | Password sign-in | `/login` | any email with `password`; a wrong password shows one general message |
-| Keycloak sign-in | `/login`, "Continue with Keycloak" | returns to the page that asked for it |
-| Protected page | `/account` | a guest goes to `/login` and comes back after sign-in |
-| Session refresh | `/account` as `short@example.test` | five parallel loads stay signed in |
-| No access | `/account` as `forbidden@example.test` | status 403, a way home, sign-out still works |
-| Backend down | `/account` as `down@example.test` | "Try again" |
-| Backend busy | `/account` as `busy-<anything>@example.test` | status 503, "The service is unavailable"; "Try again" opens the page |
-| Missing thing | `/account` as `gone@example.test` | status 404, "Page not found" |
+| Keycloak sign-in | `/login`, "Continue with Keycloak" | our look, language and theme on Keycloak's page; returns to the page that asked for it |
+| Keycloak registration, password reset | links on Keycloak's sign-in page; mail at `http://localhost:8025` | the mail and the pages follow the language |
+| Keycloak sign-out | landing, or the account menu of the dashboard | ends on `/login`; the next sign-in asks for the password |
+| Protected page | `/dashboard/account` | a guest goes to `/login` and comes back after sign-in |
+| Session refresh | `/dashboard/account` as `short@example.test` | five parallel loads stay signed in |
+| No access | `/dashboard/account` as `forbidden@example.test` | status 403, a way home, sign-out still works |
+| Backend down | `/dashboard/account` as `down@example.test` | "Something went wrong", "Try again", a link home, and a reference that is the `requestId` of a line in the server log |
+| Backend busy | `/dashboard/account` as `busy-<anything>@example.test` | status 503, "The service is unavailable"; "Try again" opens the page |
+| Missing thing | `/dashboard/account` as `gone@example.test` | status 404, "Page not found" |
 | Health | `/api/health` | 200, `{"ok":true}` |
-| Session end | `/account` as `revoked@` or `blocked@example.test` | back to `/login`, cookie gone |
-| Sign out | user bar | `/account` asks for sign-in again |
-| Read failure | go offline, open `/preferences` from `/` | "Try again" recovers |
+| Session end | `/dashboard/account` as `revoked@` or `blocked@example.test` | back to `/login`, which says that the session has ended; cookie gone |
+| Redis down | with `REDIS_URL` set, stop Redis, open `/dashboard/account` | status 503, "The service is unavailable", still signed in once Redis is back; `/` works |
+| Overview | `/dashboard`, `/dashboard/vi`, needs `DASHBOARD_ORIGIN` | a greeting and the five newest projects; as `no-list@example.test` only the projects fail |
+| Sidebar | any dashboard page | folding survives a reload; a sheet below 768 px; the account menu has the way to web and sign-out |
+| Shared sign-in | `/dashboard/account` | a guest signs in on web and comes back; signing out in either app ends both |
+| Second tab | sign in as someone else in another tab, then return to the first | the first shows the new person and nothing of the previous one, unsaved text included |
+| Unknown address | `/dashboard/nope` | signed in, a 404 inside the menu; a guest gets a plain 404 |
+| Account | `/dashboard/account` | name, email, how you signed in, and roles |
+| Users | `/dashboard/users` | `admin@example.test` finds it in the sidebar, ten to a page; any other user has no link and gets 403 with the name of the role |
+| Sign out | landing, or the account menu of the dashboard | `/dashboard/account` asks for sign-in again |
+| No connection | go offline, open a page you have not opened yet from the sidebar | "Could not reach the service" has the focus and is the title of the tab; "Try again" recovers |
+| Failed write | `/dashboard/projects`, a new project named `forbidden`, `unavailable` or `broken`; then any name while offline | a different message for each; the text stays in the field; nothing is sent later by itself |
+| Session ends during a write | `/dashboard/projects?page=2`, a new project named `signed out` | sign-in returns to the same page of the list |
+| Malformed URL | `/%` and `/vi/%`, a production build only | status 400, a page in the language of the URL and the theme of the cookie |
 
 ## Report
 

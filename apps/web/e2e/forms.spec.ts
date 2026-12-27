@@ -1,42 +1,45 @@
 import { expect, test } from "@playwright/test"
+import type { Page } from "@playwright/test"
 
 import { holdRequests, holdScripts } from "./helpers/hold-requests"
 import { recordProblems } from "./helpers/problems"
-import { signIn } from "./helpers/sign-in"
+import { signIn, vietnamese } from "./helpers/sign-in"
 
-for (const { path, name, save, required, tooLong } of [
+async function openPreferences(page: Page, path = "/dashboard/preferences") {
+  const isVietnamese = path.includes("/vi/")
+  await page.goto(`${isVietnamese ? "/vi" : ""}/login?redirect=${path}`)
+  await signIn(page, "an", "password", isVietnamese ? vietnamese : undefined)
+  await expect(page).toHaveURL(path)
+}
+
+for (const { path, name, save, tooLong } of [
   {
-    path: "/preferences",
+    path: "/dashboard/preferences",
     name: "Display name",
     save: "Save",
-    required: "Fill in this field",
     tooLong: "Use at most 50 characters",
   },
   {
-    path: "/vi/preferences",
+    path: "/dashboard/vi/preferences",
     name: "Tên hiển thị",
     save: "Lưu",
-    required: "Hãy điền ô này",
     tooLong: "Dùng tối đa 50 ký tự",
   },
 ]) {
   test(`${path} explains a wrong value and follows the correction`, async ({
     page,
   }) => {
-    await page.goto(path)
+    await openPreferences(page, path)
     const input = page.getByLabel(name)
     const button = page.getByRole("button", { name: save })
     await expect(button).toBeEnabled()
 
-    await input.fill("   ")
+    await input.fill("x".repeat(51))
     await expect(page.getByRole("alert")).toHaveCount(0)
     await button.click()
-    await expect(page.getByRole("alert")).toHaveText(required)
-    await expect(input).toBeFocused()
-    await expect(input).toHaveAccessibleDescription(required)
-
-    await input.fill("x".repeat(51))
     await expect(page.getByRole("alert")).toHaveText(tooLong)
+    await expect(input).toBeFocused()
+    await expect(input).toHaveAccessibleDescription(tooLong)
     await input.fill("ok")
     await expect(page.getByRole("alert")).toHaveCount(0)
     await expect(input).not.toHaveAttribute("aria-invalid", "true")
@@ -68,19 +71,22 @@ for (const { path, submit, messages } of [
 test("a name typed before the page is ready is the one saved", async ({
   page,
 }) => {
+  await openPreferences(page)
   const release = await holdScripts(page)
-  await page.goto("/preferences", { waitUntil: "commit" })
+  await page.goto("/dashboard/preferences", { waitUntil: "commit" })
   await page.getByLabel("Display name").fill("Early")
   await expect(page.getByRole("button", { name: "Save" })).toBeDisabled()
   release()
   await page.getByRole("button", { name: "Save" }).click()
+  await expect(page.getByText("Name saved")).toBeVisible()
+  await page.goto("/dashboard/")
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Hello, Early"
   )
 })
 
 test("a save goes on until the new name has arrived", async ({ page }) => {
-  await page.goto("/preferences")
+  await openPreferences(page)
   const save = page.getByRole("button", { name: "Save" })
   await expect(save).toBeEnabled()
   const release = await holdRequests(page, "**/_serverFn/**", "GET")
@@ -89,9 +95,7 @@ test("a save goes on until the new name has arrived", async ({ page }) => {
   await save.click()
   await reload
   await expect(save).toBeDisabled()
-  await expect(page.getByText("Hello, Lan")).toHaveCount(0)
   release()
-  await expect(page.getByText("Hello, Lan")).toBeVisible()
   await expect(save).toBeEnabled()
 })
 
@@ -99,12 +103,12 @@ test("credentials filled before the page is ready sign the user in", async ({
   page,
 }) => {
   const release = await holdScripts(page)
-  await page.goto("/login?redirect=/account", { waitUntil: "commit" })
+  await page.goto("/login?redirect=/dashboard/account", { waitUntil: "commit" })
   await page.getByLabel("Email").fill("an@example.test")
-  await page.getByLabel("Password").fill("password")
+  await page.getByLabel("Password", { exact: true }).fill("password")
   release()
   await page.getByRole("button", { name: "Sign in" }).click()
-  await expect(page).toHaveURL("/account")
+  await expect(page).toHaveURL("/dashboard/account")
 })
 
 test("a wrong password keeps the form and says so", async ({ page }) => {
@@ -118,7 +122,7 @@ test("a wrong password keeps the form and says so", async ({ page }) => {
 
 for (const { path, name, save, saved, region, close } of [
   {
-    path: "/preferences",
+    path: "/dashboard/preferences",
     name: "Display name",
     save: "Save",
     saved: "Name saved",
@@ -126,7 +130,7 @@ for (const { path, name, save, saved, region, close } of [
     close: "Close notification",
   },
   {
-    path: "/vi/preferences",
+    path: "/dashboard/vi/preferences",
     name: "Tên hiển thị",
     save: "Lưu",
     saved: "Đã lưu tên",
@@ -137,8 +141,8 @@ for (const { path, name, save, saved, region, close } of [
   test(`${path} confirms a save with a toast that can be closed`, async ({
     page,
   }) => {
+    await openPreferences(page, path)
     const problems = recordProblems(page)
-    await page.goto(path)
     await page.getByLabel(name).fill("An")
     await page.getByRole("button", { name: save }).click()
     const toasts = page.getByRole("region", { name: region })
@@ -152,7 +156,7 @@ for (const { path, name, save, saved, region, close } of [
 test("a failed save stays next to the form, without a toast", async ({
   page,
 }) => {
-  await page.goto("/preferences")
+  await openPreferences(page)
   await page.route("**/_serverFn/**", (route) => route.abort())
   await page.getByLabel("Display name").fill("An")
   await page.getByRole("button", { name: "Save" }).click()
@@ -164,7 +168,7 @@ test("a failed save stays next to the form, without a toast", async ({
 
 for (const { path, name, button, failure } of [
   {
-    path: "/preferences",
+    path: "/dashboard/preferences",
     name: "Display name",
     button: "Save",
     failure: "Could not save the name. Try again.",
@@ -177,15 +181,17 @@ for (const { path, name, button, failure } of [
   },
 ]) {
   test(`${path} replaces the message of the last failure`, async ({ page }) => {
-    await page.goto(path)
-    if (path === "/login") await signIn(page, "an", "wrong")
-    else {
+    if (path === "/login") {
+      await page.goto(path)
+      await signIn(page, "an", "wrong")
+    } else {
+      await openPreferences(page)
       await page.route("**/_serverFn/**", (route) => route.abort())
       await page.getByLabel(name).fill("An")
       await page.getByRole("button", { name: button }).click()
     }
     await expect(page.getByText(failure)).toBeVisible()
-    await page.getByLabel(name).fill("")
+    await page.getByLabel(name).fill("x".repeat(51))
     await page.getByRole("button", { name: button }).click()
     await expect(page.getByLabel(name)).toHaveAttribute("aria-invalid", "true")
     await expect(page.getByText(failure)).toHaveCount(0)

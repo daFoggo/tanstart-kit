@@ -1,7 +1,9 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/inter";
+@import "geist/css/sans.css";
+@import "geist/css/mono.css";
+@import "geist/css/serif.css";
 
 @custom-variant dark {
   &:is(.dark, .dark *) {
@@ -14,9 +16,10 @@
   }
 }
 @source "../../../../apps/**/*.{ts,tsx}";
-@source "../**/*.{ts,tsx}";
+@source "../../../*/src/**/*.{ts,tsx}";
 
 @theme inline {
+  --animate-page-progress: page-progress 1.2s ease-in-out infinite;
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -25,6 +28,7 @@
   --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
   --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-frame: var(--frame);
   --color-sidebar: var(--sidebar);
   --color-chart-5: var(--chart-5);
   --color-chart-4: var(--chart-4);
@@ -56,42 +60,45 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
-  --font-sans: "Inter Variable", sans-serif;
+  --font-sans: "Geist", sans-serif;
+  --font-serif: "Geist Serif", serif;
+  --font-mono: "Geist Mono", monospace;
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --background: oklch(0.991 0 0);
+  --foreground: oklch(0.205 0 0);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: oklch(0.205 0 0);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.52 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.505 0.213 27.518);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.6 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+  --popover-foreground: oklch(0.205 0 0);
+  --primary: oklch(0.511 0.262 277);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.925 0 0);
+  --secondary-foreground: oklch(0.235 0 0);
+  --muted: oklch(0.945 0 0);
+  --muted-foreground: oklch(0.5 0 0);
+  --accent: oklch(0.95 0.022 277);
+  --accent-foreground: oklch(0.42 0.2 277);
+  --destructive: oklch(0.505 0.205 27.5);
+  --border: oklch(0 0 0 / 7%);
+  --input: oklch(0 0 0 / 12%);
+  --ring: oklch(0.511 0.262 277);
+  --chart-1: oklch(0.511 0.262 277);
+  --chart-2: oklch(0.62 0.1 215);
+  --chart-3: oklch(0.6 0.14 155);
+  --chart-4: oklch(0.64 0.15 55);
+  --chart-5: oklch(0.6 0.2 10);
   --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
+  --frame: oklch(0.968 0 0);
+  --sidebar: oklch(0.991 0 0);
+  --sidebar-foreground: oklch(0.235 0 0);
+  --sidebar-primary: oklch(0.511 0.262 277);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.935 0 0);
   --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.6 0 0);
+  --sidebar-border: oklch(0 0 0 / 7%);
+  --sidebar-ring: oklch(0.511 0.262 277);
 }
 
 :root {
@@ -103,46 +110,107 @@
     color-scheme: dark;
   }
   @variant dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.76 0.15 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0);
+    --background: oklch(0.173 0 0);
+    --foreground: oklch(0.965 0 0);
+    --card: oklch(0.21 0 0);
+    --card-foreground: oklch(0.965 0 0);
+    --popover: oklch(0.235 0 0);
+    --popover-foreground: oklch(0.965 0 0);
+    --primary: oklch(0.57 0.22 277);
+    --primary-foreground: oklch(1 0 0);
+    --secondary: oklch(0.32 0 0);
+    --secondary-foreground: oklch(0.965 0 0);
+    --muted: oklch(0.275 0 0);
+    --muted-foreground: oklch(0.785 0 0);
+    --accent: oklch(0.32 0.09 277);
+    --accent-foreground: oklch(0.86 0.065 277);
+    --destructive: oklch(0.785 0.12 22);
+    --border: oklch(1 0 0 / 8%);
+    --input: oklch(1 0 0 / 14%);
+    --ring: oklch(0.68 0.17 277);
+    --chart-1: oklch(0.68 0.17 277);
+    --chart-2: oklch(0.77 0.12 215);
+    --chart-3: oklch(0.75 0.15 155);
+    --chart-4: oklch(0.78 0.14 65);
+    --chart-5: oklch(0.7 0.18 10);
+    --frame: oklch(0.148 0 0);
+    --sidebar: oklch(0.173 0 0);
+    --sidebar-foreground: oklch(0.93 0 0);
+    --sidebar-primary: oklch(0.72 0.14 277);
+    --sidebar-primary-foreground: oklch(0.17 0 0);
+    --sidebar-accent: oklch(0.25 0 0);
+    --sidebar-accent-foreground: oklch(0.965 0 0);
+    --sidebar-border: oklch(1 0 0 / 8%);
+    --sidebar-ring: oklch(0.68 0.17 277);
   }
+}
+
+/* why: forced colors drop shadows, and these edges are drawn as one, https://developer.mozilla.org/en-US/docs/Web/CSS/@media/forced-colors */
+@media (forced-colors: active) {
+  :is(
+    [data-slot="frame"],
+    [data-slot="card"],
+    [data-slot="item"][data-variant="panel"],
+    [data-slot$="dialog-content"],
+    [data-slot$="menu-content"],
+    [data-slot$="menu-sub-content"],
+    [data-slot="menubar-content"],
+    [data-slot="menubar-sub-content"],
+    [data-slot="select-content"],
+    [data-slot="combobox-content"],
+    [data-slot="popover-content"],
+    [data-slot="hover-card-content"],
+    [data-slot="tooltip-content"]
+  ) {
+    outline: 1px solid;
+  }
+  [role="separator"] {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --border: oklch(0 0 0 / 45%);
+    --input: oklch(0 0 0 / 60%);
+    --sidebar-border: oklch(0 0 0 / 45%);
+    @variant dark {
+      --border: oklch(1 0 0 / 45%);
+      --input: oklch(1 0 0 / 60%);
+      --sidebar-border: oklch(1 0 0 / 45%);
+    }
+  }
+}
+
+@keyframes page-progress {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+
+/* why: Geist Serif has one weight, and the browser would draw a fake bold */
+@utility font-serif {
+  font-synthesis-weight: none;
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
+  }
+  html {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
   }
 }
 

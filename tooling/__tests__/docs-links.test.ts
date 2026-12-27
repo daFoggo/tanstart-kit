@@ -20,6 +20,101 @@ const files = [
 const read = (file: string) => readFileSync(file, "utf8")
 const withoutCode = (text: string) => text.replaceAll(/^```[\s\S]*?^```/gm, "")
 
+const workspaceExports = new Map<
+  string,
+  { dir: string; exports: Record<string, string> }
+>()
+for (const file of globSync("packages/*/package.json")) {
+  const parsed: unknown = JSON.parse(read(file))
+  if (typeof parsed !== "object" || !parsed) continue
+  const name: unknown = Reflect.get(parsed, "name")
+  const rawExports: unknown = Reflect.get(parsed, "exports")
+  if (typeof name !== "string") continue
+  const exports: Record<string, string> = {}
+  if (typeof rawExports === "object" && rawExports) {
+    for (const [key, value] of Object.entries(rawExports)) {
+      if (typeof value === "string") exports[key] = value
+    }
+  }
+  workspaceExports.set(name, { dir: dirname(file), exports })
+}
+
+function workspaceImportExists(specifier: string) {
+  const parts = specifier.split("/")
+  const pkg = workspaceExports.get(parts.slice(0, 2).join("/"))
+  if (!pkg) return false
+  if (parts.length === 2) return true
+  const subpath = `./${parts.slice(2).join("/")}`
+  for (const [pattern, target] of Object.entries(pkg.exports)) {
+    if (pattern === subpath) return existsSync(join(pkg.dir, target))
+    if (pattern.includes("*")) {
+      const [prefix = "", suffix = ""] = pattern.split("*")
+      if (subpath.startsWith(prefix) && subpath.endsWith(suffix)) {
+        const star = subpath.slice(
+          prefix.length,
+          subpath.length - suffix.length
+        )
+        return existsSync(join(pkg.dir, target.replace("*", star)))
+      }
+    }
+  }
+  return false
+}
+
+function existsWithExtension(base: string) {
+  return ["", ".ts", ".tsx", ".js", ".mjs"].some((ext) =>
+    existsSync(base + ext)
+  )
+}
+
+const ignoredCodePaths = [
+  /^docs\/product(\/|$)/,
+  /(^|\/)\.env\.local$/,
+  /(^|\/)\.output\//,
+  /^src\/paraglide(\/|$)/,
+  /^components\/form\/$/,
+  /^features\/items(\/|$)/,
+]
+
+function codePathExists(token: string) {
+  if (/[\s<>*…?:]/.test(token)) return true
+  if (ignoredCodePaths.some((pattern) => pattern.test(token))) return true
+  if (token.startsWith("@workspace/")) return workspaceImportExists(token)
+  if (token.startsWith("@/")) {
+    const rest = token.slice(2)
+    if (!rest) return true
+    return (
+      existsWithExtension(join("apps/web/src", rest)) ||
+      existsWithExtension(join("apps/dashboard/src", rest))
+    )
+  }
+  if (/^(apps|packages|tooling|docs|patches|\.claude|\.agents)\//.test(token)) {
+    return existsSync(token)
+  }
+  if (/^(src|e2e|messages|scripts|project\.inlang)\//.test(token)) {
+    return (
+      existsSync(join("apps/web", token)) ||
+      existsSync(join("apps/dashboard", token))
+    )
+  }
+  if (/^(features|routes|components|lib)\//.test(token)) {
+    const clean = token.replace(/\/$/, "")
+    if (!clean) return true
+    return (
+      existsSync(join("apps/web/src", clean)) ||
+      existsSync(join("apps/dashboard/src", clean))
+    )
+  }
+  return true
+}
+
+function brokenCodePaths(file: string, text = read(file)) {
+  const tokens = [...withoutCode(text).matchAll(/`([^`\n]+)`/g)].map(
+    ([, token = ""]) => token
+  )
+  return [...new Set(tokens.filter((token) => !codePathExists(token)))]
+}
+
 function anchors(text: string) {
   return [...withoutCode(text).matchAll(/^#+ (.+)$/gm)].map(([, title = ""]) =>
     title
@@ -49,6 +144,20 @@ test("finds a missing file and a missing heading", () => {
 
 test.each(files)("%s has no broken links", (file) => {
   expect(brokenLinks(file)).toEqual([])
+})
+
+test("finds missing code paths and imports in backticks", () => {
+  const text =
+    "`@/lib/nope` `src/lib/gone.ts` `@workspace/core/nope` `packages/core/src/request/log.server.ts` `@workspace/auth/session`"
+  expect(brokenCodePaths("README.md", text)).toEqual([
+    "@/lib/nope",
+    "src/lib/gone.ts",
+    "@workspace/core/nope",
+  ])
+})
+
+test.each(files)("%s has no broken code paths", (file) => {
+  expect(brokenCodePaths(file)).toEqual([])
 })
 
 test("our skills follow the Agent Skills format", () => {

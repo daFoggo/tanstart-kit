@@ -41,6 +41,7 @@ const mapped = {
   accessToken: "access",
   refreshToken: "refresh",
   expiresAt: Date.UTC(2026, 11, 24, 10, 30, 0, 123),
+  refreshExpiresAt: Date.UTC(2026, 11, 31, 10, 0, 0, 123),
 }
 const credentials = { email: "lan@example.test", password: "secret1" }
 
@@ -77,6 +78,18 @@ test("maps a refresh", async () => {
   await expect(provider.refresh("old")).resolves.toEqual(mapped)
   expect(received).toEqual(["/api/v1/auth/refresh", { refresh_token: "old" }])
 })
+
+test.each([undefined, null, "soon"])(
+  "a refresh works with refresh_expiration %j",
+  async (refresh_expiration) => {
+    const body = JSON.stringify({ ...tokens, refresh_expiration })
+    reply = { status: 200, body }
+    await expect(provider.refresh("old")).resolves.toEqual({
+      ...mapped,
+      refreshExpiresAt: undefined,
+    })
+  }
+)
 
 test.each([401, 422])("%d is a rejection", async (status) => {
   reply = { status, body: "{}" }

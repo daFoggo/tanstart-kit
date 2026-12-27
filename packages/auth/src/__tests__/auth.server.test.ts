@@ -8,12 +8,17 @@ const jar = vi.hoisted(() => ({
   request: new Map<string, string>(),
   response: new Map<string, string>(),
   current: {},
+  maxAge: new Map<string, number | undefined>(),
 }))
 vi.mock("@tanstack/react-start/server", () => ({
   getRequest: () => jar.current,
   getCookie: (name: string) => jar.request.get(name),
-  setCookie: (name: string, value: string) => jar.response.set(name, value),
+  setCookie: (name: string, value: string, options?: { maxAge?: number }) => {
+    jar.response.set(name, value)
+    jar.maxAge.set(name, options?.maxAge)
+  },
   setResponseHeader: () => {},
+  deleteCookie: () => {},
 }))
 
 function nextRequest() {
@@ -26,6 +31,7 @@ function nextRequest() {
 }
 
 const user = { id: "u1", name: "Lan", email: null, roles: ["admin"] }
+const hints = { locale: "vi", theme: "dark" }
 const credentials = { email: "lan@example.test", password: "secret1" }
 let issued = 0
 const issue = (lifetime: number): Tokens => {
@@ -60,6 +66,10 @@ function setup() {
       user,
     })),
     refresh: vi.fn<RedirectProvider["refresh"]>(async () => issue(90_000)),
+    signOut: vi.fn<NonNullable<RedirectProvider["signOut"]>>(async () => {}),
+    signOutUrl: vi.fn<NonNullable<RedirectProvider["signOutUrl"]>>(
+      async () => "https://sso.test/logout"
+    ),
   } satisfies RedirectProvider
   const auth = createAuth({
     cookieName: "test",
@@ -95,8 +105,8 @@ test("signs in, and refreshes once for parallel requests near expiry", async () 
 
   vi.advanceTimersByTime(31_000)
   const sessions = await Promise.all([auth.load(), auth.load(), auth.load()])
-  expect(sessions.map((s) => s?.accessToken)).toEqual(
-    Array.from({ length: 3 }, () => "access-2")
+  expect(sessions).toMatchObject(
+    Array.from({ length: 3 }, () => ({ accessToken: "access-2" }))
   )
   expect(password.refresh).toHaveBeenCalledExactlyOnceWith("refresh-1")
 })
@@ -123,7 +133,9 @@ test("ends the session when the refresh is rejected", async () => {
   vi.advanceTimersByTime(31_000)
   password.refresh.mockRejectedValueOnce(new AuthRejected())
   await expect(auth.load()).resolves.toBeNull()
+  expect(auth.hasEnded()).toBe(true)
   nextRequest()
+  expect(auth.hasEnded()).toBe(false)
   expect(jar.request.size).toBe(0)
 })
 
@@ -146,7 +158,7 @@ test("revokes the newest token when the same request also refreshed", async () =
   nextRequest()
   vi.advanceTimersByTime(31_000)
   await auth.load()
-  await auth.signOut()
+  await expect(auth.signOut("/login", hints)).resolves.toBeUndefined()
   expect(password.signOut).toHaveBeenCalledExactlyOnceWith("refresh-2")
   nextRequest()
   await expect(auth.load()).resolves.toBeNull()
@@ -167,6 +179,7 @@ test.each(["signOut", "clear", "signIn"] as const)(
     expect(jar.response.has("__Host-test.1")).toBe(true)
 
     if (action === "signIn") await auth.signIn("password", credentials)
+    else if (action === "signOut") await auth.signOut("/login", hints)
     else await auth[action]()
     nextRequest()
     expect([...jar.request.keys()]).toEqual(
@@ -180,6 +193,7 @@ test("clear ends a session that the backend refuses, without telling the provide
   await auth.signIn("password", credentials)
   nextRequest()
   await auth.clear()
+  expect(auth.hasEnded()).toBe(true)
   nextRequest()
   await expect(auth.load()).resolves.toBeNull()
   expect(password.signOut).not.toHaveBeenCalled()
@@ -187,14 +201,21 @@ test("clear ends a session that the backend refuses, without telling the provide
 
 test("finishes a redirect sign-in once, on this app's address", async () => {
   const { auth, sso } = setup()
-  await expect(auth.start("sso", "/account")).resolves.toBe(
+  await expect(auth.start("sso", "/account", hints)).resolves.toBe(
     "https://sso.test/authorize"
   )
-  expect(sso.start).toHaveBeenCalledWith("https://app.test/auth/callback")
+  expect(sso.start).toHaveBeenCalledWith(
+    "https://app.test/auth/callback",
+    hints
+  )
+  expect(jar.maxAge.get("__Host-test-flow")).toBe(30 * 60)
   nextRequest()
 
   const callback = "http://proxy.internal/auth/callback?code=c&state=s"
-  await expect(auth.returnTo()).resolves.toBe("/account")
+  await expect(auth.flow()).resolves.toEqual({
+    provider: "sso",
+    returnTo: "/account",
+  })
   await auth.finish(callback)
   expect(sso.finish.mock.calls[0]?.[0].href).toBe(
     "https://app.test/auth/callback?code=c&state=s"
@@ -206,9 +227,9 @@ test("finishes a redirect sign-in once, on this app's address", async () => {
 
 test("does not return to another site", async () => {
   const { auth } = setup()
-  await auth.start("sso", "//evil.test")
+  await auth.start("sso", "//evil.test", hints)
   nextRequest()
-  await expect(auth.returnTo()).resolves.toBe("/")
+  await expect(auth.flow()).resolves.toMatchObject({ returnTo: "/" })
 })
 
 test.each(["nope", "constructor", "sso"])(
@@ -225,4 +246,55 @@ test("ignores a cookie sealed with another secret", async () => {
   const { auth } = setup()
   jar.request.set("__Host-test", "forged")
   await expect(auth.load()).resolves.toBeNull()
+})
+
+async function signedInWithSso() {
+  const { auth, sso } = setup()
+  await auth.start("sso", "/", hints)
+  nextRequest()
+  await auth.finish("https://app.test/auth/callback?code=c&state=s")
+  nextRequest()
+  return { auth, sso }
+}
+
+test("signs out here, revokes, then sends the visitor to the provider", async () => {
+  const { auth, sso } = await signedInWithSso()
+  await expect(auth.signOut("/vi/login", hints)).resolves.toBe(
+    "https://sso.test/logout"
+  )
+  expect(sso.signOut).toHaveBeenCalledExactlyOnceWith("refresh-1")
+  expect(sso.signOutUrl).toHaveBeenCalledExactlyOnceWith(
+    "https://app.test/vi/login",
+    hints
+  )
+  nextRequest()
+  await expect(auth.load()).resolves.toBeNull()
+})
+
+test.each(["signOut", "signOutUrl"] as const)(
+  "stays in the app when %s of the provider fails",
+  async (step) => {
+    const { auth, sso } = await signedInWithSso()
+    sso[step].mockRejectedValueOnce(new Error("down"))
+    await expect(auth.signOut("/login", hints)).resolves.toBeUndefined()
+    nextRequest()
+    await expect(auth.load()).resolves.toBeNull()
+  }
+)
+
+test("signing out without a session stays in the app", async () => {
+  const { auth, sso } = setup()
+  await expect(auth.signOut("/login", hints)).resolves.toBeUndefined()
+  expect(sso.signOutUrl).not.toHaveBeenCalled()
+})
+
+test("signing out never leads to another site", async () => {
+  const { auth, sso } = await signedInWithSso()
+  await auth.signOut("//evil.test", hints)
+  expect(sso.signOutUrl).toHaveBeenCalledWith("https://app.test/", hints)
+})
+
+test("has no sign-in in progress without its cookie", async () => {
+  const { auth } = setup()
+  await expect(auth.flow()).resolves.toBeUndefined()
 })

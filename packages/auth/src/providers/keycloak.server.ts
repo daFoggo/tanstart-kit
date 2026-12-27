@@ -2,7 +2,7 @@ import * as oidc from "openid-client"
 import { z } from "zod/mini"
 
 import { AuthRejected } from "../types"
-import type { RedirectProvider, Tokens } from "../types"
+import type { PageHints, RedirectProvider, Tokens } from "../types"
 
 type Options = { issuer: string; clientId: string; clientSecret: string }
 
@@ -35,6 +35,7 @@ function toTokens(
 ): Tokens {
   const refreshToken = response.refresh_token ?? previous
   const lifetime = response.expiresIn()
+  const refreshLifetime = Number(response.refresh_expires_in)
   if (!refreshToken || lifetime === undefined) {
     throw new Error("Keycloak sent no refresh token or no expiry")
   }
@@ -42,6 +43,8 @@ function toTokens(
     accessToken: response.access_token,
     refreshToken,
     expiresAt: Date.now() + lifetime * 1000,
+    refreshExpiresAt:
+      refreshLifetime > 0 ? Date.now() + refreshLifetime * 1000 : undefined,
   }
 }
 
@@ -54,6 +57,11 @@ function rejectInvalidGrant(error: unknown): never {
   }
   throw error
 }
+
+const pageParameters = ({ locale, theme }: PageHints) => ({
+  ui_locales: locale,
+  theme,
+})
 
 export function keycloak(options: Options): RedirectProvider {
   let discovery: Promise<oidc.Configuration> | undefined
@@ -82,7 +90,7 @@ export function keycloak(options: Options): RedirectProvider {
   return {
     kind: "redirect",
     name: "Keycloak",
-    start: async (redirectUri) => {
+    start: async (redirectUri, hints) => {
       const check = {
         state: oidc.randomState(),
         nonce: oidc.randomNonce(),
@@ -97,6 +105,7 @@ export function keycloak(options: Options): RedirectProvider {
           check.codeVerifier
         ),
         code_challenge_method: "S256",
+        ...pageParameters(hints),
       })
       return { url: url.href, check }
     },
@@ -132,5 +141,10 @@ export function keycloak(options: Options): RedirectProvider {
         token_type_hint: "refresh_token",
       })
     },
+    signOutUrl: async (returnTo, hints) =>
+      oidc.buildEndSessionUrl(await config(), {
+        post_logout_redirect_uri: returnTo,
+        ...pageParameters(hints),
+      }).href,
   }
 }

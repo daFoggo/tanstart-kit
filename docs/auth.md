@@ -1,10 +1,12 @@
 # Sign-in
 
-The browser never sees a token. It holds an encrypted `httpOnly` cookie, and server functions call the backend with the token inside. `sessionMiddleware` in `src/start.ts` opens the session once per request and refreshes the token when it is about to expire.
+The browser never sees a token. It holds an encrypted `httpOnly` cookie with the session, or with only its id [when Redis is set](#several-server-instances). Server functions call the backend with the token inside. `sessionMiddleware` in `src/start.ts` opens the session once per request and refreshes the token when it is about to expire.
 
 ## Protect data
 
-Add `.middleware([requireSession])` from `@/lib/session` to every server function that needs a user. The handler gets `context.session`.
+Add `.middleware([requireSession])` from `@workspace/auth/session` to every server function that needs a user. The handler gets `context.session`.
+
+`requireUser` is for the few functions that need to know who is there but never call the backend, such as saving the display name. It works while the sign-in service is down; `requireSession` answers 503 then.
 
 This is the only protection. Anyone can call a server function without opening the page, and `beforeLoad` only controls what the user sees. Being signed in is not permission either: when the input names a record, let the backend check that it belongs to this user.
 
@@ -16,13 +18,13 @@ export const deleteNote = createServerFn({ method: "POST" }).middleware([
 ])
 ```
 
-`requireRole` from `@/lib/session` includes `requireSession`. Another user gets the page **You do not have access**, with status 403.
+`requireRole` from `@workspace/auth/session` includes `requireSession`. Another user gets the page **You do not have access**, with status 403.
 
 `user.roles` holds what the provider reports: `roles` in the FastAPI `user_info`, or the realm roles in Keycloak. It is read at sign-in, so a role you take away stays until the user signs in again. The backend must therefore check the role too; its 403 shows the same page.
 
 ## Protect a page
 
-Put its route under `routes/_authed/`. Guests go to `/login` and come back afterwards. The user is in the route context as `user`; elsewhere, read `currentUserQuery` from `features/auth/queries.ts`.
+Put its route under `routes/_authed/`. Guests go to `/login` and come back afterwards. Read the user with `currentUserQuery` from `features/auth/queries.ts`.
 
 ## Call the backend
 
@@ -34,34 +36,90 @@ export function readProfile(session: { accessToken: string }) {
 }
 ```
 
-`api` from `@/lib/api.server` adds the token, gives up after 10 seconds, and validates the answer. For a write, pass `{ method: "POST", json: data }`. For data that needs no user, pass `null` instead of the session, and no token is sent.
+`api` from `@workspace/core/request/api` adds the token, gives up after 10 seconds, and validates the answer. For a write, pass `{ method: "POST", json: data }`. For data that needs no user, pass `null` instead of the session, and no token is sent.
 
-It throws an `ApiError`: 503 when the backend cannot be reached, 502 when the answer does not match the schema, and otherwise the backend's own status. A 401 ends the session, and a 404 on a `GET` shows the 404 page.
+It throws an `ApiError`: 503 when the backend cannot be reached, 502 when the answer does not match the schema, and otherwise the backend's own status. A 401 ends the session, and a 404 on a `GET` shows the 404 page. When the session ends during a call from the browser, sign-in returns to the page in the address bar: `packages/core/src/request/server-fn-fetch.ts` sends its address in the header `X-Return-To`, and `safeReturnTo` checks it.
 
-The error also has the `code` and the names of the rejected fields, from these two formats: `errors: [{ field }]`, and FastAPI's `detail: [{ loc }]`. When your backend uses another one, change `problemSchema` in `api.server.ts`.
+The error also has the `code` and the names of the rejected fields, from these two formats: `errors: [{ field }]`, and FastAPI's `detail: [{ loc }]`. When your backend uses another one, change `problemSchema` in `packages/core/src/request/api.server.ts`.
 
 `profileSchema` is an example: match it to what your `GET /users/me` returns.
 
-Sign-in and sign-out load a new page instead of navigating in the browser. That drops everything cached for the previous user.
+Sign-in and sign-out load a new page instead of navigating in the browser. That drops everything cached for the previous user. The dashboard also reads the user again each time its tab gets the focus, and drops the rest when another person has signed in meanwhile.
+
+When a session ended by itself, sign-in says so. `signInAgain` adds `error=ended` to its address. A signed-in visitor who opens `/login` goes on to the page they came for.
+
+With Keycloak, sign-out also passes its logout page: `signOut` ends our session, revokes the refresh token and returns that address, and the button opens it. The visitor sees a question there only when another app uses the same Keycloak session.
 
 ## Add a provider
 
-Providers are listed in `src/lib/auth.server.ts`. Each is on when its variables are set, and several can be on at once. To add one:
+Providers are listed in `packages/auth/src/instance.server.ts`. Each is on when its variables are set, and several can be on at once. To add one:
 
-1. Write `packages/auth/src/providers/<name>.server.ts`. It returns a `PasswordProvider` or a `RedirectProvider`. The app imports it as `@workspace/auth/providers/<name>`.
-2. Add its variables to `src/env.server.ts` and `.env.example`. Also add them to the check in `env.server.ts` that at least one provider is set, or the app refuses to start with only the new one.
-3. List it in `src/lib/auth.server.ts`. Sessions store the id you give it, so renaming the id signs its users out.
+1. Write `packages/auth/src/providers/<name>.server.ts`. It returns a `PasswordProvider` or a `RedirectProvider`. A `RedirectProvider` gets the visitor's language and theme in `start`, and can have a logout page in `signOutUrl`.
+2. Add its variables to `packages/auth/src/env.server.ts` and `apps/web/.env.example`. Also add them to the check in `packages/auth/src/env.server.ts` that at least one provider is set, or the app refuses to start with only the new one.
+3. List it in `packages/auth/src/instance.server.ts`. Sessions store the id you give it, so renaming the id signs its users out.
 
 With one password provider the button says **Sign in**. With more, each button has the `name` of its provider, so give each one a name that users know.
 
-Give each app its own `cookieName`.
+Apps that share a sign-in share the `cookieName`. An app with its own sign-in takes another name. [Two apps](apps.md).
 
 Throw `AuthRejected` from a provider only when the answer is a final no. Any other error counts as an outage, which keeps the session.
 
 ## Keycloak
 
-**On more than one server instance, Vercel included:** when the realm has _Revoke Refresh Token_ on, set _Refresh Token Max Reuse_ to 5. With 0, two instances that refresh at the same moment sign the user out.
+When the realm has _Revoke Refresh Token_ on and more than one server instance runs, set `REDIS_URL`. Without it, two instances that refresh at the same moment sign the user out. A higher _Refresh Token Max Reuse_ does not prevent it reliably. [Two apps on one server](apps.md#who-refreshes-a-session) need no Redis.
+
+### Its pages
+
+`apps/keycloak-theme` is the theme `tanstart` for Keycloak's own pages: sign-in, registration, password reset, second factor, errors. [Keycloakify](https://docs.keycloakify.dev) turns it into a jar. It takes components and tokens from `packages/ui`, so a new color there reaches Keycloak with the next build of the theme.
+
+| To change              | Edit in `apps/keycloak-theme/src/login`                                                                                                                         |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| the frame              | `template.tsx`                                                                                                                                                  |
+| fields, buttons, lists | `classes.ts`; `index.css` one folder up holds what has no class of its own                                                                                      |
+| a Vietnamese text      | `i18n.vi.ts`, which comes from Keycloak's own translation (Apache License 2.0)                                                                                  |
+| the markup of a page   | copy the page from `node_modules/keycloakify/src/login/pages` into `pages/` and list it in `KcPage.tsx`; the last resort, because a copy gets no upstream fixes |
+
+See every page without a Keycloak: `pnpm --filter keycloak-theme exec vite`, then `/?page=register.ftl&lang=vi`. See it in Keycloak: `docker compose up -d --wait --build keycloak`. Docker builds the jar, so your machine needs no Java or Maven.
+
+`/auth/start` hands the visitor's language and theme to Keycloak. The page keeps the theme for its tab; a page opened from an email follows the device.
+
+### In development
+
+Mail goes to the mailbox at `http://localhost:8025`, so registration and password reset work. Keycloak reads the realm files only into an empty container: after you change one, run `docker compose rm -sf keycloak` and start it again.
+
+### In production
+
+Install the theme in one of two ways: run the image that `docker build -f apps/keycloak-theme/Dockerfile .` makes, or copy `tanstart-theme.jar` from its `/opt/keycloak/providers/` into the same folder of your server and run `kc.sh build`. It needs Keycloak 26.8 or newer: older versions have no Vietnamese and ask a question at every sign-out. Then set in the realm:
+
+- **Themes:** Login theme `tanstart`.
+- **Localization:** on, with `en` and `vi`.
+- **Client:** PKCE `S256`; _Valid redirect URIs_ exactly `https://<app>/auth/callback`; _Valid post logout redirect URIs_ exactly `https://<app>/login` and `https://<app>/vi/login`. **Add these before you deploy the app**, or Keycloak shows an error after sign-out.
+- **Client scopes:** _Full scope allowed_ off, and assign the realm roles that the app reads, such as `admin`.
+- **Login:** _Verify email_ on when registration is on, and an email server.
+- **Security defenses:** brute force detection on.
+- **Password policy:** at least 12 characters, not the username, not the email. The development realm allows 8.
+- **Require SSL:** at least external requests.
+
+## Several server instances
+
+Set `REDIS_URL` when more than one instance runs, Vercel included. One server needs no Redis. [How to set one up](redis.md#in-production).
+
+|                                   | Without `REDIS_URL`                        | With it                                   |
+| --------------------------------- | ------------------------------------------ | ----------------------------------------- |
+| The session is in                 | the cookie                                 | Redis, encrypted; the cookie holds its id |
+| Parallel requests share a refresh | within one process                         | across all instances                      |
+| Sign-out during a refresh         | the refresh can win                        | sign-out wins                             |
+| A cookie copied before sign-out   | works until the provider refuses its token | stops working                             |
+
+- A session in Redis lives as long as its refresh token, at most 30 days. Keycloak says how long that is; a FastAPI backend can say it with `refresh_expiration`, an ISO date like `expiration`.
+- Turning it on or off, or emptying Redis, signs everyone out once.
+- While Redis is down, visitors with a session get the "service is unavailable" page on protected pages, public pages work, and nobody loses the session. Sign-out shows an error, because the session would live on.
+- A server that dies between the provider's answer and the write to Redis loses that one refresh. If the provider takes each token once, that user signs in again.
+
+## Two people in one browser
+
+All windows of a browser share one cookie. When another person signs in from a second window, the first one still shows the page of the person before. So each call of a server function names the user on the screen (`data-user` in `_authed.tsx`, sent as `X-Shown-User`), and `requireUser` refuses a call for anyone else with an `ApiError` 409 before it reads or writes. A function that also answers without a user takes `optionalUser`, which checks the same. The browser then loads the page again, now for the person who is signed in. A layout that shows personal data needs the same `data-user`.
 
 ## Keep the CSRF check
 
-Keep `createCsrfMiddleware` in `src/start.ts`. Start adds this check by itself only when that file does not exist. Without it, another site can post to our server functions with the visitor's cookie.
+Keep `createCsrfMiddleware` in `packages/auth/src/start.ts`, which each app's `src/start.ts` uses. Start adds this check by itself only when an app has no `src/start.ts`. Without it, another site can post to our server functions with the visitor's cookie.

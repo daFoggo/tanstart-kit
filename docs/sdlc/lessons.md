@@ -1,3 +1,34 @@
 # Lessons
 
 - 2026-12-26 `unproven-claim-in-guide` a spec claimed a test that did not exist, and a tool claimed to count every import but missed the generated route tree (tooling/graph.ts) | guard: `tooling/__tests__/graph.test.ts`
+- 2026-12-27 `retry-closes-shared-connection` a retry treated a refusal by Redis like a dead connection and closed the one that all requests share, so other reads failed (apps/web/src/lib/redis.server.ts) | guard: `apps/web/src/lib/__tests__/redis.server.test.ts`
+- 2026-12-27 `reference-not-in-log` a page showed a new id for an error that was logged earlier under another one (apps/web/src/server.ts) | guard: `apps/web/src/__tests__/server.test.ts`
+- 2026-12-27 `owner-rule-skipped` rewritten error pages kept a raw `div` although the plan forbids it (apps/web/src/components/default-error.tsx) | guard: none here; the UI change brings `tooling/lint-markup.ts`
+- 2026-12-27 `unused-code-copied` a copied component brought options that nothing uses (packages/ui/src/components/page.tsx) | guard: none
+- 2026-12-27 `example-page-without-user` four pages showed how access works and served nobody, two of them looked the same (apps/dashboard/src/routes/_authed) | guard: none; a page needs someone who opens it for its own sake
+- 2026-12-27 `redirect-in-render-loops` a `<Navigate>` in the shell looped when the session ended in the background and froze the page (apps/dashboard/src/routes/_authed.tsx) | guard: `apps/web/e2e/dashboard.spec.ts`, "a session that ended in another tab"
+- 2026-12-27 `personal-data-outlives-session` a cookie with the display name stayed for the next person who signed in (apps/dashboard/src/features/preferences) | guard: `apps/web/e2e/preferences.spec.ts`
+- 2026-12-27 `late-answer-takes-over` the answer to a closed dialog navigated away from where the person was (apps/dashboard/src/features/projects/components/new-project-dialog.tsx) | guard: `apps/web/e2e/new-project.spec.ts`
+- 2026-12-27 `test-reads-private-file` two unit test files passed only where an ignored `.env.local` holds the variables (apps/dashboard/src) | guard: `pnpm test` in CI, which has no such file
+- 2026-12-27 `fix-widened-a-guard` closing a leak with `requireSession` took the overview away in an outage (apps/dashboard/src/features/preferences/functions.ts) | guard: `apps/web/e2e/dashboard.spec.ts`, "while the sign-in service is down"
+- 2026-12-27 `preload-has-effects` a page loaded on hover opened the sign-in after the session had ended, and unsaved text was lost (apps/dashboard/src/router.tsx) | guard: `apps/web/e2e/dashboard.spec.ts`
+- 2026-12-27 `advice-without-means` a message said "check before you try again", and the list it meant was old (apps/dashboard/src/features/projects/queries.ts) | guard: `apps/web/e2e/new-project.spec.ts`
+- 2026-12-27 `focus-only-as-shadow` focus rings vanished in forced colors (packages/ui/src/components) | guard: `packages/ui/src/__tests__/tokens.test.ts`
+- 2026-12-27 `copied-texts-drift` the same message differed between the two apps (apps/*/messages) | guard: `tooling/__tests__/messages.test.ts`
+- 2026-12-27 `fix-breaks-forced-colors` the fix that showed the chosen item in forced colors made its text unreadable, and only the class was tested (packages/ui/src/components) | guard: `apps/web/e2e/access.spec.ts`
+- 2026-12-27 `personal-data-outlives-session` unsaved text and the display name stayed on the page after another person had signed in in a second tab (apps/dashboard/src/routes/_authed.tsx) | guard: `apps/web/e2e/dashboard.spec.ts`; the content is keyed by the user
+- 2026-12-27 `advice-without-means` "check the list" stood in a dialog that covered the list and lost the text when closed (apps/dashboard/src/features/projects/components/new-project-dialog.tsx) | guard: `apps/web/e2e/new-project.spec.ts`
+- 2026-12-27 `nested-radius` a field inside a card kept its own radius; the owner saw it (packages/ui/src/components/input-group.tsx) | guard: `apps/web/e2e/access.spec.ts`
+- 2026-12-27 `test-measures-one-axis` a test named "nothing is cut" measured only widths, so a hint cut after two lines passed (apps/web/e2e/layout.spec.ts) | guard: the same test, which now finds clamped lines
+- 2026-12-27 `loading-state-ignored` the Keycloak pages ignored the flag that the translations are still loading, so a Vietnamese page could start in English (apps/keycloak-theme/src/login/KcPage.tsx) | guard: `apps/keycloak-theme/src/login/__tests__/pages.test.tsx`
+- 2026-12-27 `copied-text-without-licence` a translation taken from Keycloak lost its licence line, because lint refused a plain comment; the form `why: …, https://…` passes (apps/keycloak-theme/src/login/i18n.vi.ts) | guard: none
+- 2026-12-27 `test-narrower-than-its-name` the placeholder test looked for `{0}` only and passed a text with `{2,choice,…}` in it (apps/keycloak-theme/src/login/**tests**/i18n.test.ts) | guard: the same test, now with every `{…}`
+- 2026-12-27 `restyle-misses-a-class` the link style covered links without a class and missed the one Keycloakify gives `btn` (apps/keycloak-theme/src/index.css) | guard: none
+- 2026-12-27 `image-never-built` a Dockerfile was written and documented before it had run once, and named a package that does not exist (apps/keycloak-theme/Dockerfile) | guard: `docker compose up -d --wait` in CI
+- 2026-12-27 `control-without-name` a page of Keycloakify has a field without a label (code.ftl) | guard: `apps/keycloak-theme/src/login/__tests__/pages.test.tsx` asks every control of every page for a name
+- 2026-12-27 `rule-never-switched-on` a lint rule was written, tested and loaded, but no config entry switched it on, and the record said it passed (vite.config.ts) | guard: `tooling/__tests__/lint-markup.test.ts`, which reads the config
+- 2026-12-27 `fake-data-hides-format` the list refused dates with an offset, and the fake backend sends only `Z` (apps/dashboard/src/features/projects/schemas.ts) | guard: a fake project with an offset date, `apps/web/e2e/projects.spec.ts`
+- 2026-12-27 `guide-names-moved-file` a guide and a rule card still described the code from before a move (docs/auth.md, .claude/rules/features.md) | guard: none
+- 2026-12-27 `write-goes-to-the-cookie` a write was saved for whoever the cookie names, while the page showed someone else (packages/auth/src/session.ts) | guard: `requireUser` compares both, `apps/web/e2e/dashboard.spec.ts`
+- 2026-12-27 `test-looks-at-nothing` a new test failed on the old code because its selector matched nothing, not because of the bug (apps/web/e2e/access.spec.ts) | guard: none
+- 2026-12-27 `override-leaks-to-other-language` an English text of ours replaced the Vietnamese one (apps/keycloak-theme/src/login/i18n.ts) | guard: `apps/keycloak-theme/src/login/__tests__/pages.test.tsx`

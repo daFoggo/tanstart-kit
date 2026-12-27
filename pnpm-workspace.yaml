@@ -8,6 +8,8 @@ catalog:
   vite-plus: 1.12.0
 overrides:
   vite@*: "catalog:"
+  # Keycloakify starts `vite`, which the Vite+ core does not have. This version shares its rolldown with Vite+, so the apps keep theirs.
+  "keycloak-theme>vite": 8.4.5
 minimumReleaseAgeExclude:
   - vite-plus
   - "@voidzero-dev/*"

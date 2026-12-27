@@ -1,0 +1,55 @@
+{
+  "name": "@workspace/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./components/*": "./src/components/*.tsx",
+    "./env": "./src/env.server.ts",
+    "./errors/api-error": "./src/errors/api-error.ts",
+    "./errors/components/*": "./src/errors/components/*.tsx",
+    "./errors/error-page": "./src/errors/error-page.ts",
+    "./errors/report-error": "./src/errors/report-error.ts",
+    "./form/create-app-form": "./src/form/create-app-form.ts",
+    "./form/failure-text": "./src/form/failure-text.ts",
+    "./redis": "./src/redis.server.ts",
+    "./request/api": "./src/request/api.server.ts",
+    "./request/browser-errors": "./src/request/browser-errors.server.ts",
+    "./request/error-handler": "./src/request/error-handler.server.ts",
+    "./request/log": "./src/request/log.server.ts",
+    "./request/middleware": "./src/request/middleware.ts",
+    "./request/security-headers": "./src/request/security-headers.ts",
+    "./request/server-entry": "./src/request/server-entry.server.ts",
+    "./request/server-fn-fetch": "./src/request/server-fn-fetch.ts",
+    "./request/start-handler": "./src/request/start-handler.server.ts",
+    "./request/url-patterns": "./src/request/url-patterns.ts",
+    "./theme/components/*": "./src/theme/components/*.tsx",
+    "./theme/functions": "./src/theme/functions.ts",
+    "./theme/queries": "./src/theme/queries.ts",
+    "./theme/schemas": "./src/theme/schemas.ts",
+    "./theme/server": "./src/theme/theme.server.ts"
+  },
+  "scripts": {
+    "test": "vp test run"
+  },
+  "dependencies": {
+    "@redis/client": "6.4.0",
+    "@t3-oss/env-core": "^0.13.11",
+    "@tabler/icons-react": "^3.61.0",
+    "@tanstack/react-form": "^1.33.6",
+    "@tanstack/react-query": "^5.108.9",
+    "@tanstack/react-router": "^1.172.1",
+    "@tanstack/react-start": "^1.170.3",
+    "@tanstack/router-core": "^1.173.1",
+    "@workspace/ui": "workspace:*",
+    "react": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@workspace/typescript-config": "workspace:*",
+    "vite": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

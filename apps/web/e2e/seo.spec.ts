@@ -31,7 +31,7 @@ const head = async (page: Page) => ({
   og: await pairs(page, 'meta[property^="og:"]', "property", "content"),
 })
 
-for (const path of ["/login", "/vi/login", "/preferences", "/missing"]) {
+for (const path of ["/login", "/vi/login", "/missing"]) {
   test(`${path} is not indexed`, async ({ page }) => {
     await page.goto(path)
     expect(await head(page)).toMatchObject({
@@ -49,8 +49,8 @@ const languages = {
 }
 
 for (const [path, locale, title] of [
-  ["/?utm_source=x", "en", "Project ready!"],
-  ["/vi/?utm_source=x", "vi", "Dự án đã sẵn sàng!"],
+  ["/?utm_source=x", "en", "TanStack Start Starter"],
+  ["/vi/?utm_source=x", "vi", "TanStack Start Starter"],
 ] as const) {
   test(`${path} describes itself in both languages`, async ({ page }) => {
     await page.goto(path, { waitUntil: "networkidle" })

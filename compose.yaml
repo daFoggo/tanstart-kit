@@ -1,8 +1,13 @@
-# Keycloak for development and the e2e tests. Realm "tanstart", user lan / password.
+# Keycloak with our login theme, its mailbox (http://localhost:8025) and Redis, for development and
+# the e2e tests. After a change to apps/keycloak-theme: docker compose up -d --wait --build keycloak. Realm "tanstart", user lan / password.
+# Realm "tanstart-once" is the same, but takes each refresh token once.
 # Its access tokens live 50 s, so every request goes through a refresh.
 services:
   keycloak:
-    image: quay.io/keycloak/keycloak:26.4.7
+    image: tanstart-keycloak:26.8.4
+    build:
+      context: .
+      dockerfile: apps/keycloak-theme/Dockerfile
     command: start-dev --import-realm
     environment:
       KC_HEALTH_ENABLED: "true"
@@ -10,9 +15,24 @@ services:
       - "127.0.0.1:8080:8080"
     volumes:
       - ./apps/web/scripts/keycloak-realm.json:/opt/keycloak/data/import/realm.json:ro
+      - ./apps/web/scripts/keycloak-realm-once.json:/opt/keycloak/data/import/realm-once.json:ro
     healthcheck:
       # The image has no curl.
       test: exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.0\r\n\r\n' >&3 && grep -q '200 OK' <&3
       interval: 2s
       timeout: 5s
       retries: 60
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    ports:
+      - "127.0.0.1:8025:8025"
+  redis:
+    image: redis:8.4-alpine
+    command: redis-server --save "" --appendonly no
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: redis-cli ping
+      interval: 2s
+      timeout: 5s
+      retries: 30

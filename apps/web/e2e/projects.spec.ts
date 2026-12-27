@@ -9,13 +9,13 @@ async function open(page: Page, path: string) {
   await page.goto(path)
   await signIn(page, "an")
   await expect(page).toHaveURL(path)
-  await expect(page.getByRole("button", { name: "Sign out" })).toBeEnabled()
+  await expect(page.getByRole("button", { name: "New project" })).toBeEnabled()
 }
 
 const rows = (page: Page) => page.locator("tbody tr")
 
 test("a guest signs in and returns to the same rows", async ({ page }) => {
-  await open(page, "/projects?sort=-name&page=2")
+  await open(page, "/dashboard/projects?sort=-name&page=2")
   await expect(rows(page)).toHaveCount(10)
   await expect(rows(page).first()).toContainText("Project 25")
 })
@@ -23,7 +23,7 @@ test("a guest signs in and returns to the same rows", async ({ page }) => {
 test("the first HTML has the rows and the browser does not read them again", async ({
   page,
 }) => {
-  await open(page, "/projects")
+  await open(page, "/dashboard/projects")
   const calls: string[] = []
   page.on("request", (request) => {
     if (request.url().includes("/_serverFn/")) calls.push(request.url())
@@ -39,22 +39,24 @@ test("the first HTML has the rows and the browser does not read them again", asy
 test("sort, page and search are in the URL, and Back returns", async ({
   page,
 }) => {
-  await open(page, "/projects")
+  await open(page, "/dashboard/projects")
   const name = page.getByRole("columnheader", { name: "Name" })
   const owner = page.getByRole("columnheader", { name: "Owner" })
-  await expect(name).toHaveAttribute("aria-sort", "ascending")
+  const created = page.getByRole("columnheader", { name: "Created" })
+  await expect(created).toHaveAttribute("aria-sort", "descending")
+  await expect(name).not.toHaveAttribute("aria-sort")
   await expect(owner).not.toHaveAttribute("aria-sort")
 
   await owner.getByRole("link").click()
-  await expect(page).toHaveURL("/projects?sort=owner")
+  await expect(page).toHaveURL("/dashboard/projects?sort=owner")
   await expect(owner).toHaveAttribute("aria-sort", "ascending")
   await owner.getByRole("link").click()
-  await expect(page).toHaveURL("/projects?sort=-owner")
+  await expect(page).toHaveURL("/dashboard/projects?sort=-owner")
   await expect(owner).toHaveAttribute("aria-sort", "descending")
   await expect(rows(page).first()).toContainText("Chi")
 
   await page.getByRole("link", { name: "Next" }).click()
-  await expect(page).toHaveURL("/projects?sort=-owner&page=2")
+  await expect(page).toHaveURL("/dashboard/projects?sort=-owner&page=2")
   await expect(page.getByText("Page 2 of 4")).toBeVisible()
 
   await page.getByRole("searchbox").fill("project 3")
@@ -63,7 +65,7 @@ test("sort, page and search are in the URL, and Back returns", async ({
   await expect(page.getByText("Page 1 of 1")).toBeVisible()
 
   await page.goBack()
-  await expect(page).toHaveURL("/projects?sort=-owner&page=2")
+  await expect(page).toHaveURL("/dashboard/projects?sort=-owner&page=2")
   await expect(page.getByRole("searchbox")).toHaveValue("")
   await expect(rows(page)).toHaveCount(10)
 })
@@ -71,46 +73,56 @@ test("sort, page and search are in the URL, and Back returns", async ({
 test("a search for a number finds it, also from a typed URL", async ({
   page,
 }) => {
-  await open(page, "/projects")
+  await open(page, "/dashboard/projects")
   await page.getByRole("searchbox").fill("35")
   await page.getByRole("button", { name: "Search" }).click()
   await expect(rows(page)).toHaveCount(1)
 
   await expect(page.getByRole("searchbox")).toHaveValue("35")
 
-  await page.goto("/projects?q=35")
+  await page.goto("/dashboard/projects?q=35")
   await expect(page.getByRole("searchbox")).toHaveValue("35")
   await expect(rows(page)).toHaveCount(1)
 })
 
 test("wrong values in the URL fall back", async ({ page }) => {
-  await open(page, "/projects")
-  await page.goto("/projects?sort=hack&page=-1")
-  await expect(page).toHaveURL("/projects")
+  await open(page, "/dashboard/projects")
+  await page.goto("/dashboard/projects?sort=hack&page=-1")
+  await expect(page).toHaveURL("/dashboard/projects")
   await expect(rows(page).first()).toContainText("Project 01")
 
-  await page.goto("/projects?page=99")
-  await expect(page).toHaveURL("/projects?page=4")
-  await page.goto("/vi/projects?page=99")
-  await expect(page).toHaveURL("/vi/projects?page=4")
+  await page.goto("/dashboard/projects?page=99")
+  await expect(page).toHaveURL("/dashboard/projects?page=4")
+  await page.goto("/dashboard/vi/projects?page=99")
+  await expect(page).toHaveURL("/dashboard/vi/projects?page=4")
   await expect(page.getByText("Trang 4 / 4")).toBeVisible()
 })
 
-test("no match says so, and a sort still starts ascending", async ({
+test("no match says so, and clearing the search keeps the sort", async ({
   page,
 }) => {
-  await open(page, "/projects")
-  await page.goto("/projects?q=zzz")
+  await open(page, "/dashboard/projects")
+  await page.goto("/dashboard/projects?q=zzz&sort=owner")
   await expect(page.getByText("No projects found")).toBeVisible()
-  await page
-    .getByRole("columnheader", { name: "Owner" })
-    .getByRole("link")
-    .click()
-  await expect(page).toHaveURL("/projects?q=zzz&sort=owner")
+  await page.getByRole("link", { name: "Clear search" }).first().click()
+  await expect(page).toHaveURL("/dashboard/projects?sort=owner")
+  await expect(rows(page)).toHaveCount(10)
+})
+
+test("only the menu marks the page that is open", async ({ page }) => {
+  await open(page, "/dashboard/projects")
+  for (const search of ["?q=zzz", "?page=2", "?sort=name&page=2"]) {
+    // oxlint-disable-next-line no-await-in-loop -- one page after the other
+    await page.goto(`/dashboard/projects${search}`)
+    // oxlint-disable-next-line no-await-in-loop -- one page after the other
+    await expect(
+      page.getByRole("main").locator("a[aria-current=page]")
+    ).toHaveCount(0)
+  }
 })
 
 test("a search from the keyboard keeps the focus", async ({ page }) => {
-  await open(page, "/projects")
+  await open(page, "/dashboard/projects")
   const box = page.getByRole("searchbox")
   await box.fill(" project 3 ")
   await box.press("Enter")
@@ -127,7 +139,7 @@ test("a search from the keyboard keeps the focus", async ({ page }) => {
 })
 
 test("a search before the page is ready keeps the sort", async ({ page }) => {
-  await open(page, "/projects?sort=-owner")
+  await open(page, "/dashboard/projects?sort=-owner")
   const release = await holdScripts(page)
   await page.reload({ waitUntil: "commit" })
   await page.getByRole("searchbox").fill("project 3")
@@ -140,24 +152,24 @@ test("a search before the page is ready keeps the sort", async ({ page }) => {
 test("text that was not sent goes away with the list it was for", async ({
   page,
 }) => {
-  await open(page, "/projects")
+  await open(page, "/dashboard/projects")
   const box = page.getByRole("searchbox")
   await box.fill("unsent")
   await page.getByRole("link", { name: "Owner" }).click()
-  await expect(page).toHaveURL("/projects?sort=owner")
+  await expect(page).toHaveURL("/dashboard/projects?sort=owner")
   await expect(box).toHaveValue("")
 
   await box.fill("unsent")
   await page.goBack()
-  await expect(page).toHaveURL("/projects")
+  await expect(page).toHaveURL("/dashboard/projects")
   await expect(box).toHaveValue("")
   await page.goForward()
-  await expect(page).toHaveURL("/projects?sort=owner")
+  await expect(page).toHaveURL("/dashboard/projects?sort=owner")
   await expect(box).toHaveValue("")
 })
 
 test("text typed while the results load stays", async ({ page }) => {
-  await open(page, "/projects")
+  await open(page, "/dashboard/projects")
   const release = await holdRequests(page, "**/_serverFn/**")
   const box = page.getByRole("searchbox")
   await box.fill("3")
@@ -170,13 +182,13 @@ test("text typed while the results load stays", async ({ page }) => {
 })
 
 test("text typed before the page is ready stays", async ({ page }) => {
-  await open(page, "/projects")
+  await open(page, "/dashboard/projects")
   const release = await holdScripts(page)
   await page.reload({ waitUntil: "commit" })
   const box = page.getByRole("searchbox")
   await box.fill("project 3")
   release()
-  await expect(page.getByRole("button", { name: "Sign out" })).toBeEnabled()
+  await expect(page.getByRole("button", { name: "New project" })).toBeEnabled()
   await expect(box).toHaveValue("project 3")
   await box.press("Enter")
   await expect(rows(page)).toHaveCount(6)

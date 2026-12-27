@@ -25,9 +25,10 @@ Find your task, read that section, then load the TanStack skill if you need the 
 | Handle not found, redirect, failure | let `api()` throw: an `ApiError` with `status` and `code`, or the 404 page | [errors](../../../docs/data.md#errors) | `@tanstack/router-core#router-core/not-found-and-errors` |
 | Require a signed-in user | `requireSession` on the function, `routes/_authed/` for the page | [protect data](../../../docs/auth.md#protect-data) | |
 | Require a role | `requireRole("admin")` on the function; the backend checks too | [role](../../../docs/auth.md#require-a-role) | |
-| Load a script, style or image from elsewhere | change the policy in `lib/middleware.ts` | [policy](../../../docs/operations.md#content-security-policy) | |
+| Load a script, style or image from elsewhere | change the policy in `packages/core/src/request/middleware.ts` | [policy](../../../docs/operations.md#content-security-policy) | |
 | Call the backend | `api(session, path, schema)`, or `null` without a user, in the feature's `server.ts` | [backend](../../../docs/auth.md#call-the-backend) | |
-| Add a sign-in provider | a file in `packages/auth/src/providers/`, listed in `auth.server.ts` | [provider](../../../docs/auth.md#add-a-provider) | |
+| Keep something in Redis | a method on `redis` in `packages/core/src/redis.server.ts`, with a lifetime and a fallback; skill `redis-core` | [Redis](../../../docs/redis.md) | |
+| Add a sign-in provider | a file in `packages/auth/src/providers/`, listed in `packages/auth/src/instance.server.ts` | [provider](../../../docs/auth.md#add-a-provider) | |
 | Add a server route | a `.ts` file in `routes/`; protect the handler itself | [routes](../../../docs/project-structure.md#routes) | `@tanstack/start-client-core#start-core/server-routes` |
 | Build or change what users see | find the kind of work in the guide; it names the steps and the skill | [user interface](../../../docs/ui.md#steps-for-each-kind-of-work) | |
 | Add a shared component | shadcn into `packages/ui`; a new look is a variant there | [shared component](../../../docs/ui.md#add-or-change-a-shared-component) | |
@@ -36,7 +37,7 @@ Find your task, read that section, then load the TanStack skill if you need the 
 | Link or redirect across languages | routes without `/vi`; `localizeHref` outside the router; `location.publicHref` to return | [links](../../../docs/language-and-search.md#link-to-a-page) | |
 | Make a page public | `publicPage()` in `head`, its path in the sitemap | [search](../../../docs/language-and-search.md#let-search-engines-find-a-page) | |
 | Style for dark mode, change colors | tokens or `dark:`; dark tokens stay in `@variant dark` | [theme](../../../docs/language-and-search.md#theme) | |
-| Build or run the Docker image | `docker build -t web .`, then `bash tooling/check-image.sh web` | [image](../../../docs/operations.md#docker-image) | |
+| Build or run the Docker image | `docker build -t web .`, then `bash tooling/check-image.sh web`; `… dashboard dashboard` for the second app | [image](../../../docs/operations.md#docker-image) | |
 | Test | failing test first; fake backend for e2e | [testing](../../../docs/testing.md) | |
 
 ## Rules lint cannot check

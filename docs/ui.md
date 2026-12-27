@@ -11,12 +11,29 @@ The skills in `.agents/skills` hold rules for polish and correctness. They do no
 | Decision                                     | Put it in                                                                                                                                    |
 | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | A color                                      | a token in `packages/ui/src/styles/globals.css`: a light and a dark value, its `-foreground` pair, and a `--color-*` line in `@theme inline` |
-| A font                                       | its package and `@import`, then `--font-*` in `@theme inline`                                                                                |
+| A font                                       | its package and CSS `@import` in `globals.css`, then `--font-*` in `@theme inline`. See [Fonts](#fonts)                                      |
 | A corner radius                              | `--radius` in the same file                                                                                                                  |
 | The look of a shared control                 | a `variant` or `size` of the component in `packages/ui/src/components`                                                                       |
 | The layout of one screen                     | the component in `features/<name>/components`                                                                                                |
 | Text                                         | [messages](language-and-search.md#write-text)                                                                                                |
 | Why this product looks and sounds as it does | `docs/product/design-system.md`. Name the tokens, do not copy their values                                                                   |
+
+## Fonts
+
+The fonts are Geist, from Vercel's `geist` package. `globals.css` imports its plain CSS files. Its `geist/font/*` entries are for Next.js only.
+
+| Class                    | Use it for                                                                                         |
+| ------------------------ | -------------------------------------------------------------------------------------------------- |
+| `font-sans`, the default | all text and controls                                                                              |
+| `font-mono`              | code, and values that people compare or copy. `<code>`, `<pre>` and `<kbd>` have it already        |
+| `font-serif`             | at most one heading on a page, `text-3xl` or larger. Never controls, body text or `--font-heading` |
+
+- Geist Serif has one weight. `font-medium` and `font-bold` do nothing on it, because `globals.css` turns the fake bold off.
+- There is no italic file. Import one before you use `italic`.
+- A font downloads only when a page uses it. We do not preload: in our test the first text then came a quarter of a second later.
+- Do not run `shadcn add font-geist`. It installs the Fontsource version, and 6.0.0 draws the two marks of `ấ` or `ề` on top of each other in Chromium ([fontsource#1986](https://github.com/fontsource/fontsource/issues/1986)).
+- Geist Sans and Mono have no `₫`, so it comes from a font of the system. Look at it before you show prices.
+- After a change to a font, look at `ấ ầ ẩ ẫ ế ề ố ₫` in Chrome. A font can hold every letter and still draw it wrong.
 
 ## Steps for each kind of work
 
@@ -65,6 +82,23 @@ Use `better-interface` for a new screen with several parts. It loads the topic s
 1. Choose the direction, then the tokens with `better-colors` and `better-typography`, or apply a preset with `shadcn`.
 2. Change them in `globals.css`. Keep shadcn's token names, because its components use them, and keep the dark values in [`@variant dark`](language-and-search.md#theme).
 3. Write the reasons in `docs/product/design-system.md`.
+
+### Group things
+
+| Use                       | For                                                                                                                                    |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `Page`, `PageHeading`     | every screen: `PageHeading` from `@workspace/core` takes the title and at most one sentence as `lead`, then the content                |
+| `Frame`                   | things that belong together: a tray with its title in `FrameHeader` and one or more `Card` panels. Never a frame in a frame            |
+| `Card`                    | one panel, alone or in a frame. A table goes straight into it, without `CardContent`                                                   |
+| `StatePage`               | a page that is one message: error, not found, no access. Inside a page, use `Empty`. The landing and the sign-in use web's `EntryPage` |
+| `ButtonLink`              | a link that looks like a button. `aria-current` marks the chosen one                                                                   |
+| `ToggleGroup` `segmented` | two to five choices that apply at once                                                                                                 |
+| `Table`                   | facts, one per row, each name a row header: see Account                                                                                |
+| `Item` `variant="panel"`  | one setting: its name and hint on one side, its control on the other. See Preferences                                                  |
+
+A surface that sits inside another with a small gap has the outer radius minus the gap, so a field at the edge of a `Card` uses `InputGroup` `variant="panel"`.
+
+Indigo (`primary`, `accent`) marks the main action, the chosen item and the focus. What the pointer is over is grey (`muted`). A focus ring keeps its full color: at half strength it misses 3:1.
 
 ## When lint stops you
 

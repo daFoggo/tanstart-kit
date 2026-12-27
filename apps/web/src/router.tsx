@@ -9,7 +9,7 @@ import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query
 
 import { DefaultError } from "@/components/default-error"
 import { DefaultNotFound } from "@/components/default-not-found"
-import { createErrorWatcher } from "@/lib/report-error"
+import { createErrorWatcher } from "@workspace/core/errors/report-error"
 import { deLocalizeUrl, localizeUrl } from "@/paraglide/runtime"
 import { routeTree } from "./routeTree.gen"
 
@@ -33,7 +33,10 @@ const watchErrors = createIsomorphicFn().client((router: AnyRouter) => {
 
 export function getRouter() {
   const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false, staleTime: 30_000 } },
+    defaultOptions: {
+      queries: { retry: false, staleTime: 30_000, networkMode: "always" },
+      mutations: { networkMode: "always" },
+    },
   })
   const router = createRouter({
     routeTree,

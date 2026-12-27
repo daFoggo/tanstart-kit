@@ -3,7 +3,13 @@
 set -euo pipefail
 export MSYS_NO_PATHCONV=1 # Git Bash on Windows rewrites /paths otherwise
 
-image=${1:?usage: tooling/check-image.sh <image>}
+image=${1:?usage: tooling/check-image.sh <image> [web|dashboard]}
+app=${2:-web}
+case $app in
+  web) path=/ expected=200 ;;
+  dashboard) path=/dashboard/not-a-page expected=404 ;; # needs no sign-in
+  *) echo "unknown app: $app" >&2 && exit 2 ;;
+esac
 fail() {
   echo "FAIL: $1" >&2
   docker logs "$id" >&2 || true
@@ -12,7 +18,7 @@ fail() {
 
 cd "$(dirname "$0")/.."
 id=$(docker run -d --read-only --cap-drop ALL -p 127.0.0.1::3000 \
-  --env-file apps/web/.env.example \
+  --env-file apps/web/.env.example -e WEB_ORIGIN=http://localhost:3000 \
   "$image")
 trap 'docker rm -f "$id" >/dev/null' EXIT
 
@@ -24,8 +30,9 @@ done
 [ "$health" = healthy ] || fail "health is $health"
 
 url="http://$(docker port "$id" 3000/tcp)"
-page=$(curl -fsS "$url/") || fail "no page"
-assets=$(grep -oE '/assets/[^"]+[.](css|js)' <<<"$page" | sort -u || true)
+page=$(curl -sS -w "%{http_code}" "$url$path") || fail "no page"
+[ "${page: -3}" = "$expected" ] || fail "$path answers ${page: -3}, not $expected"
+assets=$(grep -oE '(/dashboard)?/assets/[^"]+[.](css|js)' <<<"$page" | sort -u || true)
 grep -q '[.]css$' <<<"$assets" || fail "the page links no stylesheet"
 for asset in $assets; do
   curl -fsS "$url$asset" | wc -c >/dev/null || fail "the page links a missing file: $asset"

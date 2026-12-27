@@ -13,3 +13,5 @@
 **/.env*
 **/e2e
 **/test-results
+**/dist
+**/dist_keycloak

@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router"
+import { createBrowserErrorHandler } from "@workspace/core/request/browser-errors"
 
-import { receiveBrowserError } from "@/lib/browser-errors.server"
+const receiveBrowserError = createBrowserErrorHandler("browser-errors")
 
 export const Route = createFileRoute("/api/browser-errors")({
   server: {

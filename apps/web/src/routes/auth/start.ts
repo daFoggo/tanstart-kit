@@ -1,8 +1,9 @@
 import { createFileRoute, redirect } from "@tanstack/react-router"
+import { auth } from "@workspace/auth/instance"
+import { logError } from "@workspace/core/request/log"
+import { readTheme } from "@workspace/core/theme/server"
 
-import { signInFailed } from "@/features/auth/server"
-import { auth } from "@/lib/auth.server"
-import { logError } from "@/lib/log.server"
+import { returnLocale, signInFailed } from "@/features/auth/server"
 
 export const Route = createFileRoute("/auth/start")({
   server: {
@@ -12,7 +13,14 @@ export const Route = createFileRoute("/auth/start")({
         const returnTo = query.get("redirect") ?? undefined
         let href: string
         try {
-          href = await auth.start(query.get("provider") ?? "", returnTo ?? "/")
+          href = await auth.start(
+            query.get("provider") ?? "",
+            returnTo ?? "/",
+            {
+              locale: returnLocale(returnTo ?? "/"),
+              theme: readTheme(),
+            }
+          )
         } catch (error) {
           logError("route", request, error)
           throw signInFailed(returnTo)

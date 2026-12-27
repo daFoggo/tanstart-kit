@@ -1,37 +1,7 @@
-import {
-  createStartHandler,
-  defaultStreamHandler,
-  setResponseStatus,
-} from "@tanstack/react-start/server"
-import { createServerEntry } from "@tanstack/react-start/server-entry"
+import { createEntry } from "@workspace/core/request/server-entry"
 
-import { env } from "@/env.server"
-import { ApiError } from "@/lib/api-error"
-import { currentRequest, logConsole, logError } from "@/lib/log.server"
+import { appUrl } from "@/env.server"
+import { errorPage } from "@/lib/error-page"
 import { paraglideMiddleware } from "@/paraglide/server"
 
-if (import.meta.env.PROD) logConsole()
-
-const fetch = createStartHandler((context) => {
-  for (const match of context.router.stores.matches.get()) {
-    if (match.status === "error") {
-      logError("loader", context.request, match.error)
-      if (match.error instanceof ApiError) {
-        setResponseStatus(match.error.status)
-      }
-    }
-  }
-  return defaultStreamHandler(context)
-})
-
-export default createServerEntry({
-  fetch: (request, options) =>
-    currentRequest.run({ id: crypto.randomUUID(), request }, () =>
-      paraglideMiddleware(request, () => fetch(request, options), {
-        effectiveRequestUrl: ({ url }) => {
-          const { pathname, search } = new URL(url)
-          return Object.assign(new URL(env.APP_URL), { pathname, search })
-        },
-      })
-    ),
-})
+export default createEntry({ appUrl, errorPage, paraglideMiddleware })

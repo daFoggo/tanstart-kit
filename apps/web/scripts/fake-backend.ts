@@ -21,7 +21,9 @@ const after = (seconds: number) =>
 function issue(account: Account, padding = "") {
   const seconds = /^(short|revoked|growing)@/.test(account.email ?? "")
     ? 30
-    : 1800
+    : account.email?.startsWith("no-refresh@")
+      ? -60
+      : 1800
   const tokens = {
     access_token: `fake-access-${randomUUID()}${padding}`,
     refresh_token: `fake-refresh-${randomUUID()}`,
@@ -58,10 +60,12 @@ async function findAccount(token: string): Promise<Account | undefined> {
   })
   if (!response.ok) return undefined
   const claims = new Map<string, unknown>(Object.entries(await response.json()))
+  const payload = Buffer.from(token.split(".")[1] ?? "", "base64url")
   return {
     id: String(claims.get("sub")),
     name: String(claims.get("name")),
     email: String(claims.get("email")),
+    roles: payload.includes('"admin"') ? ["admin"] : [],
   }
 }
 
@@ -69,8 +73,34 @@ const projects = Array.from({ length: 35 }, (_, index) => ({
   id: String(index + 1),
   name: `Project ${String(index + 1).padStart(2, "0")}`,
   owner: ["An", "Binh", "Chi"][index % 3] ?? "",
+  created_at:
+    index === 0
+      ? "2026-11-30T16:00:00+07:00"
+      : new Date(Date.UTC(2026, 10, 30 - index, 9)).toISOString(),
 }))
+const users = Array.from({ length: 24 }, (_, index) => {
+  const name = `User ${String(index + 1).padStart(2, "0")}`
+  return {
+    id: String(index + 1),
+    name,
+    email:
+      index === 3
+        ? null
+        : `${name.toLowerCase().replace(" ", "")}@example.test`,
+    roles: index % 8 === 0 ? ["admin"] : [],
+  }
+})
+const sortKeys = new Map<string, "name" | "owner" | "created_at">([
+  ["owner", "owner"],
+  ["created", "created_at"],
+])
 const created = new Map<string, typeof projects>()
+const refusedNames = new Map([
+  ["signed out", 401],
+  ["forbidden", 403],
+  ["broken", 500],
+  ["unavailable", 503],
+])
 const visits = new Map<string, number>()
 const requestIds = new Set<unknown>()
 
@@ -78,7 +108,7 @@ function listProjects(account: Account, params: URLSearchParams) {
   const size = Number(params.get("page_size"))
   const start = (Number(params.get("page")) - 1) * size
   const sort = params.get("sort") ?? "name"
-  const key = sort.endsWith("owner") ? "owner" : "name"
+  const key = sortKeys.get(sort.replace("-", "")) ?? "name"
   const q = (params.get("q") ?? "").toLowerCase()
   const found = [...projects, ...(created.get(account.id) ?? [])]
     .filter(({ name }) => name.toLowerCase().includes(q))
@@ -87,16 +117,29 @@ function listProjects(account: Account, params: URLSearchParams) {
   return { items: found.slice(start, start + size), total: found.length }
 }
 
+function listUsers(params: URLSearchParams) {
+  const size = Number(params.get("page_size"))
+  const start = (Number(params.get("page")) - 1) * size
+  return { items: users.slice(start, start + size), total: users.length }
+}
+
 function createProject(account: Account, name: string): [number, object] {
   if (name.includes("/")) {
     const detail = [{ loc: ["body", "name"], msg: `Bad: ${name}`, type: "x" }]
     return [422, { detail, code: "validation_error" }]
   }
+  const refused = refusedNames.get(name)
+  if (refused) return [refused, { status: refused, detail: `No ${name}.` }]
   const own = created.get(account.id) ?? []
   if ([...projects, ...own].some((project) => project.name === name)) {
     return [409, { detail: `${name} exists.`, code: "name_taken" }]
   }
-  const project = { id: randomUUID(), name, owner: account.name }
+  const project = {
+    id: randomUUID(),
+    name,
+    owner: account.name,
+    created_at: new Date().toISOString(),
+  }
   created.set(account.id, [...own, project])
   return [201, project]
 }
@@ -126,6 +169,9 @@ async function handle(request: IncomingMessage): Promise<[number, object]> {
     case "POST /api/v1/auth/refresh": {
       const token = String((await readBody(request)).get("refresh_token"))
       const account = refresh.get(token)
+      if (account?.email?.startsWith("no-refresh@")) {
+        return [503, { status: 503, detail: "Busy." }]
+      }
       refresh.delete(token)
       return !account || account.email?.startsWith("revoked@")
         ? denied("Invalid refresh token.")
@@ -150,9 +196,20 @@ async function handle(request: IncomingMessage): Promise<[number, object]> {
       }
       return account ? [200, account] : denied("Invalid token.")
     }
+    case "GET /api/v1/users": {
+      const token = request.headers.authorization?.replace("Bearer ", "") ?? ""
+      const account = await findAccount(token)
+      if (!account) return denied("Invalid token.")
+      return account.roles?.includes("admin")
+        ? [200, listUsers(url.searchParams)]
+        : [403, { status: 403, detail: "Not allowed." }]
+    }
     case "GET /api/v1/projects": {
       const token = request.headers.authorization?.replace("Bearer ", "") ?? ""
       const account = await findAccount(token)
+      if (account?.email?.startsWith("no-list@")) {
+        return [503, { status: 503, detail: "Busy." }]
+      }
       return account
         ? [200, listProjects(account, url.searchParams)]
         : denied("Invalid token.")

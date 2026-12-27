@@ -1,0 +1,46 @@
+{
+  "name": "dashboard",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vp dev --port 3001",
+    "build": "vp build",
+    "preview": "vp preview",
+    "messages": "paraglide-js compile --project ./project.inlang",
+    "test": "vp test run"
+  },
+  "dependencies": {
+    "@t3-oss/env-core": "^0.13.11",
+    "@tabler/icons-react": "^3.61.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@tanstack/react-query": "^5.108.9",
+    "@tanstack/react-router": "^1.172.1",
+    "@tanstack/react-router-ssr-query": "^1.167.4",
+    "@tanstack/react-start": "^1.170.3",
+    "@tanstack/react-table": "^9.3.7",
+    "@workspace/auth": "workspace:*",
+    "@workspace/core": "workspace:*",
+    "@workspace/ui": "workspace:*",
+    "nitro": "3.0.261221-rc",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@babel/core": "^8.1.9",
+    "@inlang/paraglide-js": "3.5.1",
+    "@inlang/plugin-message-format": "^4.6.4",
+    "@rolldown/plugin-babel": "^0.3.2",
+    "@tanstack/router-core": "^1.173.1",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "@workspace/typescript-config": "workspace:*",
+    "babel-plugin-react-compiler": "^1.0.0",
+    "vite": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

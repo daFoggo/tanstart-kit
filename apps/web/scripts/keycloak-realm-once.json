@@ -1,0 +1,71 @@
+{
+  "realm": "tanstart-once",
+  "enabled": true,
+  "displayName": "Tanstart",
+  "sslRequired": "none",
+  "loginTheme": "tanstart",
+  "internationalizationEnabled": true,
+  "supportedLocales": ["en", "vi"],
+  "defaultLocale": "en",
+  "registrationAllowed": true,
+  "verifyEmail": true,
+  "resetPasswordAllowed": true,
+  "bruteForceProtected": true,
+  "passwordPolicy": "length(8) and notUsername(undefined) and notEmail(undefined)",
+  "smtpServer": {
+    "host": "mailpit",
+    "port": "1025",
+    "from": "no-reply@example.test",
+    "fromDisplayName": "Tanstart"
+  },
+  "revokeRefreshToken": true,
+  "refreshTokenMaxReuse": 0,
+  "clients": [
+    {
+      "clientId": "web",
+      "secret": "development-only",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": [
+        "http://localhost:3000/auth/callback",
+        "http://localhost:4173/auth/callback"
+      ],
+      "fullScopeAllowed": false,
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "access.token.lifespan": "50",
+        "post.logout.redirect.uris": "http://localhost:3000/login##http://localhost:3000/vi/login##http://localhost:4173/login##http://localhost:4173/vi/login"
+      }
+    }
+  ],
+  "roles": {
+    "realm": [
+      {
+        "name": "admin"
+      }
+    ]
+  },
+  "scopeMappings": [
+    {
+      "client": "web",
+      "roles": ["admin"]
+    }
+  ],
+  "users": [
+    {
+      "username": "lan",
+      "enabled": true,
+      "email": "lan@example.test",
+      "emailVerified": true,
+      "firstName": "Lan",
+      "lastName": "Keycloak",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "password"
+        }
+      ],
+      "realmRoles": ["admin"]
+    }
+  ]
+}

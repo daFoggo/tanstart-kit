@@ -6,7 +6,10 @@ import type { Page } from "@playwright/test"
 import { holdScripts } from "./helpers/hold-requests"
 import { recordProblems } from "./helpers/problems"
 
-const COLORS = { light: "oklch(1 0 0)", dark: "oklch(0.145 0 0)" }
+const COLORS = { light: "oklch(0.991 0 0)", dark: "oklch(0.173 0 0)" }
+
+const choice = (page: Page, name: "Light" | "Dark") =>
+  page.getByRole("button", { name })
 
 const background = (page: Page) =>
   page.evaluate(() => getComputedStyle(document.body).backgroundColor)
@@ -53,8 +56,9 @@ for (const os of ["light", "dark"] as const) {
         const sample = () => {
           if (document.body && document.styleSheets.length > 0) {
             const { backgroundColor } = getComputedStyle(document.body)
-            const select = document.querySelector("select")
-            frames.add(`${backgroundColor} ${select?.value ?? ""}`)
+            const chosen = document.querySelector("button[aria-pressed=true]")
+            const name = chosen?.getAttribute("aria-label")?.toLowerCase()
+            frames.add(`${backgroundColor} ${name ?? ""}`)
           }
           requestAnimationFrame(sample)
         }
@@ -99,7 +103,7 @@ test("system on a dark OS has every color of dark", async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" })
   const system = await tokens(page)
   expect(Object.keys(system).length).toBeGreaterThan(30)
-  await page.getByLabel("Theme").selectOption("dark")
+  await choice(page, "Dark").click()
   await expect(page.locator("html")).toHaveClass("dark")
   expect(await tokens(page)).toEqual(system)
 })
@@ -107,10 +111,9 @@ test("system on a dark OS has every color of dark", async ({ page }) => {
 test("a theme cannot be chosen before the page is ready", async ({ page }) => {
   const release = await holdScripts(page)
   await page.goto("/", { waitUntil: "commit" })
-  const select = page.getByLabel("Theme")
-  await expect(select).toBeDisabled()
+  await expect(choice(page, "Dark")).toBeDisabled()
   release()
-  await select.selectOption("dark")
+  await choice(page, "Dark").click()
   await expect(page.locator("html")).toHaveClass("dark")
 })
 
@@ -120,18 +123,17 @@ test("keeps the last of two quick choices for a year", async ({
 }) => {
   await page.emulateMedia({ colorScheme: "light" })
   await page.goto("/", { waitUntil: "networkidle" })
-  const select = page.getByLabel("Theme")
   let saved = 0
   page.on("response", (response) => {
     if (response.request().method() === "POST") saved += 1
   })
-  await select.selectOption("light")
-  await select.selectOption("dark")
+  await choice(page, "Light").click()
+  await choice(page, "Dark").click()
   await expect(page.locator("html")).toHaveClass("dark")
   await expect.poll(() => saved).toBe(2)
 
   await page.reload()
-  await expect(select).toHaveValue("dark")
+  await expect(choice(page, "Dark")).toHaveAttribute("aria-pressed", "true")
   expect(await background(page)).toBe(COLORS.dark)
   const cookie = (await context.cookies()).find(({ name }) => name === "theme")
   expect(cookie).toMatchObject({ value: "dark", httpOnly: true })
@@ -152,21 +154,20 @@ test("two quick choices never show the first one again", async ({ page }) => {
     }).observe(document.documentElement, { attributeFilter: ["class"] })
     return classes
   })
-  const select = page.getByLabel("Theme")
   const read = page.waitForResponse(async (response) => {
     const isRead = response.request().method() === "GET"
     return isRead && (await response.text()).includes("dark")
   })
-  await select.selectOption("light")
-  await select.selectOption("dark")
+  await choice(page, "Light").click()
+  await choice(page, "Dark").click()
   await read
-  await expect(select).toHaveValue("dark")
+  await expect(choice(page, "Dark")).toHaveAttribute("aria-pressed", "true")
   expect(await seen.jsonValue()).toEqual(["light", "dark"])
 })
 
 test("a choice that is not saved says so", async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" })
   await page.route("**/_serverFn/**", (route) => route.abort())
-  await page.getByLabel("Theme").selectOption("dark")
+  await choice(page, "Dark").click()
   await expect(page.getByRole("alert")).toBeVisible()
 })

@@ -7,6 +7,10 @@ const tokensSchema = z.object({
   access_token: z.string(),
   expiration: z.iso.datetime({ offset: true }),
   refresh_token: z.string(),
+  refresh_expiration: z.catch(
+    z.optional(z.iso.datetime({ offset: true })),
+    undefined
+  ),
 })
 const signInSchema = z.extend(tokensSchema, {
   user_info: z.object({
@@ -22,6 +26,10 @@ function toTokens(body: z.infer<typeof tokensSchema>): Tokens {
     accessToken: body.access_token,
     refreshToken: body.refresh_token,
     expiresAt: Date.parse(body.expiration),
+    refreshExpiresAt:
+      body.refresh_expiration === undefined
+        ? undefined
+        : Date.parse(body.refresh_expiration),
   }
 }
 

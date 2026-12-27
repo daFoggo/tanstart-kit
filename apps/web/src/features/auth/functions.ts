@@ -1,13 +1,8 @@
 import { createServerFn } from "@tanstack/react-start"
+import { auth } from "@workspace/auth/instance"
 
-import { auth } from "@/lib/auth.server"
-import { sessionMiddleware } from "@/lib/session"
 import { signInSchema } from "./schemas"
-import { readUser, signInWith } from "./server"
-
-export const getCurrentUser = createServerFn({ method: "GET" })
-  .middleware([sessionMiddleware])
-  .handler(({ context }) => readUser(context.session))
+import { signInWith } from "./server"
 
 export const getSignInOptions = createServerFn({ method: "GET" }).handler(() =>
   auth.options()
@@ -18,7 +13,3 @@ export const signIn = createServerFn({ method: "POST" })
   .handler(({ data: { provider, ...credentials } }) =>
     signInWith(provider, credentials)
   )
-
-export const signOut = createServerFn({ method: "POST" }).handler(() =>
-  auth.signOut()
-)

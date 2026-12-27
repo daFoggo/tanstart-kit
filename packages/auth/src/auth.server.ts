@@ -1,4 +1,5 @@
 import {
+  deleteCookie,
   getCookie,
   getRequest,
   setCookie,
@@ -6,22 +7,28 @@ import {
 } from "@tanstack/react-start/server"
 import { getIronSession } from "iron-session"
 
+import { displayNameCookie } from "./personal-cookies"
 import { safeReturnTo } from "./return-to"
+import { SESSION_TTL, cookieSessions, storedSessions } from "./sessions.server"
+import type { SavedSession, SessionCookie } from "./sessions.server"
 import { AuthRejected } from "./types"
 import type {
   Credentials,
+  PageHints,
   Provider,
   RedirectCheck,
-  SignedIn,
-  Tokens,
+  SessionStore,
   User,
 } from "./types"
+import { webSessions } from "./web-sessions.server"
 
 type Options = {
   cookieName: string
   secret: string
   appUrl: string
   providers: Record<string, Provider>
+  store?: SessionStore | undefined
+  webOrigin?: string | undefined
 }
 
 export type Session = {
@@ -30,11 +37,6 @@ export type Session = {
   accessToken: string | null
 }
 
-type SessionCookie = Partial<{
-  provider: string
-  tokens: Tokens
-  user: Omit<User, "roles"> & Partial<Pick<User, "roles">>
-}>
 type FlowCookie = Partial<{
   provider: string
   check: RedirectCheck
@@ -42,18 +44,22 @@ type FlowCookie = Partial<{
 }>
 
 const REFRESH_MARGIN = 60_000
-const SHARE_REFRESH = 10_000
-const SESSION_TTL = 30 * 24 * 60 * 60
-const FLOW_TTL = 10 * 60
+const KEYCLOAK_LOGIN_TIMEOUT = 30 * 60
+const IRON_SESSION_SKEW = 60
+const FLOW_TTL = KEYCLOAK_LOGIN_TIMEOUT + IRON_SESSION_SKEW
 
+const ended = new WeakSet<Request>()
 const written = new WeakMap<Request, Map<string, string>>()
+function remember(name: string, value: string) {
+  const request = getRequest()
+  const values = written.get(request) ?? new Map<string, string>()
+  written.set(request, values.set(name, value))
+}
 const cookies = {
   read: (name: string) =>
     written.get(getRequest())?.get(name) ?? getCookie(name),
   write(name: string, value: string, options: Parameters<typeof setCookie>[2]) {
-    const request = getRequest()
-    const values = written.get(request) ?? new Map<string, string>()
-    written.set(request, values.set(name, value))
+    remember(name, value)
     setCookie(name, value, options)
   },
 }
@@ -72,6 +78,22 @@ export function createAuth(options: Options) {
     })
   }
   const openSession = () => openCookie<SessionCookie>(cookieName, SESSION_TTL)
+  function chooseSessions({ store, webOrigin, secret }: Options) {
+    if (store) return storedSessions(openSession, store, secret)
+    const inCookie = cookieSessions(openSession)
+    return webOrigin
+      ? webSessions(inCookie, { webOrigin, cookieName, remember })
+      : inCookie
+  }
+  const sessions = chooseSessions(options)
+  async function startSession(session: SavedSession) {
+    deleteCookie(displayNameCookie, { path: "/" })
+    await sessions.save(session)
+  }
+  async function endSession() {
+    ended.add(getRequest())
+    await sessions.clear()
+  }
   const openFlow = () => openCookie<FlowCookie>(`${cookieName}-flow`, FLOW_TTL)
 
   function find(id: string | undefined): Provider | undefined {
@@ -80,45 +102,39 @@ export function createAuth(options: Options) {
       : undefined
   }
 
-  // shortcut: shared within one process, move to a shared store when a provider allows no reuse
-  const refreshes = new Map<string, Promise<Tokens>>()
-  function refresh(provider: Provider, token: string) {
-    const running = refreshes.get(token)
-    if (running) return running
-    const started = provider.refresh(token)
-    refreshes.set(token, started)
-    const forget = () => refreshes.delete(token)
-    started.then(() => setTimeout(forget, SHARE_REFRESH), forget)
-    return started
-  }
-
-  async function saveSession(provider: string, signedIn: SignedIn) {
-    const cookie = await openSession()
-    Object.assign(cookie, { provider, ...signedIn })
-    await cookie.save()
-  }
-
   return {
-    async load(): Promise<Session | null> {
-      const cookie = await openSession()
-      const { provider: id, tokens, user } = cookie
-      const provider = find(id)
-      if (!id || !provider || !tokens || !user) return null
+    async load(): Promise<Session | "unavailable" | null> {
+      let saved
+      try {
+        saved = await sessions.read()
+      } catch (error) {
+        console.error("[auth] could not read the session", error)
+        setResponseHeader("Cache-Control", "private, no-store")
+        return "unavailable"
+      }
+      if (saved === "ended") {
+        ended.add(getRequest())
+        return null
+      }
+      const provider = find(saved?.provider)
+      if (!saved || !provider) return null
       setResponseHeader("Cache-Control", "private, no-store")
 
+      const { tokens, user } = saved
       const session = {
-        provider: id,
+        provider: saved.provider,
         user: { ...user, roles: user.roles ?? [] },
         accessToken: tokens.accessToken,
       }
       if (tokens.expiresAt - Date.now() > REFRESH_MARGIN) return session
       try {
-        cookie.tokens = await refresh(provider, tokens.refreshToken)
-        await cookie.save()
-        return { ...session, accessToken: cookie.tokens.accessToken }
+        const next = await sessions.refresh(provider, saved)
+        if (next) return { ...session, accessToken: next.tokens.accessToken }
+        ended.add(getRequest())
+        return null
       } catch (error) {
         if (error instanceof AuthRejected) {
-          cookie.destroy()
+          await endSession()
           return null
         }
         console.error("[auth] refresh failed", error)
@@ -138,14 +154,18 @@ export function createAuth(options: Options) {
     async signIn(id: string, credentials: Credentials) {
       const provider = find(id)
       if (provider?.kind !== "password") throw new AuthRejected()
-      await saveSession(id, await provider.signIn(credentials))
+      await startSession({
+        provider: id,
+        ...(await provider.signIn(credentials)),
+      })
     },
 
-    async start(id: string, returnTo: string) {
+    async start(id: string, returnTo: string, hints: PageHints) {
       const provider = find(id)
       if (provider?.kind !== "redirect") throw new AuthRejected()
       const { url, check } = await provider.start(
-        new URL("/auth/callback", options.appUrl).href
+        new URL("/auth/callback", options.appUrl).href,
+        hints
       )
       const cookie = await openFlow()
       Object.assign(cookie, { provider: id, check, returnTo })
@@ -153,9 +173,10 @@ export function createAuth(options: Options) {
       return url
     },
 
-    async returnTo() {
-      const { returnTo } = await openFlow()
-      return returnTo === undefined ? undefined : safeReturnTo(returnTo)
+    async flow() {
+      const { provider, returnTo } = await openFlow()
+      if (provider === undefined || returnTo === undefined) return undefined
+      return { provider, returnTo: safeReturnTo(returnTo) }
     },
 
     async finish(requestUrl: string) {
@@ -168,24 +189,30 @@ export function createAuth(options: Options) {
       }
       const callback = new URL("/auth/callback", options.appUrl)
       callback.search = new URL(requestUrl).search
-      await saveSession(id, await provider.finish(callback, check))
+      await startSession({
+        provider: id,
+        ...(await provider.finish(callback, check)),
+      })
     },
 
-    async signOut() {
-      const cookie = await openSession()
-      const { provider: id, tokens } = cookie
-      cookie.destroy()
-      if (!tokens) return
+    async signOut(returnTo: string, hints: PageHints) {
+      const session = await sessions.end()
+      const provider = find(session?.provider)
+      if (!session || !provider) return undefined
       try {
-        await find(id)?.signOut?.(tokens.refreshToken)
+        await provider.signOut?.(session.tokens.refreshToken)
+        if (provider.kind !== "redirect") return undefined
+        return await provider.signOutUrl?.(
+          new URL(safeReturnTo(returnTo), options.appUrl).href,
+          hints
+        )
       } catch (error) {
         console.error("[auth] sign-out at the provider failed", error)
+        return undefined
       }
     },
 
-    async clear() {
-      const cookie = await openSession()
-      cookie.destroy()
-    },
+    clear: endSession,
+    hasEnded: () => ended.has(getRequest()),
   }
 }

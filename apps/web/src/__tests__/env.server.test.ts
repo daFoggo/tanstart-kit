@@ -5,11 +5,6 @@ import { afterEach, expect, test, vi } from "vite-plus/test"
 const example = parseEnv(
   readFileSync(new URL("../../.env.example", import.meta.url), "utf8")
 )
-const keycloak = {
-  KEYCLOAK_ISSUER: "https://sso.test/realms/r",
-  KEYCLOAK_CLIENT_ID: "web",
-  KEYCLOAK_CLIENT_SECRET: "s",
-}
 
 function load(changes: Record<string, string>) {
   for (const [name, value] of Object.entries({ ...example, ...changes })) {
@@ -18,36 +13,33 @@ function load(changes: Record<string, string>) {
   return import("../env.server")
 }
 
+function withDashboard(hasDashboard: boolean) {
+  vi.doMock("@/lib/dashboard", () => ({ hasDashboard }))
+}
+
 afterEach(() => {
+  vi.doUnmock("@/lib/dashboard")
   vi.unstubAllEnvs()
   vi.restoreAllMocks()
   vi.resetModules()
 })
 
-test.each([
-  ["the example file", {}],
-  ["Keycloak alone", { FASTAPI_AUTH_URL: "", ...keycloak }],
-  ["both providers", keycloak],
-])("accepts %s", async (_name, changes) => {
-  await expect(load(changes)).resolves.toBeDefined()
+test("accepts the example file", async () => {
+  await expect(load({})).resolves.toBeDefined()
 })
 
-test("drops the slash at the end of a backend URL", async () => {
-  const { env } = await load({
-    API_BASE_URL: "https://api.test/v1/",
-    FASTAPI_AUTH_URL: "https://api.test/v1/auth//",
-  })
-  expect(env.API_BASE_URL).toBe("https://api.test/v1")
-  expect(env.FASTAPI_AUTH_URL).toBe("https://api.test/v1/auth")
+test("refuses to start without API_BASE_URL", async () => {
+  await expect(load({ API_BASE_URL: "" })).rejects.toThrow("API_BASE_URL")
 })
 
-test.each([
-  ["no provider", { FASTAPI_AUTH_URL: "" }],
-  ["half a Keycloak", { ...keycloak, KEYCLOAK_CLIENT_SECRET: "" }],
-  ["http on a public host", { APP_URL: "http://app.test" }],
-  ["a short secret", { SESSION_SECRET: "short" }],
-  ["the example secret on a public host", { APP_URL: "https://app.test" }],
-])("refuses %s", async (_name, changes) => {
-  vi.spyOn(console, "error").mockReturnValue()
-  await expect(load(changes)).rejects.toThrow(/./)
+test("refuses two apps on Vercel without Redis", async () => {
+  withDashboard(true)
+  await expect(load({ VERCEL: "1", REDIS_URL: "" })).rejects.toThrow(
+    "REDIS_URL"
+  )
+})
+
+test("accepts web alone on Vercel without Redis", async () => {
+  withDashboard(false)
+  await expect(load({ VERCEL: "1", REDIS_URL: "" })).resolves.toBeDefined()
 })

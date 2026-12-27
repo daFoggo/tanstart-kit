@@ -1,7 +1,7 @@
 import { expect, test } from "vite-plus/test"
 import { z } from "zod/mini"
 
-import { ApiError } from "@/lib/api-error"
+import { ApiError } from "@workspace/core/errors/api-error"
 import { fieldErrors } from "../form"
 
 const messageFor = (schema: z.ZodMiniType, value: unknown) =>
@@ -15,10 +15,16 @@ test("text limits speak about characters", () => {
 
 test("limits of other values do not", () => {
   const schema = z.number().check(z.minimum(1), z.maximum(3))
-  expect(messageFor(schema, 0)).toBe("Check this value")
-  expect(messageFor(schema, 4)).toBe("Check this value")
+  expect(messageFor(schema, 0)).toBe(
+    "This value is not accepted. Try another one."
+  )
+  expect(messageFor(schema, 4)).toBe(
+    "This value is not accepted. Try another one."
+  )
   const list = z.array(z.string()).check(z.minLength(1))
-  expect(messageFor(list, [])).toBe("Check this value")
+  expect(messageFor(list, [])).toBe(
+    "This value is not accepted. Try another one."
+  )
 })
 
 const texts = { name: { name_taken: "In use", 409: "Exists" }, owner: {} }
@@ -29,7 +35,10 @@ test.each([
   [
     "named fields",
     new ApiError(422, { code: "validation_error", fields: ["name", "owner"] }),
-    { name: "Check this value", owner: "Check this value" },
+    {
+      name: "This value is not accepted. Try another one.",
+      owner: "This value is not accepted. Try another one.",
+    },
   ],
 ])("%s becomes a message at the field", (_case, error, messages) => {
   expect(fieldErrors(error, texts)).toEqual(

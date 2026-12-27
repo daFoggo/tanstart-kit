@@ -1,10 +1,11 @@
 import { useMutation } from "@tanstack/react-query"
-import { useHydrated } from "@tanstack/react-router"
-import { Button } from "@workspace/ui/components/button"
+import { FailureAlert } from "@workspace/ui/components/failure-alert"
+import { validationLogic } from "@workspace/core/form/create-app-form"
 import { FieldGroup } from "@workspace/ui/components/field"
 import { z } from "zod/mini"
 
-import { useAppForm, validationLogic } from "@/components/form"
+import { useAppForm } from "@/components/form"
+import { FormError } from "@/components/form-error"
 import { m } from "@/paraglide/messages"
 import { signInMutation } from "../queries"
 import { signInSchema } from "../schemas"
@@ -19,8 +20,6 @@ export function PasswordForm({
   returnTo: string
 }) {
   const signIn = useMutation(signInMutation(returnTo))
-  const hydrated = useHydrated()
-  const nextPageIsLoading = signIn.data === true
   const form = useAppForm({
     defaultValues: { email: "", password: "" },
     validationLogic,
@@ -49,21 +48,27 @@ export function PasswordForm({
           </form.AppField>
           <form.AppField name="password">
             {(field) => (
-              <field.TextField
+              <field.PasswordField
                 label={m.login_password()}
-                type="password"
+                showLabel={m.form_show_password()}
+                hideLabel={m.form_hide_password()}
                 autoComplete="current-password"
               />
             )}
           </form.AppField>
-          <Button
-            type="submit"
-            disabled={!hydrated || signIn.isPending || nextPageIsLoading}
-          >
+          {signIn.data === false && (
+            <FailureAlert>{m.login_rejected()}</FailureAlert>
+          )}
+          {signIn.isError && (
+            <FormError
+              error={signIn.error}
+              fallback={m.login_failed()}
+              unanswered={m.login_failed()}
+            />
+          )}
+          <form.SubmitButton pending={signIn.isPending || signIn.data === true}>
             {submitLabel}
-          </Button>
-          {signIn.data === false && <p role="alert">{m.login_rejected()}</p>}
-          {signIn.isError && <p role="alert">{m.login_failed()}</p>}
+          </form.SubmitButton>
         </FieldGroup>
       </form.Form>
     </form.AppForm>

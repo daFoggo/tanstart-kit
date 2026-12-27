@@ -2,12 +2,12 @@
 
 ## Write text
 
-Every text a visitor reads is a message. Add the same key to `apps/web/messages/en.json` and `vi.json`, then call it:
+Every text a visitor reads is a message. Add the same key to `messages/en.json` and `messages/vi.json` of the app. A key that both apps have says the same in both, which `pnpm test` checks. Then call it:
 
 ```tsx
 import { m } from "@/paraglide/messages"
 
-;<h1>{m.preferences_hello({ name })}</h1>
+;<h1>{m.home_hello({ name })}</h1>
 ```
 
 `pnpm dev`, `pnpm check`, `pnpm test` and `pnpm build` compile the messages into `src/paraglide`, which git ignores. [Paraglide](https://paraglidejs.com/) documents plurals and other variants.
@@ -16,9 +16,13 @@ A server function runs at a URL without a language, so it always sees English. R
 
 `packages/ui` holds no text. Give its components their text as props.
 
+## Show a date
+
+Format it with the locale and a fixed `timeZone`, as `features/projects/format.ts` in the dashboard does. The server and the browser must use the same zone, or the page changes after it loads. The kit shows Vietnamese time; change that one place for another country.
+
 ## Link to a page
 
-English is at `/account`, Vietnamese at `/vi/account`. The URL alone decides the language.
+English is at `/login`, Vietnamese at `/vi/login`; in the dashboard, `/dashboard/account` and `/dashboard/vi/account`. The URL alone decides the language.
 
 - Write routes, `<Link to>` and `redirect({ to })` without `/vi`. The router's `rewrite` adds it.
 - Use `localizeHref("/login")` where the router does not build the URL: a plain `<a>` or `window.location`.
@@ -52,5 +56,5 @@ Use the color tokens (`bg-background`) and Tailwind's `dark:` variant; both cove
 
 ## Add a language
 
-1. Add it to `locales` in `apps/web/project.inlang/settings.json`.
+1. Add it to `locales` in `project.inlang/settings.json` of both apps.
 2. Add `messages/<locale>.json` with every key.

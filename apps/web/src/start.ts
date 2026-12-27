@@ -1,15 +1,5 @@
-import { createCsrfMiddleware, createStart } from "@tanstack/react-start"
+import { createAppStart } from "@workspace/auth/start"
 
-import { apiErrorAdapter } from "@/lib/api-error"
-import { errorMiddleware, securityMiddleware } from "@/lib/middleware"
-import { sessionMiddleware } from "@/lib/session"
+import { getUrlOrigin } from "@/paraglide/runtime"
 
-const csrfMiddleware = createCsrfMiddleware({
-  filter: (context) => context.handlerType === "serverFn",
-})
-
-export const startInstance = createStart(() => ({
-  requestMiddleware: [securityMiddleware, csrfMiddleware, sessionMiddleware],
-  functionMiddleware: [errorMiddleware],
-  serializationAdapters: [apiErrorAdapter],
-}))
+export const startInstance = createAppStart(getUrlOrigin)

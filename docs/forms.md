@@ -2,30 +2,35 @@
 
 ## Build a form
 
-`useAppForm` in `src/components/form.tsx` is the one way to build a form. `features/preferences/components/preferences-page.tsx` is the smallest example, and the sign-in form has two fields.
+`useAppForm` in `src/components/form.ts` is the one way to build a form. It is `createAppForm` from `@workspace/core/form/create-app-form` with the messages of the app. In the dashboard, `features/preferences/components/display-name-form.tsx` is the smallest example. The sign-in form of web has two fields.
 
 ```tsx
 const save = useMutation(saveItemMutation)
-const hydrated = useHydrated()
+const submitted = useRef({ name: "" })
 const form = useAppForm({
   defaultValues: { name: "" },
   validationLogic,
   validators: { onDynamic: itemSchema },
-  onSubmit: ({ value }) => {
-    save.mutate(value)
+  onSubmit: () => {
+    save.mutate(submitted.current)
   },
 })
 
 return (
   <form.AppForm>
-    <form.Form>
+    <form.Form
+      onSubmitCapture={() => {
+        save.reset()
+        submitted.current = form.state.values
+      }}
+    >
       <FieldGroup>
         <form.AppField name="name">
           {(field) => <field.TextField label={m.item_name()} />}
         </form.AppField>
-        <Button type="submit" disabled={!hydrated || save.isPending}>
+        <form.SubmitButton pending={save.isPending}>
           {m.item_save()}
-        </Button>
+        </form.SubmitButton>
       </FieldGroup>
     </form.Form>
   </form.AppForm>
@@ -33,25 +38,26 @@ return (
 ```
 
 - Pass the schema that the server function validates with. The form checks it to help the user; the server function checks it because anyone can call it.
-- `validationLogic` shows errors on the first submit and then follows each change. `Form` moves the focus to the first wrong field.
-- Read pending and failure from the mutation. The form state does not know them. `onSubmitCapture={() => { save.reset() }}` on `form.Form` removes the message of the last failure before each attempt. `onSubmitInvalid` is too late: after `onSubmitAsync` it can delete the failure that just arrived.
-- Keep the button disabled until `useHydrated()` is true. Before that, a click does nothing or the browser submits the form by itself. The same goes for any button that only works with JavaScript, such as **Sign out**.
-- `TextField` keeps what a person or a password manager entered before the page was ready. A new kind of field needs the same: see the `ref` in `TextField`.
+- `validationLogic` checks on every change. A field shows its error once the visitor leaves it filled, or after a submit. `Form` moves the focus to the first wrong field.
+- Send `submitted.current`, not the `value` that the form passes. The check before a submit takes a moment, and `value` holds what was typed in that moment too.
+- Read pending and failure from the mutation. The form state does not know them. `save.reset()` in `onSubmitCapture` removes the message of the last failure before each attempt. `onSubmitInvalid` is too late: after `onSubmitAsync` it can delete the failure that just arrived.
+- `SubmitButton` is disabled until the page is ready and while `pending`, never for a wrong value. Any other button that only works with JavaScript, such as **Sign out**, needs `disabled={!useHydrated()}` too.
+- `TextField` and `PasswordField` keep what a person or a password manager entered before the page was ready. A new kind of field goes into `packages/core/src/form/components/fields.tsx` and needs the same: see the `ref` there.
 
 ## Error messages
 
-Schemas hold no text. `z.config` in `src/components/form.tsx` turns the code of a failed check into a message in the page's language. A check that is not listed there shows "Check this value", so add a line and a message when a form uses a new one.
+Schemas hold no text. `createAppForm` turns the code of a failed check into a message in the page's language. A check that is not listed there shows "This value is not accepted. Try another one", so add a line there and a message in each app when a form uses a new one.
 
 ## Show what the backend rejects
 
-The form cannot know that a name is taken. `features/projects/components/new-project-form.tsx` is the example: send from `onSubmitAsync`, and give the error to `fieldErrors` with a message for each `code` or status you expect:
+The form cannot know that a name is taken. `features/projects/components/new-project-dialog.tsx` in the dashboard is the example: send from `onSubmitAsync`, and give the error to `fieldErrors` with a message for each `code` or status you expect:
 
 ```tsx
 validators: {
   onDynamic: itemSchema,
-  onSubmitAsync: async ({ value }) => {
+  onSubmitAsync: async () => {
     try {
-      await create.mutateAsync(value)
+      await create.mutateAsync(submitted.current)
     } catch (error) {
       const fields = fieldErrors(error, { name: { name_taken: m.item_name_taken() } })
       return fields && { fields }
@@ -61,12 +67,37 @@ validators: {
 },
 ```
 
-The field gets the message and the focus, and the user can correct it and send again. A field that the backend names without a known `code` shows "Check this value". When the backend names fields, only those get a message. `fieldErrors` returns `undefined` when no field is at fault: then show a general message next to the form.
+The field gets the message and the focus, and the user can correct it and send again. A field that the backend names without a known `code` shows "This value is not accepted. Try another one". When the backend names fields, only those get a message. `fieldErrors` returns `undefined` when no field is at fault: then [show the failure](#show-a-failed-write) next to the form.
+
+## Show a failed write
+
+```tsx
+{
+  save.isError && (
+    <FormError error={save.error} fallback={m.item_save_failed()} />
+  )
+}
+```
+
+`FormError` in `src/components/form-error.tsx` says what helps:
+
+| Failure                                                       | Text                                                             |
+| ------------------------------------------------------------- | ---------------------------------------------------------------- |
+| 403                                                           | the account cannot do this                                       |
+| the browser was offline before sending                        | not sent                                                         |
+| no answer: a lost connection, a proxy error, 502, 503 and 504 | it may be saved already, so check first; the text is still there |
+| everything else                                               | `fallback`, the form's own text                                  |
+
+Where nothing can be saved twice, such as sign-in or the theme, pass the form's own text as `unanswered` too.
+
+### In a dialog
+
+The dialog stays open while it sends, because closing it would hide a failure. After a write without an answer, closing keeps the text: the person looks in the list and can come back to it. `isUnanswered` from `@workspace/core/form/failure-text` tells this case apart, and `new-project-dialog.tsx` is the example.
 
 ## Confirm with a toast
 
 ```tsx
-save.mutate(value.name, {
+save.mutate(submitted.current.name, {
   onSuccess: () => {
     toast.add({ type: "success", title: m.preferences_saved() })
   },

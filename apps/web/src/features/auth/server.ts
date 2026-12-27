@@ -1,21 +1,15 @@
 import { redirect } from "@tanstack/react-router"
-import { setResponseHeader } from "@tanstack/react-start/server"
+import { auth } from "@workspace/auth/instance"
 import { safeReturnTo } from "@workspace/auth/return-to"
-import type { Session } from "@workspace/auth/server"
 import { AuthRejected } from "@workspace/auth/types"
 import type { Credentials } from "@workspace/auth/types"
 
-import { auth } from "@/lib/auth.server"
 import {
+  baseLocale,
   extractLocaleFromUrl,
   getUrlOrigin,
   localizeHref,
 } from "@/paraglide/runtime"
-
-export function readUser(session: Session | null) {
-  setResponseHeader("Cache-Control", "private, no-store")
-  return session?.user ?? null
-}
 
 export async function signInWith(provider: string, credentials: Credentials) {
   try {
@@ -27,12 +21,17 @@ export async function signInWith(provider: string, credentials: Credentials) {
   }
 }
 
+export const returnLocale = (path: string) =>
+  extractLocaleFromUrl(new URL(safeReturnTo(path), getUrlOrigin())) ??
+  baseLocale
+
 export function signInFailed(returnTo?: string) {
   const search = new URLSearchParams({ error: "failed" })
   const path = returnTo === undefined ? "/" : safeReturnTo(returnTo)
   if (returnTo !== undefined) search.set("redirect", path)
-  const locale = extractLocaleFromUrl(new URL(path, getUrlOrigin()))
   return redirect({
-    href: localizeHref(`/login?${search.toString()}`, { locale }),
+    href: localizeHref(`/login?${search.toString()}`, {
+      locale: returnLocale(path),
+    }),
   })
 }

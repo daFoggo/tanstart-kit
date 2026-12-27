@@ -2,7 +2,7 @@ import { StartClient } from "@tanstack/react-start/client"
 import { StrictMode, startTransition } from "react"
 import { hydrateRoot } from "react-dom/client"
 
-import { reportError } from "@/lib/report-error"
+import { reportError } from "@workspace/core/errors/report-error"
 
 addEventListener("error", ({ error }) => {
   reportError(error)

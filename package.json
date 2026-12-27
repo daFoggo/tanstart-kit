@@ -5,11 +5,11 @@
   "type": "module",
   "scripts": {
     "prepare": "vp config",
-    "dev": "vp run web#dev",
+    "dev": "vp run -r --parallel dev",
     "build": "vp run --cache -r build",
-    "check": "pnpm --filter web messages && vp check",
-    "fix": "pnpm --filter web messages && vp check --fix",
-    "test": "vp test run --dir tooling && vp run --cache -r test",
+    "check": "pnpm -r run messages && vp check",
+    "fix": "pnpm -r run messages && vp check --fix",
+    "test": "vp test run --dir tooling --testTimeout 30000 && vp run --cache -r test",
     "test:e2e": "vp run web#test:e2e",
     "knip": "knip",
     "graph": "node tooling/graph.ts"

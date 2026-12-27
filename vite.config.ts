@@ -8,6 +8,7 @@ const anyNameButRoute = "^([^R]|R($|[^o]|o($|[^u]|u($|[^t]|t($|[^e]|e.)))))"
 const generated = [
   "**/routeTree.gen.ts",
   "**/src/paraglide/**",
+  "**/kc.gen.tsx",
   ".agents/**",
   ".claude/**",
 ]
@@ -42,6 +43,7 @@ export default defineConfig({
       "@tanstack/eslint-plugin-router",
       "@tanstack/eslint-plugin-query",
       "./tooling/lint-comments.ts",
+      "./tooling/lint-markup.ts",
       ...outtrue.jsPlugins,
     ],
     settings: {
@@ -113,6 +115,13 @@ export default defineConfig({
     },
     overrides: [
       {
+        files: ["apps/{web,dashboard}/src/**", "packages/core/src/**"],
+        rules: {
+          "markup/components-only": "error",
+          "markup/layout-only": "error",
+        },
+      },
+      {
         files: ["{apps,packages}/*/src/**", "tooling/**"],
         rules: {
           "vitest/consistent-test-filename": [
@@ -126,7 +135,7 @@ export default defineConfig({
         },
       },
       {
-        files: ["apps/web/src/**"],
+        files: ["apps/*/src/**", "packages/{auth,core}/src/**"],
         rules: {
           "oxc/no-barrel-file": ["error", { threshold: 0 }],
           "react/jsx-no-literals": [
@@ -163,7 +172,7 @@ export default defineConfig({
         },
       },
       {
-        files: ["apps/web/src/routes/**"],
+        files: ["apps/*/src/routes/**"],
         rules: {
           "unicorn/filename-case": "off",
           "no-restricted-exports": [
@@ -177,15 +186,15 @@ export default defineConfig({
         },
       },
       {
-        files: ["apps/web/src/routes/**/*.ts"],
+        files: ["apps/*/src/routes/**/*.ts"],
         rules: importRules("route", "server"),
       },
       {
-        files: ["apps/web/src/routes/**/-*", "apps/web/src/routes/**/-*/**"],
+        files: ["apps/*/src/routes/**/-*", "apps/*/src/routes/**/-*/**"],
         rules: { "no-restricted-exports": "off" },
       },
       {
-        files: ["apps/web/src/{components,features,lib}/**/index.{ts,tsx}"],
+        files: ["apps/*/src/{components,features,lib}/**/index.{ts,tsx}"],
         rules: {
           "no-restricted-exports": [
             "error",
@@ -221,55 +230,74 @@ export default defineConfig({
         },
       },
       {
+        files: ["apps/keycloak-theme/src/login/{KcPage.tsx,KcContext.ts}"],
+        rules: { "unicorn/filename-case": "off" },
+      },
+      {
         files: ["apps/web/scripts/**"],
         rules: { "eslint/no-console": "off" },
       },
       {
-        files: ["apps/web/src/env.server.ts"],
+        files: [
+          "apps/*/src/env.server.ts",
+          "packages/{auth,core}/src/env.server.ts",
+        ],
         rules: { "node/no-process-env": "off" },
       },
       {
         files: [
-          "apps/web/src/lib/**/*.server.ts",
-          "apps/web/src/lib/**/__tests__/**",
-          "apps/web/src/__tests__/**",
+          "apps/*/src/lib/**/*.server.ts",
+          "apps/*/src/lib/**/__tests__/**",
+          "apps/*/src/__tests__/**",
+          "packages/{auth,core}/src/**/*.server.ts",
+          "packages/{auth,core}/src/**/__tests__/**",
         ],
         rules: importRules("shared", "server"),
       },
       {
-        files: ["apps/web/src/lib/session.ts"],
+        files: [
+          "packages/auth/src/{functions,session}.ts",
+          "packages/core/src/theme/functions.ts",
+        ],
         rules: importRules("shared", "functions"),
       },
       {
-        files: ["apps/web/src/server.ts", "apps/web/src/lib/middleware.ts"],
+        files: [
+          "apps/*/src/server.ts",
+          "packages/core/src/request/middleware.ts",
+        ],
         rules: importRules("shared", "server"),
       },
       {
-        files: ["apps/web/src/features/*/*"],
+        files: ["packages/core/src/theme/queries.ts"],
+        rules: importRules("shared", "queries"),
+      },
+      {
+        files: ["apps/*/src/features/*/*"],
         rules: importRules("feature"),
       },
       {
-        files: ["apps/web/src/features/*/*/**"],
+        files: ["apps/*/src/features/*/*/**"],
         rules: importRules("featureFolder"),
       },
       {
-        files: ["apps/web/src/features/*/*/*/**"],
+        files: ["apps/*/src/features/*/*/*/**"],
         rules: importRules("featureSubfolder"),
       },
       {
-        files: ["apps/web/src/features/*/__tests__/**"],
+        files: ["apps/*/src/features/*/__tests__/**"],
         rules: importRules("featureFolder", "server"),
       },
       {
-        files: ["apps/web/src/features/*/functions.ts"],
+        files: ["apps/*/src/features/*/functions.ts"],
         rules: importRules("feature", "functions"),
       },
       {
-        files: ["apps/web/src/features/*/server.ts"],
+        files: ["apps/*/src/features/*/server.ts"],
         rules: importRules("feature", "server"),
       },
       {
-        files: ["apps/web/src/features/*/queries.ts"],
+        files: ["apps/*/src/features/*/queries.ts"],
         rules: importRules("feature", "queries"),
       },
     ],
