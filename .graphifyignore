@@ -5,6 +5,8 @@
 !packages/**
 !tooling/
 !tooling/**
+.output/
+.vercel/
 *.md
 *.json
 routeTree.gen.ts

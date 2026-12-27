@@ -104,15 +104,17 @@ Indigo (`primary`, `accent`) marks the main action, the chosen item and the focu
 
 `pnpm check` runs [Outtrue](https://interfaces.dev/lint-rules). Its message names the class or the prop.
 
-| It says                                                   | Do this                                                                                                                     |
-| --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `no-raw-values`: a hard-coded length or color             | use the step it names; make a value that returns a token                                                                    |
-| `known-tokens`: the theme has no such color               | fix the name, or add the token                                                                                              |
-| `semantic-tokens-only`: a palette color such as `red-500` | use the token for that meaning                                                                                              |
-| `layout-only-classname`: a class restyles a component     | add a variant in `packages/ui`; from the app, pass only size, margin and position, or put the class on an element around it |
-| `wrapped-libraries` or `@base-ui/`: a direct import       | use or add the component in `packages/ui`                                                                                   |
-| `icon-button-label`: a button without a name              | add an `aria-label` from the messages                                                                                       |
-| `text-contrast`: text too close to its background         | use the matching `-foreground` token, or change the token                                                                   |
+| It says                                                   | Do this                                                                                 |
+| --------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `no-raw-values`: a hard-coded length or color             | use the step it names; make a value that returns a token                                |
+| `known-tokens`: the theme has no such color               | fix the name, or add the token                                                          |
+| `semantic-tokens-only`: a palette color such as `red-500` | use the token for that meaning                                                          |
+| `layout-only-classname`: a class restyles a component     | add a variant in `packages/ui`; from the app, pass only size, margin and position       |
+| `markup/components-only`: a raw HTML tag in an app        | use the component it names, or add it to `packages/ui`                                  |
+| `markup/layout-only`: a look on a plain element or a link | use a component or a variant of `packages/ui`; an app's own class only places and sizes |
+| `wrapped-libraries` or `@base-ui/`: a direct import       | use or add the component in `packages/ui`                                               |
+| `icon-button-label`: a button without a name              | add an `aria-label` from the messages                                                   |
+| `text-contrast`: text too close to its background         | use the matching `-foreground` token, or change the token                               |
 
 Waive a rule only when it is wrong at that spot: `// oxlint-disable-next-line outtrue/<rule> -- <reason>`. Between JSX elements, write it as `{/* … */}`.
 
@@ -143,7 +145,7 @@ The repository wins. These skills are written for any React project, so expect t
 
 | The skill suggests                                                                                    | Here                                                                                        |
 | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| An effect or a timer                                                                                  | CSS, or the event handler. Lint stops both in `apps/web/src`                                |
+| An effect or a timer                                                                                  | CSS, or the event handler. Lint stops both in the apps                                      |
 | `motion/react`                                                                                        | CSS and `tw-animate-css`. `motion` is not installed; adding it is a decision of the product |
 | Exact pixels, shadows or colors                                                                       | the nearest step or a token                                                                 |
 | Other names for the color tokens                                                                      | shadcn's names                                                                              |

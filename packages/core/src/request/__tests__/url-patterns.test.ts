@@ -1,3 +1,5 @@
+import { globSync, readFileSync } from "node:fs"
+
 import { URLPattern } from "urlpattern-polyfill"
 import { expect, test } from "vite-plus/test"
 
@@ -27,4 +29,21 @@ test.each([
   ["/dashboardx", "en", "dashboardx"],
 ])("%s is a page in %s", (path, locale, rest) => {
   expect(find(path)).toEqual([locale, rest])
+})
+
+const settings = globSync("../../apps/*/project.inlang/settings.json")
+
+test.each(settings)("every language of %s has its own address", (file) => {
+  const { baseLocale, locales }: { baseLocale: string; locales: string[] } =
+    JSON.parse(readFileSync(file, "utf8"))
+  expect(locales).toContain(baseLocale)
+  for (const base of ["", "/dashboard"])
+    for (const locale of locales) {
+      const prefix = locale === baseLocale ? "" : `/${locale}`
+      expect(find(`${base}${prefix}/account`)).toEqual([locale, "account"])
+    }
+})
+
+test("both apps have languages to check", () => {
+  expect(settings).toHaveLength(2)
 })

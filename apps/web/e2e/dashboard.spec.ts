@@ -2,18 +2,18 @@ import { expect, test } from "@playwright/test"
 import type { BrowserContext, Page } from "@playwright/test"
 
 import { recordProblems } from "./helpers/problems"
-import { accountMenu, signIn, signOut, vietnamese } from "./helpers/sign-in"
+import {
+  accountMenu,
+  openAs,
+  signIn,
+  signOut,
+  vietnamese,
+} from "./helpers/sign-in"
 
 const heading = (page: Page) => page.getByRole("heading", { level: 1 })
 
 const menu = (page: Page, name: string | RegExp) =>
   page.getByRole("navigation").getByRole("link", { name })
-
-async function signInAs(page: Page, name: string, path: string) {
-  await page.goto(`/login?${new URLSearchParams({ redirect: path })}`)
-  await signIn(page, name)
-  await page.waitForURL(path)
-}
 
 for (const { path, login } of [
   { path: "/dashboard", login: "/login?redirect=%2Fdashboard%2F" },
@@ -34,7 +34,7 @@ test("an unknown address is not found, for a guest too", async ({ page }) => {
   const guest = await page.goto("/dashboard/nope")
   expect(guest?.status()).toBe(404)
   await expect(heading(page)).toHaveText("Page not found")
-  await signInAs(page, "lan", "/dashboard/account")
+  await openAs(page, "lan", "/dashboard/account")
   const user = await page.goto("/dashboard/nope")
   expect(user?.status()).toBe(404)
 })
@@ -53,7 +53,7 @@ test("one sign-in on web opens the pages of the dashboard", async ({
   page,
 }) => {
   const problems = recordProblems(page)
-  await signInAs(page, "lan", "/")
+  await openAs(page, "lan", "/")
   await page.getByRole("link", { name: "Open dashboard" }).click()
   await expect(heading(page)).toHaveText("Hello, lan")
   await menu(page, "Account").click()
@@ -117,7 +117,7 @@ for (const redirect of [
 }
 
 test("signing out on the dashboard signs web out", async ({ page }) => {
-  await signInAs(page, "lan", "/dashboard/account")
+  await openAs(page, "lan", "/dashboard/account")
   await page.goto("/dashboard/vi/account")
   await signOut(page, /^Menu tài khoản/, "Đăng xuất")
   await expect(page).toHaveURL("/vi/login")
@@ -126,7 +126,7 @@ test("signing out on the dashboard signs web out", async ({ page }) => {
 })
 
 test("signing out on web signs the dashboard out", async ({ page }) => {
-  await signInAs(page, "lan", "/dashboard/account")
+  await openAs(page, "lan", "/dashboard/account")
   await page.goto("/")
   await page.getByRole("button", { name: "Sign out" }).click()
   await expect(page).toHaveURL("/login")
@@ -137,7 +137,7 @@ test("signing out on web signs the dashboard out", async ({ page }) => {
 test("a sign-out that fails says so and can be tried again", async ({
   page,
 }) => {
-  await signInAs(page, "lan", "/dashboard/account")
+  await openAs(page, "lan", "/dashboard/account")
   await page.waitForLoadState("networkidle")
   await page.route(/_serverFn/, (route) => route.abort())
   await signOut(page)
@@ -148,7 +148,7 @@ test("a sign-out that fails says so and can be tried again", async ({
 })
 
 test("the links between the apps keep the language", async ({ page }) => {
-  await signInAs(page, "lan", "/")
+  await openAs(page, "lan", "/")
   await page.goto("/vi/")
   await page.getByRole("link", { name: "Mở bảng điều khiển" }).click()
   await expect(page).toHaveURL(/\/dashboard\/vi\/?$/)
@@ -160,7 +160,7 @@ test("the links between the apps keep the language", async ({ page }) => {
 test("the menu marks the open page and moves focus to its title", async ({
   page,
 }) => {
-  await signInAs(page, "lan", "/dashboard/")
+  await openAs(page, "lan", "/dashboard/")
   await expect(menu(page, "Overview")).toHaveAttribute("aria-current", "page")
   await menu(page, "Account").click()
   await expect(heading(page)).toBeFocused()
@@ -169,7 +169,7 @@ test("the menu marks the open page and moves focus to its title", async ({
 })
 
 test("a folded menu stays folded after a reload", async ({ page }) => {
-  await signInAs(page, "lan", "/dashboard/")
+  await openAs(page, "lan", "/dashboard/")
   const sidebar = page.locator("[data-slot=sidebar]")
   await expect(sidebar).toHaveAttribute("data-state", "expanded")
   await page.getByRole("button", { name: "Show or hide the menu" }).click()
@@ -180,7 +180,7 @@ test("a folded menu stays folded after a reload", async ({ page }) => {
 })
 
 test("the first Tab offers to skip the menu", async ({ page }) => {
-  await signInAs(page, "lan", "/dashboard/")
+  await openAs(page, "lan", "/dashboard/")
   await page.reload({ waitUntil: "networkidle" })
   await page.keyboard.press("Tab")
   const skip = page.getByRole("link", { name: "Skip to the content" })
@@ -195,7 +195,7 @@ test.describe("on a phone", () => {
   test("the menu opens as a sheet and closes after a choice", async ({
     page,
   }) => {
-    await signInAs(page, "lan", "/dashboard/")
+    await openAs(page, "lan", "/dashboard/")
     const button = page.getByRole("button", { name: "Show or hide the menu" })
     await expect(button).toHaveCount(1)
     await button.click()
@@ -211,7 +211,7 @@ test("nothing that one person typed stays for the next", async ({
   page,
   context,
 }) => {
-  await signInAs(page, "admin", "/dashboard/preferences")
+  await openAs(page, "admin", "/dashboard/preferences")
   await expect(accountMenu(page)).toBeEnabled()
   await page.getByLabel("Display name").fill("Secret draft")
   const other = await context.newPage()
@@ -230,7 +230,7 @@ test("the landing follows at once when another tab signs in as someone else", as
   page,
   context,
 }) => {
-  await signInAs(page, "admin", "/")
+  await openAs(page, "admin", "/")
   await expect(page.getByText("You are signed in as admin")).toBeVisible()
   const other = await context.newPage()
   await other.goto("/dashboard/")
@@ -246,14 +246,14 @@ test("the landing follows at once when another tab signs in as someone else", as
 test("the display name can be saved while the sign-in service is down", async ({
   page,
 }) => {
-  await signInAs(page, "no-refresh", "/dashboard/preferences")
+  await openAs(page, "no-refresh", "/dashboard/preferences")
   await page.getByLabel("Display name").fill("Lan")
   await page.getByRole("button", { name: "Save" }).click()
   await expect(page.getByText("Name saved")).toBeVisible()
 })
 
 test("the dashboard follows the theme chosen on web", async ({ page }) => {
-  await signInAs(page, "lan", "/")
+  await openAs(page, "lan", "/")
   const saved = page.waitForResponse(
     (response) => response.request().method() === "POST"
   )
@@ -264,7 +264,7 @@ test("the dashboard follows the theme chosen on web", async ({ page }) => {
 })
 
 test("the overview shows the five newest projects", async ({ page }) => {
-  await signInAs(page, "an", "/dashboard/")
+  await openAs(page, "an", "/dashboard/")
   const table = page.getByRole("table", { name: "Newest projects" })
   await expect(table.locator("tbody tr")).toHaveCount(5)
   await expect(table.locator("tbody tr").first()).toContainText("Project 01")
@@ -273,7 +273,7 @@ test("the overview shows the five newest projects", async ({ page }) => {
 })
 
 test("the overview works without the projects", async ({ page }) => {
-  await signInAs(page, "no-list", "/dashboard/")
+  await openAs(page, "no-list", "/dashboard/")
   await expect(page.getByRole("main").getByRole("alert")).toHaveText(
     "Could not load the projects."
   )
@@ -285,7 +285,7 @@ test("the overview works without the projects", async ({ page }) => {
 test("the overview greets while the sign-in service is down", async ({
   page,
 }) => {
-  await signInAs(page, "no-refresh", "/dashboard/")
+  await openAs(page, "no-refresh", "/dashboard/")
   await expect(heading(page)).toHaveText("Hello, no-refresh")
   await expect(page.getByRole("button", { name: "Try again" })).toBeEnabled()
   await menu(page, "Preferences").click()
@@ -309,7 +309,7 @@ test("a session that the backend ended leaves the overview", async ({
 test("a folded sidebar shows a failed sign-out in the menu", async ({
   page,
 }) => {
-  await signInAs(page, "lan", "/dashboard/account")
+  await openAs(page, "lan", "/dashboard/account")
   await page.getByRole("button", { name: "Show or hide the menu" }).click()
   await page.waitForLoadState("networkidle")
   await page.route(/_serverFn/, (route) => route.abort())
@@ -323,7 +323,7 @@ test("a session that ended in another tab leads to the sign-in", async ({
   context,
 }) => {
   await page.clock.install()
-  await signInAs(page, "lan", "/dashboard/preferences")
+  await openAs(page, "lan", "/dashboard/preferences")
   await context.clearCookies()
   await page.clock.fastForward(31_000)
   await page.evaluate(() => window.dispatchEvent(new Event("visibilitychange")))
@@ -332,7 +332,7 @@ test("a session that ended in another tab leads to the sign-in", async ({
 
 test("a short failure keeps the shell", async ({ page }) => {
   await page.clock.install()
-  await signInAs(page, "lan", "/dashboard/")
+  await openAs(page, "lan", "/dashboard/")
   await page.waitForLoadState("networkidle")
   await page.clock.fastForward(31_000)
   await page.route(/_serverFn/, (route) => route.abort())
@@ -354,7 +354,7 @@ for (const path of ["projects", "account"]) {
 test("a click that ends the session returns to the page it asked for", async ({
   page,
 }) => {
-  await signInAs(page, "blocked", "/dashboard/preferences")
+  await openAs(page, "blocked", "/dashboard/preferences")
   await expect(accountMenu(page)).toBeEnabled()
   await menu(page, "Account").click()
   await expect(page).toHaveURL(
@@ -366,7 +366,7 @@ test("a click in a list keeps its search when the session is gone", async ({
   page,
   context,
 }) => {
-  await signInAs(page, "lan", "/dashboard/projects?sort=owner")
+  await openAs(page, "lan", "/dashboard/projects?sort=owner")
   await expect(accountMenu(page)).toBeEnabled()
   await context.clearCookies()
   await page.getByRole("link", { name: "Next" }).click()
@@ -380,7 +380,7 @@ test("pointing at a link does not leave the page when the session is gone", asyn
   context,
 }) => {
   await page.clock.install()
-  await signInAs(page, "lan", "/dashboard/preferences")
+  await openAs(page, "lan", "/dashboard/preferences")
   await expect(accountMenu(page)).toBeEnabled()
   await page.getByLabel("Display name").fill("Not saved yet")
   await context.clearCookies()
@@ -398,7 +398,7 @@ test("a tab follows at once when another tab signs in as someone else", async ({
   page,
   context,
 }) => {
-  await signInAs(page, "admin", "/dashboard/account")
+  await openAs(page, "admin", "/dashboard/account")
   await expect(accountMenu(page)).toBeEnabled()
   const other = await context.newPage()
   await other.goto("/dashboard/")
@@ -429,7 +429,7 @@ for (const name of ["blocked", "revoked"]) {
 test("a mistyped address keeps the menu for a signed-in person", async ({
   page,
 }) => {
-  await signInAs(page, "lan", "/dashboard/")
+  await openAs(page, "lan", "/dashboard/")
   const response = await page.goto("/dashboard/nope")
   expect(response?.status()).toBe(404)
   await expect(heading(page)).toHaveText("Page not found")
@@ -454,7 +454,7 @@ test("a window of the previous person saves nothing for the next", async ({
   page,
   context,
 }) => {
-  await signInAs(page, "lan", "/dashboard/projects")
+  await openAs(page, "lan", "/dashboard/projects")
   await page.getByRole("button", { name: "New project" }).click()
   await page.getByRole("textbox", { name: "Name" }).fill("Written by Lan")
   const other = await switchToAn(context)
@@ -470,7 +470,7 @@ test("a window of the previous person shows nothing of the next", async ({
   page,
   context,
 }) => {
-  await signInAs(page, "lan", "/dashboard/")
+  await openAs(page, "lan", "/dashboard/")
   await switchToAn(context)
   await menu(page, "Account").click()
   await expect(accountMenu(page, /^Account menu of an-/)).toBeVisible()
@@ -481,7 +481,7 @@ test("the name of the next person does not reach a window of the previous", asyn
   page,
   context,
 }) => {
-  await signInAs(page, "lan", "/dashboard/projects")
+  await openAs(page, "lan", "/dashboard/projects")
   const other = await switchToAn(context)
   await other.goto("/dashboard/preferences")
   await other.getByLabel("Display name").fill("An's own name")
@@ -499,7 +499,7 @@ test("a write without a session says that the session has ended", async ({
   page,
   context,
 }) => {
-  await signInAs(page, "lan", "/dashboard/projects")
+  await openAs(page, "lan", "/dashboard/projects")
   await page.getByRole("button", { name: "New project" }).click()
   await page.getByRole("textbox", { name: "Name" }).fill("Too late")
   await context.clearCookies()
@@ -511,7 +511,7 @@ test("without a connection the sign-out names the reason", async ({
   page,
   context,
 }) => {
-  await signInAs(page, "lan", "/dashboard/")
+  await openAs(page, "lan", "/dashboard/")
   await accountMenu(page).click()
   await context.setOffline(true)
   await page.getByRole("menuitem", { name: "Sign out" }).click()

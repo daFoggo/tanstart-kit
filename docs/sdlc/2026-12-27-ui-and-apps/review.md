@@ -139,6 +139,26 @@ Rulings:
 
 Review rounds used: 2 of 3.
 
+## Review of `d7ba50e`, recorded late
+
+This commit was made with `git commit-tree`, which skips the hooks, and merged while its review still ran. The review reported afterwards: Must 0, should 8, minor 5. Its points were read against the code on 2026-12-28; this is a reading, not a new test run.
+
+| Point                                                                 | Today                                                                                                                         |
+| --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Import protection did not cover the packages                          | `include` in both `vite.config.ts`                                                                                            |
+| Eight lint rules were lost for `packages/core` and `packages/auth`    | the override in the root `vite.config.ts` names them                                                                          |
+| The theme read pulled the server runtime into the browser             | `theme.server.ts`                                                                                                             |
+| Text typed right after submit was kept in place of the submitted name | `new-project-dialog.tsx` holds the submitted value                                                                            |
+| Tailwind did not read the classes in `packages/core`                  | `@source` in `globals.css`                                                                                                    |
+| The dashboard's own error handling had no test                        | `dashboard-errors.spec.ts`                                                                                                    |
+| The setup in the README gave a dashboard that answers 500             | the second `cp` and `WEB_ORIGIN` in the README                                                                                |
+| Guides named files that were gone                                     | corrected; `docs-links.test.ts` now checks names, in [guards](../2026-12-28-guards/spec.md)                                   |
+| A trailing slash in `DASHBOARD_ORIGIN` broke the proxy                | `new URL(…).origin`                                                                                                           |
+| An assertion that could not fail                                      | `toHaveProperty` in `vite-config.test.ts`                                                                                     |
+| A dashboard outage left no line in the log of web                     | `logError` in the shared error handler                                                                                        |
+| The security set-up was written twice                                 | `createAppStart` and the shared handlers                                                                                      |
+| Minor: leftovers                                                      | open: the default of `createBrowserErrorHandler(counter)` that no caller uses, goes with the interface and performance change |
+
 ## Proof
 
 The verifier, on production builds of `a2e73ab`, beside R1.

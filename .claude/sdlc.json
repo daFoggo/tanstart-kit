@@ -19,7 +19,8 @@
     },
     {
       "glob": "pnpm-lock.yaml",
-      "reason": "written by pnpm: change dependencies with `pnpm add <pkg> --filter <package>`"
+      "reason": "written by pnpm: change dependencies with `pnpm add <pkg> --filter <package>`",
+      "via": "(^|&&|\\|\\||[;|(\\n])\\s*(\\w+=\\S*\\s+)*(corepack\\s+)?pnpm(\\s+(-r|--recursive|-w|--workspace-root|(--filter|-F|-C|--dir)[= ]\\S+))*\\s+(add|remove|rm|update|up|install|i|dedupe)(\\s|$)"
     }
   ],
   "denyBash": [
@@ -36,29 +37,22 @@
   ],
   "tests": ["**/__tests__/**", "apps/web/e2e/**"],
   "riskyPaths": [
-    "apps/web/src/router.tsx",
-    "apps/web/src/server.ts",
-    "apps/web/src/start.ts",
-    "apps/web/src/env.server.ts",
-    "apps/web/src/error-handler.ts",
-    "apps/web/src/lib/*.ts",
     "packages/auth/**",
-    "apps/keycloak-theme/**",
     "packages/core/**",
-    "apps/web/src/routes/login.tsx",
-    "apps/web/src/routes/auth/*.ts",
+    "apps/keycloak-theme/**",
+    "apps/*/vite.config.ts",
+    "apps/*/src/router.tsx",
+    "apps/*/src/server.ts",
+    "apps/*/src/start.ts",
+    "apps/*/src/env.server.ts",
+    "apps/*/src/error-handler.ts",
+    "apps/*/src/lib/*.ts",
+    "apps/*/src/routes/login.tsx",
+    "apps/*/src/routes/_authed.tsx",
+    "apps/*/src/routes/auth/*.ts",
     "apps/*/src/routes/api/*.ts",
     "apps/*/src/features/auth/*.ts",
-    "apps/web/vite.config.ts",
-    "apps/dashboard/vite.config.ts",
-    "apps/dashboard/src/router.tsx",
-    "apps/dashboard/src/server.ts",
-    "apps/dashboard/src/start.ts",
-    "apps/dashboard/src/env.server.ts",
-    "apps/dashboard/src/error-handler.ts",
-    "apps/dashboard/src/routes/login.tsx",
-    "apps/dashboard/src/routes/_authed.tsx",
-    "apps/dashboard/src/lib/*.ts"
+    "apps/*/src/features/*/functions.ts"
   ],
   "secrets": true,
   "artifacts": "docs/sdlc",
@@ -67,22 +61,15 @@
   "skills": [
     {
       "glob": ["packages/core/src/redis.server.ts"],
-      "skill": "redis-connections",
-      "label": "Edit the Redis client"
+      "skill": "redis-connections"
     },
     {
       "glob": ["packages/ui/src/**", "packages/ui/components.json"],
-      "skill": "shadcn",
-      "label": "Edit the shared UI library"
+      "skill": "shadcn"
     },
     {
-      "glob": [
-        "apps/*/src/**",
-        "packages/auth/src/**",
-        "packages/core/src/**"
-      ],
-      "skill": "tanstart-base",
-      "label": "Edit an app, sign-in or the shared server code"
+      "glob": ["apps/*/src/**", "packages/auth/src/**", "packages/core/src/**"],
+      "skill": "tanstart-base"
     }
   ]
 }

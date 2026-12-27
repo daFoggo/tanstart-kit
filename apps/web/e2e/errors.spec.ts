@@ -242,6 +242,7 @@ for (const [user, title] of [
     await expect(page.getByText("Reference:")).toHaveCount(0)
     if (user === "busy") return
 
+    await expect(accountMenu(page)).toBeEnabled()
     await page.getByRole("link", { name: "Go to the overview" }).click()
     await expect(heading).toHaveText(`Hello, ${user}`)
     await expect(page).toHaveTitle("Overview")

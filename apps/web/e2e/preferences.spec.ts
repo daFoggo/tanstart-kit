@@ -1,16 +1,12 @@
 import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
 
-import { signIn, signOut } from "./helpers/sign-in"
+import { openAs, signIn, signOut } from "./helpers/sign-in"
 
 const path = "/dashboard/preferences"
 const heading = (page: Page) => page.getByRole("heading", { level: 1 })
 
-async function open(page: Page, name = "an") {
-  await page.goto(`/login?redirect=${path}`)
-  await signIn(page, name)
-  await expect(page).toHaveURL(path)
-}
+const open = (page: Page) => openAs(page, "an", path)
 
 async function save(page: Page, name: string) {
   await page.getByLabel("Display name").fill(name)
@@ -85,9 +81,12 @@ test("the theme and the language apply to both apps", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" })
   await open(page)
   const main = page.getByRole("main")
+  const saved = page.waitForResponse(
+    (response) => response.request().method() === "POST"
+  )
   await main.getByRole("button", { name: "Dark" }).click()
   await expect(page.locator("html")).toHaveClass("dark")
-  await page.waitForLoadState("networkidle")
+  await saved
   await page.goto("/")
   await expect(page.locator("html")).toHaveClass("dark")
 

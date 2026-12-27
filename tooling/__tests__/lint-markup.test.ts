@@ -1,4 +1,5 @@
 import { globSync, readFileSync } from "node:fs"
+import { matchesGlob } from "node:path"
 
 import { RuleTester } from "vite-plus/lint/plugins-dev"
 import { describe, expect, it, test } from "vite-plus/test"
@@ -134,14 +135,17 @@ test("no app file waives these rules", () => {
   ).toEqual([])
 })
 
-test("the rules are on for both apps and the shared code", async () => {
+test("the rules are on for every app and the shared code", async () => {
   const { default: config } = await import("../../vite.config")
   const on = config.lint?.overrides?.find(
     ({ rules }) => rules?.["markup/components-only"] === "error"
   )
   expect(on?.rules?.["markup/layout-only"]).toBe("error")
-  expect(on?.files).toEqual([
-    "apps/{web,dashboard}/src/**",
-    "packages/core/src/**",
-  ])
+  const isOn = (file: string) =>
+    [on?.files, on?.excludeFiles].map((globs) =>
+      globs?.some((glob) => matchesGlob(file, glob))
+    )
+  for (const place of ["apps/web", "apps/a-third-app", "packages/core"])
+    expect(isOn(`${place}/src/a.tsx`)).toEqual([true, false])
+  expect(isOn("apps/keycloak-theme/src/a.tsx")).toEqual([true, true])
 })

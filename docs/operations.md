@@ -10,7 +10,7 @@
 
 HTML must not be cached and served again, because its nonce is valid once. In `pnpm dev`, inline styles are allowed, so that Vite can style its error overlay. Test a new style against the production build.
 
-The headers that never change are in `routeRules` in `apps/web/vite.config.ts`. They also cover static files.
+The headers that never change are in `routeRules` in each app's `vite.config.ts`. They also cover static files.
 
 ## Error log
 

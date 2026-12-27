@@ -1,6 +1,6 @@
 ---
 name: tanstart-base
-description: How this TanStack Start monorepo is built - where code goes, features, server functions, loaders and queries, URL filters, sign-in and permissions, backend calls, tests. Use before adding or changing anything in apps/web or packages, including a new page, form, list, API call, sign-in provider or a bug fix there, even when the request does not mention conventions. Also use to answer where code belongs in this repo.
+description: How this TanStack Start monorepo is built - where code goes, features, server functions, loaders and queries, URL filters, sign-in and permissions, backend calls, tests. Use before adding or changing anything in apps or packages, including a new page, form, list, API call, sign-in provider or a bug fix there, even when the request does not mention conventions. Also use to answer where code belongs in this repo.
 ---
 
 # Work in this base
@@ -23,7 +23,7 @@ Find your task, read that section, then load the TanStack skill if you need the 
 | Show a table | Table 9, state from the URL, sorted and paged by the backend | [tables](../../../docs/tables.md) | `@tanstack/react-table#getting-started` |
 | Show what the backend rejects | `fieldErrors(error, { field: { code: message } })` from `onSubmitAsync` | [rejected fields](../../../docs/forms.md#show-what-the-backend-rejects) | |
 | Handle not found, redirect, failure | let `api()` throw: an `ApiError` with `status` and `code`, or the 404 page | [errors](../../../docs/data.md#errors) | `@tanstack/router-core#router-core/not-found-and-errors` |
-| Require a signed-in user | `requireSession` on the function, `routes/_authed/` for the page | [protect data](../../../docs/auth.md#protect-data) | |
+| Require a signed-in user | a guard on the function, `requireSession` when it calls the backend; `routes/_authed/` for the page | [protect data](../../../docs/auth.md#protect-data) | |
 | Require a role | `requireRole("admin")` on the function; the backend checks too | [role](../../../docs/auth.md#require-a-role) | |
 | Load a script, style or image from elsewhere | change the policy in `packages/core/src/request/middleware.ts` | [policy](../../../docs/operations.md#content-security-policy) | |
 | Call the backend | `api(session, path, schema)`, or `null` without a user, in the feature's `server.ts` | [backend](../../../docs/auth.md#call-the-backend) | |

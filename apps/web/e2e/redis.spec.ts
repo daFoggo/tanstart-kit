@@ -1,9 +1,10 @@
 import { expect, test } from "@playwright/test"
 import type { APIRequestContext, Page } from "@playwright/test"
 
+import { originOf } from "./helpers/ports"
 import { signIn, signOut } from "./helpers/sign-in"
 
-const servers = ["http://localhost:4173", "http://localhost:4175"]
+const servers = [originOf("web"), originOf("secondWeb")]
 
 async function loadOnBoth(page: Page) {
   const once = servers.flatMap((server) => [

@@ -95,7 +95,9 @@ test("a session that ends in the background keeps the language", async ({
 test("a session that the API refuses keeps the language", async ({ page }) => {
   await page.goto("/dashboard/vi/account")
   await signInVietnamese(page, "blocked")
-  await expect(page).toHaveURL(/\/vi\/login/)
+  await expect(page).toHaveURL(
+    "/vi/login?redirect=%2Fdashboard%2Fvi%2Faccount&error=ended"
+  )
 })
 
 for (const [name, redirect, url] of [

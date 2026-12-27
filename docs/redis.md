@@ -10,7 +10,7 @@ Redis is optional. It holds what several server instances must share. With one s
 | The lock of a token refresh | `lock:session:<hash>`      | String            | 30 seconds                                    | the refresh counts as failed, the session stays                               |
 | Browser errors in a minute  | `browser-errors:<minute>`  | String, a counter | 2 minutes                                     | each process counts for itself                                                |
 
-The prefix is `web:<host of APP_URL>:`, so apps and previews can share one Redis. Apps that [share a sign-in](apps.md#what-both-apps-must-share) share the prefix; any other app starts with its own name.
+The prefix is `web:<host of APP_URL>:`, so previews can share one Redis. [Both apps](apps.md#what-both-apps-must-share) use the same one; the dashboard counts its errors under `dashboard-browser-errors`.
 
 It is not a cache for backend data. TanStack Query caches in the browser, and the backend owns its data: a second copy here can go stale, or show one user the data of another.
 

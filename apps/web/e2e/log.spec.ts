@@ -1,9 +1,10 @@
 import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
 
+import { originOf } from "./helpers/ports"
 import { accountMenu, signIn, signOut } from "./helpers/sign-in"
 
-const backend = "http://localhost:4174/api/v1"
+const backend = `${originOf("backend")}/api/v1`
 
 test("the backend gets the id that the browser sees", async ({
   page,

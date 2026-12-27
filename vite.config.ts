@@ -115,7 +115,8 @@ export default defineConfig({
     },
     overrides: [
       {
-        files: ["apps/{web,dashboard}/src/**", "packages/core/src/**"],
+        files: ["apps/*/src/**", "packages/core/src/**"],
+        excludeFiles: ["apps/keycloak-theme/src/**"],
         rules: {
           "markup/components-only": "error",
           "markup/layout-only": "error",

@@ -2,6 +2,8 @@ import { readFileSync } from "node:fs"
 
 import { expect, test } from "vite-plus/test"
 
+import web from "../../apps/web/project.inlang/settings.json" with { type: "json" }
+
 const ownWords = new Set(["$schema", "error_home", "error_bad_url_text"])
 
 const read = (app: string, locale: string) => {
@@ -12,14 +14,14 @@ const read = (app: string, locale: string) => {
   return new Map(Object.entries(parsed))
 }
 
-test.each(["en", "vi"])("both apps say the same thing in %s", (locale) => {
-  const web = read("web", locale)
+test.each(web.locales)("both apps say the same thing in %s", (locale) => {
+  const first = read("web", locale)
   const dashboard = read("dashboard", locale)
-  const shared = [...web.keys()].filter(
+  const shared = [...first.keys()].filter(
     (key) => dashboard.has(key) && !ownWords.has(key)
   )
   expect(shared.length).toBeGreaterThan(20)
   expect(
     Object.fromEntries(shared.map((key) => [key, dashboard.get(key)]))
-  ).toEqual(Object.fromEntries(shared.map((key) => [key, web.get(key)])))
+  ).toEqual(Object.fromEntries(shared.map((key) => [key, first.get(key)])))
 })

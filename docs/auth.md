@@ -4,9 +4,16 @@ The browser never sees a token. It holds an encrypted `httpOnly` cookie with the
 
 ## Protect data
 
-Add `.middleware([requireSession])` from `@workspace/auth/session` to every server function that needs a user. The handler gets `context.session`.
+Give every server function that needs a user one of these guards from `@workspace/auth/session`, as in `.middleware([requireSession])`. The handler gets `context.session`.
 
-`requireUser` is for the few functions that need to know who is there but never call the backend, such as saving the display name. It works while the sign-in service is down; `requireSession` answers 503 then.
+| Guard              | Use it when the function                                                          | A guest gets | While the sign-in service is down |
+| ------------------ | --------------------------------------------------------------------------------- | ------------ | --------------------------------- |
+| `requireSession`   | calls the backend                                                                 | sign-in      | 503 once the token has run out    |
+| `requireRole("…")` | calls the backend, for one role only                                              | sign-in      | the same                          |
+| `requireUser`      | needs to know who is there, but never calls the backend                           | sign-in      | works                             |
+| `optionalUser`     | also answers guests; it only refuses [another person](#two-people-in-one-browser) | the answer   | works                             |
+
+A guard that is too strong takes a page away in an outage, and no type or test says so.
 
 This is the only protection. Anyone can call a server function without opening the page, and `beforeLoad` only controls what the user sees. Being signed in is not permission either: when the input names a record, let the backend check that it belongs to this user.
 
@@ -31,7 +38,7 @@ Put its route under `routes/_authed/`. Guests go to `/login` and come back after
 In the feature's `server.ts`:
 
 ```ts
-export function readProfile(session: { accessToken: string }) {
+export function readAccount(session: { accessToken: string }) {
   return api(session, "/users/me", profileSchema)
 }
 ```
@@ -60,7 +67,7 @@ Providers are listed in `packages/auth/src/instance.server.ts`. Each is on when 
 
 With one password provider the button says **Sign in**. With more, each button has the `name` of its provider, so give each one a name that users know.
 
-Apps that share a sign-in share the `cookieName`. An app with its own sign-in takes another name. [Two apps](apps.md).
+All apps of this repository share one sign-in. [Two apps](apps.md). A second, separate sign-in on the same host is not supported.
 
 Throw `AuthRejected` from a provider only when the answer is a final no. Any other error counts as an outage, which keeps the session.
 

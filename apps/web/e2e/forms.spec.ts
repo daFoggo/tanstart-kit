@@ -3,14 +3,10 @@ import type { Page } from "@playwright/test"
 
 import { holdRequests, holdScripts } from "./helpers/hold-requests"
 import { recordProblems } from "./helpers/problems"
-import { signIn, vietnamese } from "./helpers/sign-in"
+import { openAs, signIn } from "./helpers/sign-in"
 
-async function openPreferences(page: Page, path = "/dashboard/preferences") {
-  const isVietnamese = path.includes("/vi/")
-  await page.goto(`${isVietnamese ? "/vi" : ""}/login?redirect=${path}`)
-  await signIn(page, "an", "password", isVietnamese ? vietnamese : undefined)
-  await expect(page).toHaveURL(path)
-}
+const openPreferences = (page: Page, path = "/dashboard/preferences") =>
+  openAs(page, "an", path)
 
 for (const { path, name, save, tooLong } of [
   {

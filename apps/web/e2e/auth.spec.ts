@@ -100,7 +100,9 @@ for (const [name, reason] of [
   test(`the session ends when ${reason}`, async ({ page, context }) => {
     await page.goto("/login?redirect=/dashboard/account")
     await signIn(page, name)
-    await expect(page).toHaveURL(/\/login/)
+    await expect(page).toHaveURL(
+      "/login?redirect=%2Fdashboard%2Faccount&error=ended"
+    )
     await expect.poll(() => context.cookies()).toEqual([])
   })
 }

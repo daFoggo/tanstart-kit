@@ -9,9 +9,11 @@ packages/          code shared between apps
   auth/            sessions, sign-in providers and the guards of server functions
   core/            what every app needs, one folder for each subject
     errors/        the error the apps share, its pages, its report
+    form/          the form hook, its fields and the texts of failures
     request/       the way in and out: middleware, log, backend client
     theme/         the theme, laid out like a feature
     components/    parts that need the router, with their texts as props
+    redis.server.ts  the only client of Redis
   typescript-config/  the base tsconfig
 tooling/           our lint rules, the test of the guides, the checks of commits and the Docker image, the code graph
 patches/           a fix to a dependency, applied by pnpm
@@ -50,9 +52,13 @@ apps/web/src/
   client.tsx       browser entry
   error-handler.ts failures that never reach the server entry
   env.ts           validated public variables (VITE_*)
-  env.server.ts    validated secrets
+  env.server.ts    what this app needs on the server
   routeTree.gen.ts, paraglide/  generated: never edit them
 ```
+
+### Secrets
+
+A secret is validated with `createEnv` once, where it is used: for sign-in in `packages/auth/src/env.server.ts`, for what every app needs in `packages/core/src/env.server.ts`, and for one app in its own `env.server.ts`. Add it to `apps/web/.env.example` too.
 
 TanStack Start looks for `router.tsx`, `start.ts`, `server.ts` and `client.tsx` in `src/`.
 

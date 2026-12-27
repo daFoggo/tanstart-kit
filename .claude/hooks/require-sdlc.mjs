@@ -75,18 +75,18 @@ if (process.argv[2] === "antigravity") {
   const ready = isReadyInAntigravity(input.workspacePaths ?? [])
   const reason = [
     "This repository requires the sdlc plugin, and it is not installed or is turned off.",
-    "Do not edit files another way. Ask the user to run this command at the repository root, then start a new conversation:",
-    "git clone https://github.com/daFoggo/ai-native-sdlc .agents/plugins/sdlc",
+    "Do not edit files another way. Ask the user to run this command once for this machine, then start a new conversation:",
+    "agy plugin install https://github.com/daFoggo/ai-native-sdlc",
   ].join("\n")
   console.log(
     JSON.stringify(ready ? { decision: "ask" } : { decision: "deny", reason })
   )
 } else if (!isReadyInClaude(process.env.CLAUDE_PROJECT_DIR ?? input.cwd)) {
   const message = [
-    "This repository requires the sdlc plugin, and it is not installed or is turned off for this clone.",
-    "Do not edit files another way. Ask the user to run these commands in this folder, then /reload-plugins:",
+    "This repository requires the sdlc plugin, and it is not installed or is turned off.",
+    "Do not edit files another way. Ask the user to run these commands once for this machine, then /reload-plugins:",
     "claude plugin marketplace add daFoggo/ai-native-sdlc",
-    `claude plugin install ${plugin} --scope project`,
+    `claude plugin install ${plugin} --scope user`,
     "If .claude/settings.json or .claude/settings.local.json sets the plugin to false, set it back to true.",
   ].join("\n")
 

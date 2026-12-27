@@ -12,11 +12,13 @@ Write the failing test first for new logic and for every bug. Copy, configuratio
 | The dashboard, through web's address         | `apps/web/e2e/dashboard.spec.ts`     | `pnpm test:e2e` |
 | Lint rules, links in these guides            | `tooling/__tests__/`                 | `pnpm test`     |
 
-E2E tests run against the production server on port 4173 and start their own fake backend on 4174 and the dashboard on 4183. Pass a name to run one file: `pnpm --filter web exec playwright test auth`.
+E2E tests run against the production server on port 4173 and start their own fake backend on 4174 and the dashboard on 4183. Pass a name to run one file: `pnpm --filter web exec playwright test auth`. To run in two worktrees at once, give one of them other ports: `E2E_PORT=5173`; every other port follows from it, in `e2e/helpers/ports.ts`.
+
+Open a page of the dashboard with `openAs(page, name, path)`: it waits until the page answers clicks. A test that needs a retry fails CI.
 
 Wait for something visible, never for a fixed time. A page is ready for input when its submit button is enabled.
 
-Two more servers only fail. Port 4176 runs a second build, made with `e2e/broken/vite.config.ts`, in which the cookie `fail=<place>` makes that place throw; `e2e/broken/fail-at.ts` lists the places. Its log is `apps/web/.output/broken/error.log`. The app itself has no such switch. Port 4177 runs the normal build without a valid `SESSION_SECRET`.
+Three more servers only fail. Port 4176 runs a second build, made with `e2e/broken/vite.config.ts`, in which the cookie `fail=<place>` makes that place throw; `e2e/broken/fail-at.ts` lists the places. Its log is `apps/web/.output/broken/error.log`. The app itself has no such switch. Port 4177 runs the normal build without a valid `SESSION_SECRET`, and 4186 a dashboard like the first.
 
 Playwright stops when one of these ports is taken, so that it never tests an old build. End the other process first.
 
@@ -29,13 +31,13 @@ Playwright stops when one of these ports is taken, so that it never tests an old
 | `short@example.test`      | the access token is about to expire, so each request refreshes it             |
 | `revoked@example.test`    | the same, and the backend refuses the refresh                                 |
 | `growing@example.test`    | the same as `short@`, and each refresh returns a token 3000 characters longer |
-| `blocked@example.test`    | the API refuses the access token                                              |
-| `forbidden@example.test`  | the API answers 403                                                           |
-| `down@example.test`       | the API answers 500                                                           |
-| `gone@example.test`       | the API answers 404                                                           |
+| `blocked@example.test`    | the backend refuses the access token                                          |
+| `forbidden@example.test`  | the backend answers 403                                                       |
+| `down@example.test`       | the backend answers 500                                                       |
+| `gone@example.test`       | the backend answers 404                                                       |
 | `no-list@example.test`    | the project list answers 503, everything else works                           |
 | `no-refresh@example.test` | the access token has expired and the refresh answers 503                      |
-| `busy…@example.test`      | the API answers 503 once for each account, then works                         |
+| `busy…@example.test`      | the backend answers 503 once for each account, then works                     |
 | `admin@example.test`      | has the role `admin`                                                          |
 
 It also serves 24 users for `/dashboard/users`, to `admin@` only, and 35 projects for `/dashboard/projects`. A new one is kept for the account that made it. A name that exists gets 409 with a `code`, and a name with a `/` gets a 422. The names `signed out`, `forbidden`, `broken` and `unavailable` get 401, 403, 500 and 503.
@@ -50,4 +52,4 @@ The test realm accepts redirects to ports 3000 and 4173 only, so leave `E2E_PORT
 
 ## Two servers with Redis
 
-`docker compose up -d --wait` also starts a Redis. `E2E_REDIS=1 pnpm test:e2e` runs only `e2e/redis.spec.ts`, against two servers on ports 4173 and 4175 and a Keycloak realm that takes each refresh token once. It is a run of its own, because it uses up the shared limit of browser errors.
+`docker compose up -d --wait` also starts a Redis. Leave `E2E_PORT` unset here too. `E2E_REDIS=1 pnpm test:e2e` runs only `e2e/redis.spec.ts`, against two servers on ports 4173 and 4175 and a Keycloak realm that takes each refresh token once. It is a run of its own, because it uses up the shared limit of browser errors.

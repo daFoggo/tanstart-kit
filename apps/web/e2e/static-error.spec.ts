@@ -1,8 +1,10 @@
 import { expect, test } from "@playwright/test"
 
 import { broken, expectLogged, failAt } from "./helpers/broken"
+import { originOf } from "./helpers/ports"
 
-const withoutSecret = "http://localhost:4177"
+const web = originOf("web")
+const withoutSecret = originOf("webWithoutSecret")
 const languages = [
   {
     path: "",
@@ -111,10 +113,10 @@ test.describe("without JavaScript", () => {
 const program = { Accept: "*/*" }
 const person = { Accept: "text/html" }
 for (const [address, headers, status, type] of [
-  ["http://localhost:4173/%", person, 400, "text/html"],
-  ["http://localhost:4173/%", program, 400, "application/json"],
-  ["http://localhost:4173/assets/old.js", program, 404, "application/json"],
-  ["http://localhost:4173/assets/old.js", person, 404, "text/html"],
+  [`${web}/%`, person, 400, "text/html"],
+  [`${web}/%`, program, 400, "application/json"],
+  [`${web}/assets/old.js`, program, 404, "application/json"],
+  [`${web}/assets/old.js`, person, 404, "text/html"],
   [`${withoutSecret}/api/health`, program, 500, "application/json"],
   [`${broken}/`, { ...program, Cookie: "fail=root" }, 500, "application/json"],
   [`${broken}/`, { ...person, Cookie: "fail=root" }, 500, "text/html"],

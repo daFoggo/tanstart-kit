@@ -8,7 +8,7 @@ paths:
 
 Details: [add a feature](../../docs/add-a-feature.md), [data](../../docs/data.md), [sign-in](../../docs/auth.md).
 
-- Add `requireSession` to every server function that needs a user. Anyone can call it directly; `beforeLoad` only controls what the user sees.
+- Give every server function that needs a user [the right guard](../../docs/auth.md#protect-data): `requireSession` when it calls the backend, `requireUser` when it does not. Anyone can call it directly; `beforeLoad` only controls what the user sees.
 - Validate the input of every server function with `.validator(schema)`. Treat cookies and headers as input too.
 - Send `Cache-Control: private, no-store` with any response that depends on the visitor.
 - Give search params with defaults `stripSearchParams`, or every visit redirects.

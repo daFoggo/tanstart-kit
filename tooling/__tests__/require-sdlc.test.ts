@@ -50,7 +50,7 @@ test("blocks edits and names the install command without the plugin", () => {
   const output = run("PreToolUse")
 
   expect(output).toContain('"permissionDecision":"deny"')
-  expect(output).toContain(`claude plugin install ${plugin} --scope project`)
+  expect(output).toContain(`claude plugin install ${plugin} --scope user`)
 })
 
 test("tells the agent at session start without the plugin", () => {
@@ -141,7 +141,10 @@ function installAntigravity(home: string) {
 }
 
 test("Antigravity is refused without the plugin", () => {
-  expect(runAntigravity()).toContain('"decision":"deny"')
+  const output = runAntigravity()
+
+  expect(output).toContain('"decision":"deny"')
+  expect(output).toContain("agy plugin install")
 })
 
 test("Antigravity may edit with the plugin in the workspace", () => {

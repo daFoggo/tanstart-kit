@@ -1,6 +1,6 @@
 # tanstart-kit
 
-TanStack Start monorepo: `apps/web` (site and sign-in), `apps/dashboard` (second app under `/dashboard`), `packages/ui` (shared shadcn/ui components), `packages/auth` (sessions and sign-in) and `packages/core` (shared errors, requests and theme).
+TanStack Start monorepo: `apps/web` (site and sign-in), `apps/dashboard` (second app under `/dashboard`), `packages/ui` (shared shadcn/ui components), `packages/auth` (sessions and sign-in) and `packages/core` (shared errors, requests, forms, theme and the Redis client).
 
 Requires Node.js 22.22.1 or later and pnpm. npm and yarn are not supported.
 
@@ -39,19 +39,19 @@ git clone -c core.symlinks=true https://github.com/daFoggo/tanstart-kit.git
 
 ## Required: the sdlc plugin
 
-Every change made with an agent follows the [sdlc process](https://github.com/daFoggo/ai-native-sdlc). Install its plugin once per clone, for each tool you use:
+Every change made with an agent follows the [sdlc process](https://github.com/daFoggo/ai-native-sdlc). Install its plugin once per machine, for each tool you use:
 
 ```bash
 # Claude Code
 claude plugin marketplace add daFoggo/ai-native-sdlc
-claude plugin install sdlc@ai-native-sdlc --scope project
+claude plugin install sdlc@ai-native-sdlc --scope user
 
 # Codex, then trust its hooks with /hooks
 codex plugin marketplace add daFoggo/ai-native-sdlc
 codex plugin add sdlc@ai-native-sdlc
 
-# Antigravity, for this repository only
-git clone https://github.com/daFoggo/ai-native-sdlc .agents/plugins/sdlc
+# Antigravity
+agy plugin install https://github.com/daFoggo/ai-native-sdlc
 ```
 
 Start Claude Code at the repository root: a session started in a subfolder loads neither the plugin nor this check. Until the plugin is installed, Claude Code and Antigravity refuse to edit files here. Codex only reads the rule in `AGENTS.md`.
@@ -60,7 +60,7 @@ Whatever tool made it, a commit that changes code, lint rules, hooks or CI must 
 
 ## Environment variables
 
-`apps/web/.env.example` lists them all. When a required one is missing or invalid, every request fails with status 500 and the log names it. Add each `VITE_*` variable to `apps/web/src/env.ts`, which validates it at startup. Secrets go in `apps/web/src/env.server.ts`; never give them the `VITE_` prefix.
+`apps/web/.env.example` lists them all. When a required one is missing or invalid, every request fails with status 500 and the log names it. Add each `VITE_*` variable to `apps/web/src/env.ts`, which validates it at startup. [Where a secret goes](docs/project-structure.md#secrets). Never give one the `VITE_` prefix.
 
 ## Languages and theme
 

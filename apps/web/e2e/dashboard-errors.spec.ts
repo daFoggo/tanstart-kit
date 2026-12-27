@@ -6,10 +6,11 @@ import {
   expectLogged,
   failAt,
 } from "./helpers/broken"
+import { originOf } from "./helpers/ports"
 import { readLog } from "./helpers/server-log"
 import { signIn } from "./helpers/sign-in"
 
-const dashboardOrigin = "http://localhost:4183"
+const dashboardOrigin = originOf("dashboard")
 const workingLog = "../dashboard/.output/error.log"
 
 const languages = [

@@ -1,6 +1,6 @@
 ---
 name: verify-web
-description: Checks a change in the running web app, the way a user meets it. Use after changing a page, a route, a server function or sign-in in apps/web, when asked to run, open or screenshot the app, and when verifying a spec.
+description: Checks a change in the running web app, the way a user meets it. Use after changing a page, a route, a server function or sign-in in an app, when asked to run, open or screenshot the app, and when verifying a spec.
 ---
 
 # Verify the web app

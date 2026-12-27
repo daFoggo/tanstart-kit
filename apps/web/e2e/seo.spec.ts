@@ -1,7 +1,9 @@
 import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
 
-const site = `http://localhost:${process.env.E2E_PORT ?? "4173"}`
+import { originOf } from "./helpers/ports"
+
+const site = originOf("web")
 
 const attributes = (page: Page, selector: string, name: string) =>
   page

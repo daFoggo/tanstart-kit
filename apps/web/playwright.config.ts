@@ -1,18 +1,15 @@
 import { defineConfig, devices } from "@playwright/test"
 
-const isCI = !!process.env.CI
-const port = process.env.E2E_PORT ?? "4173"
-const baseURL = `http://localhost:${port}`
-const backendPort = "4174"
-const backendURL = `http://localhost:${backendPort}/api/v1`
+import { originOf, ports } from "./e2e/helpers/ports"
 
-const dashboardPort = "4183"
-const dashboardOrigin = `http://localhost:${dashboardPort}`
-const brokenDashboardPort = "4186"
-const brokenDashboardOrigin = `http://localhost:${brokenDashboardPort}`
+const isCI = !!process.env.CI
+const baseURL = originOf("web")
+const backendURL = `${originOf("backend")}/api/v1`
+const dashboardOrigin = originOf("dashboard")
+const brokenOrigin = originOf("brokenWeb")
+const brokenDashboardOrigin = originOf("brokenDashboard")
 
 const isRedis = !!process.env.E2E_REDIS
-const secondPort = "4175"
 const realm = isRedis ? "tanstart-once" : "tanstart"
 const keycloak: Record<string, string> =
   process.env.E2E_KEYCLOAK || isRedis
@@ -33,8 +30,8 @@ const app = {
 }
 const secondServer = {
   command: "node .output/server/index.mjs",
-  env: { PORT: secondPort, ...app },
-  url: `http://localhost:${secondPort}`,
+  env: { PORT: String(ports.secondWeb), ...app },
+  url: originOf("secondWeb"),
   reuseExistingServer: false,
 }
 const appWithSwitches = {
@@ -42,11 +39,11 @@ const appWithSwitches = {
     "vp build --config e2e/broken/vite.config.ts && node .output/broken/server/index.mjs 2> .output/broken/error.log",
   env: {
     ...app,
-    PORT: "4176",
-    APP_URL: "http://localhost:4176",
+    PORT: String(ports.brokenWeb),
+    APP_URL: brokenOrigin,
     DASHBOARD_ORIGIN: brokenDashboardOrigin,
   },
-  url: "http://localhost:4176",
+  url: brokenOrigin,
   reuseExistingServer: false,
 }
 const dashboardWithSwitches = {
@@ -55,17 +52,21 @@ const dashboardWithSwitches = {
   cwd: "../dashboard",
   env: {
     ...app,
-    PORT: brokenDashboardPort,
-    APP_URL: "http://localhost:4176",
-    WEB_ORIGIN: "http://localhost:4176",
+    PORT: String(ports.brokenDashboard),
+    APP_URL: brokenOrigin,
+    WEB_ORIGIN: brokenOrigin,
   },
   url: `${brokenDashboardOrigin}/dashboard`,
   reuseExistingServer: false,
 }
 const appWithoutSecret = {
   command: "node .output/server/index.mjs",
-  env: { ...app, PORT: "4177", SESSION_SECRET: "short" },
-  port: 4177,
+  env: {
+    ...app,
+    PORT: String(ports.webWithoutSecret),
+    SESSION_SECRET: "short",
+  },
+  port: ports.webWithoutSecret,
   reuseExistingServer: false,
 }
 
@@ -80,6 +81,7 @@ export default defineConfig({
       ],
   fullyParallel: true,
   forbidOnly: isCI,
+  failOnFlakyTests: isCI,
   retries: isCI ? 2 : 0,
   reporter: "list",
   use: { baseURL, trace: "on-first-retry" },
@@ -87,20 +89,24 @@ export default defineConfig({
   webServer: [
     {
       command: "node scripts/fake-backend.ts",
-      env: { FAKE_BACKEND_PORT: backendPort, ...keycloak },
-      port: Number(backendPort),
+      env: { FAKE_BACKEND_PORT: String(ports.backend), ...keycloak },
+      port: ports.backend,
       reuseExistingServer: false,
     },
     {
       command: "vp build && node .output/server/index.mjs",
-      env: { PORT: port, DASHBOARD_ORIGIN: dashboardOrigin, ...app },
+      env: {
+        PORT: String(ports.web),
+        DASHBOARD_ORIGIN: dashboardOrigin,
+        ...app,
+      },
       url: baseURL,
       reuseExistingServer: false,
     },
     {
       command: "vp build && node .output/server/index.mjs 2> .output/error.log",
       cwd: "../dashboard",
-      env: { PORT: dashboardPort, WEB_ORIGIN: baseURL, ...app },
+      env: { PORT: String(ports.dashboard), WEB_ORIGIN: baseURL, ...app },
       url: `${dashboardOrigin}/dashboard`,
       reuseExistingServer: false,
     },

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
 
-import { accountMenu, signIn, vietnamese } from "./helpers/sign-in"
+import { accountMenu, openAs, signIn, vietnamese } from "./helpers/sign-in"
 
 const users = "/dashboard/users"
 
@@ -10,16 +10,10 @@ const rows = (page: Page) => page.locator("tbody tr")
 const menu = (page: Page, name: string) =>
   page.getByRole("navigation").getByRole("link", { name })
 
-async function open(page: Page, name: string, path: string) {
-  await page.goto(`/login?${new URLSearchParams({ redirect: path })}`)
-  await signIn(page, name)
-  await expect(page).toHaveURL(path)
-}
-
 test("an admin finds the users in the menu, ten to a page", async ({
   page,
 }) => {
-  await open(page, "admin", "/dashboard/")
+  await openAs(page, "admin", "/dashboard/")
   await expect(accountMenu(page)).toBeEnabled()
   await menu(page, "Users").click()
   await expect(page).toHaveURL(users)
@@ -56,7 +50,7 @@ for (const { page: asked, url } of [
 test("others do not see the users, and the address names the role", async ({
   page,
 }) => {
-  await open(page, "lan", "/dashboard/")
+  await openAs(page, "lan", "/dashboard/")
   await expect(menu(page, "Account")).toBeVisible()
   await expect(menu(page, "Users")).toHaveCount(0)
   const response = await page.goto(users)
@@ -70,7 +64,7 @@ test("the server function refuses a user without the role", async ({
   page,
   browser,
 }) => {
-  await open(page, "admin", "/dashboard/")
+  await openAs(page, "admin", "/dashboard/")
   await expect(accountMenu(page)).toBeEnabled()
   const answered = page.waitForResponse(
     async (response) =>
@@ -81,7 +75,7 @@ test("the server function refuses a user without the role", async ({
   const request = (await answered).request()
 
   const other = await browser.newPage()
-  await open(other, "lan", "/dashboard/")
+  await openAs(other, "lan", "/dashboard/")
   const { cookie: _cookie, ...headers } = await request.allHeaders()
   delete headers["x-shown-user"]
   const refused = await other.request.get(request.url(), {
@@ -111,7 +105,7 @@ for (const { name, roles } of [
   test(`the account of ${name}@ shows its sign-in and roles`, async ({
     page,
   }) => {
-    await open(page, name, "/dashboard/account")
+    await openAs(page, name, "/dashboard/account")
     const row = (label: string) =>
       page.getByRole("row").filter({
         has: page.getByRole("rowheader", { name: label, exact: true }),
@@ -125,7 +119,7 @@ for (const { name, roles } of [
 test("paging by keyboard keeps the focus on the last page", async ({
   page,
 }) => {
-  await open(page, "admin", `${users}?page=2`)
+  await openAs(page, "admin", `${users}?page=2`)
   await expect(accountMenu(page)).toBeEnabled()
   const next = page.getByRole("link", { name: "Next" })
   await next.focus()

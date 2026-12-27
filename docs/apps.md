@@ -17,7 +17,7 @@
 | `APP_URL`                                                 | the public address, and the prefix of the keys in Redis      |
 | `SESSION_SECRET`, `REDIS_URL`                             | both open the same session                                   |
 | `FASTAPI_AUTH_URL`, `KEYCLOAK_*`                          | both know the provider of the session                        |
-| `cookieName` in `packages/auth/src/instance.server.ts`    | another name is another sign-in                              |
+| `cookieName` in `packages/auth/src/instance.server.ts`    | both read the same cookie                                    |
 | `urlPatterns` from `@workspace/core/request/url-patterns` | each app builds links to the other in the visitor's language |
 
 ### Who refreshes a session
@@ -43,7 +43,7 @@ pnpm dev
 
 This is the part that is special to the dashboard. [Add a feature](add-a-feature.md) has all steps.
 
-1. Protect its data with `requireSession` or `requireRole` from `@workspace/auth/session`, in the feature's `functions.ts`.
+1. Protect its data with [a guard](auth.md#protect-data), in the feature's `functions.ts`.
 2. Put its route under `routes/_authed/`. A guest goes to `/dashboard/login`, which has no page: it redirects to web's sign-in with the way back.
 3. Build it with `Page` from `@workspace/ui/components/page` and `PageHeading` from `@workspace/core/components/page-heading`. Put groups in a `Frame` with a `Card` for each part.
 4. Add it to the menu in `apps/dashboard/src/components/app-sidebar.tsx`. Show a page for one role only when `roles` has it, as Users does: that hides the link, and `requireRole` protects the data.

@@ -1,9 +1,10 @@
 import { expect } from "@playwright/test"
 import type { Page } from "@playwright/test"
 
+import { originOf } from "./ports"
 import { readLog } from "./server-log"
 
-export const broken = "http://localhost:4176"
+export const broken = originOf("brokenWeb")
 
 export const dashboardLog = "../dashboard/.output/broken/error.log"
 

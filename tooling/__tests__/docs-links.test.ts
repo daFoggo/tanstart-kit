@@ -160,6 +160,56 @@ test.each(files)("%s has no broken code paths", (file) => {
   expect(brokenCodePaths(file)).toEqual([])
 })
 
+const notOurs = new Set([
+  "DataTable",
+  "ScriptOnce",
+  "errorComponent",
+  "getCoreRowModel",
+  "localStorage",
+  "onCatch",
+  "onSubmitInvalid",
+  "pendingComponent",
+  "taskId",
+  "useReactTable",
+  "useServerFn",
+])
+const source = globSync(
+  [
+    "{apps,packages,tooling}/*/{src,e2e,scripts,project.inlang}/**",
+    "{apps,packages}/*/{*.ts,package.json}",
+  ],
+  { exclude: ["**/paraglide/**"], withFileTypes: true }
+)
+  .filter((entry) => entry.isFile())
+  .map((entry) => read(join(entry.parentPath, entry.name)))
+const names = new Set(
+  [...source, ...globSync("{*.ts,*.json,.claude/*.json}").map(read)].flatMap(
+    (text) => text.match(/[A-Za-z_]\w*/g) ?? []
+  )
+)
+
+function unknownNames(file: string, text = read(file)) {
+  const found = [...withoutCode(text).matchAll(/`([^`\n]+)`/g)]
+    .flatMap(([, token = ""]) => token.match(/\b[A-Za-z]\w*\b/g) ?? [])
+    .filter((name) => /[a-z][A-Z]/.test(name))
+  return [...new Set(found)].filter(
+    (name) => !names.has(name) && !notOurs.has(name)
+  )
+}
+
+test("finds a name in backticks that the code does not have", () => {
+  const text = "`requireSession` `readProfileOfNobody` `useReactTable`"
+  expect(unknownNames("README.md", text)).toEqual(["readProfileOfNobody"])
+})
+
+test("knows a name that only the config file of an app holds", () => {
+  expect(unknownNames("README.md", "`failOnFlakyTests`")).toEqual([])
+})
+
+test.each(files)("%s names only code that exists", (file) => {
+  expect(unknownNames(file)).toEqual([])
+})
+
 test("our skills follow the Agent Skills format", () => {
   expect(skillFiles).toHaveLength(2)
   for (const file of skillFiles) {
