@@ -15,7 +15,7 @@ const errorSchema = z.object({
 
 const answer = (status: number) => new Response(null, { status })
 
-export function createBrowserErrorHandler(counter = "browser-errors") {
+export function createBrowserErrorHandler(counter: string) {
   let minute = 0
   let count = 0
 

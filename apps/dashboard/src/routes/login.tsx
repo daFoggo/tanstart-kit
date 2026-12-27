@@ -8,7 +8,7 @@ export const Route = createFileRoute("/login")({
   beforeLoad: ({ search }) => {
     const back =
       search.redirect === undefined
-        ? localizeHref("/dashboard")
+        ? localizeHref(import.meta.env.BASE_URL)
         : returnAddress(search.redirect)
     const path = localizeHref(
       `/login?${new URLSearchParams({ redirect: back, ...(search.error && { error: search.error }) }).toString()}`

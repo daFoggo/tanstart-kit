@@ -16,7 +16,7 @@ Find your task, read that section, then load the TanStack skill if you need the 
 | Add a feature or page | `schemas` → `server` → `functions` → `queries` → `components` → route | [steps](../../../docs/add-a-feature.md) | `@tanstack/start-client-core#start-core/server-functions` |
 | Load page data | await `context.queryClient.query(options)` in the loader, read with `useSuspenseQuery` | [load a page](../../../docs/data.md#load-a-page) | `@tanstack/react-router#compositions/router-query` |
 | Load slower, less important data | start the query without awaiting, read with `useQuery` | [secondary data](../../../docs/data.md#load-secondary-data) | |
-| Filter, sort or page a list | URL search params, `loaderDeps`, `stripSearchParams` | [filters](../../../docs/data.md#keep-filters-in-the-url) | `@tanstack/router-core#router-core/search-params` |
+| Filter, sort or page a list | URL search params, `loaderDeps`, `stripSearchParams`; defaults from `schema.parse({})` | [filters](../../../docs/data.md#keep-filters-in-the-url) | `@tanstack/router-core#router-core/search-params` |
 | Save something | mutation options that return `invalidateQueries` | [write](../../../docs/data.md#write) | |
 | Build a form | `useAppForm` with the server function's schema; the mutation owns pending and failure | [forms](../../../docs/forms.md#build-a-form) | |
 | Confirm an action | `toast.add` for success only; failures stay next to the form | [toast](../../../docs/forms.md#confirm-with-a-toast) | |
@@ -33,7 +33,7 @@ Find your task, read that section, then load the TanStack skill if you need the 
 | Build or change what users see | find the kind of work in the guide; it names the steps and the skill | [user interface](../../../docs/ui.md#steps-for-each-kind-of-work) | |
 | Add a shared component | shadcn into `packages/ui`; a new look is a variant there | [shared component](../../../docs/ui.md#add-or-change-a-shared-component) | |
 | Review a screen | `better-interface`, then the list lint cannot check | [review](../../../docs/ui.md#review-a-screen) | |
-| Show text | a message in both `messages/*.json`, then `m.key()`; server functions return codes | [text](../../../docs/language-and-search.md#write-text) | |
+| Show text | a message in both `messages/*.json` of the app, or of `packages/core` when both apps show it; then `m.key()`; server functions return codes | [text](../../../docs/language-and-search.md#write-text) | |
 | Link or redirect across languages | routes without `/vi`; `localizeHref` outside the router; `location.publicHref` to return | [links](../../../docs/language-and-search.md#link-to-a-page) | |
 | Make a page public | `publicPage()` in `head`, its path in the sitemap | [search](../../../docs/language-and-search.md#let-search-engines-find-a-page) | |
 | Style for dark mode, change colors | tokens or `dark:`; dark tokens stay in `@variant dark` | [theme](../../../docs/language-and-search.md#theme) | |

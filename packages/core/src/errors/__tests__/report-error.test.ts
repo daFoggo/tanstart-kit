@@ -33,12 +33,16 @@ test("sends a failed connection, unless the browser was offline", async () => {
   expect(body).toContain("ConnectionError")
 })
 
-test("sends to a custom endpoint when configured", async () => {
-  const { createErrorReporter } = await load()
-  const report = createErrorReporter("/dashboard/api/browser-errors")
-  report(new Error("boom"))
-  expect(send).toHaveBeenCalledOnce()
-  expect(send.mock.calls[0]?.[0]).toBe("/dashboard/api/browser-errors")
+test.each([
+  ["/", "/api/browser-errors"],
+  ["/dashboard", "/dashboard/api/browser-errors"],
+  ["/dashboard/", "/dashboard/api/browser-errors"],
+])("an app under %s sends to %s", async (base, address) => {
+  vi.stubEnv("BASE_URL", base)
+  const { reportError } = await load()
+  vi.unstubAllEnvs()
+  reportError(new Error("boom"))
+  expect(send.mock.calls.map(([url]) => url)).toEqual([address])
 })
 
 test("sends one error once, and at most 5 for each page load", async () => {

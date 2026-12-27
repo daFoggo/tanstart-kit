@@ -9,12 +9,6 @@ export const projectsSortSchema = z.enum([
   "-created",
 ])
 
-export const projectsSearchDefaults = {
-  q: "",
-  sort: "-created",
-  page: 1,
-} as const
-
 export const projectsSearchSchema = z.object({
   q: z._default(
     z.catch(z.coerce.string<string>().check(z.trim(), z.maxLength(100)), ""),
@@ -23,6 +17,8 @@ export const projectsSearchSchema = z.object({
   sort: z._default(z.catch(projectsSortSchema, "-created"), "-created"),
   page: z._default(z.catch(z.int().check(z.positive()), 1), 1),
 })
+
+export const projectsSearchDefaults = projectsSearchSchema.parse({})
 
 export type ProjectsSearch = z.output<typeof projectsSearchSchema>
 

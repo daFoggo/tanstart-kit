@@ -3,7 +3,7 @@ import { failureText } from "@workspace/core/form/failure-text"
 
 import { m } from "@/paraglide/messages"
 
-export const writeErrorText = (
+const writeErrorText = (
   error: unknown,
   fallback: string,
   unanswered: string = m.form_unanswered()

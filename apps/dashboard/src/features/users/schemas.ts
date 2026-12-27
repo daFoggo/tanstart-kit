@@ -1,10 +1,10 @@
 import { z } from "zod/mini"
 
-export const usersSearchDefaults = { page: 1 }
-
 export const usersSearchSchema = z.object({
   page: z._default(z.catch(z.int().check(z.positive()), 1), 1),
 })
+
+export const usersSearchDefaults = usersSearchSchema.parse({})
 
 export type UsersSearch = z.output<typeof usersSearchSchema>
 

@@ -18,8 +18,8 @@ import {
 
 import { useRef } from "react"
 
+import { formatDate } from "@/lib/format-date"
 import { m } from "@/paraglide/messages"
-import { formatDate } from "../format"
 import { newestProjectsQuery } from "../queries"
 import type { Project } from "../schemas"
 import { NoProjects } from "./no-projects"

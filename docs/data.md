@@ -42,6 +42,7 @@ export const Route = createFileRoute("/items")({
 ```
 
 - In the schema, wrap each field as `z._default(z.catch(schema, value), value)`, so a hand-edited URL falls back instead of failing.
+- Take the defaults from the schema with `parse({})`, as `features/users/schemas.ts` in the dashboard does. Do not list them a second time.
 - `stripSearchParams` keeps defaults out of the URL. Without it, every visit to `/items` redirects to `/items?q=&page=1`.
 - `loaderDeps` picks the fields the query uses. The same values go into the query key.
 

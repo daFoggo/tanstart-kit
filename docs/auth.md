@@ -62,8 +62,8 @@ With Keycloak, sign-out also passes its logout page: `signOut` ends our session,
 Providers are listed in `packages/auth/src/instance.server.ts`. Each is on when its variables are set, and several can be on at once. To add one:
 
 1. Write `packages/auth/src/providers/<name>.server.ts`. It returns a `PasswordProvider` or a `RedirectProvider`. A `RedirectProvider` gets the visitor's language and theme in `start`, and can have a logout page in `signOutUrl`.
-2. Add its variables to `packages/auth/src/env.server.ts` and `apps/web/.env.example`. Also add them to the check in `packages/auth/src/env.server.ts` that at least one provider is set, or the app refuses to start with only the new one.
-3. List it in `packages/auth/src/instance.server.ts`. Sessions store the id you give it, so renaming the id signs its users out.
+2. Add its variables to `packages/auth/src/env.server.ts` and `apps/web/.env.example`.
+3. List it in `packages/auth/src/instance.server.ts`, on only when its variables are set. With an empty list the app answers with 500 and logs why. Each `src/env.server.ts` imports that file, so that the server entry fails and every request has its line in the log. Sessions store the id you give it, so renaming the id signs its users out.
 
 With one password provider the button says **Sign in**. With more, each button has the `name` of its provider, so give each one a name that users know.
 

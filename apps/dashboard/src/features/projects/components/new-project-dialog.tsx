@@ -1,6 +1,6 @@
 import { useMutation } from "@tanstack/react-query"
 import type { UseMutationResult } from "@tanstack/react-query"
-import { useHydrated, useNavigate } from "@tanstack/react-router"
+import { deepEqual, useHydrated, useNavigate } from "@tanstack/react-router"
 import { IconPlus } from "@tabler/icons-react"
 import { Button } from "@workspace/ui/components/button"
 import {
@@ -24,6 +24,8 @@ import { m } from "@/paraglide/messages"
 import { createProjectMutation } from "../queries"
 import { newProjectSchema } from "../schemas"
 import type { NewProject } from "../schemas"
+
+const empty: NewProject = { name: "" }
 
 const rejected = (error: unknown) =>
   fieldErrors(error, { name: { name_taken: m.projects_name_taken() } })
@@ -71,12 +73,12 @@ function NewProjectForm({
   create: UseMutationResult<unknown, Error, NewProject>
   onCreated: () => void
 }) {
-  const [kept] = useState(() => create.variables?.name ?? "")
+  const [defaultValues] = useState(create.variables ?? empty)
   const navigate = useNavigate()
-  const submitted = useRef({ name: "" })
+  const submitted = useRef(empty)
   const fields = useRef<HTMLDivElement>(null)
   const form = useAppForm({
-    defaultValues: { name: kept },
+    defaultValues,
     validationLogic,
     validators: {
       onDynamic: newProjectSchema,
@@ -90,7 +92,7 @@ function NewProjectForm({
         }
         toast.add({ type: "success", title: m.projects_created() })
         const isOpen = fields.current !== null
-        if (isOpen && formApi.state.values.name === value.name) {
+        if (isOpen && deepEqual(formApi.state.values, value)) {
           onCreated()
           void navigate({ to: "/projects" })
         }

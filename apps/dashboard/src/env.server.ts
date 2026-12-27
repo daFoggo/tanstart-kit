@@ -1,4 +1,5 @@
 import { env as auth, requireRedisOnVercel } from "@workspace/auth/env"
+import "@workspace/auth/instance"
 import { env } from "@workspace/core/env"
 
 if (!env.API_BASE_URL) throw new Error("Set API_BASE_URL")

@@ -27,6 +27,9 @@ if (
     clientSecret: env.KEYCLOAK_CLIENT_SECRET,
   })
 }
+if (Object.keys(providers).length === 0) {
+  throw new Error("Set a sign-in provider, see apps/web/.env.example")
+}
 
 export const auth = createAuth({
   cookieName: "web",

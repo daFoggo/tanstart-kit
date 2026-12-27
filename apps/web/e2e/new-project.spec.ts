@@ -111,6 +111,21 @@ test("text typed while a project is saved stays", async ({ page }) => {
   await expect(field(page)).toHaveValue("Beta")
 })
 
+test("the dialog closes when text typed while it saves is taken back", async ({
+  page,
+}) => {
+  const release = await holdRequests(page, "**/_serverFn/**", "POST")
+  await create(page, "Alpha")
+  await field(page).press("End")
+  await field(page).press("b")
+  await expect(field(page)).toHaveValue("Alphab")
+  await field(page).press("Backspace")
+  await expect(field(page)).toHaveValue("Alpha")
+  release()
+  await expect(page.getByText("Project created")).toBeVisible()
+  await expect(page.getByRole("dialog", { name: "New project" })).toHaveCount(0)
+})
+
 test("a letter typed right after Enter is not sent", async ({ page }) => {
   const sent = page.waitForRequest((request) => request.method() === "POST", {
     timeout: 5000,

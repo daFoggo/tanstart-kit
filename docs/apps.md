@@ -6,7 +6,7 @@
 
 - Web forwards `/dashboard` and everything under it to `DASHBOARD_ORIGIN`. The rules are in `apps/web/vite.config.ts`: `routeRules` for a build, `devProxy` for `pnpm dev`, which also carries hot reload. Web reads the variable when it is built, so build it again after a change. Without it, web has no rule and shows no link.
 - Keep the last slash in the target of the first rule. Without it `/dashboard/` redirects to itself without end.
-- The dashboard sets `base` in its `vite.config.ts` and `basepath` in its `router.tsx`. Write its routes and `<Link to>` without `/dashboard`.
+- The dashboard sets `base` in its `vite.config.ts`, and Start gives it to the router. Write its routes and `<Link to>` without `/dashboard`. Where code needs the address of the app itself, use `import.meta.env.BASE_URL`. Web, `packages/core/src/request/url-patterns.ts` and `src/lib/return-address.ts` of the dashboard still write `/dashboard` out, and `Dockerfile` and `tooling/check-image.sh` ask for it: change them with `base`.
 - Open it through web. Its own port is only the target of the forwarding.
 
 ## What both apps must share

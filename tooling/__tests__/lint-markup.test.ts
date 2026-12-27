@@ -19,6 +19,8 @@ tester.run("components-only", componentsOnly, {
   valid: [
     "const a = <div><Card /></div>",
     "const a = <html><head /><body /></html>",
+    "const a = <title>{text}</title>",
+    "const a = <noscript><Alert /></noscript>",
     "const a = <ButtonLink render={<Link to='/' />} />",
     "const a = <form.Form />",
     "const a = createElement(Card)",
@@ -27,6 +29,7 @@ tester.run("components-only", componentsOnly, {
   invalid: [
     { code: "const a = <p>{text}</p>", errors: raw },
     { code: "const a = <h1 />", errors: raw },
+    { code: "const a = <noscript><p /></noscript>", errors: raw },
     { code: "const a = <span />", errors: raw },
     { code: "const a = <svg><path /></svg>", errors: [...raw, ...raw] },
     { code: "const a = <blockquote />", errors: raw },

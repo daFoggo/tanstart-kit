@@ -28,9 +28,6 @@ const keycloak = [
 if (keycloak.some(Boolean) && !keycloak.every(Boolean)) {
   throw new Error("Set all KEYCLOAK_ variables or none")
 }
-if (!env.FASTAPI_AUTH_URL && !env.KEYCLOAK_ISSUER) {
-  throw new Error("Set FASTAPI_AUTH_URL or the KEYCLOAK_ variables")
-}
 if (
   core.APP_URL.startsWith("https:") &&
   env.SESSION_SECRET.startsWith("change-me")

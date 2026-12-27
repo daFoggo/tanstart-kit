@@ -5,7 +5,6 @@ import { Alert, AlertDescription } from "@workspace/ui/components/alert"
 import { FailureAlert } from "@workspace/ui/components/failure-alert"
 import { ButtonLink } from "@workspace/ui/components/button"
 import { FieldDescription, FieldGroup } from "@workspace/ui/components/field"
-import { NoScript } from "@workspace/ui/components/no-script"
 
 import { EntryPage } from "@/components/entry-page"
 import { env } from "@/env"
@@ -43,12 +42,12 @@ export function LoginPage({
         )}
         {error === "failed" && <FailureAlert>{m.login_failed()}</FailureAlert>}
         {forms > 0 && (
-          <NoScript>
+          <noscript>
             <Alert role="note">
               <IconInfoCircle aria-hidden="true" />
               <AlertDescription>{m.login_no_script()}</AlertDescription>
             </Alert>
-          </NoScript>
+          </noscript>
         )}
         {options.map(({ id, kind, name }) =>
           kind === "password" ? (

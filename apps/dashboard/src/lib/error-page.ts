@@ -23,7 +23,7 @@ export function errorPage({
     request,
     requestId,
     locale,
-    homeHref: localizeHref("/dashboard", inLocale),
+    homeHref: localizeHref(import.meta.env.BASE_URL, inLocale),
     texts: {
       title: m.error_title({}, inLocale),
       text: m.error_text({}, inLocale),

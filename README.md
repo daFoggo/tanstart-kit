@@ -64,7 +64,7 @@ Whatever tool made it, a commit that changes code, lint rules, hooks or CI must 
 
 ## Languages and theme
 
-English is at `/`, Vietnamese at `/vi`. Text is in the `messages` folder of each app. The landing page, the sign-in page and the dashboard's sidebar switch the language and the theme. [How it works](docs/language-and-search.md).
+English is at `/`, Vietnamese at `/vi`. Text is in the `messages` folder of each app, and in the one of `packages/core` when both apps say the same. The landing page, the sign-in page and the dashboard's sidebar switch the language and the theme. [How it works](docs/language-and-search.md).
 
 ## Sign-in
 

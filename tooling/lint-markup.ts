@@ -1,7 +1,7 @@
 import { definePlugin, defineRule } from "vite-plus/lint/plugins"
 import type { ESTree } from "vite-plus/lint/plugins"
 
-const STRUCTURE = new Set(["html", "head", "body", "div"])
+const STRUCTURE = new Set(["html", "head", "title", "body", "noscript", "div"])
 
 const COMPONENTS = {
   "Page and PageHeading, FrameTitle, CardTitle or EmptyTitle":

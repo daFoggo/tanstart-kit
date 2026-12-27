@@ -2,7 +2,7 @@
 
 ## Write text
 
-Every text a visitor reads is a message. Add the same key to `messages/en.json` and `messages/vi.json` of the app. A key that both apps have says the same in both, which `pnpm test` checks. Then call it:
+Every text a visitor reads is a message. Add the same key to `messages/en.json` and `messages/vi.json` of the app. A text that both apps show stands once, in `packages/core/messages`, which each app reads before its own. Only a text that differs on purpose, such as `error_home`, has the same key in both apps. `pnpm test` checks all of this. Then call it:
 
 ```tsx
 import { m } from "@/paraglide/messages"
@@ -18,7 +18,7 @@ A server function runs at a URL without a language, so it always sees English. R
 
 ## Show a date
 
-Format it with the locale and a fixed `timeZone`, as `features/projects/format.ts` in the dashboard does. The server and the browser must use the same zone, or the page changes after it loads. The kit shows Vietnamese time; change that one place for another country.
+Format it with the locale and a fixed `timeZone`, as `lib/format-date.ts` in the dashboard does. The server and the browser must use the same zone, or the page changes after it loads. The kit shows Vietnamese time; change that one place for another country.
 
 ## Link to a page
 
@@ -57,7 +57,7 @@ Use the color tokens (`bg-background`) and Tailwind's `dark:` variant; both cove
 ## Add a language
 
 1. Add it to `locales` in `project.inlang/settings.json` of both apps.
-2. Add `messages/<locale>.json` with every key, in both apps.
+2. Add `messages/<locale>.json` with every key, in `packages/core` and in both apps.
 3. Give it an address in `packages/core/src/request/url-patterns.ts`, before `en`: that pattern matches every address, and the first match wins.
 4. Add it to the pattern in `apps/dashboard/src/lib/return-address.ts`.
 5. With Keycloak: add it in `apps/keycloak-theme/src/login/i18n.ts`, to the languages of the realm, and add `<app>/<locale>/login` to the _Valid post logout redirect URIs_, or sign-out ends in an error.

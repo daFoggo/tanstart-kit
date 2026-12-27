@@ -10,7 +10,6 @@ import { createErrorWatcher } from "@workspace/core/errors/report-error"
 
 import { DefaultError } from "@/components/default-error"
 import { DefaultNotFound } from "@/components/default-not-found"
-import { reportError } from "@/lib/report-error"
 import { deLocalizeUrl, localizeUrl } from "@/paraglide/runtime"
 import { routeTree } from "./routeTree.gen"
 
@@ -29,7 +28,7 @@ const getNonce = createIsomorphicFn()
   )
 
 const watchErrors = createIsomorphicFn().client((router: AnyRouter) => {
-  router.stores.published.subscribe(createErrorWatcher(reportError))
+  router.stores.published.subscribe(createErrorWatcher())
 })
 
 // shortcut: loads the code of every page once the first is there, limit it to the menu when the dashboard has many pages
@@ -50,7 +49,6 @@ export function getRouter() {
   })
   const router = createRouter({
     routeTree,
-    basepath: "/dashboard",
     context: { queryClient },
     ssr: { nonce: getNonce() },
     rewrite: {

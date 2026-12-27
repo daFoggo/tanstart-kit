@@ -14,6 +14,7 @@ packages/          code shared between apps
     theme/         the theme, laid out like a feature
     components/    parts that need the router, with their texts as props
     redis.server.ts  the only client of Redis
+    messages/      the texts that both apps show, beside src/
   typescript-config/  the base tsconfig
 tooling/           our lint rules, the test of the guides, the checks of commits and the Docker image, the code graph
 patches/           a fix to a dependency, applied by pnpm

@@ -46,7 +46,7 @@ return (
 
 ## Error messages
 
-Schemas hold no text. `createAppForm` turns the code of a failed check into a message in the page's language. A check that is not listed there shows "This value is not accepted. Try another one", so add a line there and a message in each app when a form uses a new one.
+Schemas hold no text. `createAppForm` turns the code of a failed check into a message in the page's language. A check that is not listed there shows "This value is not accepted. Try another one", so add a line there and [a message](language-and-search.md#write-text) when a form uses a new one.
 
 ## Show what the backend rejects
 

@@ -26,6 +26,10 @@ afterEach(() => {
   vi.resetModules()
 })
 
+test("a server without a provider fails here, where each request is logged", async () => {
+  await expect(load({ FASTAPI_AUTH_URL: "" })).rejects.toThrow("provider")
+})
+
 test.each([
   ["neither web nor Redis", {}, "WEB_ORIGIN"],
   ["no backend", { WEB_ORIGIN: web, API_BASE_URL: "" }, "API_BASE_URL"],

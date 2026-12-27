@@ -3,5 +3,10 @@
   "baseLocale": "en",
   "locales": ["en", "vi"],
   "modules": ["./node_modules/@inlang/plugin-message-format/dist/index.js"],
-  "plugin.inlang.messageFormat": { "pathPattern": "./messages/{locale}.json" }
+  "plugin.inlang.messageFormat": {
+    "pathPattern": [
+      "../../packages/core/messages/{locale}.json",
+      "./messages/{locale}.json"
+    ]
+  }
 }

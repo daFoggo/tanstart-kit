@@ -28,6 +28,10 @@ test("accepts the example file", async () => {
   await expect(load({})).resolves.toBeDefined()
 })
 
+test("a server without a provider fails here, where each request is logged", async () => {
+  await expect(load({ FASTAPI_AUTH_URL: "" })).rejects.toThrow("provider")
+})
+
 test("starts without API_BASE_URL, because web never calls the backend", async () => {
   await expect(load({ API_BASE_URL: "" })).resolves.toBeDefined()
 })

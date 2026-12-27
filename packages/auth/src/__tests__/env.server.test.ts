@@ -41,7 +41,6 @@ test("drops the slash at the end of the sign-in address", async () => {
 })
 
 test.each([
-  ["no provider", { FASTAPI_AUTH_URL: "" }],
   ["half a Keycloak", { ...keycloak, KEYCLOAK_CLIENT_SECRET: "" }],
   ["a short secret", { SESSION_SECRET: "short" }],
   ["the example secret on a public host", { APP_URL: "https://app.test" }],

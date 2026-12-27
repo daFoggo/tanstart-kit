@@ -37,8 +37,8 @@ import {
 
 import { TablePages } from "@/components/table-pages"
 import { PAGE_SIZE, lastPage } from "@/lib/pages"
+import { formatDate } from "@/lib/format-date"
 import { m } from "@/paraglide/messages"
-import { formatDate } from "../format"
 import { projectsQuery } from "../queries"
 import { projectsSortSchema } from "../schemas"
 import type { Project, ProjectsSearch } from "../schemas"
