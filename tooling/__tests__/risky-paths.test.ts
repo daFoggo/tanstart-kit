@@ -19,6 +19,7 @@ test.each([
   "apps/web/src/routes/api/session.ts",
   "apps/web/src/features/auth/server.ts",
   "apps/dashboard/src/server.ts",
+  "apps/dashboard/src/routes/api/browser-errors.ts",
   "apps/dashboard/src/routes/login.tsx",
   "apps/dashboard/src/routes/_authed.tsx",
   "apps/dashboard/src/features/auth/queries.ts",

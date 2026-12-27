@@ -47,7 +47,7 @@
     "packages/core/**",
     "apps/web/src/routes/login.tsx",
     "apps/web/src/routes/auth/*.ts",
-    "apps/web/src/routes/api/*.ts",
+    "apps/*/src/routes/api/*.ts",
     "apps/*/src/features/auth/*.ts",
     "apps/web/vite.config.ts",
     "apps/dashboard/vite.config.ts",

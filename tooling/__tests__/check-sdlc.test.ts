@@ -167,6 +167,17 @@ describe("in a repository", { timeout: 60_000 }, () => {
     expect(acceptsMessage("feat: x")).toBe(false)
   })
 
+  test("a base that a force push removed is refused with a reason", () => {
+    const { status, stderr } = spawnSync(
+      "node",
+      [checker, "range", "1".repeat(40)],
+      { cwd: repo, encoding: "utf8" }
+    )
+
+    expect(status).toBe(1)
+    expect(stderr).toMatch(/^Commit 1{40} is not in this clone/)
+  })
+
   test("Dependabot may update an action, and nothing else", () => {
     expect(update(".github/workflows/ci.yml")).toBe(true)
     expect(update(page)).toBe(false)

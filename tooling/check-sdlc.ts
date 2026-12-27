@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process"
+import { execFileSync, spawnSync } from "node:child_process"
 import { existsSync, readFileSync } from "node:fs"
 
 const code = [
@@ -61,6 +61,10 @@ function isActionUpdate(commit: string, files: string[]) {
 
 function checkRange(base: string) {
   const known = !/^0*$/.test(base)
+  if (known && spawnSync("git", ["cat-file", "-e", `${base}^{commit}`]).status)
+    return [
+      `Commit ${base} is not in this clone, so its range cannot be checked.`,
+    ]
   const range = known ? [`${base}..HEAD`] : ["-1", "HEAD"]
   const commits = git("rev-list", "--no-merges", ...range).split("\n")
   return commits.filter(Boolean).map((commit) => {
