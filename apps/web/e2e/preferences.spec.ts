@@ -8,6 +8,9 @@ const heading = (page: Page) => page.getByRole("heading", { level: 1 })
 
 const open = (page: Page) => openAs(page, "an", path)
 
+const hasName = async (page: Page) =>
+  (await page.context().cookies()).some(({ name }) => name === "display-name")
+
 async function save(page: Page, name: string) {
   await page.getByLabel("Display name").fill(name)
   await page.getByRole("button", { name: "Save" }).click()
@@ -57,8 +60,10 @@ test("the display name greets until it is emptied or the visitor signs out", asy
 
   await page.goto(path)
   await save(page, "Hương")
+  expect(await hasName(page)).toBe(true)
   await signOut(page)
   await expect(page).toHaveURL("/login")
+  expect(await hasName(page)).toBe(false)
   await page.goto("/login?redirect=/dashboard/")
   await signIn(page, "minh")
   await expect(heading(page)).toHaveText("Hello, minh")
@@ -126,4 +131,5 @@ test("a new sign-in does not find the name of the person before", async ({
   await page.goto("/login?redirect=/dashboard/")
   await signIn(page, "minh")
   await expect(heading(page)).toHaveText("Hello, minh")
+  expect(await hasName(page)).toBe(false)
 })

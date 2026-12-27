@@ -59,5 +59,4 @@ Use the color tokens (`bg-background`) and Tailwind's `dark:` variant; both cove
 1. Add it to `locales` in `project.inlang/settings.json` of both apps.
 2. Add `messages/<locale>.json` with every key, in `packages/core` and in both apps.
 3. Give it an address in `packages/core/src/request/url-patterns.ts`, before `en`: that pattern matches every address, and the first match wins.
-4. Add it to the pattern in `apps/dashboard/src/lib/return-address.ts`.
-5. With Keycloak: add it in `apps/keycloak-theme/src/login/i18n.ts`, to the languages of the realm, and add `<app>/<locale>/login` to the _Valid post logout redirect URIs_, or sign-out ends in an error.
+4. With Keycloak: add it in `apps/keycloak-theme/src/login/i18n.ts`, to the languages of the realm, and add `<app>/<locale>/login` to the _Valid post logout redirect URIs_, or sign-out ends in an error.

@@ -24,6 +24,8 @@ export const Route = createFileRoute("/me")({
 
 Routes under `_authed` inherit that header.
 
+A cookie that belongs to one person, such as the display name, needs its name in `personalCookies` in `packages/auth/src/personal-cookies.ts`. Sign-in and sign-out then clear it, so that the next person does not see it. Set it with `path: "/"` and without a `domain`: they clear it only there.
+
 ## Add a detail page
 
 Name the two routes `tasks.index.tsx` and `tasks.$taskId.tsx`. With `tasks.tsx` beside `tasks.$taskId.tsx`, the list becomes the frame of the detail page, and `/tasks/7` shows the list.
@@ -54,7 +56,7 @@ A 404 of the backend shows the same page by itself.
 ## Remove the examples
 
 1. Delete the feature folder, its route and its e2e file:
-   - the form: `features/preferences`, `routes/_authed/preferences.tsx`, `apps/web/e2e/preferences.spec.ts`
+   - the form: `features/preferences`, `routes/_authed/preferences.tsx`, `apps/web/e2e/preferences.spec.ts`, and its cookie in `packages/auth/src/personal-cookies.ts`: the list stays, empty
    - the table: `features/projects`, `routes/_authed/projects.tsx`, `apps/web/e2e/projects.spec.ts`, `apps/web/e2e/new-project.spec.ts`
 2. Search the repository for `preferences` or `projects`, outside `docs/sdlc`, and remove or change what is left: messages, the sidebar, the overview, the fake backend, these guides and the `verify-web` skill.
 3. `access`, `auth`, `connection`, `dashboard`, `errors`, `forms`, `keycloak-pages`, `language`, `layout`, `leaks`, `log`, `redis` and `security` in `apps/web/e2e/` also open an example page. Point those tests at a page of your own. Until you have one, delete only the tests that open it.

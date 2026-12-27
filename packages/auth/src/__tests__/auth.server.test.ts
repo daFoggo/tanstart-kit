@@ -9,7 +9,9 @@ const jar = vi.hoisted(() => ({
   response: new Map<string, string>(),
   current: {},
   maxAge: new Map<string, number | undefined>(),
+  deleted: new Array<[string, string | undefined]>(),
 }))
+vi.mock("../personal-cookies", () => ({ personalCookies: ["one", "two"] }))
 vi.mock("@tanstack/react-start/server", () => ({
   getRequest: () => jar.current,
   getCookie: (name: string) => jar.request.get(name),
@@ -18,7 +20,9 @@ vi.mock("@tanstack/react-start/server", () => ({
     jar.maxAge.set(name, options?.maxAge)
   },
   setResponseHeader: () => {},
-  deleteCookie: () => {},
+  deleteCookie: (name: string, options?: { path?: string }) => {
+    jar.deleted.push([name, options?.path])
+  },
 }))
 
 function nextRequest() {
@@ -90,6 +94,7 @@ afterEach(() => {
   vi.restoreAllMocks()
   jar.request.clear()
   jar.response.clear()
+  jar.deleted.length = 0
 })
 
 test("signs in, and refreshes once for parallel requests near expiry", async () => {
@@ -396,4 +401,54 @@ test("signing out never leads to another site", async () => {
 test("has no sign-in in progress without its cookie", async () => {
   const { auth } = setup()
   await expect(auth.flow()).resolves.toBeUndefined()
+})
+
+test("a session of a provider that only another app has is ended here, not deleted", async () => {
+  const { auth, sso } = await signedInWithSso()
+  const { refresh, signIn } = setup().password
+  const other = createAuth({
+    cookieName: "test",
+    secret: "x".repeat(32),
+    appUrl: "https://app.test",
+    providers: {
+      password: { kind: "password", name: "Password", refresh, signIn },
+    },
+  })
+  await expect(other.load()).resolves.toBeNull()
+  expect(other.hasEnded()).toBe(true)
+  expect(jar.response.size).toBe(0)
+  const line = vi.mocked(console.error).mock.calls
+  expect(line).toEqual([
+    [expect.stringMatching(/^\[auth\] /), expect.any(Error)],
+  ])
+  expect(String(line[0]?.[1])).toContain('"sso"')
+  expect(String(line)).not.toMatch(/u1|Lan|access-|refresh-/)
+
+  nextRequest()
+  await expect(auth.load()).resolves.toMatchObject({ provider: "sso" })
+  expect(sso.signOut).not.toHaveBeenCalled()
+})
+
+const allPersonal = [
+  ["one", "/"],
+  ["two", "/"],
+]
+
+test("each way to sign in clears the cookies of the person before", async () => {
+  const { auth } = setup()
+  await auth.signIn("password", credentials)
+  expect(jar.deleted).toEqual(allPersonal)
+  jar.deleted.length = 0
+  await signedInWithSso()
+  expect(jar.deleted).toEqual(allPersonal)
+})
+
+test("signing out clears the cookies of the person, also when it fails", async () => {
+  const { auth, password } = setup()
+  await auth.signIn("password", credentials)
+  nextRequest()
+  jar.deleted.length = 0
+  password.signOut.mockRejectedValueOnce(new Error("down"))
+  await auth.signOut("/login", hints)
+  expect(jar.deleted).toEqual(allPersonal)
 })

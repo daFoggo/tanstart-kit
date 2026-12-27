@@ -36,18 +36,20 @@ Each error is one JSON line on stderr:
 
 A failed token refresh is remembered for 10 seconds and written once by the server that asked the sign-in service. A dashboard that refreshes through web writes a line for each request. For a 503 without a `cause`, look for the line whose `note` is `[auth] refresh failed` in the 10 seconds before it.
 
+A line whose `note` is `[auth] could not use a session` names a sign-in provider that this app does not have, while another app started a session with it. The visitor is asked to sign in again. Set the same [sign-in variables](apps.md#what-both-apps-must-share) in every app. After you remove a provider on purpose, each request with such a session writes this line until the person signs in again.
+
 A 404 from the backend on a read writes a shorter line, with `kind` `backend` and the backend's path: many of them can mean a wrong `API_BASE_URL`.
 
 Redirects, other not-found results, rejected input and visitors who leave early write nothing. The line never has the query string, headers or the request body. `logError` in `packages/core/src/request/log.server.ts` also gives the error a `status`, because Start prints every error without one a second time, unfiltered, and the `requestId` that the page shows. An `ApiError` holds the status and the code, not the backend's text, which can contain personal data. Keep personal data out of your own error messages for the same reason.
 
 Watch this log, not only HTTP status codes: when the browser calls a server function that fails, Start still answers 200 and puts the error in the body. A page that crashes while the server renders it does answer 500.
 
-| `kind`                        | Where the error happened                                                                                                                                                                                 |
-| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `function`, `loader`, `route` | in a server function, a loader, a server route                                                                                                                                                           |
-| `backend`                     | the backend answered 404 to a read                                                                                                                                                                       |
-| `console`                     | in code that prints the error itself: React while it renders, `packages/auth` when a token refresh, a sign-out at the provider or Redis fails. `note` holds the text printed with it. Only in production |
-| `browser`                     | in the browser                                                                                                                                                                                           |
+| `kind`                        | Where the error happened                                                                                                                                                                                                                                  |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `function`, `loader`, `route` | in a server function, a loader, a server route                                                                                                                                                                                                            |
+| `backend`                     | the backend answered 404 to a read                                                                                                                                                                                                                        |
+| `console`                     | in code that prints the error itself: React while it renders, `packages/auth` when a token refresh, a sign-out at the provider or Redis fails, or when the app lacks the provider of a session. `note` holds the text printed with it. Only in production |
+| `browser`                     | in the browser                                                                                                                                                                                                                                            |
 
 ### Follow one request
 

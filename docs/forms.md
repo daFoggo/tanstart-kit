@@ -59,13 +59,17 @@ validators: {
     try {
       await create.mutateAsync(submitted.current)
     } catch (error) {
-      const fields = fieldErrors(error, { name: { name_taken: m.item_name_taken() } })
+      const fields = fieldErrors<keyof NewItem>(error, {
+        name: { name_taken: m.item_name_taken() },
+      })
       return fields && { fields }
     }
     return undefined
   },
 },
 ```
+
+Name the fields with `keyof` the type of the input. A field that you add later and forget here is then a type error; give one that the backend never rejects `{}`.
 
 The field gets the message and the focus, and the user can correct it and send again. A field that the backend names without a known `code` shows "This value is not accepted. Try another one". When the backend names fields, only those get a message. `fieldErrors` returns `undefined` when no field is at fault: then [show the failure](#show-a-failed-write) next to the form.
 
@@ -92,7 +96,7 @@ Where nothing can be saved twice, such as sign-in or the theme, pass the form's 
 
 ### In a dialog
 
-The dialog stays open while it sends, because closing it would hide a failure. After a write without an answer, closing keeps the text: the person looks in the list and can come back to it. `isUnanswered` from `@workspace/core/form/failure-text` tells this case apart, and `new-project-dialog.tsx` is the example.
+The dialog stays open while it sends, because closing it would hide a failure. After a write without an answer, closing opens the list and keeps the text as it last stood in the field: the person looks there and can come back to it. After a write that was not sent because the browser was offline, closing keeps the text too, but stays on the page. After a refused write, the dialog opens empty. `isUnanswered` from `@workspace/core/form/failure-text` and `wasOffline` of a `ConnectionError` tell these cases apart, and `new-project-dialog.tsx` is the example.
 
 ## Confirm with a toast
 

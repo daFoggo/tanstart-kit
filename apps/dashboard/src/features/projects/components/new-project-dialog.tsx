@@ -17,6 +17,7 @@ import { toast } from "@workspace/ui/components/toast"
 import { useRef, useState } from "react"
 
 import { validationLogic } from "@workspace/core/form/create-app-form"
+import { ConnectionError } from "@workspace/core/errors/api-error"
 import { isUnanswered } from "@workspace/core/form/failure-text"
 import { fieldErrors, useAppForm } from "@/components/form"
 import { FormError } from "@/components/form-error"
@@ -27,11 +28,17 @@ import type { NewProject } from "../schemas"
 
 const empty: NewProject = { name: "" }
 
+const isUnsent = (error: unknown) =>
+  error instanceof ConnectionError && error.wasOffline
+
 const rejected = (error: unknown) =>
-  fieldErrors(error, { name: { name_taken: m.projects_name_taken() } })
+  fieldErrors<keyof NewProject>(error, {
+    name: { name_taken: m.projects_name_taken() },
+  })
 
 export function NewProjectDialog() {
   const [open, setOpen] = useState(false)
+  const [draft, setDraft] = useState(empty)
   const create = useMutation(createProjectMutation)
   const hydrated = useHydrated()
   const navigate = useNavigate()
@@ -42,7 +49,10 @@ export function NewProjectDialog() {
       onOpenChange={(next) => {
         if (create.isPending) return
         const mayExist = isUnanswered(create.error)
-        if (next && !mayExist) create.reset()
+        if (next && !mayExist && !isUnsent(create.error)) {
+          create.reset()
+          setDraft(empty)
+        }
         if (!next && mayExist) void navigate({ to: "/projects" })
         setOpen(next)
       }}
@@ -57,6 +67,8 @@ export function NewProjectDialog() {
         </DialogHeader>
         <NewProjectForm
           create={create}
+          draft={draft}
+          onDraft={setDraft}
           onCreated={() => {
             setOpen(false)
           }}
@@ -68,18 +80,27 @@ export function NewProjectDialog() {
 
 function NewProjectForm({
   create,
+  draft,
+  onDraft,
   onCreated,
 }: {
   create: UseMutationResult<unknown, Error, NewProject>
+  draft: NewProject
+  onDraft: (draft: NewProject) => void
   onCreated: () => void
 }) {
-  const [defaultValues] = useState(create.variables ?? empty)
+  const [defaultValues] = useState(draft)
   const navigate = useNavigate()
   const submitted = useRef(empty)
   const fields = useRef<HTMLDivElement>(null)
   const form = useAppForm({
     defaultValues,
     validationLogic,
+    listeners: {
+      onChange: ({ formApi }) => {
+        onDraft(formApi.state.values)
+      },
+    },
     validators: {
       onDynamic: newProjectSchema,
       onSubmitAsync: async ({ formApi }) => {

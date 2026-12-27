@@ -348,3 +348,55 @@ test("closing after a lost answer opens the list that shows the project", async 
   await openDialog(page)
   await expect(field(page)).toHaveValue("unavailable")
 })
+
+test("text typed while a save gets no answer is there again", async ({
+  page,
+}) => {
+  const release = await holdRequests(page, "**/_serverFn/**", "POST")
+  await create(page, "unavailable")
+  await field(page).fill("Typed meanwhile")
+  release()
+  const alert = page.getByRole("dialog").getByRole("alert")
+  await expect(alert).toHaveText(unanswered)
+  await page.keyboard.press("Escape")
+  await expect(field(page)).toHaveCount(0)
+  await openDialog(page)
+  await expect(field(page)).toHaveValue("Typed meanwhile")
+
+  await field(page).fill("Changed later")
+  await page.keyboard.press("Escape")
+  await expect(field(page)).toHaveCount(0)
+  await openDialog(page)
+  await expect(field(page)).toHaveValue("Changed later")
+
+  await create(page, "broken")
+  await expect(alert).toHaveText("Could not create the project. Try again.")
+  await page.keyboard.press("Escape")
+  await expect(field(page)).toHaveCount(0)
+  await openDialog(page)
+  await expect(field(page)).toHaveValue("")
+})
+
+test("a project that was not sent offline keeps its text and the page", async ({
+  page,
+  context,
+}) => {
+  await page.goto("/dashboard/projects?q=Project")
+  await openDialog(page)
+  await context.setOffline(true)
+  await create(page, "Written offline")
+  await expect(page.getByRole("dialog").getByRole("alert")).toHaveText(
+    "Not sent. Check your internet connection, then try again."
+  )
+  await page.getByRole("button", { name: "Cancel" }).click()
+  await expect(field(page)).toHaveCount(0)
+  await openDialog(page)
+  await expect(field(page)).toHaveValue("Written offline")
+  await expect(page).toHaveURL("/dashboard/projects?q=Project")
+
+  await context.setOffline(false)
+  await page.getByRole("button", { name: "Create project" }).click()
+  await expect(
+    page.getByRole("cell", { name: "Written offline" })
+  ).toBeVisible()
+})

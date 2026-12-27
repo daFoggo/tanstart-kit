@@ -7,7 +7,7 @@ import {
 } from "@tanstack/react-start/server"
 import { getIronSession } from "iron-session"
 
-import { displayNameCookie } from "./personal-cookies"
+import { personalCookies } from "./personal-cookies"
 import { safeReturnTo } from "./return-to"
 import { SESSION_TTL, cookieSessions, storedSessions } from "./sessions.server"
 import type { SavedSession, SessionCookie } from "./sessions.server"
@@ -55,6 +55,9 @@ function remember(name: string, value: string) {
   const values = written.get(request) ?? new Map<string, string>()
   written.set(request, values.set(name, value))
 }
+function clearPersonalCookies() {
+  for (const name of personalCookies) deleteCookie(name, { path: "/" })
+}
 const cookies = {
   read: (name: string) =>
     written.get(getRequest())?.get(name) ?? getCookie(name),
@@ -87,7 +90,7 @@ export function createAuth(options: Options) {
   }
   const sessions = chooseSessions(options)
   async function startSession(session: SavedSession) {
-    deleteCookie(displayNameCookie, { path: "/" })
+    clearPersonalCookies()
     await sessions.save(session)
   }
   async function endSession() {
@@ -116,8 +119,16 @@ export function createAuth(options: Options) {
         ended.add(getRequest())
         return null
       }
-      const provider = find(saved?.provider)
-      if (!saved || !provider) return null
+      if (!saved) return null
+      const provider = find(saved.provider)
+      if (!provider) {
+        ended.add(getRequest())
+        console.error(
+          "[auth] could not use a session",
+          new Error(`This app has no provider "${saved.provider}"`)
+        )
+        return null
+      }
       setResponseHeader("Cache-Control", "private, no-store")
 
       const { tokens, user } = saved
@@ -196,6 +207,7 @@ export function createAuth(options: Options) {
     },
 
     async signOut(returnTo: string, hints: PageHints) {
+      clearPersonalCookies()
       const session = await sessions.end()
       const provider = find(session?.provider)
       if (!session || !provider) return undefined
