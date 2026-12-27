@@ -308,6 +308,18 @@ test.each([
   }
 )
 
+test("a failure leaves the memory after 10 seconds without another request", async () => {
+  const { first, password } = await signedIn()
+  vi.advanceTimersByTime(31_000)
+  const failed = Date.now()
+  password.refresh.mockRejectedValueOnce(new Error("down"))
+  await first.load()
+  vi.advanceTimersByTime(10_000)
+  vi.setSystemTime(failed)
+  nextRequest()
+  await expect(first.load()).resolves.toMatchObject({ accessToken: "access-2" })
+})
+
 test("a remembered outage does not hide the refresh of another server", async () => {
   const { first, second, password } = await signedIn()
   password.refresh.mockRejectedValueOnce(new Error("down"))

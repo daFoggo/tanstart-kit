@@ -206,6 +206,20 @@ test("an outage is forgotten on time in a process that was paused", async () => 
   expect(vi.getTimerCount()).toBe(0)
 })
 
+test("a failure leaves the memory after 10 seconds without another request", async () => {
+  const { auth, password } = setup()
+  await auth.signIn("password", credentials)
+  nextRequest()
+  vi.advanceTimersByTime(31_000)
+  const failed = Date.now()
+  password.refresh.mockRejectedValueOnce(new Error("down"))
+  await auth.load()
+  vi.advanceTimersByTime(10_000)
+  vi.setSystemTime(failed)
+  nextRequest()
+  await expect(auth.load()).resolves.toMatchObject({ accessToken: "access-2" })
+})
+
 test("the outage of one visitor does not touch another", async () => {
   const { auth, password } = setup()
   await auth.signIn("password", credentials)

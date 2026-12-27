@@ -40,7 +40,7 @@ export async function api<T extends z.ZodMiniType>(
     throw new Error("Set API_BASE_URL")
   }
   const { method = "GET" } = init
-  const call = { method, path: path.replace(/\?.*/, "") }
+  const call = { method, path: path.replace(/\?.*/s, "") }
   let response: Response
   let text: string
   try {

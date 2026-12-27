@@ -120,7 +120,7 @@ test.each([
   const output = vi.spyOn(console, "error").mockReturnValue()
   output.mockClear()
   fetchMock.mockImplementation(answer)
-  const error: unknown = await api(session, "/items/1?q=lan", schema, {
+  const error: unknown = await api(session, "/items/1?q=1\nlan", schema, {
     method: method === "GET" ? undefined : method,
     json: method === "GET" ? undefined : { name: "lan" },
   }).catch((thrown: unknown) => thrown)

@@ -34,7 +34,7 @@ Each error is one JSON line on stderr:
 
 `backend` is there when a call to the backend failed: the call, without its query, and the status that came back, or `"no answer"`. A 200 there means that the body was not what the app expects. The browser never gets this field.
 
-A failed token refresh is remembered for 10 seconds and written once. For a 503 without a `cause`, look for the line whose `note` is `[auth] refresh failed` in the 10 seconds before it.
+A failed token refresh is remembered for 10 seconds and written once by the server that asked the sign-in service. A dashboard that refreshes through web writes a line for each request. For a 503 without a `cause`, look for the line whose `note` is `[auth] refresh failed` in the 10 seconds before it.
 
 A 404 from the backend on a read writes a shorter line, with `kind` `backend` and the backend's path: many of them can mean a wrong `API_BASE_URL`.
 
