@@ -17,6 +17,18 @@ Seen by the verifier: a dashboard without `WEB_ORIGIN` and without a provider na
 
 Must 0, should 0, minor 0. Verdict: ship. The reviewer started both built apps without a provider: a line in the log for each of four requests.
 
+## Audit after R2
+
+An independent audit on another model got the spec, the guides and the code. A mistyped command also showed it this file, so it was not fully blind. Must 0, should 0, minor 3.
+
+| #   | Finding                                                                                      | Answer                                                                              |
+| --- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| 1   | Minor. With two start-up faults at once the log names the other one first                    | Ruling: left. The answer is 500 either way, and the next start names the second one |
+| 2   | Minor. An optional field that is forgotten in the empty value of the dialog is no type error | Ruling: left. The text is still kept, because the dialog holds whole values         |
+| 3   | Minor. A comment in `apps/web/.env.example` does not name `instance.server.ts`               | goes into the next change, `2026-12-28-silent-faults`, requirement 6                |
+
+A second pass judged the architecture of the result. It found the shape right, and faults that say nothing: they are the next change.
+
 ## Proof
 
 "Before" is a build of `c32d933`, "after" one of the final code, both kept outside the repo.
@@ -37,4 +49,4 @@ Must 0, should 0, minor 0. Verdict: ship. The reviewer started both built apps w
 
 `pnpm check`, `pnpm knip` and `pnpm test` exit 0 on the final code.
 
-NOT RUN: the browser tests with a real Keycloak and a real Redis, and the Docker images, because Docker must stay off here.
+After the review: the browser tests with a real Keycloak (299 passed) and a real Redis (6 passed) on `d4b1e2f`. NOT RUN: the Docker images on this machine.
