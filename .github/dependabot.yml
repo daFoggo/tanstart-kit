@@ -33,7 +33,7 @@ updates:
       minor-and-patch:
         update-types: [minor, patch]
   - package-ecosystem: docker
-    directory: /
+    directories: [/, /apps/keycloak-theme]
     # Change the Node major by hand, with .nvmrc and Vercel's Node.js Version
     ignore:
       - dependency-name: node
@@ -48,6 +48,8 @@ updates:
         update-types: [minor, patch]
   - package-ecosystem: docker-compose
     directory: /
+    ignore:
+      - dependency-name: tanstart-keycloak # built here, not in a registry
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
