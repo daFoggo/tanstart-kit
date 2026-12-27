@@ -32,3 +32,4 @@
 - 2026-12-27 `write-goes-to-the-cookie` a write was saved for whoever the cookie names, while the page showed someone else (packages/auth/src/session.ts) | guard: `requireUser` compares both, `apps/web/e2e/dashboard.spec.ts`
 - 2026-12-27 `test-looks-at-nothing` a new test failed on the old code because its selector matched nothing, not because of the bug (apps/web/e2e/access.spec.ts) | guard: none
 - 2026-12-27 `override-leaks-to-other-language` an English text of ours replaced the Vietnamese one (apps/keycloak-theme/src/login/i18n.ts) | guard: `apps/keycloak-theme/src/login/__tests__/pages.test.tsx`
+- 2026-12-27 `other-node-than-ci` the checks ran on Node 26, CI and production use 22: a test needed a global that 22 lacks (packages/core/src/request/**tests**/url-patterns.test.ts) | guard: CI on the pull request, before main

@@ -49,6 +49,7 @@
     "@types/node": "^22.20.8",
     "@types/react": "^19.3.4",
     "@workspace/typescript-config": "workspace:*",
+    "urlpattern-polyfill": "10.1.0",
     "vite": "catalog:",
     "vite-plus": "catalog:"
   }

@@ -150,3 +150,12 @@ test("parallel requests never mix languages", async ({ request }) => {
     ).toBe(lang === "vi")
   }
 })
+
+test("an address that starts with two slashes stays on the site", async ({
+  request,
+  baseURL,
+}) => {
+  const response = await request.get(`${baseURL}//login`, { maxRedirects: 0 })
+  expect(response.status()).toBe(308)
+  expect(response.headers().location).toBe(`${baseURL}/login`)
+})

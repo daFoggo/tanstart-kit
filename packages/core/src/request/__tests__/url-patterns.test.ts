@@ -1,3 +1,4 @@
+import { URLPattern } from "urlpattern-polyfill"
 import { expect, test } from "vite-plus/test"
 
 import { urlPatterns } from "../url-patterns"
@@ -24,7 +25,6 @@ test.each([
   ["/dashboard/vi/session", "vi", "session"],
   ["/dashboard/video", "en", "video"],
   ["/dashboardx", "en", "dashboardx"],
-  ["//", "en", "/"],
 ])("%s is a page in %s", (path, locale, rest) => {
   expect(find(path)).toEqual([locale, rest])
 })

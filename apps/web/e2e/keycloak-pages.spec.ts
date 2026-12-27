@@ -45,7 +45,8 @@ async function linkFromMail(page: Page, to: string, seen: number) {
 }
 
 const looks = (control: Locator) =>
-  control.evaluate((element) => {
+  control.evaluate(async (element) => {
+    await Promise.all(element.getAnimations().map(({ finished }) => finished))
     const style = getComputedStyle(element)
     return Object.fromEntries(
       [
@@ -91,8 +92,10 @@ for (const theme of ["light", "dark"]) {
   }) => {
     await chooseTheme(page, theme)
     await page.goto("/login")
+    const submit = page.locator("button[type=submit]").first()
+    await expect(submit).toBeEnabled()
     const field = await looks(page.getByLabel("Email"))
-    const button = await looks(page.locator("button[type=submit]").first())
+    const button = await looks(submit)
     await openKeycloak(page)
     await page.locator("#kc-login").focus()
     await page.locator("h1").click()
