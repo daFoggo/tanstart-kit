@@ -28,8 +28,8 @@ test("accepts the example file", async () => {
   await expect(load({})).resolves.toBeDefined()
 })
 
-test("refuses to start without API_BASE_URL", async () => {
-  await expect(load({ API_BASE_URL: "" })).rejects.toThrow("API_BASE_URL")
+test("starts without API_BASE_URL, because web never calls the backend", async () => {
+  await expect(load({ API_BASE_URL: "" })).resolves.toBeDefined()
 })
 
 test("refuses two apps on Vercel without Redis", async () => {

@@ -215,6 +215,18 @@ test("sign-out wins over a refresh that is running", async () => {
   await expect(first.load()).resolves.toBeNull()
 })
 
+test("a request that read the session before sign-out does not get it back", async () => {
+  const { first, store, values } = await signedIn()
+  const [before] = values.values()
+  vi.advanceTimersByTime(31_000)
+  await first.load()
+  loseResponse()
+  await first.signOut("/login", hints)
+  loseResponse()
+  vi.spyOn(store, "get").mockResolvedValueOnce(before?.value ?? null)
+  await expect(first.load()).resolves.toBeNull()
+})
+
 test("a cookie copied before sign-out stops working", async () => {
   const { first, second } = await signedIn()
   const copied = new Map(jar.request)
@@ -274,6 +286,64 @@ test("parallel requests share the failure of a provider", async () => {
   password.refresh.mockRejectedValue(new Error("down"))
   await Promise.all([first.load(), first.load(), first.load()])
   expect(password.refresh).toHaveBeenCalledOnce()
+})
+
+test.each([
+  [0, 1],
+  [9900, 1],
+  [10_100, 2],
+])(
+  "%d ms after an outage the provider was asked %d times",
+  async (wait, calls) => {
+    const { first, password } = await signedIn()
+    password.refresh.mockRejectedValue(new Error("down"))
+    vi.advanceTimersByTime(31_000)
+    await first.load()
+    nextRequest()
+    vi.advanceTimersByTime(wait)
+    await expect(first.load()).resolves.toMatchObject({
+      accessToken: "access-1",
+    })
+    expect(password.refresh).toHaveBeenCalledTimes(calls)
+  }
+)
+
+test("a remembered outage does not hide the refresh of another server", async () => {
+  const { first, second, password } = await signedIn()
+  password.refresh.mockRejectedValueOnce(new Error("down"))
+  vi.advanceTimersByTime(31_000)
+  await first.load()
+  await expect(second.load()).resolves.toMatchObject({
+    accessToken: "access-2",
+  })
+  await expect(first.load()).resolves.toMatchObject({ accessToken: "access-2" })
+})
+
+test("a server that gives up waiting for another keeps the session", async () => {
+  const { first, password, store, values } = await signedIn()
+  vi.advanceTimersByTime(31_000)
+  const [key] = values.keys()
+  await store.lock(`lock:${key}`, 60)
+  const lock = vi.spyOn(store, "lock")
+  let session: unknown
+  const loading = first.load()
+  await vi.waitFor(() => {
+    expect(lock).toHaveBeenCalled()
+  })
+  vi.advanceTimersByTime(25_000)
+  await vi.waitFor(async () => {
+    session = await Promise.race([loading, Promise.resolve(undefined)])
+    expect(session).toBeDefined()
+  })
+  expect(session).toMatchObject({ user, accessToken: "access-1" })
+
+  const tries = lock.mock.calls.length
+  await expect(first.load()).resolves.toMatchObject({
+    accessToken: "access-1",
+  })
+  expect(lock).toHaveBeenCalledTimes(tries)
+  expect(password.refresh).not.toHaveBeenCalled()
+  expect(jar.response.size).toBe(0)
 })
 
 test("ends the session when the refresh is rejected", async () => {

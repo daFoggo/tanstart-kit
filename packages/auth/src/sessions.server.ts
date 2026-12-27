@@ -49,18 +49,31 @@ const sleep = (ms: number) =>
     setTimeout(resolve, ms)
   })
 
-export function cookieSessions(openCookie: OpenCookie): Sessions {
-  const refreshes = new Map<string, Promise<Tokens>>()
-  function shareRefresh(provider: Provider, token: string) {
-    const running = refreshes.get(token)
-    if (running) return running
-    const started = provider.refresh(token)
-    refreshes.set(token, started)
-    const forget = () => refreshes.delete(token)
-    // oxlint-disable-next-line no-restricted-globals -- a lifetime, nothing waits for it
-    started.then(() => setTimeout(forget, SHARE_REFRESH), forget)
-    return started
+function shareRefreshes<T>({ keepsSuccess }: { keepsSuccess: boolean }) {
+  const refreshes = new Map<string, { result: Promise<T>; until: number }>()
+  return (key: string, start: () => Promise<T>) => {
+    const known = refreshes.get(key)
+    if (known && Date.now() < known.until) return known.result
+    const refresh = { result: start(), until: Infinity }
+    refreshes.set(key, refresh)
+    const forget = () => {
+      if (refreshes.get(key) === refresh) refreshes.delete(key)
+    }
+    const keep = () => {
+      refresh.until = Date.now() + SHARE_REFRESH
+      // oxlint-disable-next-line no-restricted-globals -- a lifetime, nothing waits for it
+      setTimeout(forget, SHARE_REFRESH)
+    }
+    refresh.result.then(keepsSuccess ? keep : forget, (error: unknown) => {
+      if (error instanceof AuthRejected) forget()
+      else keep()
+    })
+    return refresh.result
   }
+}
+
+export function cookieSessions(openCookie: OpenCookie): Sessions {
+  const shareRefresh = shareRefreshes<Tokens>({ keepsSuccess: true })
 
   async function read() {
     const { provider, tokens, user } = await openCookie()
@@ -81,7 +94,10 @@ export function cookieSessions(openCookie: OpenCookie): Sessions {
     save,
     clear,
     async refresh(provider, seen) {
-      const tokens = await shareRefresh(provider, seen.tokens.refreshToken)
+      const { refreshToken } = seen.tokens
+      const tokens = await shareRefresh(refreshToken, () =>
+        provider.refresh(refreshToken)
+      )
       const session = { ...seen, tokens }
       await save(session)
       return session
@@ -181,15 +197,9 @@ export function storedSessions(
     throw new Error("Another instance did not finish its refresh")
   }
 
-  const running = new Map<string, Promise<SavedSession | null>>()
-  function shareRefresh(id: string, provider: Provider, seen: SavedSession) {
-    const key = `${id} ${seen.tokens.accessToken}`
-    const started =
-      running.get(key) ??
-      refreshOnce(id, provider, seen).finally(() => running.delete(key))
-    running.set(key, started)
-    return started
-  }
+  const shareRefresh = shareRefreshes<SavedSession | null>({
+    keepsSuccess: false,
+  })
 
   return {
     async read() {
@@ -199,7 +209,10 @@ export function storedSessions(
     async refresh(provider, seen) {
       const id = await readId()
       if (id === undefined) return null
-      const session = await shareRefresh(id, provider, seen)
+      const session = await shareRefresh(
+        `${id} ${seen.tokens.accessToken}`,
+        () => refreshOnce(id, provider, seen)
+      )
       if (session) await saveCookie(id)
       return session
     },

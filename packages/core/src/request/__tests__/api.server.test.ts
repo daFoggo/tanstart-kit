@@ -4,7 +4,7 @@ import { z } from "zod/mini"
 
 import { api } from "../api.server"
 import { ApiError } from "../../errors/api-error"
-import { currentRequest } from "../log.server"
+import { currentRequest, logError } from "../log.server"
 
 const env = vi.hoisted((): { API_BASE_URL?: string } => ({
   API_BASE_URL: "http://api.test/v1",
@@ -107,6 +107,30 @@ test.each(["not json", "{}", ""])("rejects the body %j", async (body) => {
 test("reports a network failure", async () => {
   fetchMock.mockRejectedValue(new TypeError("fetch failed"))
   await expect(read()).rejects.toMatchObject({ status: 503 })
+})
+
+const outage = () => Promise.reject(new TypeError("fetch failed"))
+test.each([
+  ["no answer", outage, "GET", "no answer"],
+  ["500", async () => new Response("lan", { status: 500 }), "GET", 500],
+  ["409", async () => new Response("{}", { status: 409 }), "POST", 409],
+  ["wrong JSON", async () => new Response("lan"), "GET", 200],
+  ["the wrong shape", async () => Response.json({ name: "lan" }), "GET", 200],
+])("names the call in the one line for %s", async (_, answer, method, seen) => {
+  const output = vi.spyOn(console, "error").mockReturnValue()
+  output.mockClear()
+  fetchMock.mockImplementation(answer)
+  const error: unknown = await api(session, "/items/1?q=lan", schema, {
+    method: method === "GET" ? undefined : method,
+    json: method === "GET" ? undefined : { name: "lan" },
+  }).catch((thrown: unknown) => thrown)
+  logError("function", new Request("https://app.test/"), error)
+  expect(output).toHaveBeenCalledOnce()
+  const line = String(output.mock.calls[0]?.[0])
+  expect(JSON.parse(line)).toMatchObject({
+    backend: { method, path: "/items/1", answer: seen },
+  })
+  expect(line).not.toMatch(/lan|Bearer|"token"/)
 })
 
 test("tells the backend which request it works for", async () => {

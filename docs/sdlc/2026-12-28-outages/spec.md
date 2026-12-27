@@ -20,7 +20,7 @@ Out of scope: a new shape of the saved session, retries, a circuit breaker.
 
 ## Safe because
 
-A remembered failure never signs anybody out and never outlives 10 seconds. To prove by requirement 1's tests; `unproven` until they run.
+A remembered failure never signs anybody out and never outlives 10 seconds. Proved by requirement 1's tests in `auth.server.test.ts` and `shared-sessions.server.test.ts`, also for a process that was paused, whose timers fire late.
 
 ## Areas of concern
 

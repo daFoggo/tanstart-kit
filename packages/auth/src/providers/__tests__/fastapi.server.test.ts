@@ -91,12 +91,23 @@ test.each([undefined, null, "soon"])(
   }
 )
 
-test.each([401, 422])("%d is a rejection", async (status) => {
+test.each([400, 401, 422])("%d is a rejection", async (status) => {
   reply = { status, body: "{}" }
   await expect(provider.refresh("old")).rejects.toBeInstanceOf(AuthRejected)
+  await expect(provider.signIn(credentials)).rejects.toBeInstanceOf(
+    AuthRejected
+  )
+})
+
+test("403 is a rejection at sign-in only", async () => {
+  reply = { status: 403, body: "{}" }
+  await expect(provider.signIn(credentials)).rejects.toBeInstanceOf(
+    AuthRejected
+  )
 })
 
 test.each([
+  [403, "{}"],
   [500, "{}"],
   [200, "not json"],
   [200, "{}"],

@@ -6,6 +6,7 @@ const redis = "rediss://r.test:6379"
 function load(changes: Record<string, string>) {
   const all = {
     APP_URL: web,
+    API_BASE_URL: "http://localhost:4100/api/v1",
     SESSION_SECRET: "change-me-this-value-is-for-development-only",
     FASTAPI_AUTH_URL: "http://localhost:4100/api/v1/auth",
     KEYCLOAK_ISSUER: "",
@@ -27,6 +28,7 @@ afterEach(() => {
 
 test.each([
   ["neither web nor Redis", {}, "WEB_ORIGIN"],
+  ["no backend", { WEB_ORIGIN: web, API_BASE_URL: "" }, "API_BASE_URL"],
   ["Vercel without Redis", { VERCEL: "1", WEB_ORIGIN: web }, "REDIS_URL"],
 ])("refuses %s", async (_name, changes, text) => {
   await expect(load(changes)).rejects.toThrow(text)

@@ -27,9 +27,14 @@ Each error is one JSON line on stderr:
   "name": "ApiError",
   "message": "…",
   "stack": "…",
-  "cause": "…"
+  "cause": "…",
+  "backend": { "method": "GET", "path": "/users/me", "answer": 200 }
 }
 ```
+
+`backend` is there when a call to the backend failed: the call, without its query, and the status that came back, or `"no answer"`. A 200 there means that the body was not what the app expects. The browser never gets this field.
+
+A failed token refresh is remembered for 10 seconds and written once. For a 503 without a `cause`, look for the line whose `note` is `[auth] refresh failed` in the 10 seconds before it.
 
 A 404 from the backend on a read writes a shorter line, with `kind` `backend` and the backend's path: many of them can mean a wrong `API_BASE_URL`.
 
@@ -108,13 +113,14 @@ For build failures, logs, environment variables and domains, load the `vercel-cl
 
 The two apps are two Vercel projects of one repository. Without the dashboard, skip this part and leave `DASHBOARD_ORIGIN` unset.
 
-| Setting                                                | Web                                                | Dashboard        |
-| ------------------------------------------------------ | -------------------------------------------------- | ---------------- |
-| Root Directory                                         | `apps/web`                                         | `apps/dashboard` |
-| `APP_URL`                                              | the public address                                 | the same         |
-| `SESSION_SECRET`, `REDIS_URL`, `VITE_APP_TITLE`        | yes                                                | the same         |
-| `API_BASE_URL`, and `FASTAPI_AUTH_URL` or `KEYCLOAK_*` | yes                                                | the same         |
-| `DASHBOARD_ORIGIN`                                     | the dashboard's production address, for production | no               |
+| Setting                                         | Web                                                | Dashboard        |
+| ----------------------------------------------- | -------------------------------------------------- | ---------------- |
+| Root Directory                                  | `apps/web`                                         | `apps/dashboard` |
+| `APP_URL`                                       | the public address                                 | the same         |
+| `SESSION_SECRET`, `REDIS_URL`, `VITE_APP_TITLE` | yes                                                | the same         |
+| `FASTAPI_AUTH_URL` or `KEYCLOAK_*`              | yes                                                | the same         |
+| `API_BASE_URL`                                  | no, it never calls the backend                     | yes              |
+| `DASHBOARD_ORIGIN`                              | the dashboard's production address, for production | no               |
 
 1. Create the dashboard first and note its production address, `https://<project>.vercel.app`.
 2. Set `DASHBOARD_ORIGIN` on web for production only, then deploy web: it reads the variable when it is built. A preview with it would forward to the production dashboard.

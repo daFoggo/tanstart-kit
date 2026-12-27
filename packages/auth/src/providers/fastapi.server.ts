@@ -42,16 +42,18 @@ export function fastapi({
   url: string
   headers?: () => Record<string, string>
 }): PasswordProvider {
-  async function post(path: string, body: object): Promise<unknown> {
+  async function post(
+    path: string,
+    body: object,
+    refusals: number[]
+  ): Promise<unknown> {
     const response = await fetch(`${url}/${path}`, {
       method: "POST",
       headers: { ...headers?.(), "Content-Type": "application/json" },
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(10_000),
     })
-    if (response.status === 401 || response.status === 422) {
-      throw new AuthRejected()
-    }
+    if (refusals.includes(response.status)) throw new AuthRejected()
     if (!response.ok) throw new Error(`${path} answered ${response.status}`)
     return response.json()
   }
@@ -60,13 +62,19 @@ export function fastapi({
     kind: "password",
     name,
     signIn: async (credentials) => {
-      const body = signInSchema.parse(await post("sign-in", credentials))
+      const body = signInSchema.parse(
+        await post("sign-in", credentials, [400, 401, 403, 422])
+      )
       return { tokens: toTokens(body), user: body.user_info }
     },
     refresh: async (refreshToken) =>
       toTokens(
         tokensSchema.parse(
-          await post("refresh", { refresh_token: refreshToken })
+          await post(
+            "refresh",
+            { refresh_token: refreshToken },
+            [400, 401, 422]
+          )
         )
       ),
   }

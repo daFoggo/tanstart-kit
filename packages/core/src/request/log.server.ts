@@ -2,7 +2,7 @@ import { AsyncLocalStorage } from "node:async_hooks"
 
 import { isNotFound, isRedirect } from "@tanstack/react-router"
 
-import { isRejectedInput } from "../errors/api-error"
+import { ApiError, isRejectedInput } from "../errors/api-error"
 
 export const currentRequest = new AsyncLocalStorage<{
   id: string
@@ -100,6 +100,7 @@ export function logError(
     status: typeof status === "number" ? status : undefined,
     ...describeError(error),
     cause: describeCause(error.cause),
+    backend: error instanceof ApiError ? error.backend : undefined,
     note,
   })
   Reflect.set(error, "requestId", currentRequest.getStore()?.id)

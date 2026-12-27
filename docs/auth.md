@@ -69,7 +69,9 @@ With one password provider the button says **Sign in**. With more, each button h
 
 All apps of this repository share one sign-in. [Two apps](apps.md). A second, separate sign-in on the same host is not supported.
 
-Throw `AuthRejected` from a provider only when the answer is a final no. Any other error counts as an outage, which keeps the session.
+Throw `AuthRejected` from a provider only when the answer is a final no. Any other error counts as an outage, which keeps the session. The server process then answers from memory for 10 seconds, so that a slow service costs a visitor one wait: a session that could work again can fail for that long.
+
+The FastAPI provider reads these statuses as a no: 400, 401 and 422, and at sign-in also 403. A 403 to a refresh counts as an outage, because a proxy that refuses for a while must not sign everybody out.
 
 ## Keycloak
 
@@ -119,6 +121,7 @@ Set `REDIS_URL` when more than one instance runs, Vercel included. One server ne
 | A cookie copied before sign-out   | works until the provider refuses its token | stops working                             |
 
 - A session in Redis lives as long as its refresh token, at most 30 days. Keycloak says how long that is; a FastAPI backend can say it with `refresh_expiration`, an ISO date like `expiration`.
+- Without Redis the tokens travel in the cookie. An access token over about 4000 characters makes it larger than the 8 KB that many proxies allow for one header: set `REDIS_URL`, or raise that limit.
 - Turning it on or off, or emptying Redis, signs everyone out once.
 - While Redis is down, visitors with a session get the "service is unavailable" page on protected pages, public pages work, and nobody loses the session. Sign-out shows an error, because the session would live on.
 - A server that dies between the provider's answer and the write to Redis loses that one refresh. If the provider takes each token once, that user signs in again.

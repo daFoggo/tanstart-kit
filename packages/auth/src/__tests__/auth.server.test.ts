@@ -152,6 +152,91 @@ test("keeps the session during an outage", async () => {
   expect(jar.response.size).toBe(0)
 })
 
+test.each([
+  [0, 1],
+  [9900, 1],
+  [10_100, 2],
+])(
+  "%d ms after an outage the provider was asked %d times",
+  async (wait, calls) => {
+    const { auth, password } = setup()
+    await auth.signIn("password", credentials)
+    nextRequest()
+    password.refresh.mockRejectedValue(new Error("down"))
+    vi.advanceTimersByTime(31_000)
+    await auth.load()
+    nextRequest()
+    vi.advanceTimersByTime(wait)
+    await expect(auth.load()).resolves.toMatchObject({
+      accessToken: "access-1",
+    })
+    expect(password.refresh).toHaveBeenCalledTimes(calls)
+    expect(jar.response.size).toBe(0)
+  }
+)
+
+test("a remembered outage gives no token once the old one has run out", async () => {
+  const { auth, password } = setup()
+  await auth.signIn("password", credentials)
+  nextRequest()
+  password.refresh.mockRejectedValue(new Error("down"))
+  vi.advanceTimersByTime(85_000)
+  await expect(auth.load()).resolves.toMatchObject({ accessToken: "access-1" })
+  vi.advanceTimersByTime(6000)
+  await expect(auth.load()).resolves.toMatchObject({ user, accessToken: null })
+  expect(password.refresh).toHaveBeenCalledOnce()
+})
+
+test("an outage is forgotten on time in a process that was paused", async () => {
+  const { auth, password } = setup()
+  await auth.signIn("password", credentials)
+  nextRequest()
+  password.refresh.mockRejectedValueOnce(new Error("down"))
+  vi.advanceTimersByTime(31_000)
+  await auth.load()
+  vi.advanceTimersByTime(5000)
+  vi.setSystemTime(Date.now() + 5100)
+  await expect(auth.load()).resolves.toMatchObject({ accessToken: "access-2" })
+  jar.response.clear()
+  jar.current = {}
+  vi.advanceTimersByTime(5100)
+  await expect(auth.load()).resolves.toMatchObject({ accessToken: "access-2" })
+  expect(password.refresh).toHaveBeenCalledTimes(2)
+  vi.advanceTimersByTime(10_000)
+  expect(vi.getTimerCount()).toBe(0)
+})
+
+test("the outage of one visitor does not touch another", async () => {
+  const { auth, password } = setup()
+  await auth.signIn("password", credentials)
+  nextRequest()
+  const one = new Map(jar.request)
+  await auth.signIn("password", credentials)
+  nextRequest()
+  const two = new Map(jar.request)
+  vi.advanceTimersByTime(31_000)
+  password.refresh.mockRejectedValueOnce(new Error("down"))
+  jar.request = one
+  await expect(auth.load()).resolves.toMatchObject({ accessToken: "access-1" })
+  nextRequest()
+  jar.request = two
+  await expect(auth.load()).resolves.toMatchObject({ accessToken: "access-3" })
+})
+
+test("a refusal is not remembered", async () => {
+  const { auth, password } = setup()
+  await auth.signIn("password", credentials)
+  nextRequest()
+  const old = new Map(jar.request)
+  vi.advanceTimersByTime(31_000)
+  password.refresh.mockRejectedValue(new AuthRejected())
+  await expect(auth.load()).resolves.toBeNull()
+  nextRequest()
+  jar.request = old
+  await expect(auth.load()).resolves.toBeNull()
+  expect(password.refresh).toHaveBeenCalledTimes(2)
+})
+
 test("revokes the newest token when the same request also refreshed", async () => {
   const { auth, password } = setup()
   await auth.signIn("password", credentials)

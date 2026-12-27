@@ -39,11 +39,13 @@ export async function api<T extends z.ZodMiniType>(
   if (!env.API_BASE_URL) {
     throw new Error("Set API_BASE_URL")
   }
+  const { method = "GET" } = init
+  const call = { method, path: path.replace(/\?.*/, "") }
   let response: Response
   let text: string
   try {
     response = await fetch(env.API_BASE_URL + path, {
-      method: init.method,
+      method,
       headers: {
         ...requestIdHeader(),
         ...(session && { Authorization: `Bearer ${session.accessToken}` }),
@@ -54,25 +56,29 @@ export async function api<T extends z.ZodMiniType>(
     })
     text = await response.text()
   } catch (error) {
-    throw new ApiError(503, { cause: error })
+    throw new ApiError(503, {
+      cause: error,
+      backend: { ...call, answer: "no answer" },
+    })
   }
+  const backend = { ...call, answer: response.status }
 
   let body: unknown
   try {
     body = text === "" ? undefined : JSON.parse(text)
   } catch (error) {
-    if (response.ok) throw new ApiError(502, { cause: error })
+    if (response.ok) throw new ApiError(502, { cause: error, backend })
   }
-  if (response.status === 404 && (init.method ?? "GET") === "GET") {
-    writeLine({
-      kind: "backend",
-      path: path.replace(/\?.*/, ""),
-      status: 404,
-    })
+  if (response.status === 404 && method === "GET") {
+    writeLine({ kind: "backend", path: call.path, status: 404 })
     throw notFound()
   }
-  if (!response.ok) throw new ApiError(response.status, describeProblem(body))
+  if (!response.ok) {
+    throw new ApiError(response.status, { ...describeProblem(body), backend })
+  }
   const result = schema.safeParse(body)
-  if (!result.success) throw new ApiError(502, { cause: result.error })
+  if (!result.success) {
+    throw new ApiError(502, { cause: result.error, backend })
+  }
   return result.data
 }
