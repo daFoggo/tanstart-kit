@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
 
-import { signIn, signOut } from "./helpers/sign-in"
+import { accountMenu, signIn, signOut } from "./helpers/sign-in"
 
 const backend = "http://localhost:4174/api/v1"
 
@@ -80,7 +80,7 @@ test("reports an error that the error page caught, not one of the backend", asyn
   await page.goto("/login?redirect=/dashboard/projects")
   await signIn(page, "an")
   const sort = page.getByRole("columnheader").locator("a, button").first()
-  await expect(sort).toBeEnabled()
+  await expect(accountMenu(page)).toBeEnabled()
   await page.route("**/_serverFn/**", (route) => route.abort())
   await nextReport(page, () => sort.click())
   expect(reports).toMatchObject([
@@ -93,6 +93,7 @@ test("reports an error that a reload in the background causes", async ({
 }) => {
   await page.goto("/login?redirect=/dashboard/projects")
   await signIn(page, "an")
+  await expect(accountMenu(page)).toBeEnabled()
   const loaded = page.waitForRequest("**/_serverFn/**")
   await page.getByRole("link", { name: "Owner" }).click()
   const { pathname } = new URL((await loaded).url())

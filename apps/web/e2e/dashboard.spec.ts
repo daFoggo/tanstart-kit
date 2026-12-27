@@ -196,7 +196,9 @@ test.describe("on a phone", () => {
     page,
   }) => {
     await signInAs(page, "lan", "/dashboard/")
-    await page.getByRole("button", { name: "Show or hide the menu" }).click()
+    const button = page.getByRole("button", { name: "Show or hide the menu" })
+    await expect(button).toHaveCount(1)
+    await button.click()
     const sheet = page.getByRole("dialog")
     await sheet.getByRole("link", { name: "Account" }).click()
     await expect(page).toHaveURL("/dashboard/account")

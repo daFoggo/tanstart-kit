@@ -168,6 +168,7 @@ test("one Escape closes the menu on a phone", async ({ page }) => {
   await page.goto("/login?redirect=/dashboard/")
   await signIn(page, "lan")
   const button = page.getByRole("button", { name: "Show or hide the menu" })
+  await expect(button).toHaveCount(1)
   await expect(button).toBeEnabled()
   await button.click()
   const sheet = page.getByRole("dialog", { name: "Main menu" })
