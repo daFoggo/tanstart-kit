@@ -22,6 +22,18 @@ Snapshot: `5498736`. Counts: must=0 should=0 minor=0. The verifier followed the 
 
 Snapshot: `f4c4423`. Counts: must=0 should=0 minor=0. The verifier followed the corrected guide beside it: PASS for requirement 6.
 
+## Audit after R3
+
+An independent audit on another model got the spec, the guides and the code, not this file. Must 0, should 0, minor 5.
+
+1. Minor: when web lacks the provider and refreshes for the dashboard, the visitor gets 503, not the sign-in page. Fixed: the sentence in `docs/operations.md`.
+2. Minor: a personal cookie named `__Host-` or `__Secure-` would never be cleared. Fixed: the sentence in `docs/add-a-feature.md`.
+3. Minor: a display name whose answer comes after another person has signed in is shown to them. Older than this change; `docs/sdlc/debt.md`.
+4. Minor: signing out in the app that lacks the provider does not revoke the token at the provider and writes no line. Older; `docs/sdlc/debt.md`.
+5. Minor: no test saw that the record in Redis stays. Fixed: a test in `shared-sessions.server.test.ts`, which fails when the session is cleared instead of marked. Ruling: the test of `return-address.ts` passes with the old code while there are two languages — it is for the third — cost if wrong: extra redirects for one odd link.
+
+The fixes change guides and a test, no code, so there was no further review.
+
 ## Not in this change
 
 - After a save without an answer, a second try with a text that is too long or empty, and then closing, opens no list and loses the text. The code did this before.
@@ -38,6 +50,6 @@ Snapshot: `f4c4423`. Counts: must=0 should=0 minor=0. The verifier followed the 
 | 5           | PASS               | `vp test run` in `apps/dashboard`: 42 passed; the verifier added `fr`: 2 tests fail on the old code, 12 pass on the new                                                                                                                                                                                                 |
 | 6           | PASS after the fix | A third app made in a copy of the repository: a missing pattern sends `/admin/vi` to `/admin/`, a missing rule answers 404, and the named tests fail and pass as the guide says                                                                                                                                         |
 
-NOT RUN: a real Keycloak and Redis (both need Docker), and a deploy on Vercel. No Docker image or browser test was made for the third app.
+After the review: the browser tests with a real Keycloak (301 passed) and a real Redis (6 passed) on `dcaafcf`. NOT RUN: a deploy on Vercel before the pull request. No Docker image or browser test was made for the third app.
 
 On the final code: `pnpm check`, `pnpm knip` and `pnpm test` exit 0; `CI=1 playwright test --retries=0` passed 288 of 288 in one minute. After that run only guides and records changed.

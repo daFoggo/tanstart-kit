@@ -145,6 +145,23 @@ afterEach(() => {
   jar.response.clear()
 })
 
+test("an app without the provider of a session leaves it in the store", async () => {
+  const { first, store, values } = await signedIn()
+  const other = createAuth({
+    cookieName: "test",
+    secret: "x".repeat(32),
+    appUrl: "https://app.test",
+    providers: {},
+    store,
+  })
+  const saved = new Map(values)
+  await expect(other.load()).resolves.toBeNull()
+  expect(values).toEqual(saved)
+  expect(jar.response.size).toBe(0)
+  jar.current = {}
+  await expect(first.load()).resolves.toMatchObject({ user })
+})
+
 test("two instances share a session and refresh it once", async () => {
   const { first, second, password } = await signedIn()
   await expect(second.load()).resolves.toEqual({

@@ -24,7 +24,7 @@ export const Route = createFileRoute("/me")({
 
 Routes under `_authed` inherit that header.
 
-A cookie that belongs to one person, such as the display name, needs its name in `personalCookies` in `packages/auth/src/personal-cookies.ts`. Sign-in and sign-out then clear it, so that the next person does not see it. Set it with `path: "/"` and without a `domain`: they clear it only there.
+A cookie that belongs to one person, such as the display name, needs its name in `personalCookies` in `packages/auth/src/personal-cookies.ts`. Sign-in and sign-out then clear it, so that the next person does not see it. Set it with `path: "/"`, without a `domain`, and without `__Host-` or `__Secure-` in its name: otherwise the browser keeps it.
 
 ## Add a detail page
 
