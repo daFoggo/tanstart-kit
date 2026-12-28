@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test"
 import type { BrowserContext, Page } from "@playwright/test"
 
+import { holdRequests } from "./helpers/hold-requests"
 import { recordProblems } from "./helpers/problems"
 import {
   accountMenu,
@@ -265,11 +266,86 @@ test("the dashboard follows the theme chosen on web", async ({ page }) => {
 
 test("the overview shows the five newest projects", async ({ page }) => {
   await openAs(page, "an", "/dashboard/")
-  const table = page.getByRole("table", { name: "Newest projects" })
-  await expect(table.locator("tbody tr")).toHaveCount(5)
-  await expect(table.locator("tbody tr").first()).toContainText("Project 01")
-  await page.getByRole("link", { name: "All projects" }).click()
+  const projects = page
+    .getByRole("list", { name: "Newest projects" })
+    .getByRole("listitem")
+  await expect(projects).toHaveCount(5)
+  await expect(projects.first()).toContainText("Project 01")
+  await page.getByRole("link", { name: /^All projects \(\d+\)$/ }).click()
   await expect(page).toHaveURL("/dashboard/projects")
+})
+
+test("the overview starts a project", async ({ page }, { testId }) => {
+  await openAs(page, `starter-${testId}-${Date.now()}`, "/dashboard/")
+  await page.getByRole("button", { name: "New project" }).click()
+  await page.getByRole("textbox", { name: "Name" }).fill("From the overview")
+  await page.getByRole("button", { name: "Create project" }).click()
+  await expect(page).toHaveURL("/dashboard/projects")
+  await expect(
+    page.getByRole("cell", { name: "From the overview" })
+  ).toBeVisible()
+})
+
+test("the overview without a project offers to create one, not a list", async ({
+  page,
+}) => {
+  await openAs(page, "no-projects", "/dashboard/")
+  await expect(page.getByText("No projects yet")).toBeVisible()
+  await expect(page.getByRole("button", { name: "New project" })).toBeEnabled()
+  await expect(page.getByRole("link", { name: /All projects/ })).toHaveCount(0)
+})
+
+test("the overview offers nothing that the backend refuses", async ({
+  page,
+}) => {
+  await openAs(page, "refused", "/dashboard/")
+  await expect(page.getByRole("main").getByRole("alert")).toHaveText(
+    "Your account cannot see the projects."
+  )
+  await expect(page.getByRole("button", { name: "New project" })).toHaveCount(0)
+  await expect(page.getByRole("link", { name: /All projects/ })).toHaveCount(0)
+
+  const html = await (await page.request.get("/dashboard/")).text()
+  expect(html).toContain("Your account cannot see the projects.")
+  expect(html).not.toMatch(/New project<|All projects<|Try again</)
+
+  const release = await holdRequests(page, "**/_serverFn/**")
+  const asked = page.waitForRequest(/_serverFn/)
+  await page.evaluate(() => window.dispatchEvent(new Event("visibilitychange")))
+  await asked
+  await page.evaluate(
+    () =>
+      new Promise((done) => {
+        requestAnimationFrame(() => requestAnimationFrame(done))
+      })
+  )
+  expect(await page.getByRole("button", { name: "New project" }).count()).toBe(
+    0
+  )
+  expect(await page.getByRole("main").getByRole("alert").textContent()).toBe(
+    "Your account cannot see the projects."
+  )
+  release()
+})
+
+test("the overview shows a long name whole", async ({ page }, { testId }) => {
+  await openAs(page, `long-${testId}-${Date.now()}`, "/dashboard/")
+  await page.getByRole("button", { name: "New project" }).click()
+  await page.getByRole("textbox", { name: "Name" }).fill("W".repeat(100))
+  await page.getByRole("button", { name: "Create project" }).click()
+  await expect(page).toHaveURL("/dashboard/projects")
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto("/dashboard/")
+  const name = page.getByText("W".repeat(100))
+  await expect(name).toBeInViewport({ ratio: 1 })
+  expect(
+    await name.evaluate((text) =>
+      Math.max(
+        text.scrollHeight - text.clientHeight,
+        text.scrollWidth - text.clientWidth
+      )
+    )
+  ).toBeLessThanOrEqual(1)
 })
 
 test("the overview works without the projects", async ({ page }) => {
@@ -278,6 +354,7 @@ test("the overview works without the projects", async ({ page }) => {
     "Could not load the projects."
   )
   await expect(page.getByRole("button", { name: "Try again" })).toBeEnabled()
+  await expect(page.getByRole("link", { name: "All projects" })).toBeVisible()
   await menu(page, "Account").click()
   await expect(heading(page)).toHaveText("Account")
 })

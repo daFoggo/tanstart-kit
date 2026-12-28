@@ -210,6 +210,12 @@ async function handle(request: IncomingMessage): Promise<[number, object]> {
       if (account?.email?.startsWith("no-list@")) {
         return [503, { status: 503, detail: "Busy." }]
       }
+      if (account?.email?.startsWith("refused@")) {
+        return [403, { status: 403, detail: "Not allowed." }]
+      }
+      if (account?.email?.startsWith("no-projects@")) {
+        return [200, { items: [], total: 0 }]
+      }
       return account
         ? [200, listProjects(account, url.searchParams)]
         : denied("Invalid token.")

@@ -195,14 +195,19 @@ test("the projects that came after another try get the focus", async ({
   await page.unroute(/_serverFn/)
   await retry.focus()
   await page.keyboard.press("Enter")
-  await expect(page.getByRole("table")).toBeVisible()
+  await expect(
+    page.getByRole("list", { name: "Newest projects" })
+  ).toBeVisible()
   await expect(
     page.getByRole("heading", { name: "Newest projects" })
   ).toBeFocused()
 })
 
 const nested = [
-  ["[data-slot=frame]", "[data-slot=card], [data-slot=input-group]"],
+  [
+    "[data-slot=frame]",
+    "[data-slot=card], [data-slot=item], [data-slot=input-group]",
+  ],
   ["[data-slot=dropdown-menu-content]", "[role=menuitem]"],
   ["[data-slot=input-group]", "[data-slot=input-group-addon] > *"],
 ] as const
@@ -239,6 +244,9 @@ test("a corner runs parallel to the corner around it", async ({ page }) => {
   await expect(accountMenu(page)).toBeEnabled()
   await accountMenu(page).click()
   await expect(page.getByRole("menu")).toBeVisible()
+  expect.soft(await uneven()).toEqual([])
+  await page.goto("/dashboard/")
+  await expect(page.getByRole("listitem").first()).toBeVisible()
   expect(await uneven()).toEqual([])
 })
 

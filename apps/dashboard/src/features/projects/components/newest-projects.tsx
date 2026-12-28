@@ -1,20 +1,23 @@
 import { IconChevronRight } from "@tabler/icons-react"
 import { useQuery } from "@tanstack/react-query"
 import { Link, useHydrated } from "@tanstack/react-router"
-import { ApiError } from "@workspace/core/errors/api-error"
 import { FailureAlert } from "@workspace/ui/components/failure-alert"
 import { Button, ButtonLink } from "@workspace/ui/components/button"
 import { Card, CardContent } from "@workspace/ui/components/card"
-import { Frame, FrameHeader, FrameTitle } from "@workspace/ui/components/frame"
-import { Skeleton } from "@workspace/ui/components/skeleton"
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@workspace/ui/components/table"
+  Frame,
+  FrameFooter,
+  FrameHeader,
+  FrameTitle,
+} from "@workspace/ui/components/frame"
+import {
+  Item,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemTitle,
+} from "@workspace/ui/components/item"
+import { Skeleton } from "@workspace/ui/components/skeleton"
 
 import { useRef } from "react"
 
@@ -24,10 +27,9 @@ import { newestProjectsQuery } from "../queries"
 import type { Project } from "../schemas"
 import { NoProjects } from "./no-projects"
 
-export function NewestProjects() {
-  const { data, error, errorUpdateCount, isFetching, refetch } =
+export function NewestProjects({ isForbidden }: { isForbidden: boolean }) {
+  const { data, errorUpdateCount, isFetching, refetch } =
     useQuery(newestProjectsQuery)
-  const isForbidden = error instanceof ApiError && error.status === 403
   const hydrated = useHydrated()
   const title = useRef<HTMLHeadingElement>(null)
 
@@ -42,17 +44,19 @@ export function NewestProjects() {
         <FrameTitle ref={title} tabIndex={-1}>
           {m.projects_newest()}
         </FrameTitle>
-        <ButtonLink variant="ghost" size="sm" render={<Link to="/projects" />}>
-          {m.projects_all()}
-          <IconChevronRight aria-hidden="true" data-icon="inline-end" />
-        </ButtonLink>
       </FrameHeader>
-      <Card>
-        {data ? (
-          <Rows projects={data.items.slice(0, 5)} />
-        ) : (
+      {data && data.items.length > 0 && (
+        <Rows projects={data.items.slice(0, 5)} />
+      )}
+      {data?.items.length === 0 && (
+        <Card>
+          <NoProjects />
+        </Card>
+      )}
+      {!data && (
+        <Card>
           <CardContent className="grid justify-items-start gap-3">
-            {errorUpdateCount > 0 ? (
+            {isForbidden || errorUpdateCount > 0 ? (
               <>
                 <FailureAlert key={errorUpdateCount}>
                   {isForbidden
@@ -73,37 +77,44 @@ export function NewestProjects() {
                 )}
               </>
             ) : (
-              <Skeleton className="h-32 w-full" />
+              <Skeleton className="h-80 w-full" />
             )}
           </CardContent>
-        )}
-      </Card>
+        </Card>
+      )}
+      {!isForbidden && data?.total !== 0 && (
+        <FrameFooter>
+          <ButtonLink
+            variant="ghost"
+            size="wrap"
+            className="-ml-2.5 shrink"
+            render={<Link to="/projects" />}
+          >
+            {data
+              ? m.projects_all_count({ total: data.total })
+              : m.projects_all()}
+            <IconChevronRight aria-hidden="true" data-icon="inline-end" />
+          </ButtonLink>
+        </FrameFooter>
+      )}
     </Frame>
   )
 }
 
 function Rows({ projects }: { projects: Project[] }) {
-  if (projects.length === 0) {
-    return <NoProjects />
-  }
   return (
-    <Table aria-label={m.projects_newest()}>
-      <TableHeader>
-        <TableRow>
-          <TableHead>{m.projects_name()}</TableHead>
-          <TableHead>{m.projects_owner()}</TableHead>
-          <TableHead>{m.projects_created_at()}</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {projects.map(({ id, name, owner, created_at }) => (
-          <TableRow key={id}>
-            <TableCell wrap>{name}</TableCell>
-            <TableCell wrap>{owner}</TableCell>
-            <TableCell>{formatDate(created_at)}</TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+    <ItemGroup className="gap-1.5" aria-label={m.projects_newest()}>
+      {projects.map(({ id, name, owner, created_at }) => (
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- ItemGroup is a div with role="list", where an li is not valid
+        <Item key={id} variant="panel" role="listitem">
+          <ItemContent>
+            <ItemTitle>{name}</ItemTitle>
+            <ItemDescription>
+              {m.projects_by({ owner, date: formatDate(created_at) })}
+            </ItemDescription>
+          </ItemContent>
+        </Item>
+      ))}
+    </ItemGroup>
   )
 }

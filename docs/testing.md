@@ -28,19 +28,21 @@ Playwright stops when one of these ports is taken, so that it never tests an old
 
 `pnpm --filter web dev:api` starts a fake backend. Any email signs in with the password `password`, and these behave differently:
 
-| Email                     | Behavior                                                                      |
-| ------------------------- | ----------------------------------------------------------------------------- |
-| `short@example.test`      | the access token is about to expire, so each request refreshes it             |
-| `revoked@example.test`    | the same, and the backend refuses the refresh                                 |
-| `growing@example.test`    | the same as `short@`, and each refresh returns a token 3000 characters longer |
-| `blocked@example.test`    | the backend refuses the access token                                          |
-| `forbidden@example.test`  | the backend answers 403                                                       |
-| `down@example.test`       | the backend answers 500                                                       |
-| `gone@example.test`       | the backend answers 404                                                       |
-| `no-list@example.test`    | the project list answers 503, everything else works                           |
-| `no-refresh@example.test` | the access token has expired and the refresh answers 503                      |
-| `busy…@example.test`      | the backend answers 503 once for each account, then works                     |
-| `admin@example.test`      | has the role `admin`                                                          |
+| Email                      | Behavior                                                                      |
+| -------------------------- | ----------------------------------------------------------------------------- |
+| `short@example.test`       | the access token is about to expire, so each request refreshes it             |
+| `revoked@example.test`     | the same, and the backend refuses the refresh                                 |
+| `growing@example.test`     | the same as `short@`, and each refresh returns a token 3000 characters longer |
+| `blocked@example.test`     | the backend refuses the access token                                          |
+| `forbidden@example.test`   | the backend answers 403                                                       |
+| `down@example.test`        | the backend answers 500                                                       |
+| `gone@example.test`        | the backend answers 404                                                       |
+| `no-list@example.test`     | the project list answers 503, everything else works                           |
+| `no-projects@example.test` | has no project                                                                |
+| `refused@example.test`     | the project list answers 403, everything else works                           |
+| `no-refresh@example.test`  | the access token has expired and the refresh answers 503                      |
+| `busy…@example.test`       | the backend answers 503 once for each account, then works                     |
+| `admin@example.test`       | has the role `admin`                                                          |
 
 It also serves 24 users for `/dashboard/users`, to `admin@` only, and 35 projects for `/dashboard/projects`. A new one is kept for the account that made it. A name that exists gets 409 with a `code`, and a name with a `/` gets a 422. The names `signed out`, `forbidden`, `broken` and `unavailable` get 401, 403, 500 and 503.
 

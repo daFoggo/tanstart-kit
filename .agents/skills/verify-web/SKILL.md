@@ -54,7 +54,7 @@ Update a row when a change adds or alters a feature.
 | Health | `/api/health` | 200, `{"ok":true}` |
 | Session end | `/dashboard/account` as `revoked@` or `blocked@example.test` | back to `/login`, which says that the session has ended; cookie gone |
 | Redis down | with `REDIS_URL` set, stop Redis, open `/dashboard/account` | status 503, "The service is unavailable", still signed in once Redis is back; `/` works |
-| Overview | `/dashboard`, `/dashboard/vi`, needs `DASHBOARD_ORIGIN` | a greeting and the five newest projects; as `no-list@example.test` only the projects fail |
+| Overview | `/dashboard`, `/dashboard/vi`, needs `DASHBOARD_ORIGIN` | a greeting, "New project", the five newest projects and the link to all of them; as `no-list@example.test` only the projects fail; as `no-projects@` the link is gone, as `refused@` the button too |
 | Sidebar | any dashboard page | folding survives a reload; a sheet below 768 px, and in wider windows when the text of the browser is larger; the account menu has the way to web and sign-out |
 | Shared sign-in | `/dashboard/account` | a guest signs in on web and comes back; signing out in either app ends both |
 | Second tab | sign in as someone else in another tab, then return to the first | the first shows the new person and nothing of the previous one, unsaved text included |
