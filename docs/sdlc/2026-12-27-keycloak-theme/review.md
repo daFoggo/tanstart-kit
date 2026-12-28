@@ -30,24 +30,26 @@ No finding is open and none was ruled out or deferred.
 
 By the verifier, in a real browser against the image that `compose.yaml` builds. S5 was checked again after its fix, in the preview.
 
-| Requirement                            | Result  | Evidence                                                                                                           |
-| -------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------ |
-| 1 every page in our frame              | PASS    | all 38 pages, no PatternFly stylesheet                                                                             |
-| 2 looks like `/login`                  | PASS    | same computed styles of field and focus, light and dark                                                            |
-| 3 English and Vietnamese               | PASS    | "Tên người dùng hoặc mật khẩu không hợp lệ.", tied to its field                                                    |
-| 4 language and theme come along        | PASS    | dark kept on the next page; `system` follows the device again                                                      |
-| 5 320 px, zoom, focus, names, contrast | PASS    | failed first on one name; now 424 controls, all named                                                              |
-| 6 no other host                        | PASS    | only the app and Keycloak                                                                                          |
-| 7 sign-out                             | PASS    | no question with one client, a question with two                                                                   |
-| 8 sign-out while Keycloak is down      | PASS    | a proxy refused the revocation, then dropped every connection: `/login`, no cookie                                 |
-| 9 thirty minutes                       | PASS    | `Max-Age=1800`; nobody waited out a real sign-in                                                                   |
-| 10 expired sign-in                     | PASS    | starts again and lands on `/dashboard/projects?page=2&sort=-name`; without the cookie `/`                          |
-| 11 signs nobody out                    | PASS    | sessions made by the base still work                                                                               |
-| 12 Docker build                        | PASS    | `--no-cache`, 66 s; `docker compose up -d --wait` healthy                                                          |
-| 13 development realms                  | PASS    | registration and reset by mail, lockout, password rules, exact addresses; lockout was not tried on `tanstart-once` |
-| 14 docs                                | PASS    | read                                                                                                               |
-| CI                                     | NOT RUN | nothing was pushed                                                                                                 |
-| A screen reader                        | NOT RUN | names and roles were read from the accessibility tree                                                              |
+Where a row names "later", the evidence was added on 2026-12-28, because the row had none that can be opened: the browser suite with a real Keycloak on `a8bba82`, 313 passed, or the unit tests on `7b38027`.
+
+| Requirement                            | Result  | Evidence                                                                                                                                                                                        |
+| -------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 every page in our frame              | PASS    | all 38 pages, no PatternFly stylesheet; later `pages.test.tsx` and the other theme tests, 51 passed                                                                                             |
+| 2 looks like `/login`                  | PASS    | same computed styles of field and focus, light and dark; later `keycloak-pages.spec.ts`, "fields and buttons look as on our own page", light and dark                                           |
+| 3 English and Vietnamese               | PASS    | "Tên người dùng hoặc mật khẩu không hợp lệ.", tied to its field; later `keycloak-pages.spec.ts`, "the server's message is in Vietnamese and tied to its field"                                  |
+| 4 language and theme come along        | PASS    | dark kept on the next page; `system` follows the device again                                                                                                                                   |
+| 5 320 px, zoom, focus, names, contrast | PASS    | failed first on one name; now 424 controls, all named; the names are held by `pages.test.tsx`, the widths by `keycloak-pages.spec.ts`, both later; the zoom and contrast readings were not kept |
+| 6 no other host                        | PASS    | only the app and Keycloak; later `keycloak-pages.spec.ts`, "loads our stylesheet and nothing from elsewhere"                                                                                    |
+| 7 sign-out                             | PASS    | no question with one client, a question with two; later `keycloak-pages.spec.ts`, both cases                                                                                                    |
+| 8 sign-out while Keycloak is down      | PASS    | a proxy refused the revocation, then dropped every connection: `/login`, no cookie                                                                                                              |
+| 9 thirty minutes                       | PASS    | `Max-Age=1800`; nobody waited out a real sign-in                                                                                                                                                |
+| 10 expired sign-in                     | PASS    | starts again and lands on `/dashboard/projects?page=2&sort=-name`; without the cookie `/`                                                                                                       |
+| 11 signs nobody out                    | PASS    | sessions made by the base still work; `git diff 61cb4c4 eb1e655` does not touch `session.ts`; later `session.test.ts`, 14 passed                                                                |
+| 12 Docker build                        | PASS    | `--no-cache`, 66 s; `docker compose up -d --wait` healthy                                                                                                                                       |
+| 13 development realms                  | PASS    | registration and reset by mail, lockout, password rules, exact addresses; lockout was not tried on `tanstart-once`                                                                              |
+| 14 docs                                | PASS    | read; [docs/auth.md](../../auth.md)                                                                                                                                                             |
+| CI                                     | NOT RUN | nothing was pushed                                                                                                                                                                              |
+| A screen reader                        | NOT RUN | names and roles were read from the accessibility tree                                                                                                                                           |
 
 e2e against that image: 261 of 261, and 6 of 6 with `E2E_REDIS=1`. After the last fix the 13 Keycloak tests ran again and passed. The images of web and dashboard build and pass `tooling/check-image.sh`.
 
