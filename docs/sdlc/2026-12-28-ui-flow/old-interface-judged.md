@@ -2,7 +2,7 @@
 
 Written before any solution. The old version is commit 5fc3fcd.
 
-I ran the rejected version and used it as a guest, as a member, and as the users for whom the backend refuses or fails. My screenshots are in `screens/old/`, named `<state>-<d or m>-<light or dark>.png` (`d` is 1440 px, `m` is 390 px). The Vietnamese ones and the 320 px ones are in `../ui-rebuild/after/`.
+I ran the rejected version and used it as a guest, as a member, and as the users for whom the backend refuses or fails. My screenshots were named `<state>-<d or m>-<light or dark>.png` (`d` is 1440 px, `m` is 390 px). They were not kept: no folder of this repository holds them.
 
 ## The verdict
 

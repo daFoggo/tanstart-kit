@@ -6,6 +6,11 @@
       "glob": "**/*.{ts,tsx,mjs}",
       "cwd": ".",
       "run": "pnpm exec vp check {files}"
+    },
+    {
+      "glob": "**/*.md",
+      "cwd": ".",
+      "run": "pnpm exec vp fmt --check {files}"
     }
   ],
   "protect": [

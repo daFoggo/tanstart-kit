@@ -24,7 +24,7 @@ No test of their own: the header of the sidebar state, `submitted.current` in th
 
 ## Proof
 
-Round 1 only. The numbers were measured on `3df655a`, before the fixes; round 2 measures again. "Report" is the first measurement, "check" the reviewer's own; `round-1.md` holds both. No separate verifier ran.
+Round 1 only. The numbers were measured on `3df655a`, before the fixes, and the table below is still that round. A second round followed on `d371bf5`; [round-2-measured.md](round-2-measured.md) holds what was measured of it and, for those findings, whether to fix them. Only the large text says "fix now" ([large-text](../2026-12-28-large-text/spec.md)). "Report" is the first measurement, "check" the reviewer's own; `round-1.md` holds both. No separate verifier ran.
 
 | Requirement                                                      | Result                  | Evidence                                                                                                                                                                                                                                                  |
 | ---------------------------------------------------------------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
