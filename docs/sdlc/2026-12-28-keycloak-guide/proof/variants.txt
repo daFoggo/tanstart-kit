@@ -1,0 +1,48 @@
+Five ways to load the pages of Keycloak, 2026-12-28, on 42476c2. Milliseconds until the first frame after the heading or the form stands in the page.
+Ten pages, Vietnamese, production builds. "Next visit": files in the cache, 50 loads each. "First visit": the first five of them, empty cache, 10 Mbit, 40 ms, 20 loads each. Versions in turns.
+
+next visit  lazy        median 633 | 10-90% 631 - 948
+next visit  now         median 32  | 10-90% 31 - 36
+next visit  transition  median 32  | 10-90% 31 - 35
+next visit  eager       median 32  | 10-90% 31 - 47
+next visit  now+hint    median 32  | 10-90% 31 - 41
+first visit lazy        median 876 | 10-90% 848 - 1172
+first visit now         median 452 | 10-90% 433 - 494
+first visit transition  median 450 | 10-90% 436 - 489
+first visit eager       median 378 | 10-90% 362 - 411
+first visit now+hint    median 404 | 10-90% 382 - 488
+
+lazy: main.tsx and KcPage.tsx of 3930c2e^. now: loadPage. transition: lazy(loadPage) rendered in startTransition, no boundary.
+eager: both globs with eager: true; the first script grows from 275 to 462 kB, unpacked. now+hint: a modulepreload for the page's file and what it imports, written into the HTML by the test server.
+Mock file and builds: as in ../2026-12-28-keycloak-speed/proof/measure.txt, one folder for each version beside mock/. Then: node m.mjs <repository>
+
+----
+import { createRequire } from "node:module"
+import { createServer } from "node:http"
+import { readFileSync, existsSync, readdirSync } from "node:fs"
+import { gzipSync } from "node:zlib"
+const { chromium } = createRequire(`${process.argv[2]}/apps/web/package.json`)("@playwright/test")
+const type = { js: "text/javascript", css: "text/css", woff2: "font/woff2", svg: "image/svg+xml" }
+const VS = ["lazy", "now", "transition", "eager", "now+hint"], med = (a) => a.toSorted((x, y) => x - y)[a.length >> 1]
+const ids = ["login", "register", "login-reset-password", "login-update-password", "login-otp", "info", "error", "login-update-profile", "login-verify-email", "logout-confirm"]
+const chunk = (d, id) => { const pas = id.replace(/(^|-)(\w)/g, (_, __, l) => l.toUpperCase()); const fs = readdirSync(`${d}/assets`); const re = (n) => new RegExp(`^${n}-[\\w-]{8}\\.js$`)
+  return fs.find((f) => re(id).test(f)) ?? fs.find((f) => re(pas).test(f)) }
+for (const id of ids) if (!chunk("now", id)) console.log("no chunk", id)
+const srv = VS.map((v, i) => { const d = v.split("+")[0], mem = new Map(), html = readFileSync(`${d}/index.html`, "utf8")
+  return createServer((q, r) => { const u = new URL(q.url, "http://x"), p = u.pathname
+    if (p === "/") { r.setHeader("content-type", "text/html"); r.setHeader("cache-control", "no-store"); let h = html
+      if (v.includes("hint")) { const c = chunk(d, u.searchParams.get("page").replace(".ftl", "")), dep = [...readFileSync(`${d}/assets/${c}`, "utf8").matchAll(/from\s*"\.\/([^"]+)"/g)].map((m) => m[1]); h = h.replace("</head>", [c, ...dep].map((f) => `<link rel="modulepreload" crossorigin href="/assets/${f}">`).join("") + "</head>") }
+      return r.end(h) }
+    const f = `${d}${p}`; if (!existsSync(f)) { r.statusCode = 404; return r.end() }
+    if (!mem.has(f)) mem.set(f, gzipSync(readFileSync(f)))
+    r.setHeader("content-type", type[f.split(".").pop()] ?? "application/octet-stream"); r.setHeader("cache-control", "max-age=2592000"); r.setHeader("content-encoding", "gzip"); r.end(mem.get(f)) }).listen(5510 + i) })
+const init = readFileSync("mock/mock.js", "utf8") + `;(()=>{const q=new URLSearchParams(location.search);window.kcContext=kcMock(q.get("page"),q.get("lang"));new MutationObserver((_,o)=>{if(document.querySelector("#root h1, #root form")){o.disconnect();requestAnimationFrame(()=>window.shownAt=performance.now())}}).observe(document,{childList:true,subtree:true})})()`
+const b = await chromium.launch(), errs = new Set()
+const open = async (cold) => { const c = await b.newContext(); await c.addInitScript(init); const p = await c.newPage(); p.on("pageerror", (e) => errs.add(e.message)); if (cold) { const s = await c.newCDPSession(p); await s.send("Network.enable"); await s.send("Network.emulateNetworkConditions", { offline: false, latency: 40, downloadThroughput: 1.25e6, uploadThroughput: 1.25e6 }) } return p }
+const load = async (p, i, id) => { await p.goto(`http://localhost:${5510 + i}/?page=${id}.ftl&lang=vi`, { waitUntil: "commit" }); return p.waitForFunction(() => window.shownAt, null, { timeout: 5000 }).then((h) => h.jsonValue(), () => 9999) }
+const out = (n, t) => VS.forEach((v, i) => { const a = t[i]; console.log(n, v.padEnd(11), "median", Math.round(med(a)), "| 10-90%", Math.round(a.toSorted((x, y) => x - y)[Math.floor(a.length * .1)]), "-", Math.round(a.toSorted((x, y) => x - y)[Math.floor(a.length * .9)]), "| n", a.length) })
+const warm = VS.map(() => []), cold = VS.map(() => []), ps = await Promise.all(VS.map(() => open(false)))
+for (let k = 0; k < 6; k++) for (const id of ids) for (let i = 0; i < VS.length; i++) { const t = await load(ps[i], i, id); if (k) warm[i].push(t) }
+out("next visit ", warm)
+for (let k = 0; k < 4; k++) for (const id of ids.slice(0, 5)) for (let i = 0; i < VS.length; i++) { const p = await open(true); cold[i].push(await load(p, i, id)); await p.context().close() }
+out("first visit", cold); console.log("errors", [...errs]); await b.close(); srv.forEach((s) => s.close())

@@ -101,7 +101,16 @@ See every page without a Keycloak: `pnpm --filter keycloak-theme exec vite`, the
 
 `/auth/start` hands the visitor's language and theme to Keycloak. The page keeps the theme for its tab; a page opened from an email follows the device.
 
-A page shows as soon as its code is there: [performance](performance.md#pages-of-keycloak).
+### Keep Keycloak's pages fast
+
+Every step in Keycloak is a new page load, and it offers no other way. So each page must show at once. Two things do that for all pages, new ones included:
+
+- **The code of a page is loaded before the first render**, by `loadPage` in `KcPage.tsx`. A new file in `pages/` gets this by itself, and the visitor downloads only the page they see. TanStack Router does the same for the routes of our apps; the theme has no router, so it does it by hand.
+- **The browser keeps the files of the theme**, so only the first page downloads the shared ones. `start` does it by itself; `compose.yaml` turns it on for `start-dev`.
+
+Do not go back to `lazy` and `Suspense`, which Keycloakify's own examples use: React shows suspended content at most once every [300 ms](https://react.dev/reference/react/Suspense), and until then the page is empty. In an app that already shows something they are fine; here nothing stands beside them. A page took 633 ms with them and takes 32 ms now, with the files in the cache; a first visit on a slow network went from 876 to 452 ms. [The other ways we measured](sdlc/2026-12-28-keycloak-guide/spec.md#approaches) gain little or cost more.
+
+Lint refuses both in the theme. "Shows without a wait" in `pages.test.tsx` checks each page, and "the browser keeps the files of the theme" in `keycloak-pages.spec.ts` checks the cache. After a change to how pages load, [measure all of them again](sdlc/2026-12-28-keycloak-speed/proof/measure.txt) on a production build.
 
 ### In development
 

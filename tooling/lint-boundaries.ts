@@ -4,6 +4,7 @@ type Layer =
   | "featureFolder"
   | "featureSubfolder"
   | "shared"
+  | "theme"
 type Role = "functions" | "server" | "queries"
 type Path = { name: string; importNames?: string[]; message: string }
 type Pattern = { regex: string; message: string }
@@ -11,7 +12,7 @@ type Pattern = { regex: string; message: string }
 const direction =
   "Imports go routes -> features -> components, lib. Combine features in a route."
 const waiting =
-  "React keeps a shown fallback for at least 300 ms. Load first, then render: a route splits its own code, and docs/performance.md has the rest."
+  "A page of Keycloak has no loader and shows nothing meanwhile, and React keeps a shown fallback for at least 300 ms. Load it in loadPage, before the render: docs/auth.md."
 const upward: Pattern = {
   regex: "^(@|\\.\\.(/\\.\\.)*)/(features|routes)(/|$)",
   message: direction,
@@ -23,6 +24,7 @@ const layers: Record<Layer, Pattern[]> = {
   featureFolder: [upward, { regex: "^\\.\\./\\.\\./", message: direction }],
   featureSubfolder: [upward, { regex: "^(\\.\\./){3}", message: direction }],
   shared: [upward],
+  theme: [upward],
 }
 
 export function importRules(layer: Layer, role?: Role) {
@@ -46,8 +48,6 @@ export function importRules(layer: Layer, role?: Role) {
       message:
         "Import what you need by name. Instead of an effect, load data in the route loader or a query, react to the user in the event handler, and compute the rest while rendering.",
     },
-    { name: "react", importNames: ["lazy", "Suspense"], message: waiting },
-    { name: "keycloakify/login/DefaultPage", message: waiting },
     ...["zod", "zod/v4"].map((name) => ({
       name,
       message: 'Import from "zod/mini": it adds less client JS.',
@@ -66,6 +66,12 @@ export function importRules(layer: Layer, role?: Role) {
     },
   ]
 
+  if (layer === "theme") {
+    paths.push(
+      { name: "react", importNames: ["lazy", "Suspense"], message: waiting },
+      { name: "keycloakify/login/DefaultPage", message: waiting }
+    )
+  }
   if (role !== "functions") {
     paths.push({
       name: "@tanstack/react-start",

@@ -18,7 +18,6 @@ Each fact lives in one guide. The code wins when a guide disagrees with it: fix 
 | Keep something in Redis, set one up for production                          | [Redis](redis.md)                                                   | `E2E_REDIS=1 pnpm test:e2e`  |
 | Read the log, load a script or style, run the Docker image, update packages | [Operations](operations.md)                                         | `pnpm test:e2e`              |
 | Write text, link pages, get a page into search results, change the theme    | [Languages, theme and search engines](language-and-search.md)       | `pnpm test`, `pnpm test:e2e` |
-| Make a page appear faster, or measure it                                    | [Performance](performance.md)                                       | the guards it names          |
 | Decide what to test, and run it                                             | [Testing](testing.md)                                               | `pnpm test`, `pnpm test:e2e` |
 | Know what lint enforces and what we refused                                 | [Standards](standards.md)                                           | `pnpm check`                 |
 

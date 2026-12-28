@@ -231,6 +231,10 @@ export default defineConfig({
         },
       },
       {
+        files: ["apps/keycloak-theme/src/**"],
+        rules: importRules("theme"),
+      },
+      {
         files: ["apps/keycloak-theme/src/login/{KcPage.tsx,KcContext.ts}"],
         rules: { "unicorn/filename-case": "off" },
       },
