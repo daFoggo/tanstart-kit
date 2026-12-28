@@ -86,7 +86,12 @@ function holdRefresh(outcome: () => Tokens) {
   }
 }
 
-const user = { id: "u1", name: "Lan", email: "lan@example.test", roles: ["a"] }
+const user = {
+  id: "u1",
+  name: "Lan Tran",
+  email: "lan@example.test",
+  roles: ["a"],
+}
 const credentials = { email: "lan@example.test", password: "secret1" }
 let issued = 0
 const issue = (): Tokens => {
@@ -194,7 +199,7 @@ test("two instances share a session and refresh it once", async () => {
 test("the store holds nothing readable and the cookie holds no token", async () => {
   const { values } = await signedIn()
   const stored = JSON.stringify([...values])
-  for (const secret of ["access-1", "refresh-1", "lan@", "Lan"]) {
+  for (const secret of ["access-1", "refresh-1", "lan@", user.name]) {
     expect(stored).not.toContain(secret)
   }
   expect([...jar.request.values()].join().length).toBeLessThan(500)
