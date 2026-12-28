@@ -62,7 +62,7 @@ A 404 of the backend shows the same page by itself.
 3. `access`, `auth`, `connection`, `dashboard`, `errors`, `forms`, `keycloak-pages`, `language`, `layout`, `leaks`, `log`, `redis` and `security` in `apps/web/e2e/` also open an example page. Point those tests at a page of your own. Until you have one, delete only the tests that open it.
 4. Run `pnpm dev` or a build, which updates `routeTree.gen.ts`.
 5. Run `pnpm check` and `pnpm knip`, and remove the imports and packages they name.
-6. Run `pnpm test`. After removing the table it names `@tanstack/react-table`: delete the "Show a table" row in the `tanstart-base` skill, and `docs/tables.md` with the links to it.
+6. Run `pnpm test`. After removing the table it names `@tanstack/react-table`: delete the "Show a table" row in the `tanstart-base` skill, and `docs/tables.md` with the links to it. It also names the lines of [debt.md](sdlc/debt.md) about files that are gone: delete those lines.
 7. Run `pnpm test:e2e`.
 
 `features/account` and `routes/_authed/account.tsx` are an example too, but the e2e tests for sign-in open that page.

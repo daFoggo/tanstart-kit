@@ -31,6 +31,7 @@ export default defineConfig(({ mode }) => {
       }),
       nitro({
         errorHandler: "./src/error-handler.ts",
+        compressPublicAssets: { gzip: true, brotli: true },
         devProxy: {
           ...(dashboard && {
             "/dashboard/**": { target: dashboard, ws: true },
