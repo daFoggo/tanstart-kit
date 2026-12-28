@@ -89,7 +89,7 @@ test("a session that ends in the background keeps the language", async ({
   await context.clearCookies()
   await page.clock.fastForward(31_000)
   await page.evaluate(() => window.dispatchEvent(new Event("visibilitychange")))
-  await expect(page).toHaveURL(/\/vi\/login/, { timeout: 3000 })
+  await expect(page).toHaveURL(/\/vi\/login/)
 })
 
 test("a session that the API refuses keeps the language", async ({ page }) => {

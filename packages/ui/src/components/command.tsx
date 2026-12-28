@@ -32,17 +32,17 @@ function Command({
 }
 
 function CommandDialog({
-  title = "Command Palette",
-  description = "Search for a command to run...",
+  title,
+  description,
   children,
   className,
-  showCloseButton = false,
+  closeLabel,
   ...props
 }: Omit<React.ComponentProps<typeof Dialog>, "children"> & {
-  title?: string
-  description?: string
+  title: string
+  description: string
   className?: string
-  showCloseButton?: boolean
+  closeLabel?: string
   children: React.ReactNode
 }) {
   return (
@@ -56,7 +56,7 @@ function CommandDialog({
           "top-1/3 translate-y-0 overflow-hidden rounded-xl! p-0",
           className
         )}
-        showCloseButton={showCloseButton}
+        {...(closeLabel ? { closeLabel } : { showCloseButton: false })}
       >
         {children}
       </DialogContent>
@@ -90,7 +90,7 @@ function CommandInput({
 function CommandList({
   className,
   ...props
-}: React.ComponentProps<typeof CommandPrimitive.List>) {
+}: React.ComponentProps<typeof CommandPrimitive.List> & { label: string }) {
   return (
     <CommandPrimitive.List
       data-slot="command-list"

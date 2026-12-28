@@ -13,7 +13,6 @@
   "dependencies": {
     "@t3-oss/env-core": "^0.13.11",
     "@tabler/icons-react": "^3.62.0",
-    "@tailwindcss/vite": "^4.3.5",
     "@tanstack/react-query": "^5.109.0",
     "@tanstack/react-router": "^1.172.1",
     "@tanstack/react-router-ssr-query": "^1.167.4",
@@ -25,7 +24,6 @@
     "nitro": "3.0.26122300",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "tailwindcss": "^4.3.5",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -33,6 +31,7 @@
     "@inlang/paraglide-js": "3.5.1",
     "@inlang/plugin-message-format": "^4.6.4",
     "@rolldown/plugin-babel": "^0.3.2",
+    "@tailwindcss/vite": "^4.3.5",
     "@tanstack/router-core": "^1.173.1",
     "@types/node": "^26",
     "@types/react": "^19.3.4",
@@ -40,6 +39,7 @@
     "@vitejs/plugin-react": "^6.4.0",
     "@workspace/typescript-config": "workspace:*",
     "babel-plugin-react-compiler": "^1.0.0",
+    "tailwindcss": "^4.3.5",
     "vite": "catalog:",
     "vite-plus": "catalog:"
   },

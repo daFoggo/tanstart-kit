@@ -123,7 +123,7 @@ function ToastClose({
   children,
   render = closeButton,
   ...props
-}: ToastPrimitive.Close.Props) {
+}: ToastPrimitive.Close.Props & { "aria-label": string }) {
   return (
     <ToastPrimitive.Close
       data-slot="toast-close"

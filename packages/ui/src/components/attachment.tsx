@@ -147,7 +147,7 @@ function AttachmentAction({
   variant,
   size = "icon-xs",
   ...props
-}: React.ComponentProps<typeof Button>) {
+}: React.ComponentProps<typeof Button> & { "aria-label": string }) {
   return (
     <Button
       data-slot="attachment-action"

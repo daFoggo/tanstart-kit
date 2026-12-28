@@ -6,6 +6,8 @@ import {
   DayPicker,
   getDefaultClassNames,
   type DayButton,
+  type DayPickerProps,
+  type Labels,
 } from "react-day-picker"
 
 import { Button, buttonVariants } from "@workspace/ui/components/button"
@@ -27,6 +29,8 @@ function Calendar({
   ...props
 }: React.ComponentProps<typeof DayPicker> & {
   buttonVariant?: React.ComponentProps<typeof Button>["variant"]
+  locale: NonNullable<DayPickerProps["locale"]>
+  labels: Labels
 }) {
   const defaultClassNames = getDefaultClassNames()
 

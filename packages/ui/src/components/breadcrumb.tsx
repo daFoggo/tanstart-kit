@@ -4,15 +4,11 @@ import { useRender } from "@base-ui/react/use-render"
 import { cn } from "cn"
 import { IconChevronRight, IconDots } from "@tabler/icons-react"
 
-function Breadcrumb({ className, ...props }: React.ComponentProps<"nav">) {
-  return (
-    <nav
-      aria-label="breadcrumb"
-      data-slot="breadcrumb"
-      className={cn(className)}
-      {...props}
-    />
-  )
+function Breadcrumb({
+  className,
+  ...props
+}: React.ComponentProps<"nav"> & { "aria-label": string }) {
+  return <nav data-slot="breadcrumb" className={cn(className)} {...props} />
 }
 
 function BreadcrumbList({ className, ...props }: React.ComponentProps<"ol">) {
@@ -105,7 +101,6 @@ function BreadcrumbEllipsis({
       {...props}
     >
       <IconDots />
-      <span className="sr-only">More</span>
     </span>
   )
 }

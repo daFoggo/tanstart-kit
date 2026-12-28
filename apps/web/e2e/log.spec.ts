@@ -57,6 +57,31 @@ test("reports errors that nobody caught", async ({ page }) => {
   expect(rejected).toMatchObject({ message: "rejected" })
 })
 
+for (const app of ["", "/dashboard"]) {
+  test(`${app}/api/browser-errors answers a report without a length`, async ({
+    baseURL,
+  }) => {
+    const report = { name: "TypeError", message: "", stack: "", path: "/" }
+    const send = async (size: number) => {
+      const text = JSON.stringify(report).padEnd(size)
+      const init = {
+        method: "POST",
+        headers: { "Sec-Fetch-Site": "same-origin" },
+        body: new Blob([text]).stream(),
+        duplex: "half",
+      }
+      const url = `${baseURL}${app}/api/browser-errors`
+      // why: a refusal can close the connection while the rest is still sent, https://www.rfc-editor.org/rfc/rfc9110#section-15.5.14
+      return fetch(url, init).then(
+        ({ status }) => status,
+        () => "closed"
+      )
+    }
+    expect(await send(0)).toBe(204)
+    expect([413, "closed"]).toContain(await send(900_000))
+  })
+}
+
 test("reports an error that the error page caught, not one of the backend", async ({
   page,
 }) => {

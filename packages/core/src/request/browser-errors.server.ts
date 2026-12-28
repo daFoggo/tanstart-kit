@@ -15,6 +15,28 @@ const errorSchema = z.object({
 
 const answer = (status: number) => new Response(null, { status })
 
+async function readText(request: Request) {
+  const decoder = new TextDecoder()
+  let size = 0
+  let read = ""
+  // why: Node answers only after a cancelled body has ended, so what is too much stays unread, https://nodejs.org/api/webstreams.html#readablestreamvaluesoptions
+  const chunks = request.body?.values({ preventCancel: true }) ?? []
+  for await (const chunk of chunks) {
+    size += chunk.byteLength
+    if (size > MAX_BYTES) return undefined
+    read += decoder.decode(chunk, { stream: true })
+  }
+  return read
+}
+
+function parse(json: string): unknown {
+  try {
+    return JSON.parse(json)
+  } catch {
+    return undefined
+  }
+}
+
 export function createBrowserErrorHandler(counter: string) {
   let minute = 0
   let count = 0
@@ -40,10 +62,11 @@ export function createBrowserErrorHandler(counter: string) {
       return answer(403)
     }
     const size = Number(request.headers.get("Content-Length"))
-    if (!(size > 0 && size <= MAX_BYTES)) return answer(413)
+    if (size > MAX_BYTES) return answer(413)
     if (await isFlooded()) return answer(429)
-    const body: unknown = await request.json().catch(() => undefined)
-    const { data } = errorSchema.safeParse(body)
+    const body = await readText(request)
+    if (body === undefined) return answer(413)
+    const { data } = errorSchema.safeParse(parse(body))
     if (!data) return answer(400)
     writeLine({ kind: "browser", path: data.path, ...describeError(data) })
     return answer(204)

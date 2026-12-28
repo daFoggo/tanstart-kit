@@ -1,8 +1,8 @@
+import { EventEmitter, once } from "node:events"
+
 import { expect, test } from "@playwright/test"
 
 import { accountMenu, signIn } from "./helpers/sign-in"
-
-const holdWrites = 1500
 
 test("every control shows its focus in forced colors", async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active" })
@@ -37,10 +37,10 @@ test("a pressed button keeps the focus while it works and after a failure", asyn
   await page.goto("/login?redirect=/dashboard/preferences")
   await signIn(page, "lan")
   await expect(accountMenu(page)).toBeEnabled()
+  const gate = new EventEmitter()
+  const seen = once(gate, "seen")
   await page.route(/_serverFn/, async (route) => {
-    await new Promise((resolve) => {
-      setTimeout(resolve, holdWrites)
-    })
+    await seen
     await route.abort()
   })
   const save = page.getByRole("button", { name: "Save" })
@@ -48,6 +48,7 @@ test("a pressed button keeps the focus while it works and after a failure", asyn
   await page.keyboard.press("Enter")
   await expect(save).toBeDisabled()
   await expect(save).toBeFocused()
+  gate.emit("seen")
   await expect(page.getByRole("alert")).toBeVisible()
   await expect(save).toBeFocused()
 })

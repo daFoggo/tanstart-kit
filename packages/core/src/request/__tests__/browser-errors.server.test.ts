@@ -1,4 +1,11 @@
-import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test"
+import {
+  afterAll,
+  afterEach,
+  beforeEach,
+  expect,
+  test,
+  vi,
+} from "vite-plus/test"
 
 import { createBrowserErrorHandler } from "../browser-errors.server"
 
@@ -23,6 +30,9 @@ afterEach(() => {
   output.mockClear()
   setting.isShared = false
   shared.countInMinute.mockReset()
+})
+afterAll(() => {
+  vi.useRealTimers()
 })
 
 const report = { name: "TypeError", message: "boom", stack: "at x", path: "/a" }
@@ -66,13 +76,39 @@ test("hides the text that a SyntaxError quotes", async () => {
 test.each([
   [403, report, { "Sec-Fetch-Site": "cross-site" }],
   [413, report, { "Content-Length": "16001" }],
-  [413, report, { "Content-Length": "" }],
+  [413, "x".repeat(16_000), { "Content-Length": "" }],
+  [413, "x".repeat(16_000), { "Content-Length": "10" }],
   [400, { ...report, message: "x".repeat(501) }, {}],
   [400, { ...report, path: "https://evil.test/" }, {}],
   [400, "text", {}],
 ])("answers %d and writes nothing", async (status, body, headers) => {
   expect((await send(body, headers)).status).toBe(status)
   expect(output).not.toHaveBeenCalled()
+})
+
+test("takes a report that a proxy sends without its length", async () => {
+  expect((await send(report, { "Content-Length": "" })).status).toBe(204)
+  expect(lines()).toMatchObject([{ kind: "browser", ...report }])
+})
+
+test("stops reading a report that has no end", async () => {
+  let sent = 0
+  const body = new ReadableStream({
+    pull(controller) {
+      sent += 10_000
+      controller.enqueue(new Uint8Array(10_000))
+    },
+    cancel: () => new Promise(() => {}),
+  })
+  const init = {
+    method: "POST",
+    headers: { "Sec-Fetch-Site": "same-origin" },
+    body,
+    duplex: "half",
+  }
+  const request = new Request("https://app.test/api/browser-errors", init)
+  expect((await receiveBrowserError(request)).status).toBe(413)
+  expect(sent).toBeLessThan(50_000)
 })
 
 test("writes at most 60 a minute", async () => {

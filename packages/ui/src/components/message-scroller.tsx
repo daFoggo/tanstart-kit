@@ -88,7 +88,9 @@ function MessageScrollerButton({
   size = "icon-sm",
   ...props
 }: React.ComponentProps<typeof MessageScrollerPrimitive.Button> &
-  Pick<React.ComponentProps<typeof Button>, "variant" | "size">) {
+  Pick<React.ComponentProps<typeof Button>, "variant" | "size"> & {
+    "aria-label": string
+  }) {
   return (
     <MessageScrollerPrimitive.Button
       data-slot="message-scroller-button"
@@ -103,14 +105,7 @@ function MessageScrollerButton({
       render={render ?? <Button variant={variant} size={size} />}
       {...props}
     >
-      {children ?? (
-        <>
-          <IconArrowDown />
-          <span className="sr-only">
-            {direction === "end" ? "Scroll to end" : "Scroll to start"}
-          </span>
-        </>
-      )}
+      {children ?? <IconArrowDown />}
     </MessageScrollerPrimitive.Button>
   )
 }

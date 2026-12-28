@@ -118,9 +118,7 @@ test("a background refresh without a session opens the sign-in page", async ({
   await context.clearCookies()
   await page.clock.fastForward(31_000)
   await page.evaluate(() => window.dispatchEvent(new Event("visibilitychange")))
-  await expect(page).toHaveURL("/login?redirect=%2Fdashboard%2Faccount", {
-    timeout: 3000,
-  })
+  await expect(page).toHaveURL("/login?redirect=%2Fdashboard%2Faccount")
 })
 
 test("stays on this site after sign-in", async ({ page }) => {
