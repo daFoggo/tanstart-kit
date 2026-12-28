@@ -64,10 +64,13 @@ validators: {
       })
       return fields && { fields }
     }
+    toast.add({ type: "success", title: m.item_saved() })
     return undefined
   },
 },
 ```
+
+Confirm the save there, after `mutateAsync`, and not in `onSubmit`: that one also runs after a failure that names no field.
 
 Name the fields with `keyof` the type of the input. A field that you add later and forget here is then a type error; give one that the backend never rejects `{}`.
 

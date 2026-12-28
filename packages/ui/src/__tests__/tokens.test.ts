@@ -100,6 +100,19 @@ const surfaces = [
   "sidebar",
 ] as const
 
+const redTints = readdirSync(components).flatMap((file) =>
+  [
+    ...readFileSync(new URL(file, components), "utf8").matchAll(
+      /[^\s"]*bg-destructive\/(\d+)/g
+    ),
+  ].map(([name, percent]) => ({
+    file,
+    name,
+    isDark: name.startsWith("dark:"),
+    alpha: Number(percent) / 100,
+  }))
+)
+
 for (const [theme, colors] of Object.entries(themes)) {
   const color = (name: string) => {
     const found = colors.get(name)
@@ -126,10 +139,22 @@ for (const [theme, colors] of Object.entries(themes)) {
     }
   })
 
+  test(`${theme}: red text reads on its own tint`, () => {
+    const red = color("destructive")
+    const weak = redTints
+      .filter(({ isDark }) => isDark === (theme === "dark"))
+      .flatMap(({ file, name, alpha }) =>
+        ["background", "card", "popover", "frame"]
+          .filter(
+            (back) =>
+              ratio(rgb(red), blend({ ...red, alpha }, color(back))) < 4.5
+          )
+          .map((back) => `${file}: ${name} on ${back}`)
+      )
+    expect(weak).toEqual([])
+  })
+
   test(`${theme}: a hovered button keeps its text readable`, () => {
-    const tint = theme === "light" ? 0.15 : 0.25
-    const fill = blend({ ...color("destructive"), alpha: tint }, color("card"))
-    expect(ratio(rgb(color("destructive")), fill)).toBeGreaterThanOrEqual(4.5)
     const primary = color("primary")
     const hovered = { ...primary, l: primary.l * 0.9, c: primary.c * 0.9 }
     expect(
@@ -137,6 +162,10 @@ for (const [theme, colors] of Object.entries(themes)) {
     ).toBeGreaterThanOrEqual(4.5)
   })
 }
+
+test("the red tints of both themes are found", () => {
+  expect(new Set(redTints.map(({ isDark }) => isDark)).size).toBe(2)
+})
 
 test("more contrast gives every border 3:1", () => {
   const block = css.slice(css.indexOf("@media (prefers-contrast: more)"))

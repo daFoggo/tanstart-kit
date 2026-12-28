@@ -15,6 +15,7 @@ const files = [
   ...globSync("docs/*.md"),
   ...globSync("docs/product/*.md"),
   "docs/sdlc/README.md",
+  "docs/sdlc/debt.md",
   ...globSync(".claude/rules/*.md"),
   ...skillFiles,
 ]

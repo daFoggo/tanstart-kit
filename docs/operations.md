@@ -96,6 +96,8 @@ docker build -t web --build-arg VITE_APP_TITLE="My app" --build-arg DASHBOARD_OR
 docker build -t dashboard --build-arg VITE_APP_TITLE="My app" --build-arg APP=dashboard .
 ```
 
+Web sends its own scripts and styles compressed. Those of the dashboard, `/dashboard/assets/**`, leave web unpacked, because `fetch` in Node unpacks what web forwards. No app compresses pages. Let the proxy in front, such as nginx or Cloudflare, compress both. On Vercel there is nothing to set.
+
 The file holds the variables from `apps/web/.env.example`, without quotes around the values: Docker keeps quotes as part of the value, and every request then fails. None of them is needed to build, and none ends up in the image. `VITE_*` values are the exception: they are fixed at build time. Add an `ARG` for each new one to the `Dockerfile`, and pass it with `--build-arg`.
 
 The image runs as user 1000, writes nothing to disk, and uses `/api/health` as its health check, or `/dashboard/api/health` for the dashboard. `bash tooling/check-image.sh web` and `bash tooling/check-image.sh dashboard dashboard` prove all of this, and CI runs both on every change. `.dockerignore` lets in only what the build needs: when a new file or folder at the root is part of the build, add it there.

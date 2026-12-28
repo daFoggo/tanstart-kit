@@ -80,6 +80,21 @@ for (const { prefix, labels } of languages) {
   }
 }
 
+test("a wide table scrolls beside the menu and does not widen the page", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 768, height: 1024 })
+  await openAs(page, "admin", "/dashboard/users")
+  await page.getByRole("table").evaluate((table) => {
+    table.style.minWidth = "1200px"
+  })
+  const frame = page.locator("[data-slot=table-container]")
+  expect(await frame.evaluate((element) => element.scrollWidth)).toBe(1200)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    768
+  )
+})
+
 for (const width of [768, 1024, 1280, 1440]) {
   test(`the menu opens with large text at ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 })
