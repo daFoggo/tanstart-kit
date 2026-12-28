@@ -4,7 +4,8 @@ FROM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee8
 FROM node AS build
 ARG APP=web
 ENV CI=1
-RUN corepack enable
+# Node 25 and later ship no corepack; it reads the pnpm version from package.json
+RUN npm install -g corepack@0.37.0 && corepack enable
 WORKDIR /repo
 # .gitignore must be in the context: Tailwind skips what it lists, else it reads its own output
 COPY . .

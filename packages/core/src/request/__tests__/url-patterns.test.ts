@@ -1,6 +1,5 @@
 import { globSync, readFileSync } from "node:fs"
 
-import { URLPattern } from "urlpattern-polyfill"
 import { expect, test } from "vite-plus/test"
 
 import { urlPatterns } from "../url-patterns"
