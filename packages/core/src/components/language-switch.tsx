@@ -28,7 +28,7 @@ export function LanguageSwitch<Locale extends string>({
   })
 
   return (
-    <ButtonGroup aria-label={label}>
+    <ButtonGroup aria-label={label} className="flex-wrap">
       {locales.map((locale) => (
         <ButtonLink
           key={locale}

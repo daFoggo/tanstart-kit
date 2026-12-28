@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test"
 import type { Locator, Page } from "@playwright/test"
 
+import { findTooWide, setLargeText } from "./helpers/large-text"
 import { signOut } from "./helpers/sign-in"
 
 const KEYCLOAK = "http://localhost:8080"
@@ -138,18 +139,26 @@ test("language and theme come along, and system takes over again", async ({
 })
 
 for (const returnTo of ["/dashboard/account", "/dashboard/vi/account"]) {
-  test(`fits 320 px from ${returnTo}`, async ({ page }) => {
-    await page.setViewportSize({ width: 320, height: 640 })
-    await openKeycloak(page, returnTo)
-    const overflow = () =>
-      page.evaluate(
-        () => document.documentElement.scrollWidth - window.innerWidth
-      )
-    expect(await overflow()).toBeLessThanOrEqual(0)
-    await page.locator("#kc-registration a").click()
-    await expect(page.locator("#email")).toBeVisible()
-    expect(await overflow()).toBeLessThanOrEqual(0)
-  })
+  for (const { width, isLarge } of [
+    { width: 320, isLarge: false },
+    { width: 320, isLarge: true },
+    { width: 390, isLarge: true },
+  ]) {
+    test(`fits ${width} px${isLarge ? " with large text" : ""} from ${returnTo}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 640 })
+      if (isLarge) await setLargeText(page)
+      await page.goto(returnTo)
+      await expect(page.getByRole("link", { name: /Keycloak/ })).toBeVisible()
+      expect(await findTooWide(page)).toEqual([])
+      await openKeycloak(page, returnTo)
+      expect(await findTooWide(page)).toEqual([])
+      await page.locator("#kc-registration a").click()
+      await expect(page.locator("#email")).toBeVisible()
+      expect(await findTooWide(page)).toEqual([])
+    })
+  }
 }
 
 const signOutInVietnamese = async (page: Page) => {

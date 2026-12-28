@@ -49,7 +49,7 @@ export function UserMenu() {
             <SidebarUser name={user.name} detail={user.email} />
             <IconSelector aria-hidden="true" />
           </DropdownMenuTrigger>
-          <DropdownMenuContent side="top" align="start" className="min-w-56">
+          <DropdownMenuContent side="top" align="start" className="md:min-w-56">
             <DropdownMenuGroup>
               <DropdownMenuUser name={user.name} detail={user.email} />
             </DropdownMenuGroup>

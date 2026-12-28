@@ -18,11 +18,14 @@ const { useI18n, ofTypeI18n } = i18nBuilder
       doLogIn: "Sign in",
       doForgotPassword: "Forgot password?",
       emailForgotTitle: "Forgot your password?",
+      accountTemporarilyDisabledMessage: "Invalid username or password.",
     },
     vi: {
       doLogIn: "Đăng nhập",
       doForgotPassword: "Quên mật khẩu?",
       emailForgotTitle: "Quên mật khẩu?",
+      accountTemporarilyDisabledMessage:
+        "Tên người dùng hoặc mật khẩu không hợp lệ.",
     },
   })
   .build()

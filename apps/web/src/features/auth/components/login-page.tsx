@@ -65,6 +65,7 @@ export function LoginPage({
             <ButtonLink
               key={id}
               variant="outline"
+              size="wrap"
               href={`/auth/start?${new URLSearchParams({ provider: id, redirect: returnTo }).toString()}`}
             >
               {m.login_continue({ provider: name })}

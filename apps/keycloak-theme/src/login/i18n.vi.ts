@@ -60,7 +60,7 @@ const messages = {
   emailUpdated: "Email của tài khoản đã được cập nhật thành công thành {0}.",
   updatePasswordTitle: "Cập nhật mật khẩu",
   codeSuccessTitle: "Mã thành công",
-  codeErrorTitle: "Lỗi mã: {0}",
+  codeErrorTitle: "Mã lỗi: {0}",
   displayUnsupported: "Loại hiển thị được yêu cầu không được hỗ trợ",
   browserRequired: "Cần có trình duyệt để đăng nhập",
   browserContinue: "Cần có trình duyệt để hoàn tất đăng nhập",
@@ -72,7 +72,7 @@ const messages = {
   internal: "Nội bộ",
   unknown: "Không xác định",
   termsTitle: "Điều khoản và Điều kiện",
-  termsText: "<p>Điều khoản và điều kiện sẽ được định nghĩa</p>",
+  termsText: "",
   termsPlainText: "Điều khoản và điều kiện sẽ được định nghĩa.",
   termsAcceptanceRequired:
     "Bạn phải đồng ý với điều khoản và điều kiện của chúng tôi.",
@@ -340,9 +340,9 @@ const messages = {
   invalidRequestMessage: "Yêu cầu không hợp lệ",
   successLogout: "Bạn đã đăng xuất",
   failedLogout: "Đăng xuất thất bại",
-  unknownLoginRequesterMessage: "Người yêu cầu đăng nhập không xác định",
+  unknownLoginRequesterMessage: "Ứng dụng yêu cầu đăng nhập không xác định",
   loginRequesterNotEnabledMessage:
-    "Người yêu cầu đăng nhập chưa được kích hoạt",
+    "Ứng dụng yêu cầu đăng nhập chưa được kích hoạt",
   bearerOnlyMessage:
     "Ứng dụng Bearer-only không được phép khởi tạo đăng nhập trình duyệt",
   standardFlowDisabledMessage:
@@ -351,7 +351,7 @@ const messages = {
     "Client không được phép khởi tạo đăng nhập trình duyệt với response_type đã cho. Implicit flow đã bị tắt cho client.",
   invalidRedirectUriMessage: "Redirect uri không hợp lệ",
   unsupportedNameIdFormatMessage: "NameIDFormat không được hỗ trợ",
-  invalidRequesterMessage: "Người yêu cầu không hợp lệ",
+  invalidRequesterMessage: "Ứng dụng gửi yêu cầu không hợp lệ",
   registrationNotAllowedMessage: "Đăng ký không được phép",
   resetCredentialNotAllowedMessage: "Reset Credential không được phép",
   permissionNotApprovedMessage: "Quyền chưa được phê duyệt.",
@@ -376,7 +376,7 @@ const messages = {
   invalidCodeMessage:
     "Đã xảy ra lỗi, vui lòng đăng nhập lại qua ứng dụng của bạn.",
   cookieNotFoundMessage:
-    "Không tìm thấy cookie khởi động lại đăng nhập. Cookie có thể đã hết hạn, bị xóa hoặc cookie bị tắt trong trình duyệt. Nếu cookie bị tắt, hãy bật chúng lên. Nhấp Quay lại Ứng dụng để đăng nhập lại.",
+    "Không tìm thấy cookie. Hãy kiểm tra xem trình duyệt có đang bật cookie không.",
   insufficientLevelOfAuthentication:
     "Mức độ xác thực yêu cầu chưa được đáp ứng.",
   identityProviderUnexpectedErrorMessage:
@@ -435,7 +435,7 @@ const messages = {
     "Đăng ký WebAuthn Không mật khẩu",
   invalidTokenRequiredActions:
     "Các hành động bắt buộc trong liên kết không hợp lệ",
-  doX509Login: "Bạn sẽ được đăng nhập với vai trò:",
+  doX509Login: "Bạn sẽ đăng nhập với tên người dùng:",
   clientCertificate: "Chứng chỉ X509 client:",
   noCertificate: "[Không có Chứng chỉ]",
   pageNotFound: "Không tìm thấy trang",

@@ -1,17 +1,18 @@
 import * as React from "react"
 
-const MOBILE_BREAKPOINT = 768
+// why: the opposite of Tailwind's `md`, in the same unit, so the script and the styles agree at every text size, https://tailwindcss.com/docs/responsive-design
+const MOBILE_QUERY = "(width < 48rem)"
 
 export function useIsMobile() {
   const [isMobile, setIsMobile] = React.useState<boolean | undefined>(undefined)
 
   React.useEffect(() => {
-    const mql = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT - 1}px)`)
+    const mql = window.matchMedia(MOBILE_QUERY)
     const onChange = () => {
-      setIsMobile(window.innerWidth < MOBILE_BREAKPOINT)
+      setIsMobile(mql.matches)
     }
     mql.addEventListener("change", onChange)
-    setIsMobile(window.innerWidth < MOBILE_BREAKPOINT)
+    setIsMobile(mql.matches)
     return () => mql.removeEventListener("change", onChange)
   }, [])
 

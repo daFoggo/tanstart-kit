@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test"
 
-import { signIn, vietnamese } from "./helpers/sign-in"
+import { findTooWide, setLargeText } from "./helpers/large-text"
+import { accountMenu, openAs, signIn, vietnamese } from "./helpers/sign-in"
 
 const languages = [
   { prefix: "", labels: undefined },
@@ -75,6 +76,116 @@ for (const { prefix, labels } of languages) {
         await visit(home + path)
       }
       await visit(`${prefix}/`)
+    })
+  }
+}
+
+for (const width of [768, 1024, 1280, 1440]) {
+  test(`the menu opens with large text at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await setLargeText(page)
+    await openAs(page, "ada", "/dashboard/account")
+    await page.getByRole("button", { name: "Show or hide the menu" }).click()
+    await page.getByRole("link", { name: "Projects" }).click()
+    await expect(page).toHaveURL("/dashboard/projects")
+    await expect(page.getByRole("dialog")).toBeHidden()
+    await page.getByRole("button", { name: "Show or hide the menu" }).click()
+    await accountMenu(page).click()
+    await page.getByRole("menuitem", { name: "Sign out" }).click()
+    await expect(page).toHaveURL("/login")
+  })
+}
+
+const menuTexts = {
+  "": {
+    toggle: "Show or hide the menu",
+    dark: "Dark",
+    account: /^Account menu/,
+    signOut: "Sign out",
+  },
+  "/vi": {
+    toggle: "Ẩn hoặc hiện menu",
+    dark: "Tối",
+    account: /^Menu tài khoản/,
+    signOut: "Đăng xuất",
+  },
+}
+
+for (const prefix of ["", "/vi"] as const) {
+  for (const width of [320, 390]) {
+    test(`large text fits ${width} px${prefix && " in Vietnamese"}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 640 })
+      await setLargeText(page)
+      const texts = menuTexts[prefix]
+      const home = `/dashboard${prefix}`
+      const expectFits = async (what: string) => {
+        expect.soft(await findTooWide(page), what).toEqual([])
+      }
+      for (const path of ["/", "/nope", "/login"]) {
+        // oxlint-disable-next-line no-await-in-loop -- one tab opens one page after the other
+        await page.goto(prefix + path)
+        // oxlint-disable-next-line no-await-in-loop -- one tab opens one page after the other
+        await expectFits(prefix + path)
+      }
+      await openAs(page, "admin", `${home}/account`)
+      for (const path of ["/", "/projects", "/users", "/nope", "/account"]) {
+        // oxlint-disable-next-line no-await-in-loop -- one tab opens one page after the other
+        await page.goto(home + path)
+        // oxlint-disable-next-line no-await-in-loop -- one tab opens one page after the other
+        await expectFits(home + path)
+      }
+      await page.goto(`${prefix}/`)
+      await expectFits("the first page, signed in")
+      await page.goto(`${home}/preferences`)
+      await expectFits(`${home}/preferences`)
+      for (const name of ["English", "Tiếng Việt"]) {
+        // oxlint-disable-next-line no-await-in-loop -- the page scrolls to one after the other
+        await page.getByRole("link", { name }).scrollIntoViewIfNeeded()
+        // oxlint-disable-next-line no-await-in-loop -- the page scrolls to one after the other
+        await expect(page.getByRole("link", { name })).toBeInViewport({
+          ratio: 1,
+        })
+      }
+
+      const menu = page.getByRole("dialog")
+      const open = page.getByRole("button", { name: texts.toggle })
+      await open.click()
+      await expect(menu).toBeInViewport({ ratio: 1 })
+      for (const theme of await menu
+        .getByRole("group")
+        .getByRole("button")
+        .all()) {
+        // oxlint-disable-next-line no-await-in-loop -- one after the other
+        await expect(theme).toBeInViewport({ ratio: 1 })
+      }
+      const close = menu.getByRole("button", { name: texts.toggle })
+      await expect(close).toBeInViewport({ ratio: 1 })
+      await close.click()
+      await expect(menu).toBeHidden()
+
+      await open.click()
+      await menu.getByRole("button", { name: texts.dark }).click()
+      await expect(page.locator("html")).toHaveClass(/dark/)
+      await menu.getByRole("button", { name: texts.account }).click()
+      await expect(page.getByRole("menu")).toBeInViewport({ ratio: 1 })
+      await expectFits("the account menu")
+      await page.keyboard.press("Escape")
+      await expect(page.getByRole("menu")).toBeHidden()
+
+      const other = menu.getByRole("link", { name: prefix ? /^EN/ : /^VI/ })
+      await expect(other).toBeInViewport({ ratio: 1 })
+      await other.click()
+      await expect(page.locator("html")).toHaveAttribute(
+        "lang",
+        prefix ? "en" : "vi"
+      )
+      const switched = menuTexts[prefix ? "" : "/vi"]
+      await page.getByRole("button", { name: switched.toggle }).click()
+      await accountMenu(page, switched.account).click()
+      await page.getByRole("menuitem", { name: switched.signOut }).click()
+      await expect(page).toHaveURL(/\/login$/)
     })
   }
 }

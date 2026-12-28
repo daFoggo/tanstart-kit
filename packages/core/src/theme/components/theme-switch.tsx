@@ -37,6 +37,7 @@ export function ThemeSwitch({
         aria-label={texts.label}
         variant="segmented"
         spacing={0.5}
+        className={showNames ? "flex-wrap" : undefined}
         disabled={!hydrated}
         value={[theme]}
         onValueChange={([value]) => {
