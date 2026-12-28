@@ -1,6 +1,9 @@
-import { globSync, readFileSync } from "node:fs"
+import { existsSync, globSync, readFileSync } from "node:fs"
+import { matchesGlob } from "node:path"
 
 import { expect, test } from "vite-plus/test"
+
+import config from "../../.claude/sdlc.json" with { type: "json" }
 
 const files = globSync(".agents/skills/*/SKILL.md")
 
@@ -14,4 +17,97 @@ test("no skill runs npx while it loads: sdlc.json refuses it, so write `pnpm dlx
 test("the shadcn skill names the package it reads: at the root of the workspace the command fails", () => {
   const text = readFileSync(".agents/skills/shadcn/SKILL.md", "utf8")
   expect(/!`(.+)`/.exec(text)?.[1]).toMatch(/ -c packages\/ui$/)
+})
+
+const uiFlow = readFileSync(".agents/skills/ui-flow/SKILL.md", "utf8")
+
+function wrongNames(text: string) {
+  return [...text.matchAll(/`(\/?)([a-z]+(?:-[a-z]+)*)`/g)]
+    .filter(([, slash, name]) => {
+      const file = `.agents/skills/${name}/SKILL.md`
+      if (!existsSync(file)) return true
+      const isManual = /^disable-model-invocation: true$/m.test(
+        readFileSync(file, "utf8")
+      )
+      return isManual !== (slash === "/")
+    })
+    .map(([token]) => token)
+}
+
+test("ui-flow names only installed skills, with a slash when only a person can start one", () => {
+  expect(
+    wrongNames("`better-ui` `/break` `break` `/better-ui` `gone`")
+  ).toEqual(["`break`", "`/better-ui`", "`gone`"])
+  expect(uiFlow).toContain("`better-interface`")
+  expect(wrongNames(uiFlow)).toEqual([])
+})
+
+test("ui-flow stays short: it is read on every interface request", () => {
+  expect(uiFlow.split(/\s+/).length).toBeLessThan(700)
+})
+
+const routed = (request: string) =>
+  config.routes
+    .filter(({ when }) => new RegExp(when, "iu").test(request))
+    .flatMap(({ skills }) => skills)
+
+test("the provider of a new screen is ui-flow", () => {
+  expect(config.providers["ui-new"]).toBe("ui-flow")
+})
+
+test.each([
+  "từ từ, chỗ ui ấy, vì đây là base, t chỉ cần m làm ui nó cơ bản thôi",
+  "hm, nếu khó quá để setup layout phù hợp, t cho phép m làm sidebar layout",
+  "các màu muted hay foreground,... bị mất hay trùng màu rồi thì phải?",
+  "nhìn sơ t đã thấy có mấy chỗ border radius bị sai rồi",
+  "tăng kích cỡ cái block ở landing",
+  "cái button back to login kìa",
+  "language, theme toggle đâu?",
+  "thêm trang hoá đơn",
+  "Build a new page for invoices",
+  "Add a page for invoices",
+  "Create a settings page",
+  "Add a new invoices page",
+  "Redo the interface of the projects list",
+])("an interface request gets the skill: %s", (request) => {
+  expect(routed(request)).toEqual(["@ui-new"])
+})
+
+test.each([
+  "ko cần redis bây giờ vì chạy có 1 backend thôi",
+  "trươc đó t có giao cả task audit perfomance & pattern thì chỗ đó ra sao rồi",
+  "mùi này do cache, đui quá",
+  "build a requirement for the guild",
+  "make the page load faster",
+  "Add the page size to the projects API",
+])("another request does not: %s", (request) => {
+  expect(routed(request)).toEqual([])
+})
+
+test.each([
+  "t cần audit luôn cả codebase bằng cách skill codebase design. rõ ràng t nhớ sdlc quy trình có các cái liên quan tới việc reflect,... để rút ra kinh nghiệm",
+  "Draw the lessons of today",
+])("a request for lessons gets reflect: %s", (request) => {
+  expect(routed(request)).toEqual(["reflect"])
+})
+
+const mapped = (file: string) =>
+  config.skills.some(
+    ({ glob, skill }) =>
+      skill === "ui-flow" && glob.some((pattern) => matchesGlob(file, pattern))
+  )
+
+test("every file that draws a screen asks for ui-flow before the first edit", () => {
+  const screens = globSync(
+    [
+      "{apps,packages}/*/src/**/components/**/*.tsx",
+      "apps/*/src/routes/**/*.tsx",
+      "apps/keycloak-theme/src/login/**/*.tsx",
+    ],
+    { exclude: ["**/paraglide/**"] }
+  ).map((file) => file.replaceAll("\\", "/"))
+  expect(screens.length).toBeGreaterThan(50)
+  expect(screens.filter((file) => !mapped(file))).toEqual([])
+  expect(mapped("apps/web/src/routes/api/health.ts")).toBe(false)
+  expect(mapped("apps/dashboard/src/features/users/functions.ts")).toBe(false)
 })

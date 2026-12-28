@@ -8,15 +8,42 @@ import { afterEach, beforeEach, describe, expect, test } from "vite-plus/test"
 import { problem } from "../check-sdlc"
 
 const checker = resolve("tooling/check-sdlc.ts")
+const code = "apps/web/src/lib/url.ts"
 const page = "apps/web/src/routes/index.tsx"
 const review = "docs/sdlc/2026-12-26-page/review.md"
-const committed = () => true
 const cite = (path: string) => `feat: x\n\nSdlc-Review: ${path}`
-const judge = (message: string) => problem([page], message, committed)
+
+type Texts = Record<string, string>
+
+function judge(
+  changed: Texts,
+  {
+    message = "feat: x",
+    added = Object.keys(changed),
+    others = {},
+    before = {},
+  }: { message?: string; added?: string[]; others?: Texts; before?: Texts } = {}
+) {
+  const tree: Texts = { ...others, ...changed }
+  return problem({
+    files: Object.keys(changed),
+    added,
+    message,
+    read: (file) => tree[file],
+    before: (file) => before[file],
+  })
+}
+
+const citing = (path: string, others: Texts) =>
+  judge({ [code]: "" }, { message: cite(path), others })
+const addPage = (message: string) => judge({ [page]: "" }, { message })
+
+const styled = (end: string) =>
+  judge({ [code]: "" }, { message: `style: x${end}` })
 
 describe("the rule", () => {
   test.each([
-    page,
+    code,
     "apps/web/vite.config.ts",
     "apps/web/scripts/fake-backend.ts",
     "vite.config.ts",
@@ -29,28 +56,228 @@ describe("the rule", () => {
     ".claude/sdlc.json",
     ".agents/hooks.json",
   ])("%s needs a review", (file) => {
-    expect(problem([file], "feat: x", committed)).toContain(file)
+    expect(judge({ [file]: "" })).toContain(file)
   })
 
   test.each([
     ["docs", ["docs/auth.md"]],
     ["unit tests", ["apps/web/src/lib/__tests__/url.test.ts"]],
     ["dependencies", ["package.json", "pnpm-lock.yaml"]],
-    ["code with its review", [page, review]],
+    ["code with its review", [code, review]],
   ])("%s may be committed", (_, files) => {
-    expect(problem(files, "chore: x", committed)).toBeUndefined()
+    const texts = Object.fromEntries(files.map((file) => [file, ""]))
+    expect(judge(texts, { message: "chore: x" })).toBeUndefined()
   })
 
   test("lane S needs the exact trailer on its own line", () => {
-    expect(judge("style: x\n\nSdlc-Lane: S\n")).toBeUndefined()
-    expect(judge("style: x, not Sdlc-Lane: S")).toBeDefined()
-    expect(judge("feat: x\n\nSdlc-Lane: M")).toBeDefined()
+    expect(styled("\n\nSdlc-Lane: S\n")).toBeUndefined()
+    expect(styled(", not Sdlc-Lane: S")).toBeDefined()
+    expect(styled("\n\nSdlc-Lane: M")).toBeDefined()
   })
 
   test("a cited review must be committed and be a review", () => {
-    expect(problem([page], cite(review), committed)).toBeUndefined()
-    expect(problem([page], cite(review), () => false)).toBeDefined()
-    expect(problem([page], cite("README.md"), committed)).toBeDefined()
+    expect(citing(review, { [review]: "" })).toBeUndefined()
+    expect(citing(review, {})).toBeDefined()
+    expect(citing("README.md", { "README.md": "" })).toBeDefined()
+  })
+})
+
+const screens = (file: string) => `
+Look chosen: existing pattern, Projects
+
+## Screens
+
+| Page | Who opens it and why | States | Sizes and themes | Measured |
+| --- | --- | --- | --- | --- |
+| \`${file}\` | a member, to find a task | empty, failed | 320 to 1440, both | contrast 4.6 |
+`
+
+const chosen = (line: string) =>
+  judge({
+    [page]: "",
+    [review]: screens(page).replace(/^Look chosen.*$/m, line),
+  })
+const spec = "docs/sdlc/2026-12-26-page/spec.md"
+const proof = (row: string, on = "On `a8bba82`.") =>
+  `## Proof\n\n${on}\n\n| Requirement | Result | Evidence |\n| --- | --- | --- |\n${row}\n`
+const withRow = (row: string) => judge({ [review]: proof(row) })
+const madeOn = (on: string, row = "| 1 | PASS | `pnpm test` |") =>
+  judge({ [review]: proof(row, on) })
+const withSpec = (text: string) =>
+  judge({ [review]: "" }, { others: { [spec]: text } })
+
+describe("a new page", () => {
+  const owes = "needs a row in `## Screens`"
+
+  test("needs a record that names it", () => {
+    expect(judge({ [page]: "", [review]: "" })).toContain(owes)
+    expect(judge({ [page]: "", [review]: screens(code) })).toContain(owes)
+    expect(judge({ [page]: "", [review]: screens(page) })).toBeUndefined()
+  })
+
+  test("may cite the record", () => {
+    const say = (text: string) =>
+      judge(
+        { [page]: "" },
+        { message: cite(review), others: { [review]: text } }
+      )
+    expect(say("")).toContain(owes)
+    expect(say(screens(page))).toBeUndefined()
+  })
+
+  test("is not excused by lane S, but by a revert", () => {
+    expect(addPage("style: x\n\nSdlc-Lane: S")).toContain(owes)
+    expect(addPage(`revert: x\n\nThis reverts commit ${"a".repeat(40)}.`)).toBe(
+      undefined
+    )
+  })
+
+  test("needs every cell of its row", () => {
+    const text = screens(page).replace("contrast 4.6", "")
+    expect(judge({ [page]: "", [review]: text })).toContain(owes)
+  })
+
+  test.each([
+    "Look chosen: B, 4 of 6 votes, the empty state of A",
+    "Look chosen: existing pattern, Projects",
+  ])("may say: %s", (line) => {
+    expect(chosen(line)).toBeUndefined()
+  })
+
+  test.each([
+    "Look chosen: B, 4 of 6 votes",
+    "Look chosen: existing pattern",
+    "Look chosen: existing pattern, <that page>",
+    "Look chosen: <base>, <votes>, <what was taken from the others>",
+    "Look chosen:",
+  ])("may not say: %s", (line) => {
+    expect(chosen(line)).toContain("Look chosen:")
+  })
+
+  test.each([
+    "apps/web/src/routes/__root.tsx",
+    "apps/dashboard/src/routes/_authed.tsx",
+    "apps/dashboard/src/routes/_authed/$.tsx",
+    "apps/web/src/routes/api/health.ts",
+    "apps/web/src/routes/__tests__/index.test.tsx",
+    "apps/web/src/components/entry-page.tsx",
+  ])("%s is none", (file) => {
+    expect(judge({ [file]: "", [review]: "" })).toBeUndefined()
+  })
+
+  test("in a folder or of a third app is one", () => {
+    for (const file of [
+      "apps/dashboard/src/routes/_authed/tasks.$taskId.tsx",
+      "apps/a-third-app/src/routes/index.tsx",
+    ])
+      expect(judge({ [file]: "", [review]: "" })).toContain(owes)
+  })
+
+  test("is not a page that only changed", () => {
+    expect(judge({ [page]: "", [review]: "" }, { added: [] })).toBeUndefined()
+  })
+})
+
+describe("a new record", () => {
+  test("does not claim a PASS that nothing shows", () => {
+    expect(withRow("| 1 | PASS | |")).toContain("PASS")
+    expect(withRow("| 1 | **PASS** | compared by hand |")).toContain("PASS")
+    expect(withRow("| 1 | PASS, with gaps | works |")).toContain("PASS")
+    expect(withRow("| `url.ts` | PASS | works |")).toContain("PASS")
+    expect(withRow("| 1 | PASS | `pnpm test`: 12 passed |")).toBeUndefined()
+    expect(withRow("| 1 | PASS | [dark](proof/dark.png) |")).toBeUndefined()
+    expect(withRow("| 1 | PASS | url.test.ts |")).toBeUndefined()
+    expect(withRow("| 1 | NOT RUN | no phone |")).toBeUndefined()
+  })
+
+  test("names what its evidence was made on", () => {
+    expect(madeOn("On the final code, 2026-12-28.")).toContain("snapshot")
+    expect(madeOn("On the final code, 20261228.")).toContain("snapshot")
+    expect(madeOn("Snapshot: 793940e1c2d3")).toBeUndefined()
+    expect(madeOn("", "| 1 | NOT RUN | nothing to run |")).toBeUndefined()
+  })
+
+  test("does not leave its spec unproven", () => {
+    expect(withSpec("The rewrite on Vercel is `unproven`.")).toContain(
+      "unproven"
+    )
+    expect(
+      withSpec("`unproven, accepted`, but `unproven`\n\nA is unproven")
+    ).toContain("A is unproven")
+    expect(withSpec("The rewrite is `unproven, accepted`: no account.")).toBe(
+      undefined
+    )
+  })
+
+  test("may be a lane M record without a spec, a proof or tests", () => {
+    expect(judge({ [review]: "# Review\n\nR1: 0 findings" })).toBeUndefined()
+  })
+
+  test("is judged once, and one from after the rule always", () => {
+    const bad = proof("| 1 | PASS | |")
+    const later = "docs/sdlc/2027-01-02-page/review.md"
+    expect(judge({ [review]: bad }, { added: [] })).toBeUndefined()
+    expect(judge({ [later]: bad }, { added: [] })).toContain("PASS")
+    expect(
+      judge({ [code]: "" }, { message: cite(later), others: { [later]: bad } })
+    ).toContain("PASS")
+  })
+
+  test("a new spec says where it differs from the request", () => {
+    const say = (text: string) => judge({ [spec]: text })
+    expect(say("# Spec")).toContain("Different from what the owner asked:")
+    expect(say("Different from what the owner asked:\n\nMore")).toBeDefined()
+    expect(say("**Different from what the owner asked:** ")).toBeDefined()
+    expect(
+      say("**Different from what the owner asked:** nothing")
+    ).toBeUndefined()
+    expect(
+      say("Points: 0. Different from what the owner asked: nothing.")
+    ).toBeUndefined()
+    expect(judge({ [spec]: "# Spec" }, { added: [] })).toBeUndefined()
+  })
+})
+
+const broken = (cells: string) =>
+  `## Broken once\n\n| Test | Taken out | Red |\n| --- | --- | --- |\n${cells}\n`
+
+describe("a new test", () => {
+  const file = "apps/web/src/lib/__tests__/url.test.ts"
+  const one = 'test("a", () => {})\n'
+  const say = (text: string, before: Texts = {}, tests = one) =>
+    judge({ [code]: "", [file]: tests, [review]: text }, { before })
+
+  test("was seen failing, and its record says so", () => {
+    expect(say("")).toContain("Broken once")
+    expect(say(broken(""))).toContain("Broken once")
+    expect(say(broken(`| \`${file}\` | the check | |`))).toContain(
+      "Broken once"
+    )
+    const others = "a-url.test.ts packages/core/src/__tests__/url.test.ts"
+    expect(say(broken(`| ${others} | the check | 1 failed |`))).toContain(file)
+    expect(
+      say(broken(`| \`${file}\` | the check | 1 failed |`))
+    ).toBeUndefined()
+  })
+
+  test("counts, not a renamed or moved one", () => {
+    expect(say("", { [file]: 'test("b", () => {})\n' })).toBeUndefined()
+    expect(say("", { [file]: one }, one + one)).toContain("Broken once")
+    expect(
+      say("", { [file]: one }, "  test.each([1])('c', f)\n" + one)
+    ).toContain("Broken once")
+    expect(say("", {}, "/a/.test(b)\ntest.describe('x', f)\n")).toBeUndefined()
+    const old = "apps/web/src/__tests__/url.test.ts"
+    expect(
+      judge(
+        { [code]: "", [file]: one, [old]: "", [review]: "" },
+        { before: { [old]: one } }
+      )
+    ).toBeUndefined()
+  })
+
+  test("needs no record of its own", () => {
+    expect(judge({ [file]: one })).toBeUndefined()
   })
 })
 
@@ -104,13 +331,13 @@ describe("in a repository", { timeout: 60_000 }, () => {
   })
 
   test("both modes refuse code without a review and accept it with one", () => {
-    write(page, "1")
+    write(code, "1")
     git("add", "-A")
     expect(acceptsMessage("feat: x")).toBe(false)
     commit("feat: x")
     expect(accepts("range", "HEAD~1")).toBe(false)
 
-    write(page, "2")
+    write(code, "2")
     write(review, "new")
     git("add", "-A")
     expect(acceptsMessage("feat: y")).toBe(true)
@@ -119,7 +346,7 @@ describe("in a repository", { timeout: 60_000 }, () => {
   })
 
   test("deleting a review does not count as a review", () => {
-    write(page, "1")
+    write(code, "1")
     rmSync(join(repo, review))
     git("add", "-A")
 
@@ -130,7 +357,7 @@ describe("in a repository", { timeout: 60_000 }, () => {
 
   test("a cited review has to be in git, not only on disk", () => {
     const other = "docs/sdlc/2026-12-27-other/review.md"
-    write(page, "1")
+    write(code, "1")
     git("add", "-A")
     write(other, "new")
 
@@ -139,12 +366,46 @@ describe("in a repository", { timeout: 60_000 }, () => {
     expect(acceptsMessage(cite("docs/sdlc/*/review.md"))).toBe(false)
   })
 
+  test("a new page is refused without its row, and a moved one is not", () => {
+    const text = "export const Route = 1\n".repeat(9)
+    write(page, text)
+    write(review, "new")
+    git("add", "-A")
+    expect(acceptsMessage("feat: x")).toBe(false)
+    commit("feat: x")
+    expect(accepts("range", "HEAD~1")).toBe(false)
+
+    git("mv", page, "apps/web/src/routes/start.tsx")
+    expect(acceptsMessage(cite(review))).toBe(true)
+    commit(cite(review))
+    expect(accepts("range", "HEAD~1")).toBe(true)
+  })
+
+  test("both modes compare the tests with the commit before", () => {
+    const file = "apps/web/src/lib/__tests__/url.test.ts"
+    const later = "docs/sdlc/2027-01-02-page/review.md"
+    write(file, 'test("a", f)\n')
+    commit("test: x")
+    write(file, 'test("b", f)\n')
+    write(later, "new")
+    git("add", "-A")
+    expect(acceptsMessage("test: y")).toBe(true)
+    commit("test: y")
+    expect(accepts("range", "HEAD~1")).toBe(true)
+
+    write(file, 'test("b", f)\ntest("c", f)\n')
+    git("add", "-A")
+    expect(acceptsMessage(cite(later))).toBe(false)
+    commit(cite(later))
+    expect(accepts("range", "HEAD~1")).toBe(false)
+  })
+
   test("a merge is accepted", () => {
     git("checkout", "-b", "feature")
     write("docs/a.md", "a")
     commit("docs: a")
     git("checkout", "main")
-    write(page, "1")
+    write(code, "1")
     commit("style: x\n\nSdlc-Lane: S")
     git("checkout", "feature")
     git("merge", "--no-commit", "--no-ff", "main")
@@ -153,7 +414,7 @@ describe("in a repository", { timeout: 60_000 }, () => {
   })
 
   test("a revert is accepted", () => {
-    write(page, "1")
+    write(code, "1")
     commit("style: x\n\nSdlc-Lane: S")
     git("revert", "--no-edit", "HEAD")
 
@@ -180,6 +441,6 @@ describe("in a repository", { timeout: 60_000 }, () => {
 
   test("Dependabot may update an action, and nothing else", () => {
     expect(update(".github/workflows/ci.yml")).toBe(true)
-    expect(update(page)).toBe(false)
+    expect(update(code)).toBe(false)
   })
 })

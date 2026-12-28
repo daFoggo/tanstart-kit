@@ -56,7 +56,7 @@ agy plugin install https://github.com/daFoggo/ai-native-sdlc
 
 Start Claude Code at the repository root: a session started in a subfolder loads neither the plugin nor this check. Until the plugin is installed, Claude Code and Antigravity refuse to edit files here. Codex only reads the rule in `AGENTS.md`.
 
-Whatever tool made it, a commit that changes code, lint rules, hooks or CI must include its `docs/sdlc/<date>-<slug>/review.md`. The commit hook and CI refuse it otherwise. Two trailers cover the other cases: `Sdlc-Review: <path>` cites a review that is already committed, and `Sdlc-Lane: S` marks a change with no new logic. Merges and `git revert` pass.
+Whatever tool made it, a commit that changes code, lint rules, hooks or CI must include its `docs/sdlc/<date>-<slug>/review.md`. The commit hook and CI refuse it otherwise. Two trailers cover the other cases: `Sdlc-Review: <path>` cites a review that is already committed, and `Sdlc-Lane: S` marks a change with no new logic. A new page always needs a review. Merges and `git revert` pass. [What a record must hold](docs/sdlc/README.md).
 
 ## Environment variables
 

@@ -1,10 +1,6 @@
 # User interface
 
-How to build, change and review what users see. This guide holds for every product. If `docs/product/design-system.md` exists, read it first: it says what this product chose.
-
-## What the skills give you
-
-The skills in `.agents/skills` hold rules for polish and correctness. They do not choose a look: without a direction the result stays close to shadcn's defaults. So settle the direction first, from a design, from a page you like with `/explain-interface <link>`, or by comparing three versions with `/variant`. Then let the `better-*` skills carry it out.
+How to build and change what users see. The skill `ui-flow` holds the stages from idea to review, and the skills for each; this guide holds the facts they need. [The look of this product](product/design-system.md) says what the owner chose: read it first.
 
 ## Where a decision goes
 
@@ -37,7 +33,7 @@ The fonts are Geist, from Vercel's `geist` package. `globals.css` imports its pl
 
 ## Steps for each kind of work
 
-Every kind ends with [Before you finish](#before-you-finish). The skills named in the steps below are in `.agents/skills`. One with a slash, such as `/variant`, starts only when a person types it: an agent asks for it and says why.
+Every kind ends with [Before you finish](#before-you-finish). A skill with a slash, such as `/variant`, starts only when a person types it: offer it, and go on without it.
 
 ### Change a detail
 
@@ -55,18 +51,11 @@ Load the one skill that owns the topic, make the change, and look at it in the b
 
 ### Build a screen
 
-1. Say what the user comes to do, and list the states: normal, empty, failed, no access, very long text. Add loading when data arrives after the page.
-2. Start from the source you have:
-   - a Figma file or a screenshot: `build-design`
-   - no design, and the direction is open: `prototype` for a whole screen, `/variant` for one piece of it
-   - an interface you like: `/explain-interface` tells how it works
-3. Build it with [Add a feature](add-a-feature.md) and the components in `packages/ui`. Add a missing one as described below.
-4. Build every state from step 1, also those the design does not show.
-5. [Review the screen](#review-a-screen).
-
-### Review a screen
-
-Use `better-interface` for a new screen with several parts. It loads the topic skills itself, which is a lot of text, so for a small static page use the one topic skill that fits. It only reports: fix what it finds, then look again. For a change to an existing screen, ask for `/interface-review`, which reviews the diff. For a quick check of the code of a few files, use `web-design-guidelines`: it lists faults by file and line, and does not open the page.
+1. Say what the user comes to do, and list the states:
+   - to read: normal, empty, failed, no access, very long text; loading when data arrives after the page
+   - to write: sending, closed while sending, no answer, refused, and [what to say then](forms.md#show-a-failed-write); [session ended, another person signed in](auth.md#two-people-in-one-browser)
+2. Build it with [Add a feature](add-a-feature.md) and the components in `packages/ui`. Add a missing one as described below.
+3. Build every state from step 1, also those a design does not show.
 
 ### Add or change a shared component
 
@@ -75,7 +64,6 @@ Use `better-interface` for a new screen with several parts. It loads the topic s
 3. Read what `shadcn` added. Never let it overwrite an existing file: that drops the fixes, and `git diff` shows it. Then run `pnpm exec vp check --fix` for the format.
 4. Pass every text it shows. Some components carry English words, such as "Close", "More" or "Loading", and give the text a screen reader hears.
 5. Check it with `better-accessibility`: keyboard, focus, name, contrast. shadcn's defaults do not always reach 4.5:1.
-6. For a component with many states or unpredictable content, ask for `/break` (hostile content) or `/state-machine` (every state side by side).
 
 ### Set the theme of a product
 
@@ -98,7 +86,7 @@ Use `better-interface` for a new screen with several parts. It loads the topic s
 
 A surface that sits inside another with a small gap has the outer radius minus the gap, so a field at the edge of a `Card` uses `InputGroup` `variant="panel"`.
 
-Indigo (`primary`, `accent`) marks the main action, the chosen item and the focus. What the pointer is over is grey (`muted`). A focus ring keeps its full color: at half strength it misses 3:1.
+A focus ring keeps its full color: at half strength it misses 3:1.
 
 ## When lint stops you
 
@@ -136,8 +124,6 @@ Check the look on a production build: `pnpm --filter web build`, then `pnpm --fi
 - [ ] Every shortcut the page shows works.
 - [ ] One main action stands out, and things that belong together stand together.
 - [ ] The text says what happens, in every language. The tab shows the page's own title, from `head` in the route.
-
-These reviews do not replace the code review. For a change to many screens, ask for `/viewport-audit` too.
 
 ## When a skill and this repository disagree
 

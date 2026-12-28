@@ -19,6 +19,6 @@ When the change alters what a shared file exports or does, run `pnpm graph impac
 ## Do not report
 
 - Formatting, types, import boundaries, file names: `pnpm check` enforces them.
-- Generated or vendored files: `routeTree.gen.ts`, `pnpm-lock.yaml`, `.agents/skills/` except `tanstart-base` and `verify-web`.
+- Generated or vendored files: `routeTree.gen.ts`, `pnpm-lock.yaml`, `.agents/skills/` except `tanstart-base`, `verify-web` and `ui-flow`.
 
 Report at most five minor findings; summarize the rest as a count.

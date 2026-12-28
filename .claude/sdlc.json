@@ -5,7 +5,7 @@
     {
       "glob": "**/*.{ts,tsx,mjs}",
       "cwd": ".",
-      "run": "pnpm exec vp check {file}"
+      "run": "pnpm exec vp check {files}"
     }
   ],
   "protect": [
@@ -57,8 +57,29 @@
   "secrets": true,
   "artifacts": "docs/sdlc",
   "debt": "docs/sdlc/debt.md",
-  "providers": {},
+  "providers": { "ui-new": "ui-flow" },
+  "routes": [
+    {
+      "when": "(?<!\\p{L})(ui|ux|interface|layouts?|sidebars?|(?<!codebase )design|redesign|landing|new (page|screen)|(add|build|create|make|redo) (a|an|the) (\\w+ ){0,2}(page|screen)(?! (size|load|number))|buttons?|theme|colou?rs?|border radius|spacing|padding|dark mode|giao diện|màn hình|trang mới|(thêm|tạo|làm) trang|nút|bố cục|thiết kế|màu)(?!\\p{L})",
+      "skills": ["@ui-new"]
+    },
+    {
+      "when": "(?<!\\p{L})(reflect|retrospective|lessons? learned|draw (the )?lessons|rút (ra )?(kinh nghiệm|bài học))(?!\\p{L})",
+      "skills": ["reflect"]
+    }
+  ],
   "skills": [
+    {
+      "glob": [
+        "apps/*/src/components/**",
+        "apps/*/src/features/*/components/**",
+        "apps/*/src/routes/**/*.tsx",
+        "apps/keycloak-theme/src/login/**/*.tsx",
+        "packages/core/src/**/components/**",
+        "packages/ui/src/components/**"
+      ],
+      "skill": "ui-flow"
+    },
     {
       "glob": ["packages/core/src/redis.server.ts"],
       "skill": "redis-connections"

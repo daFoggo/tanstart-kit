@@ -5,7 +5,7 @@ import { basename, dirname, join } from "node:path"
 import { expect, test } from "vite-plus/test"
 
 const skillFiles = globSync(
-  ".agents/skills/{tanstart-base,verify-web}/SKILL.md"
+  ".agents/skills/{tanstart-base,ui-flow,verify-web}/SKILL.md"
 )
 const files = [
   "AGENTS.md",
@@ -13,6 +13,8 @@ const files = [
   "README.md",
   "REVIEW.md",
   ...globSync("docs/*.md"),
+  ...globSync("docs/product/*.md"),
+  "docs/sdlc/README.md",
   ...globSync(".claude/rules/*.md"),
   ...skillFiles,
 ]
@@ -68,7 +70,6 @@ function existsWithExtension(base: string) {
 }
 
 const ignoredCodePaths = [
-  /^docs\/product(\/|$)/,
   /(^|\/)\.env\.local$/,
   /(^|\/)\.output\//,
   /^src\/paraglide(\/|$)/,
@@ -211,7 +212,7 @@ test.each(files)("%s names only code that exists", (file) => {
 })
 
 test("our skills follow the Agent Skills format", () => {
-  expect(skillFiles).toHaveLength(2)
+  expect(skillFiles).toHaveLength(3)
   for (const file of skillFiles) {
     const text = read(file)
     const field = (name: string) =>

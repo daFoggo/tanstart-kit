@@ -29,6 +29,14 @@ Out of scope: a machine that judges beauty. New lint rules for look.
 9. The judges are tested before they are trusted. Pictures of versions that the owner refused and accepted on 2026-12-27 are paired; a judge prompt is used only when it prefers the accepted one in at least 8 of 10 pairs. The result, also a bad one, stands in this folder.
 10. `docs/product/design-system.md` holds the owner's taste as decided so far: references, colour, borders, frames, what they refused and why. Each later correction by the owner goes there, and into lint or a test when it can be measured.
 
+11. `tooling/check-sdlc.ts` also refuses mistakes that were made again and again without a guard. It reads the review record and the spec beside it:
+    1. (`check-weaker-than-claim`) a commit that adds a test needs in its record a section `## Broken once`, with a row for each new guard: the test, what was taken out of the code, what turned red. The section `## Proof` names the commit or snapshot that its evidence was made on, because a table once gave older pictures as those of the final code.
+    2. (`claim-not-tried`) a row of `## Proof` with `PASS` and an empty evidence cell, or one without a command, a test or a picture in it, is refused; so is a spec that still says `unproven` without `unproven, accepted` when its record is committed.
+    3. (`owner-need-missed`) a new `spec.md` holds the line "Different from what the owner asked:".
+       Records that are committed already are not judged again. Each check is seen refusing a mistake that `lessons.md` names, and its path goes to the newest line of that kind there. The template of the plugin is not changed; if a check asks for more than the plugin's own words, `docs/sdlc` says so in one place.
+12. The check after an edit in `.claude/sdlc.json` uses `{files}`, so that one tool call with many files runs it once. Proved by: the plugin's hook run with two files.
+13. The compare stage is tried once before anybody relies on it: three versions of one real screen, outside the repository, with the brief, the floor and the judges of requirement 8. Nothing of it ships. The pictures, the votes and what it cost (time, number of agents) stand in this folder, small enough for git, and the skill is corrected by what the trial showed.
+
 ## Approaches considered
 
 - Make agents load all interface skills. Refused: they were loaded on 2026-12-27, about 47,000 words, and were lost at each compaction.
@@ -40,6 +48,7 @@ Out of scope: a machine that judges beauty. New lint rules for look.
 - The commit check sees that a line exists, not that it is true.
 - 8: mixing the best parts can end patched together, which the owner refused on 2026-12-27. Hence one base, at most two parts, and a second comparison.
 - 9: the set is small and from one day; it shows that a judge is bad, not that it is good. The accepted versions are also later ones, so a judge may only see that they are more finished.
+- 11: a check of a record sees words, not truth: somebody can invent a row. The reviewer still reads it. It must not refuse the honest record of a change without tests.
 - One more record can become paper. So it is asked for new pages only.
 - 2 (a) matches words, so it will sometimes deliver the skill for nothing. It costs under 700 words once per session.
 
@@ -48,3 +57,5 @@ Out of scope: a machine that judges beauty. New lint rules for look.
 Understood as: a short skill gives interface work six stages; the plugin asks for it, and the commit check refuses a new page without a table of screens and the owner's agreement. Points: 13, used: 13. Different from what the owner asked: nothing known. Added: requirement 7, from their request to bring back `reflect`.
 
 After this read the owner replaced the stop for their yes by a comparison of several versions (requirements 8 to 10 and the line in 4). These have no second read; R1 gets them.
+
+Added on 2026-12-28 by the coordinator: requirements 11 (the hook of the plugin asks for these guards), 12 and 13. No second read; R1 gets them.
