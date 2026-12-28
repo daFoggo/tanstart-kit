@@ -112,7 +112,7 @@ Waits for the owner:
 - 36 unused components in `packages/ui`: keep or delete.
 - The address of the real backend for production; sign-in there cannot be tried without it.
 - `main` needs no review and administrators pass the required check: keep it so?
-- Node: the machine starts Node 26, CI and production use 22. The path of Node 22 was typed into about 150 commands, and two verifiers ran on 26. Either Node 22 becomes the default of the machine, or the repository pins it for pnpm, which also changes the build on Vercel.
+- Node, done in a later commit: the machine starts Node 26, CI and production use 22. The path of Node 22 was typed into about 150 commands, and two verifiers ran on 26. `package.json` now refuses a major above 22 (seen: `pnpm check` on Node 26 stops with `ERR_PNPM_UNSUPPORTED_ENGINE`), and Git Bash on this machine takes the version of `.nvmrc`, as the owner's PowerShell did already. The build on Vercel must run on Node 22, as the README asks: look at the preview of the pull request before the push.
 - The plugin: `metrics.mjs` prints only zeros here. Its `ROADMAP.md` holds that already.
 
 Decided by the owner's word of 2026-12-28, "m cứ xem hướng nào tốt nhất … mà sửa", and made in the commit after this one: the skill `ui-flow` sends the owner the sheets of the three versions without waiting for them, tests a judge again only for a new model or new criteria, and takes its floor from `docs/ui.md`, where it now stands once. The audit after a closed review is no longer run, except for a change on a risky path; the audit of an interface stays.
@@ -130,6 +130,8 @@ Rejected:
 The two sentences: `2026-12-28-outages/spec.md` says two test files prove the paused process, and its review says one kind only; `2026-12-28-architecture/spec.md` says a forgotten field is a type error, which holds for required fields. Two more deviations are disclosed in their own record and stay: the browser run of ui-flow is from before the fixes of R1, and its verifier ran on Node 26.
 
 ## Not checked
+
+- One unit test failed once and passed on the next run with the same tree: the `beforeAll` of `packages/core/src/__tests__/redis.server.test.ts` ran into its 10 seconds while other sessions used the machine. Cause not seen.
 
 - It changes no code, so no browser test ran. `pnpm check`, `pnpm knip` and `pnpm test` each exit 0 on the final tree, on Node 22.24.0.
 - The pictures, and the ends of long commands and answers, which the extract cut.

@@ -2,7 +2,7 @@
 
 TanStack Start monorepo: `apps/web` (site and sign-in), `apps/dashboard` (second app under `/dashboard`), `packages/ui` (shared shadcn/ui components), `packages/auth` (sessions and sign-in) and `packages/core` (shared errors, requests, forms, theme and the Redis client).
 
-Requires Node.js 22.22.1 or later and pnpm. npm and yarn are not supported.
+Requires Node.js 22, from 22.22.1 on, and pnpm. `.nvmrc` names the version: `fnm use` or `nvm use` picks it, and a newer major is refused. npm and yarn are not supported.
 
 ```bash
 pnpm install
