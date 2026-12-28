@@ -25,13 +25,13 @@ Read [the owner's taste](../../../docs/product/design-system.md) in stage 1. Eac
 Only for a new look or kind of page. A page that repeats an agreed one writes `Look chosen: existing pattern, <that page>`.
 
 1. **Three versions of one real screen**, outside the repository, each by a fresh agent, from more than one provider when there is one. Same brief: the job, the real data, the owner's taste. Each takes its own position on one axis: structure, density or emphasis.
-2. **The floor** is measured and never trades against taste: lint, contrast, keyboard, nothing cut or shifting from 320 to 1440 px, both themes and languages, every state. A version that fails is repaired once or dropped.
-3. **Pictures**: one sheet for each version with its normal, empty, failed and long states and a phone. Look at each yourself: an error page or a left-over focus misleads a judge.
+2. **The floor** is measured and never trades against taste: lint and what [the guide](../../../docs/ui.md#before-you-finish) measures. A version that fails is repaired once or dropped.
+3. **Pictures**: one sheet for each version with its normal, empty, failed and long states and a phone. Look at each yourself: an error page or a left-over focus misleads a judge. Send the owner the sheets and go on: their choice beats any vote.
 4. **Judges** who built none compare the sheets in pairs with [this prompt](judge.md), twice, with the sides swapped. An answer that changes is a tie. No marks.
 5. **The most wins is the base.** Take at most two ideas the judges name and redo them in the base's own system. The result must win against the base, or the base stays.
 6. **At most two rounds.** What all judges still ask for is fixed and measured. No clear winner: the simplest version.
 
-Trust a judge only after [its test](../../../docs/sdlc/2026-12-28-ui-flow/judges.md): the accepted version in 8 of 10 pairs. Test again when the prompt or the model changes. Without such a judge, keep the simplest version that passes the floor and fits the taste, and say so. [One run](../../../docs/sdlc/2026-12-28-ui-flow/trial.md) shows the cost.
+Trust a judge only after [its test](../../../docs/sdlc/2026-12-28-ui-flow/judges.md): the accepted version in 8 of 10 pairs. Test again for a new model or criteria. Without such a judge, keep the simplest version that passes the floor and fits the taste, and say so. [One run](../../../docs/sdlc/2026-12-28-ui-flow/trial.md) shows the cost.
 
 ## Audit
 

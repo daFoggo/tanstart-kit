@@ -115,8 +115,8 @@ Lint reads classes in the source. It does not see the page. Open it with the `ve
 Check the look on a production build: `pnpm --filter web build`, then `pnpm --filter web preview`. The [content security policy](operations.md) is stricter there than in `pnpm dev`, and it can remove styles that a component adds itself.
 
 - [ ] Every state from your list, not only the normal one.
-- [ ] A 320 px and a wide window: nothing overflows. The text of every language and a very long name still fit.
-- [ ] Light and dark. Lint compares a text color only with a background on the same element.
+- [ ] From 320 to 1440 px: nothing overflows or shifts. The text of every language and a very long name still fit.
+- [ ] Light and dark: measure the contrast of each text. Lint compares a text color only with a background on the same element.
 - [ ] Keyboard only: the focus is visible and moves in reading order.
 - [ ] Movement stops when the system asks for reduced motion; fades and spinners may stay. `globals.css` does this for every CSS transition and for the `tw-animate-css` classes. Movement from JavaScript or your own `@keyframes` needs its own check.
 - [ ] Controls that need JavaScript are disabled [until the page is ready](forms.md#build-a-form).
