@@ -31,7 +31,7 @@ Only for a new look or kind of page. A page that repeats an agreed one writes `L
 5. **The most wins is the base.** Take at most two ideas the judges name and redo them in the base's own system. The result must win against the base, or the base stays.
 6. **At most two rounds.** What all judges still ask for is fixed and measured. No clear winner: the simplest version.
 
-Trust a judge only after [its test](../../../docs/sdlc/2026-12-28-ui-flow/judges.md): the accepted version in 8 of 10 pairs. Test again for a new model or criteria. Without such a judge, keep the simplest version that passes the floor and fits the taste, and say so. [One run](../../../docs/sdlc/2026-12-28-ui-flow/trial.md) shows the cost.
+Trust a judge only after [its test](https://github.com/daFoggo/tanstart-kit/blob/600a377/docs/sdlc/2026-12-28-ui-flow/judges.md): the accepted version in 8 of 10 pairs. Test again for a new model or criteria. Without such a judge, keep the simplest version that passes the floor and fits the taste, and say so. [One run](https://github.com/daFoggo/tanstart-kit/blob/600a377/docs/sdlc/2026-12-28-ui-flow/trial.md) shows the cost.
 
 ## Audit
 

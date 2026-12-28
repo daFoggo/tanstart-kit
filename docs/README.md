@@ -6,6 +6,7 @@ Each fact lives in one guide. The code wins when a guide disagrees with it: fix 
 
 | To do this                                                                  | Read                                                                | Check with                   |
 | --------------------------------------------------------------------------- | ------------------------------------------------------------------- | ---------------------------- |
+| Start a project from the kit                                                | [Start a project](start-a-project.md)                               | `pnpm check`, `pnpm test`    |
 | Find where code belongs                                                     | [Project structure](project-structure.md)                           | `pnpm check`                 |
 | See what a change reaches                                                   | [Project structure](project-structure.md#see-what-a-change-reaches) | `pnpm graph impact <file>`   |
 | Add a feature                                                               | [Add a feature](add-a-feature.md)                                   | the steps at its end         |

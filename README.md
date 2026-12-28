@@ -2,6 +2,8 @@
 
 TanStack Start monorepo: `apps/web` (site and sign-in), `apps/dashboard` (second app under `/dashboard`), `packages/ui` (shared shadcn/ui components), `packages/auth` (sessions and sign-in) and `packages/core` (shared errors, requests, forms, theme and the Redis client).
 
+To build a product on it, [start a project from the kit](docs/start-a-project.md).
+
 Requires Node.js 26 and pnpm. `.nvmrc` names the major that CI and production run; an older one is refused. npm and yarn are not supported.
 
 ```bash
@@ -30,6 +32,15 @@ Code is split by feature, and lint enforces the boundaries. The [guides](docs/RE
 ## Agent skills
 
 Skills live in `.agents/skills`, which Codex and Antigravity read. Claude Code reads `.claude/skills`, which holds one relative symlink per skill, so edit only `.agents/skills` and add a link with each new skill. `skills-lock.json` records where the copied ones come from.
+
+Add a skill from its owner at the repository root. The command writes the files and the entry in `skills-lock.json`; never write its `commit` or `computedHash` by hand:
+
+```bash
+pnpm dlx skills add <owner>/<repo> --skill <name> --agent codex --yes
+ln -s ../../.agents/skills/<name> .claude/skills/<name> # Git Bash on Windows: MSYS=winsymlinks:nativestrict ln -s …
+```
+
+`--agent codex` keeps it out of `.claude/skills`, where it would make an absolute link on Windows. Add the license of a new owner to `.agents/skills/LICENSES.md`.
 
 On Windows, turn on Developer Mode and clone with symlinks, or Claude Code finds no skills:
 

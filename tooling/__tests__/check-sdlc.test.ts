@@ -281,6 +281,20 @@ describe("a new test", () => {
   })
 })
 
+const bringIn = (file: string, text: string) =>
+  judge(
+    { "tooling/check-sdlc.ts": "", [page]: "", [file]: text },
+    { message: "chore: x\n\nSdlc-Lane: S" }
+  )
+
+describe("the commit that brings the kit in", () => {
+  test("is still judged for the records and specs it adds", () => {
+    expect(bringIn(review, proof("| 1 | PASS | |"))).toContain("PASS")
+    expect(bringIn(spec, "# Spec")).toContain("Different from what the owner")
+    expect(bringIn(review, "how the kit came in")).toBeUndefined()
+  })
+})
+
 describe("in a repository", { timeout: 60_000 }, () => {
   let repo: string
 
@@ -394,6 +408,31 @@ describe("in a repository", { timeout: 60_000 }, () => {
     expect(accepts("range", "HEAD~1")).toBe(true)
 
     write(file, 'test("b", f)\ntest("c", f)\n')
+    git("add", "-A")
+    expect(acceptsMessage(cite(later))).toBe(false)
+    commit(cite(later))
+    expect(accepts("range", "HEAD~1")).toBe(false)
+  })
+
+  test("the commit that brings the kit in owes nothing for its pages and tests, the next one does", () => {
+    const unit = "apps/web/src/lib/__tests__/url.test.ts"
+    const later = "docs/sdlc/2027-01-02-page/review.md"
+    const start = "chore: start from the kit"
+    write("tooling/check-sdlc.ts", "1")
+    write(page, "1")
+    write(unit, 'test("a", f)\n')
+    write(later, "how the kit came in")
+    git("add", "-A")
+    expect(acceptsMessage(start)).toBe(true)
+    git("rm", "-q", "--cached", later)
+    expect(acceptsMessage(start)).toBe(false)
+    expect(acceptsMessage(`${start}\n\nSdlc-Lane: S`)).toBe(true)
+    git("add", "-A")
+    git("commit", "-m", start)
+    expect(accepts("range", "HEAD~1")).toBe(true)
+
+    write("apps/web/src/routes/about.tsx", "1")
+    write("tooling/check-sdlc.ts", "2")
     git("add", "-A")
     expect(acceptsMessage(cite(later))).toBe(false)
     commit(cite(later))
