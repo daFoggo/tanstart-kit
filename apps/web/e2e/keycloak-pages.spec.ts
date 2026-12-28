@@ -87,6 +87,12 @@ test("the sign-in page loads our stylesheet and nothing from elsewhere", async (
   for (const sheet of sheets) expect(sheet).not.toMatch(/patternfly|login\.css/)
 })
 
+test("the browser keeps the files of the theme", async ({ page }) => {
+  const script = page.waitForResponse(/\/login\/tanstart\/.*\.js$/)
+  await openKeycloak(page)
+  expect((await script).headers()["cache-control"]).toMatch(/max-age=[1-9]/)
+})
+
 for (const theme of ["light", "dark"]) {
   test(`fields and buttons look as on our own page, ${theme}`, async ({
     page,

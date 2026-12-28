@@ -4,7 +4,7 @@ import { createRoot } from "react-dom/client"
 import type { Root } from "react-dom/client"
 import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test"
 
-import KcPage from "../KcPage"
+import { KcPage, loadPage } from "../KcPage"
 import { mockPage } from "../mock"
 
 const vietnameseFile = vi.hoisted(() => {
@@ -18,6 +18,9 @@ vi.mock("../i18n.vi", async (importOriginal) => {
   await vietnameseFile.arrived
   return importOriginal()
 })
+
+// why: React reads setTimeout once, when it loads, and holds a shown Suspense fallback for 300 ms with it, https://react.dev/reference/react/Suspense
+const timers = vi.hoisted(() => vi.spyOn(globalThis, "setTimeout"))
 
 const MOCK_DATA = new Set([
   "Tanstart",
@@ -60,16 +63,17 @@ function close() {
   document.body.replaceChildren()
 }
 
-function render(...page: Parameters<typeof mockPage>) {
+async function render(...page: Parameters<typeof mockPage>) {
+  const Page = await loadPage(page[0])
   close()
   const container = document.body.appendChild(document.createElement("div"))
   root = createRoot(container)
-  root.render(<KcPage kcContext={mockPage(...page)} />)
+  root.render(<KcPage kcContext={mockPage(...page)} Page={Page} />)
 }
 
 async function open(...page: Parameters<typeof mockPage>) {
   vietnameseFile.arrive?.()
-  render(...page)
+  await render(...page)
   const label = page[1] === "vi" ? "Ngôn ngữ" : "Languages"
   await vi.waitFor(() => {
     expect(document.querySelector(`[aria-label="${label}"]`)).not.toBeNull()
@@ -121,14 +125,22 @@ const knownData = (id: (typeof LOGIN_THEME_PAGE_IDS)[number]) => ({
   ...(id === "frontchannel-logout.ftl" && { logout: { clients: [] } }),
 })
 
+const PAGES = LOGIN_THEME_PAGE_IDS.flatMap((id) =>
+  ["en", "vi"].map((language) => [id, language] as const)
+)
+
 test("a Vietnamese page shows nothing until its texts are here", async () => {
-  await act(async () => {
-    render("login.ftl", "vi")
-    await import("keycloakify/login/pages/Login")
-  })
+  await act(() => render("login.ftl", "vi"))
   expect(texts()).toEqual([])
   await open("login.ftl", "vi")
   expect(texts()).toContain("Mật khẩu")
+})
+
+test.each(PAGES)("%s, %s: shows without a wait", async (id, language) => {
+  timers.mockClear()
+  await open(id, language, knownData(id))
+  const waits = timers.mock.calls.map(([, delay = 0]) => delay)
+  expect(waits.filter((delay) => delay > 0)).toEqual([])
 })
 
 test.each(LOGIN_THEME_PAGE_IDS)(
@@ -185,10 +197,6 @@ test("ties an error that appears while filling in the form", async () => {
     expect(document.getElementById(id)?.textContent).toMatch(/\S/)
   }, SLOW_IMPORT)
 })
-
-const PAGES = LOGIN_THEME_PAGE_IDS.flatMap((id) =>
-  ["en", "vi"].map((language) => [id, language] as const)
-)
 
 const WRONG_WORDS = /[«»]|click here|\blog(ging|ged)? ?(in|out)\b|nhấp vào đây/i
 
@@ -332,6 +340,16 @@ const REPLACED = [
   ["logout-confirm.ftl", "LogoutConfirm", { client: {} }],
 ] as const
 
+const NOT_COMPARED = ["login-recovery-authn-code-config"]
+
+test("each page of our own is compared with the page of Keycloakify", () => {
+  const own = Object.keys(import.meta.glob("../pages/*.tsx")).map((path) =>
+    path.replace("../pages/", "").replace(".tsx", "")
+  )
+  const compared = REPLACED.map(([id]) => id.replace(".ftl", ""))
+  expect(new Set([...compared, ...NOT_COMPARED])).toEqual(new Set(own))
+})
+
 function sent() {
   const links = Array.from(
     document.querySelectorAll("a[href]:not([hreflang])"),
@@ -358,31 +376,23 @@ test.each(REPLACED)(
     }
     await open(id, "en", data)
     const ours = sent()
-    vi.doMock(
-      "../pages/" + id.replace(".ftl", ""),
-      () => import(`../../../node_modules/keycloakify/login/pages/${stock}.js`)
+    const { default: StockPage } = await import(
+      `../../../node_modules/keycloakify/login/pages/${stock}.js`
     )
-    vi.resetModules()
-    try {
-      const { default: StockPage } = await import("../KcPage")
-      close()
-      root = createRoot(
-        document.body.appendChild(document.createElement("div"))
-      )
-      root.render(<StockPage kcContext={mockPage(id, "en", data)} />)
-      await vi.waitFor(() => {
-        expect(
-          document.querySelector(
-            ".instruction, .kcLabelWrapperClass, .kcInfoAreaWrapperClass, #confirmOverride"
-          )
-        ).not.toBeNull()
-      }, SLOW_IMPORT)
-      const links = new Set(sent().links)
-      expect(new Set(ours.links)).toEqual(links)
-      expect(ours.forms).toEqual(sent().forms)
-    } finally {
-      vi.doUnmock("../pages/" + id.replace(".ftl", ""))
-      vi.resetModules()
-    }
+    close()
+    root = createRoot(document.body.appendChild(document.createElement("div")))
+    root.render(
+      <KcPage kcContext={mockPage(id, "en", data)} Page={StockPage} />
+    )
+    await vi.waitFor(() => {
+      expect(
+        document.querySelector(
+          ".instruction, .kcLabelWrapperClass, .kcInfoAreaWrapperClass, #confirmOverride"
+        )
+      ).not.toBeNull()
+    }, SLOW_IMPORT)
+    const links = new Set(sent().links)
+    expect(new Set(ours.links)).toEqual(links)
+    expect(ours.forms).toEqual(sent().forms)
   }
 )

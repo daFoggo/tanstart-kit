@@ -1,0 +1,49 @@
+How to run it, in Git Bash, from apps/keycloak-theme of each version:
+
+1. Write src/mock-entry.ts and vite.mock.config.ts for the moment (not committed):
+
+   import { LOGIN_THEME_PAGE_IDS } from "keycloakify/bin/shared/constants"
+   import { mockPage } from "./login/mock"
+   Object.assign(window, { kcIds: LOGIN_THEME_PAGE_IDS, kcMock: mockPage })
+
+   import { defineConfig } from "vite"
+   export default defineConfig({
+     define: { "process.env.NODE_ENV": '"production"' },
+     build: { outDir: "dist-mock", lib: { entry: "src/mock-entry.ts", formats: ["iife"], name: "m", fileName: () => "mock.js" } },
+   })
+
+2. pnpm exec vite build --config vite.mock.config.ts
+3. For each version of the code: pnpm exec vite build && mv dist dist-<version>
+   All dist-* folders lie side by side in one folder.
+4. Save the script below as measure.mjs and run it:
+   node measure.mjs <folder with the dist-* folders> <repository> <version> <version>
+
+It loads each page 4 times in each language, the versions in turns, and leaves the first round out.
+
+----
+import { createRequire } from "node:module"
+import { createServer } from "node:http"
+import { readFileSync, existsSync } from "node:fs"
+import { gzipSync } from "node:zlib"
+const T = process.argv[2], VS = process.argv.slice(4)
+const { chromium } = createRequire(`${process.argv[3]}/apps/web/package.json`)("@playwright/test")
+const type = { js: "text/javascript", css: "text/css", woff2: "font/woff2", svg: "image/svg+xml" }
+const b = await chromium.launch(); const med = (a) => a.toSorted((x, y) => x - y)[a.length >> 1]
+const rows = {}, errs = {}
+const run = VS.map((v, i) => { const mem = new Map()
+  const html = readFileSync(`${T}/dist-${v}/index.html`, "utf8").replace('<script type="module"', '<script src="/mock.js"></script><script>{const q=new URLSearchParams(location.search);window.kcContext=kcMock(q.get("page"),q.get("lang"));new MutationObserver((_,o)=>{if(document.querySelector("#root h1, #root form")){o.disconnect();requestAnimationFrame(()=>window.shownAt=performance.now())}}).observe(document,{childList:true,subtree:true})}</script>\n<script type="module"')
+  return createServer((q, r) => { const p = new URL(q.url, "http://x").pathname
+    if (p === "/") { r.setHeader("content-type", "text/html"); return r.end(html) }
+    const f = p === "/mock.js" ? `${T}/dist-mock/mock.js` : `${T}/dist-${v}${p}`
+    if (!existsSync(f)) { r.statusCode = 404; return r.end() }
+    if (!mem.has(f)) mem.set(f, gzipSync(readFileSync(f)))
+    r.setHeader("content-type", type[f.split(".").pop()] ?? "application/octet-stream"); r.setHeader("cache-control", "max-age=2592000"); r.setHeader("content-encoding", "gzip"); r.end(mem.get(f)) }).listen(5410 + i) })
+const pages = []
+for (const [i, v] of VS.entries()) { const p = await (await b.newContext()).newPage(); p.on("pageerror", (e) => (errs[v] ??= new Set()).add(e.message)); await p.goto(`http://localhost:${5410 + i}/?page=login.ftl&lang=en`); pages.push(p) }
+const ids = await pages[0].evaluate(() => kcIds)
+for (let k = 0; k < 4; k++) for (const lang of ["en", "vi"]) for (const id of ids) for (const [i, v] of VS.entries()) {
+  const p = pages[i]; await p.goto(`http://localhost:${5410 + i}/?page=${id}&lang=${lang}`, { waitUntil: "commit" })
+  const t = await p.waitForFunction(() => window.shownAt, null, { timeout: 4000 }).then((h) => h.jsonValue(), () => 9999)
+  if (k) ((rows[id] ??= {})[v] ??= []).push(Math.round(t)) }
+await b.close(); run.forEach((s) => s.close())
+for (const v of VS) { const m = Object.entries(rows).map(([id, r]) => [med(r[v]), id]).toSorted((a, b) => a[0] - b[0]); console.log(v, m.length, "pages: fastest", m[0].join(" "), "| median", m[m.length >> 1][0], "| slowest", m.slice(-3).map((x) => x.join(" ")).join(", "), "| errors", [...(errs[v] ?? [])]) }

@@ -10,6 +10,8 @@ type Pattern = { regex: string; message: string }
 
 const direction =
   "Imports go routes -> features -> components, lib. Combine features in a route."
+const waiting =
+  "React keeps a shown fallback for at least 300 ms. Load first, then render: a route splits its own code, and docs/performance.md has the rest."
 const upward: Pattern = {
   regex: "^(@|\\.\\.(/\\.\\.)*)/(features|routes)(/|$)",
   message: direction,
@@ -44,6 +46,8 @@ export function importRules(layer: Layer, role?: Role) {
       message:
         "Import what you need by name. Instead of an effect, load data in the route loader or a query, react to the user in the event handler, and compute the rest while rendering.",
     },
+    { name: "react", importNames: ["lazy", "Suspense"], message: waiting },
+    { name: "keycloakify/login/DefaultPage", message: waiting },
     ...["zod", "zod/v4"].map((name) => ({
       name,
       message: 'Import from "zod/mini": it adds less client JS.',

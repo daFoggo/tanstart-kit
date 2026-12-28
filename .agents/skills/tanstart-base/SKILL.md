@@ -37,6 +37,7 @@ Find your task, read that section, then load the TanStack skill if you need the 
 | Make a page public | `publicPage()` in `head`, its path in the sitemap | [search](../../../docs/language-and-search.md#let-search-engines-find-a-page) | |
 | Style for dark mode, change colors | tokens or `dark:`; dark tokens stay in `@variant dark` | [theme](../../../docs/language-and-search.md#theme) | |
 | Build or run the Docker image | `docker build -t web .`, then `bash tooling/check-image.sh web`; `… dashboard dashboard` for the second app | [image](../../../docs/operations.md#docker-image) | |
+| Make a page faster, or a Keycloak page | load first, then render; no `lazy` or `Suspense`; time what the visitor waits for | [performance](../../../docs/performance.md) | |
 | Test | failing test first; fake backend for e2e | [testing](../../../docs/testing.md) | |
 
 ## Rules lint cannot check

@@ -1,7 +1,7 @@
 import { createRoot } from "react-dom/client"
 import { expect, test, vi } from "vite-plus/test"
 
-import KcPage from "../KcPage"
+import { KcPage, loadPage } from "../KcPage"
 import { mockPage } from "../mock"
 
 vi.mock("../i18n.vi", () => {
@@ -10,7 +10,8 @@ vi.mock("../i18n.vi", () => {
 
 test("a Vietnamese page falls back to English when its texts do not load", async () => {
   const root = createRoot(document.body)
-  root.render(<KcPage kcContext={mockPage("login.ftl", "vi")} />)
+  const Page = await loadPage("login.ftl")
+  root.render(<KcPage kcContext={mockPage("login.ftl", "vi")} Page={Page} />)
   await vi.waitFor(
     () => {
       expect(

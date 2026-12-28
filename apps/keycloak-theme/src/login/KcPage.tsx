@@ -1,79 +1,60 @@
-import DefaultPage from "keycloakify/login/DefaultPage"
-import { lazy } from "react"
+import type { PageProps } from "keycloakify/login/pages/PageProps"
+import UserProfileFormFields from "keycloakify/login/UserProfileFormFields"
+import type { ComponentType } from "react"
 
 import { classes, removing } from "./classes"
 import { useI18n } from "./i18n"
+import type { I18n } from "./i18n"
 import type { KcContext } from "./KcContext"
 import { Template } from "./template"
 
-const UserProfileFormFields = lazy(
-  () => import("keycloakify/login/UserProfileFormFields")
+type Page = ComponentType<
+  PageProps<KcContext, I18n> & {
+    UserProfileFormFields: typeof UserProfileFormFields
+    doMakeUserConfirmPassword: boolean
+  }
+>
+type PageFile = { default: Page }
+
+const STOCK = "/node_modules/keycloakify/login/pages/"
+const own = import.meta.glob<PageFile>("./pages/*.tsx")
+const stock = import.meta.glob<PageFile>(
+  "/node_modules/keycloakify/login/pages/*.js",
+  { exhaustive: true }
 )
-const RecoveryCodes = lazy(
-  () => import("./pages/login-recovery-authn-code-config")
-)
-const ResetPassword = lazy(() => import("./pages/login-reset-password"))
-const PageExpired = lazy(() => import("./pages/login-page-expired"))
-const VerifyEmail = lazy(() => import("./pages/login-verify-email"))
-const LinkEmail = lazy(() => import("./pages/login-idp-link-email"))
-const OverrideLink = lazy(
-  () => import("./pages/login-idp-link-confirm-override")
-)
-const LogoutConfirm = lazy(() => import("./pages/logout-confirm"))
-const ResetOtp = lazy(() => import("./pages/login-reset-otp"))
-const Info = lazy(() => import("./pages/info"))
-const ErrorPage = lazy(() => import("./pages/error"))
 
 const REMOVING = new Set<KcContext["pageId"]>([
   "delete-account-confirm.ftl",
   "delete-credential.ftl",
 ])
 
-export default function KcPage({ kcContext }: { kcContext: KcContext }) {
+export async function loadPage(pageId: KcContext["pageId"]) {
+  const name = pageId.replace(".ftl", "")
+  const stockName = name.replace(
+    /(^|-)(\w)/g,
+    (_match, _dash, letter: string) => letter.toUpperCase()
+  )
+  const load = own[`./pages/${name}.tsx`] ?? stock[`${STOCK}${stockName}.js`]
+  if (!load) throw new Error(`No page for ${pageId}`)
+  return (await load()).default
+}
+
+export function KcPage({
+  kcContext,
+  Page,
+}: {
+  kcContext: KcContext
+  Page: Page
+}) {
   const { i18n } = useI18n({ kcContext })
   if (i18n.isFetchingTranslations) return null
-
-  const shared = {
-    i18n,
-    Template,
-    doUseDefaultCss: false,
-    classes: REMOVING.has(kcContext.pageId) ? removing : classes,
-  }
-
-  if (kcContext.pageId === "login-recovery-authn-code-config.ftl") {
-    return <RecoveryCodes {...shared} kcContext={kcContext} />
-  }
-  if (kcContext.pageId === "login-reset-password.ftl") {
-    return <ResetPassword {...shared} kcContext={kcContext} />
-  }
-  if (kcContext.pageId === "login-page-expired.ftl") {
-    return <PageExpired {...shared} kcContext={kcContext} />
-  }
-  if (kcContext.pageId === "login-verify-email.ftl") {
-    return <VerifyEmail {...shared} kcContext={kcContext} />
-  }
-  if (kcContext.pageId === "login-idp-link-email.ftl") {
-    return <LinkEmail {...shared} kcContext={kcContext} />
-  }
-  if (kcContext.pageId === "login-idp-link-confirm-override.ftl") {
-    return <OverrideLink {...shared} kcContext={kcContext} />
-  }
-  if (kcContext.pageId === "logout-confirm.ftl") {
-    return <LogoutConfirm {...shared} kcContext={kcContext} />
-  }
-  if (kcContext.pageId === "login-reset-otp.ftl") {
-    return <ResetOtp {...shared} kcContext={kcContext} />
-  }
-  if (kcContext.pageId === "info.ftl") {
-    return <Info {...shared} kcContext={kcContext} />
-  }
-  if (kcContext.pageId === "error.ftl") {
-    return <ErrorPage {...shared} kcContext={kcContext} />
-  }
   return (
-    <DefaultPage
-      {...shared}
+    <Page
       kcContext={kcContext}
+      i18n={i18n}
+      Template={Template}
+      doUseDefaultCss={false}
+      classes={REMOVING.has(kcContext.pageId) ? removing : classes}
       UserProfileFormFields={UserProfileFormFields}
       doMakeUserConfirmPassword
     />

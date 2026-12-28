@@ -8,7 +8,8 @@ services:
     build:
       context: .
       dockerfile: apps/keycloak-theme/Dockerfile
-    command: start-dev --import-realm
+    # start-dev turns the caches of the theme off; a changed theme comes with a new image.
+    command: start-dev --import-realm --spi-theme--static-max-age=2592000 --spi-theme--cache-themes=true --spi-theme--cache-templates=true
     environment:
       KC_HEALTH_ENABLED: "true"
     ports:
