@@ -1,6 +1,7 @@
 @import "@workspace/ui/globals.css";
 
-.kc-icon {
+.kc-icon,
+i.kcSelectAuthListItemArrowIconClass {
   display: inline-block;
   background: currentColor;
   mask: var(--kc-icon) center / contain no-repeat;
@@ -11,7 +12,10 @@
 .kc-eye-off {
   --kc-icon: url("@tabler/icons/outline/eye-off.svg");
 }
-.kc-chevron-right {
+i.kcSelectAuthListItemArrowIconClass {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
   --kc-icon: url("@tabler/icons/outline/chevron-right.svg");
 }
 
@@ -24,7 +28,7 @@
     #kc-form-passkey-button {
       @apply flex flex-col gap-5;
     }
-    form:not(:has(:not([type="hidden"]))),
+    form:not(:has(:not([type="hidden"], noscript, noscript *))),
     > br,
     form > br,
     hr,
@@ -35,19 +39,64 @@
     label:has(+ .required)::after {
       content: " *";
     }
+    .kc-steps,
+    #kc-form-buttons,
+    .kcFormButtonsWrapperClass {
+      @apply flex flex-col gap-2;
+    }
+    .kcFormOptionsClass:has(> .kcSelectAuthListItemClass) {
+      @apply flex-col! items-stretch!;
+    }
+    div.kcSelectAuthListItemClass {
+      @apply cursor-default! hover:bg-background!;
+    }
+    div.kcSelectAuthListItemArrowIconClass {
+      @apply flex min-w-0 flex-col gap-0.5;
+    }
+    .kcLabelWrapperClass:has(> [type="checkbox"]) {
+      @apply flex items-start gap-2;
+    }
+    label.kcFormOptionsClass,
+    .kcLabelWrapperClass:has(> [type="checkbox"]) label {
+      @apply cursor-pointer;
+    }
+    #kc-register-form #kc-form-options,
+    #kc-form-options:not(:has(input, a)),
+    #kc-user-organizations > h2,
+    #kc-terms-text:has(> :empty),
+    img + br {
+      display: none !important;
+    }
+    .kcFormGroupClass:has(> #kc-form-buttons),
+    .kcFormGroupClass:has(> #kc-form-options) {
+      @apply gap-5!;
+    }
+    div:has(> .kcLoginOTPListInputClass) > .kcFormGroupClass {
+      @apply mt-3;
+    }
+    form > .kcButtonClass + .kcButtonClass,
+    .kcButtonPrimaryClass + form:has(.kcButtonDefaultClass),
+    form:has(.kcButtonPrimaryClass) + form:has(.kcButtonDefaultClass) {
+      @apply -mt-3;
+    }
+    #kc-oauth > form {
+      @apply mt-3;
+    }
+    .alert {
+      margin: 0 !important;
+    }
     .content-area,
-    #kc-info-message,
-    #kc-error-message,
     #kc-code,
     #kc-oauth,
     #kc-user-organizations {
-      @apply flex flex-col gap-3;
+      @apply flex flex-col gap-2;
     }
     div:has(> .kcLoginOTPListInputClass) {
       @apply flex flex-col gap-2;
     }
     ul[style] {
       color: inherit !important;
+      list-style-position: outside !important;
     }
     [name="cancel-aia"] {
       margin-left: 0 !important;
@@ -81,11 +130,20 @@
     img {
       @apply mx-auto max-w-full rounded-lg bg-white p-2;
     }
+    li :is(ul, img) {
+      @apply my-2;
+    }
     .checkbox label {
-      @apply flex items-center gap-2;
+      @apply flex cursor-pointer items-center gap-2;
     }
     input:is([type="checkbox"], [type="radio"]):not([class]) {
       @apply size-4 shrink-0 accent-primary;
     }
+  }
+  .kc-link {
+    @apply rounded-sm font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden dark:text-accent-foreground;
+  }
+  [data-slot="card-content"]:has(> .kc-content:empty) {
+    display: none;
   }
 }

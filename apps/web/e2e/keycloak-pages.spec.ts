@@ -138,6 +138,28 @@ test("language and theme come along, and system takes over again", async ({
   await expect(page.locator("#kc-login")).toHaveValue("Đăng nhập")
 })
 
+for (const { link, field } of [
+  { link: "Forgot password?", field: "#username" },
+  { link: "Register", field: "#email" },
+]) {
+  test(`the page behind "${link}" is laid out as our own sign-in`, async ({
+    page,
+  }) => {
+    await openKeycloak(page)
+    await page.getByRole("link", { name: link }).click()
+    const input = await page.locator(field).boundingBox()
+    const submit = await page.locator("[type=submit]").boundingBox()
+    expect(submit?.width).toBe(input?.width)
+    const back = page.getByRole("link", { name: "Back to sign-in" })
+    await expect(back).toHaveCount(1)
+    const tray = await page.locator("[data-slot=frame]").boundingBox()
+    const above = await back.boundingBox()
+    expect((above?.y ?? 0) + (above?.height ?? 0)).toBeLessThan(tray?.y ?? 0)
+    await back.click()
+    await expect(page.locator("#kc-login")).toBeVisible()
+  })
+}
+
 for (const returnTo of ["/dashboard/account", "/dashboard/vi/account"]) {
   for (const { width, isLarge } of [
     { width: 320, isLarge: false },
@@ -194,9 +216,7 @@ test("signing out asks when another app uses the Keycloak session", async ({
   await expect(page).toHaveURL(/\/other\?.*code=/)
 
   await signOutInVietnamese(page)
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Đang đăng xuất"
-  )
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Đăng xuất")
   expect(await page.context().cookies("http://localhost:4173")).toEqual([])
   await page.locator("#kc-logout").click()
   await expect(page).toHaveURL("/vi/login")

@@ -73,7 +73,7 @@ export function LoginPage({
           )
         )}
         {import.meta.env.DEV && forms > 0 && (
-          <FieldDescription>
+          <FieldDescription className="wrap-anywhere">
             {m.login_demo({
               accounts: "user@example.test, admin@example.test",
               password: "password",

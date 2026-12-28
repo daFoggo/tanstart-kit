@@ -59,6 +59,24 @@ test("a wrong email says so when the field is left, and the password can be read
   await expect(password).toHaveAttribute("type", "password")
 })
 
+test("the landing gives its content room, and the name one line on a phone", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto("/")
+  const heading = page.getByRole("heading", { level: 1 })
+  const tray = await page.locator("[data-slot=frame]").boundingBox()
+  const name = await heading.boundingBox()
+  expect(tray?.width).toBeGreaterThan(440)
+  expect((name?.x ?? 0) - (tray?.x ?? 0)).toBeGreaterThan(32)
+  await page.setViewportSize({ width: 320, height: 640 })
+  const lines = await heading.evaluate(
+    (element) =>
+      element.clientHeight / parseFloat(getComputedStyle(element).lineHeight)
+  )
+  expect(lines).toBeCloseTo(1)
+})
+
 for (const width of [320, 1280]) {
   for (const path of ["/", "/vi/", "/login", "/vi/login"]) {
     test(`${path} fits one view at ${width}px`, async ({ page }) => {

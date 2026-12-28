@@ -99,23 +99,25 @@ export default function LoginRecoveryAuthnCodeConfig({
           />
           {msg("logoutOtherSessions")}
         </label>
-        <input
-          type="submit"
-          id="saveRecoveryAuthnCodesBtn"
-          className={kcClsx("kcButtonClass", "kcButtonPrimaryClass")}
-          value={msgStr("recovery-codes-action-complete")}
-          disabled={!saved}
-        />
-        {isAppInitiatedAction && (
-          <Button
+        <div className="kc-steps">
+          <input
             type="submit"
-            variant="outline"
-            name="cancel-aia"
-            value="true"
-          >
-            {msg("recovery-codes-action-cancel")}
-          </Button>
-        )}
+            id="saveRecoveryAuthnCodesBtn"
+            className={kcClsx("kcButtonClass", "kcButtonPrimaryClass")}
+            value={msgStr("recovery-codes-action-complete")}
+            disabled={!saved}
+          />
+          {isAppInitiatedAction && (
+            <Button
+              type="submit"
+              variant="outline"
+              name="cancel-aia"
+              value="true"
+            >
+              {msg("recovery-codes-action-cancel")}
+            </Button>
+          )}
+        </div>
       </form>
     </Template>
   )

@@ -1,6 +1,7 @@
 import {
   IconAlertCircle,
   IconAlertTriangle,
+  IconChevronLeft,
   IconCircleCheck,
   IconInfoCircle,
 } from "@tabler/icons-react"
@@ -25,6 +26,26 @@ const icons = {
   info: IconInfoCircle,
 }
 
+function wayBack(kcContext: KcContext) {
+  if (
+    kcContext.pageId === "register.ftl" ||
+    kcContext.pageId === "login-reset-password.ftl"
+  ) {
+    return { href: kcContext.url.loginUrl, text: "backToLogin" } as const
+  }
+  if (
+    kcContext.pageId === "logout-confirm.ftl" &&
+    !kcContext.logoutConfirm.skipLink &&
+    kcContext.client?.baseUrl
+  ) {
+    return {
+      href: kcContext.client.baseUrl,
+      text: "backToApplication",
+    } as const
+  }
+  return null
+}
+
 export function Template({
   displayInfo = false,
   displayMessage = true,
@@ -45,22 +66,42 @@ export function Template({
 
   const realmName = realm.displayName || realm.name
   const required = `* ${msgStr("requiredFields")}`
+  const back = wayBack(kcContext)
+  const title =
+    kcContext.pageId === "select-organization.ftl"
+      ? msg("organization.select")
+      : headerNode
   const Icon = icons[message?.type ?? "info"]
 
   return (
-    <Page size="sm">
+    <Page size="md">
       <title>{documentTitle ?? msgStr("loginTitle", realmName)}</title>
-      <Frame>
+      {back && (
+        <div>
+          <ButtonLink variant="ghost" size="wrap" href={back.href}>
+            <IconChevronLeft aria-hidden="true" data-icon="inline-start" />
+            {msg(back.text)}
+          </ButtonLink>
+        </div>
+      )}
+      <Frame size="lg">
         <Card>
           <CardHeader>
-            {headerNode && (
-              <PageTitle id="kc-page-title">{headerNode}</PageTitle>
-            )}
+            {title && <PageTitle id="kc-page-title">{title}</PageTitle>}
             <PageDescription>{realmName}</PageDescription>
             {auth?.showUsername && !auth.showResetCredentials && (
-              <div id="kc-username" className="flex flex-wrap gap-2">
-                <span id="kc-attempted-username">{auth.attemptedUsername}</span>
-                <a id="reset-login" href={url.loginRestartFlowUrl}>
+              <div id="kc-username" className="flex flex-wrap gap-x-2">
+                <span
+                  id="kc-attempted-username"
+                  className="min-w-0 wrap-anywhere"
+                >
+                  {auth.attemptedUsername}
+                </span>
+                <a
+                  id="reset-login"
+                  className="kc-link"
+                  href={url.loginRestartFlowUrl}
+                >
                   {msg("restartLoginTooltip")}
                 </a>
               </div>
@@ -91,7 +132,12 @@ export function Template({
               {auth?.showTryAnotherWayLink && (
                 <form action={url.loginAction} method="post">
                   <input type="hidden" name="tryAnotherWay" value="on" />
-                  <Button type="submit" variant="link" id="try-another-way">
+                  <Button
+                    type="submit"
+                    variant="link"
+                    size="wrap"
+                    id="try-another-way"
+                  >
                     {msg("doTryAnotherWay")}
                   </Button>
                 </form>

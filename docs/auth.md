@@ -81,12 +81,21 @@ When the realm has _Revoke Refresh Token_ on and more than one server instance r
 
 `apps/keycloak-theme` is the theme `tanstart` for Keycloak's own pages: sign-in, registration, password reset, second factor, errors. [Keycloakify](https://docs.keycloakify.dev) turns it into a jar. It takes components and tokens from `packages/ui`, so a new color there reaches Keycloak with the next build of the theme.
 
-| To change              | Edit in `apps/keycloak-theme/src/login`                                                                                                                         |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| the frame              | `template.tsx`                                                                                                                                                  |
-| fields, buttons, lists | `classes.ts`; `index.css` one folder up holds what has no class of its own                                                                                      |
-| a Vietnamese text      | `i18n.vi.ts`, which comes from Keycloak's own translation (Apache License 2.0)                                                                                  |
-| the markup of a page   | copy the page from `node_modules/keycloakify/src/login/pages` into `pages/` and list it in `KcPage.tsx`; the last resort, because a copy gets no upstream fixes |
+| To change              | Edit in `apps/keycloak-theme/src/login`                                                                                                                                                                     |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| the frame              | `template.tsx`                                                                                                                                                                                              |
+| fields, buttons, lists | `classes.ts`; `index.css` one folder up holds what has no class of its own                                                                                                                                  |
+| a Vietnamese text      | `i18n.vi.ts`, which comes from Keycloak's own translation (Apache License 2.0)                                                                                                                              |
+| the markup of a page   | write the page in `pages/`, after the one in `node_modules/keycloakify/src/login/pages`, and list it in `KcPage.tsx`. Keep pages with scripts, such as passkeys, as they are: a copy gets no upstream fixes |
+
+Every page is laid out as our own sign-in. `pages.test.tsx` checks the way back, the buttons and the title on every page that Keycloakify has, new ones included:
+
+- The way back to an earlier step is one ghost button above the tray. `wayBack` in `template.tsx` decides it from the page.
+- The next step is a button that names it, as wide as the fields. No "Click here", no "«".
+- A page has one title, and what it explains stands before the field.
+- What removes something has the destructive look: list the page in `REMOVING` in `KcPage.tsx`.
+
+When a page of Keycloakify cannot be laid out like this by classes, write it in `pages/` as the table says and add it to `REPLACED` in the test, which compares what both send.
 
 See every page without a Keycloak: `pnpm --filter keycloak-theme exec vite`, then `/?page=register.ftl&lang=vi`. See it in Keycloak: `docker compose up -d --wait --build keycloak`. Docker builds the jar, so your machine needs no Java or Maven.
 

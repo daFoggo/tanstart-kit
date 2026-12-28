@@ -12,18 +12,18 @@ const help = "text-sm text-pretty text-muted-foreground"
 const icon = "kc-icon size-4 shrink-0"
 
 export const classes: Partial<Record<ClassKey, string>> = {
-  kcButtonClass: "cursor-pointer",
+  kcButtonClass:
+    "w-full cursor-pointer disabled:pointer-events-none disabled:opacity-50",
   kcButtonPrimaryClass: cn(buttonVariants(), wrapping),
   kcButtonDefaultClass: outline,
   kcButtonSecondaryClass: outline,
-  kcButtonBlockClass: "w-full",
 
   kcFormGroupClass: "flex min-w-0 flex-col gap-2",
   kcFormGroupHeader: "text-base font-medium",
   kcLabelClass: "text-sm leading-snug font-medium",
   kcInputWrapperClass: "flex min-w-0 flex-col gap-2",
   kcInputClass: inputClass,
-  kcTextareaClass: cn(inputClass, "h-auto min-h-16"),
+  kcTextareaClass: inputClass,
   kcInputErrorMessageClass: "text-sm text-destructive",
   kcInputHelperTextBeforeClass: help,
   kcInputHelperTextAfterClass: help,
@@ -60,7 +60,6 @@ export const classes: Partial<Record<ClassKey, string>> = {
   kcSelectAuthListItemDescriptionClass: help,
   kcSelectAuthListItemFillClass: "hidden",
   kcSelectAuthListItemIconClass: "hidden",
-  kcSelectAuthListItemArrowIconClass: `${icon} kc-chevron-right`,
 
   kcLoginOTPListClass:
     "flex cursor-pointer items-center gap-2 rounded-lg border p-3 text-sm",
@@ -72,4 +71,12 @@ export const classes: Partial<Record<ClassKey, string>> = {
   kcFormOptionsClass: "flex items-start gap-2 text-sm",
 
   kcSrOnlyClass: "sr-only",
+}
+
+export const removing = {
+  ...classes,
+  kcButtonPrimaryClass: cn(
+    buttonVariants({ variant: "destructive" }),
+    wrapping
+  ),
 }

@@ -115,6 +115,12 @@ function texts() {
     .filter((text) => /\p{L}{2}/u.test(text))
 }
 
+const knownData = (id: (typeof LOGIN_THEME_PAGE_IDS)[number]) => ({
+  ...(id === "info.ftl" && { messageHeader: undefined }),
+  ...(id === "saml-post-form.ftl" && { samlPost: { url: "/saml" } }),
+  ...(id === "frontchannel-logout.ftl" && { logout: { clients: [] } }),
+})
+
 test("a Vietnamese page shows nothing until its texts are here", async () => {
   await act(async () => {
     render("login.ftl", "vi")
@@ -128,11 +134,7 @@ test("a Vietnamese page shows nothing until its texts are here", async () => {
 test.each(LOGIN_THEME_PAGE_IDS)(
   "%s has our frame, a heading and no text of its own",
   async (id) => {
-    const known = {
-      ...(id === "info.ftl" && { messageHeader: undefined }),
-      ...(id === "saml-post-form.ftl" && { samlPost: { url: "/saml" } }),
-      ...(id === "frontchannel-logout.ftl" && { logout: { clients: [] } }),
-    }
+    const known = knownData(id)
     await open(id, "en", known)
     expect(document.querySelectorAll("link[rel=stylesheet]")).toHaveLength(0)
     expect(document.querySelectorAll("[data-slot=frame]")).toHaveLength(1)
@@ -181,5 +183,206 @@ test("ties an error that appears while filling in the form", async () => {
   await vi.waitFor(() => {
     const id = field.getAttribute("aria-describedby") ?? ""
     expect(document.getElementById(id)?.textContent).toMatch(/\S/)
-  })
+  }, SLOW_IMPORT)
 })
+
+const PAGES = LOGIN_THEME_PAGE_IDS.flatMap((id) =>
+  ["en", "vi"].map((language) => [id, language] as const)
+)
+
+const WRONG_WORDS = /[«»]|click here|\blog(ging|ged)? ?(in|out)\b|nhấp vào đây/i
+
+test.each(PAGES)(
+  "%s, %s: the next step is a button with its name",
+  async (id, language) => {
+    await open(id, language, knownData(id))
+    expect(texts().filter((text) => WRONG_WORDS.test(text))).toEqual([])
+    const wayBackInTheTray = Array.from(
+      document.querySelectorAll("[data-slot=frame] a:not([data-slot])")
+    ).filter(
+      (link) =>
+        /^(back|quay lại)/i.test(link.textContent.trim()) &&
+        !link.closest("#kc-register-form #kc-form-options")
+    )
+    expect(wayBackInTheTray).toEqual([])
+    const narrow = Array.from(document.querySelectorAll(".kcButtonClass"))
+      .filter((button) => !button.classList.contains("w-full"))
+      .map((button) => button.outerHTML)
+    expect(narrow).toEqual([])
+    expect(document.querySelector("h1")?.textContent).toMatch(/\S/)
+  }
+)
+
+test.each([
+  ["register.ftl", "/login"],
+  ["login-reset-password.ftl", "/login"],
+  ["logout-confirm.ftl", "/app"],
+] as const)("%s has its way back above the tray", async (id, href) => {
+  await open(id, "en", {
+    url: { loginUrl: "/login" },
+    client: { baseUrl: "/app" },
+    logoutConfirm: { code: "123", skipLink: false },
+  })
+  const back = document.querySelector("[data-slot=button-link][href]")
+  expect(back?.getAttribute("href")).toBe(href)
+  expect(back?.closest("[data-slot=frame]")).toBeNull()
+})
+
+test("a logout without an app has no way back", async () => {
+  await open("logout-confirm.ftl", "en", {
+    client: { baseUrl: "/app" },
+    logoutConfirm: { code: "123", skipLink: true },
+  })
+  expect(document.querySelector('[href="/app"]')).toBeNull()
+})
+
+test("a logout without a client still shows its button", async () => {
+  await open("logout-confirm.ftl", "en", {
+    client: null,
+    logoutConfirm: { code: "123", skipLink: false },
+  })
+  expect(document.querySelector("[name=confirmLogout]")).not.toBeNull()
+})
+
+test("each passkey is listed with its name beside its picture", async () => {
+  await open("webauthn-authenticate.ftl", "en", {
+    shouldDisplayAuthenticators: true,
+    authenticators: {
+      authenticators: ["Laptop", "Phone"].map((label) => ({
+        credentialId: label,
+        label,
+        createdAt: "1 May 2026",
+        transports: { iconClass: "x" },
+      })),
+    },
+  })
+  const names = Array.from(
+    document.querySelectorAll("[id^=kc-webauthn-authenticator-label]")
+  )
+  expect(names.map((name) => name.textContent)).toEqual(["Laptop", "Phone"])
+  expect(names.filter((name) => name.closest(".kc-icon"))).toEqual([])
+})
+
+test("a button that waits for a choice looks disabled", async () => {
+  await open("login-recovery-authn-code-config.ftl", "en")
+  const button = document.querySelector("#saveRecoveryAuthnCodesBtn")
+  expect(button?.matches(":disabled")).toBe(true)
+  expect(button?.classList.contains("disabled:opacity-50")).toBe(true)
+})
+
+test("a forgotten password is explained before its field", async () => {
+  await open("login-reset-password.ftl", "en")
+  const explanation = Array.from(document.querySelectorAll("p")).find((p) =>
+    p.textContent.startsWith("Enter your username")
+  )
+  const field = document.querySelector("#username")
+  expect(field && explanation?.compareDocumentPosition(field)).toBe(
+    Node.DOCUMENT_POSITION_FOLLOWING
+  )
+  expect(document.querySelector("[type=submit]")?.textContent).toBe(
+    "Send instructions"
+  )
+})
+
+test.each([
+  "delete-credential.ftl",
+  "delete-account-confirm.ftl",
+  "login-reset-otp.ftl",
+] as const)("%s warns with the color of its button", async (id) => {
+  await open(id, "en")
+  const button = document.querySelector("[type=submit]")
+  expect(button?.className).toContain("text-destructive")
+})
+
+test.each(["info.ftl", "error.ftl"] as const)(
+  "%s says its message once",
+  async (id) => {
+    await open(id, "en", {
+      messageHeader: undefined,
+      message: { type: "info", summary: "Your account is ready." },
+    })
+    expect(
+      texts().filter((text) => text === "Your account is ready.")
+    ).toHaveLength(1)
+  }
+)
+
+test("a message without a title keeps what the person must do", async () => {
+  await open("info.ftl", "en", {
+    messageHeader: undefined,
+    requiredActions: ["UPDATE_PASSWORD"],
+  })
+  expect(document.querySelector("li")?.textContent).toMatch(/password/i)
+})
+
+const REPLACED = [
+  ["login-reset-password.ftl", "LoginResetPassword"],
+  ["login-page-expired.ftl", "LoginPageExpired"],
+  ["login-verify-email.ftl", "LoginVerifyEmail"],
+  ["login-idp-link-email.ftl", "LoginIdpLinkEmail"],
+  ["login-idp-link-confirm-override.ftl", "LoginIdpLinkConfirmOverride"],
+  ["logout-confirm.ftl", "LogoutConfirm"],
+  ["info.ftl", "Info"],
+  ["error.ftl", "Error"],
+  ["login-reset-otp.ftl", "LoginResetOtp"],
+  ["info.ftl", "Info", { skipLink: true }],
+  ["info.ftl", "Info", { pageRedirectUri: "/next" }],
+  ["info.ftl", "Info", { actionUri: undefined }],
+  ["error.ftl", "Error", { skipLink: true }],
+  ["logout-confirm.ftl", "LogoutConfirm", { client: {} }],
+] as const
+
+function sent() {
+  const links = Array.from(
+    document.querySelectorAll("a[href]:not([hreflang])"),
+    (link) => link.getAttribute("href")
+  )
+  const forms = Array.from(document.forms, (form) => ({
+    address: form.getAttribute("action"),
+    method: form.method.toLowerCase(),
+    fields: Array.from(
+      form.querySelectorAll<HTMLInputElement | HTMLButtonElement>("[name]"),
+      ({ name, value }) => `${name}=${value}`
+    ).toSorted(),
+  }))
+  return { links, forms }
+}
+
+test.each(REPLACED)(
+  "%s sends what the page of Keycloakify sends: %s %o",
+  async (id, stock, state?: object) => {
+    const data = {
+      client: { baseUrl: "/app" },
+      logoutConfirm: { code: "123", skipLink: false },
+      ...state,
+    }
+    await open(id, "en", data)
+    const ours = sent()
+    vi.doMock(
+      "../pages/" + id.replace(".ftl", ""),
+      () => import(`../../../node_modules/keycloakify/login/pages/${stock}.js`)
+    )
+    vi.resetModules()
+    try {
+      const { default: StockPage } = await import("../KcPage")
+      close()
+      root = createRoot(
+        document.body.appendChild(document.createElement("div"))
+      )
+      root.render(<StockPage kcContext={mockPage(id, "en", data)} />)
+      await vi.waitFor(() => {
+        expect(
+          document.querySelector(
+            ".instruction, .kcLabelWrapperClass, .kcInfoAreaWrapperClass, #confirmOverride"
+          )
+        ).not.toBeNull()
+      }, SLOW_IMPORT)
+      const links = new Set(sent().links)
+      expect(new Set(ours.links)).toEqual(links)
+      expect(ours.forms).toEqual(sent().forms)
+    } finally {
+      vi.doUnmock("../pages/" + id.replace(".ftl", ""))
+      vi.resetModules()
+    }
+  }
+)

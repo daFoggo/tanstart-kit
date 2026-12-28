@@ -19,22 +19,20 @@ export function EntryPage({
   children: ReactNode
 }) {
   return (
-    <Page size="sm">
-      <div className="relative">
-        {back && <div className="absolute bottom-full pb-2">{back}</div>}
-        <Frame>
-          <Card>
-            <CardHeader>
-              <PageHeading title={title} lead={lead} />
-            </CardHeader>
-            <CardContent>{children}</CardContent>
-          </Card>
-          <FrameFooter>
-            <LanguageSwitch />
-            <ThemeSwitch />
-          </FrameFooter>
-        </Frame>
-      </div>
+    <Page size="md">
+      {back && <div>{back}</div>}
+      <Frame size="lg">
+        <Card>
+          <CardHeader>
+            <PageHeading title={title} lead={lead} />
+          </CardHeader>
+          <CardContent>{children}</CardContent>
+        </Card>
+        <FrameFooter>
+          <LanguageSwitch />
+          <ThemeSwitch />
+        </FrameFooter>
+      </Frame>
     </Page>
   )
 }
