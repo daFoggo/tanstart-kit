@@ -16,6 +16,7 @@ const page = /^apps\/[^/]+\/src\/routes\/(?:.+\/)?[^/_$][^/]*\.tsx$/
 const review = /^docs\/sdlc\/[^/]+\/review\.md$/
 const spec = /^docs\/sdlc\/[^/]+\/spec\.md$/
 
+const thisCheck = "tooling/check-sdlc.ts"
 const lastFolderBeforeTheRules = "docs/sdlc/2026-12-28~"
 
 type Commit = {
@@ -168,7 +169,7 @@ function reviewProblems({ files, message }: Commit, records: string[]) {
 }
 
 export function problem(commit: Commit): string | undefined {
-  const { files, added, message, read } = commit
+  const { files, added, message, read, before } = commit
   if (/^This reverts commit [0-9a-f]{7,}/m.test(message)) return undefined
 
   const cited = /^Sdlc-Review: (\S+)\s*$/m.exec(message)?.[1] ?? ""
@@ -180,11 +181,17 @@ export function problem(commit: Commit): string | undefined {
   )
   const texts = (paths: string[]) => paths.map((file) => read(file) ?? "")
   const pages = added.filter((file) => page.test(file) && !unitTest.test(file))
+  const bringsTheKitIn =
+    files.includes(thisCheck) &&
+    read(thisCheck) !== undefined &&
+    before(thisCheck) === undefined
 
   const problems = [
     ...reviewProblems(commit, records),
-    ...pageProblems(pages, texts(records)),
-    ...(judged.length > 0 ? testProblems(commit, texts(judged)) : []),
+    ...(bringsTheKitIn ? [] : pageProblems(pages, texts(records))),
+    ...(bringsTheKitIn || judged.length === 0
+      ? []
+      : testProblems(commit, texts(judged))),
     ...judged.flatMap((file) => recordProblems(file, commit)),
     ...specProblems(commit),
   ]

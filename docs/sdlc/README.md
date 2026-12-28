@@ -9,7 +9,7 @@ One folder for each change, `<date>-<slug>/`, with its `spec.md`, `plan.md` and 
 - **Lane S**, a change without new logic, goes from the request to the commit check. Lane M writes its spec in the chat, unless it touches a risky path.
 - **A new page** adds two steps from the skill `ui-flow`: three versions are compared before the build, and the interface is audited before the record.
 - **Three reviews at most**: R1 and two scoped ones. What is still open then goes to the owner.
-- **No audit after a closed review**, except for a change on a risky path: on 2026-12-28 three of them found no Must and no Should ([look back](2026-12-28-look-back/report.md)).
+- **No audit after a closed review**, except for a change on a risky path: on 2026-12-28 three of them found no Must and no Should ([look back](https://github.com/daFoggo/tanstart-kit/blob/600a377/docs/sdlc/2026-12-28-look-back/report.md)).
 
 ## What we ask beyond the plugin
 
@@ -23,4 +23,4 @@ One folder for each change, `<date>-<slug>/`, with its `spec.md`, `plan.md` and 
 | `review.md`, `## Broken once`                | when the commit adds tests: a row for each new guard: the test with the path of its file, what you took out of the code, what turned red. The check sees only that each test file has a row |
 | `review.md`, `## Screens` and `Look chosen:` | when the commit adds a page: see the skill `ui-flow`                                                                                                                                        |
 
-A record is read when a commit adds it. A record in a folder dated after 2026-12-28 is also read when a commit changes or cites it. Records of older changes stay as they are. The check sees words, not truth: the reviewer still reads them.
+A record is read when a commit adds it. A record in a folder dated after 2026-12-28 is also read when a commit changes or cites it. Records of older changes stay as they are. The commit that brings the kit into a new project owes no `## Broken once`, `## Screens` or `Look chosen:`: [start a project](../start-a-project.md). The check sees words, not truth: the reviewer still reads them.

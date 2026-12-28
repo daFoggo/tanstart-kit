@@ -35,4 +35,4 @@ Plain, basic and coherent: "clean, minimal, modern", and "not makeshift and patc
 - Wrong corner radii, and controls of different sizes side by side.
 - A header and a footer that repeat the same menu.
 
-What was wrong with the first interface, page by page: [old-interface-judged.md](../sdlc/2026-12-28-ui-flow/old-interface-judged.md).
+What was wrong with the first interface, page by page: [old-interface-judged.md](https://github.com/daFoggo/tanstart-kit/blob/600a377/docs/sdlc/2026-12-28-ui-flow/old-interface-judged.md).

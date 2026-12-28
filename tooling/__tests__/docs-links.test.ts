@@ -147,6 +147,31 @@ test.each(files)("%s has no broken links", (file) => {
   expect(brokenLinks(file)).toEqual([])
 })
 
+const recordLinks = (text: string) =>
+  [
+    ...withoutCode(text).matchAll(
+      /\]\((?![a-z]+:)([^)\s]*\d{4}-\d\d-\d\d-[^)\s]*)\)/g
+    ),
+  ].map(([, link]) => link)
+
+test("finds a link to a record", () => {
+  const text =
+    "[a](sdlc/2026-12-28-x/spec.md#y) [b](2026-12-28-x/) [c](https://x.test/2026-12-28-x/) [d](sdlc/debt.md)"
+  expect(recordLinks(text)).toEqual([
+    "sdlc/2026-12-28-x/spec.md#y",
+    "2026-12-28-x/",
+  ])
+})
+
+const isTheKit = /"name": "tanstart-kit"/.test(read("package.json"))
+
+test.runIf(isTheKit).each(files)(
+  "%s links to the records of the kit by URL: a new project leaves them behind",
+  (file) => {
+    expect(recordLinks(read(file))).toEqual([])
+  }
+)
+
 test("finds missing code paths and imports in backticks", () => {
   const text =
     "`@/lib/nope` `src/lib/gone.ts` `@workspace/core/nope` `packages/core/src/request/log.server.ts` `@workspace/auth/session`"
