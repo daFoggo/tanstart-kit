@@ -55,3 +55,11 @@ Snapshot: `93b6c12`. Counts: must=0 should=0 minor=0. The loop is closed after t
 | 6           | PASS in the theme, NOT RUN on a server                                | `i18n.test.ts`: the English one failed first, both languages pass. The answer of a real Keycloak to a locked account needs Docker                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 
 On the final code: `pnpm check`, `pnpm knip` and `pnpm test` exit 0; `CI=1 playwright test --retries=0` passed 296 of 296 in 1.5 minutes. A real phone and another browser than Chromium were not tried.
+
+## After the review, with Docker
+
+Run on `a8bba82` with a theme image built from it.
+
+- Requirement 2: the whole browser suite with a real Keycloak, 313 of 313, with the new cases of `keycloak-pages.spec.ts`. The run before it had one red test: it waited 5 seconds for a page on a machine that had just started Docker, where the first eight tests took nearly twice as long. Alone, 30 repeats passed.
+- Requirement 6: two wrong passwords within a second locked the account of the test realm (`user_temporarily_disabled` in the log of Keycloak, 8 times). An unknown name, a wrong password, the locked account and the right password while locked all got the same sentence, in English and in Vietnamese.
+- By eye: the menu at 1280 px, the menu, the account menu, Preferences and the sign-in at 320 px, all at 200% in Vietnamese.
