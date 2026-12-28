@@ -5,6 +5,18 @@ import { importRules } from "./tooling/lint-boundaries"
 
 const anyNameButRoute = "^([^R]|R($|[^o]|o($|[^u]|u($|[^t]|t($|[^e]|e.)))))"
 
+const noLiterals = {
+  noStrings: true,
+  ignoreProps: true,
+  restrictedAttributes: [
+    "title",
+    "alt",
+    "placeholder",
+    "aria-label",
+    "aria-roledescription",
+  ],
+}
+
 const generated = [
   "**/routeTree.gen.ts",
   "**/src/paraglide/**",
@@ -120,6 +132,7 @@ export default defineConfig({
         rules: {
           "markup/components-only": "error",
           "markup/layout-only": "error",
+          "markup/confirm-after-answer": "error",
         },
       },
       {
@@ -139,19 +152,7 @@ export default defineConfig({
         files: ["apps/*/src/**", "packages/{auth,core}/src/**"],
         rules: {
           "oxc/no-barrel-file": ["error", { threshold: 0 }],
-          "react/jsx-no-literals": [
-            "error",
-            {
-              noStrings: true,
-              ignoreProps: true,
-              restrictedAttributes: [
-                "title",
-                "alt",
-                "placeholder",
-                "aria-label",
-              ],
-            },
-          ],
+          "react/jsx-no-literals": ["error", noLiterals],
           "node/no-process-env": "error",
           "eslint/no-restricted-globals": [
             "error",
@@ -187,6 +188,10 @@ export default defineConfig({
         },
       },
       {
+        files: ["apps/*/src/router.tsx"],
+        rules: importRules("route"),
+      },
+      {
         files: ["apps/*/src/routes/**/*.ts"],
         rules: importRules("route", "server"),
       },
@@ -201,6 +206,13 @@ export default defineConfig({
             "error",
             { restrictedNamedExportsPattern: ".*" },
           ],
+        },
+      },
+      {
+        files: ["packages/ui/src/components/**"],
+        rules: {
+          "react/jsx-no-literals": ["error", noLiterals],
+          "markup/no-own-text": "error",
         },
       },
       {

@@ -215,7 +215,9 @@ function QuestionnairePrevious({
   variant = "outline",
   ...props
 }: React.ComponentProps<typeof QuestionnairePrimitive.Previous> &
-  Pick<React.ComponentProps<typeof Button>, "size" | "variant">) {
+  Pick<React.ComponentProps<typeof Button>, "size" | "variant"> & {
+    children: React.ReactNode
+  }) {
   return (
     <QuestionnairePrimitive.Previous
       data-slot="questionnaire-previous"
@@ -228,7 +230,7 @@ function QuestionnairePrevious({
       )}
       {...props}
     >
-      {children ?? "Previous"}
+      {children}
     </QuestionnairePrimitive.Previous>
   )
 }
@@ -240,7 +242,9 @@ function QuestionnaireSkip({
   variant = "outline",
   ...props
 }: React.ComponentProps<typeof QuestionnairePrimitive.Skip> &
-  Pick<React.ComponentProps<typeof Button>, "size" | "variant">) {
+  Pick<React.ComponentProps<typeof Button>, "size" | "variant"> & {
+    children: React.ReactNode
+  }) {
   return (
     <QuestionnairePrimitive.Skip
       data-slot="questionnaire-skip"
@@ -253,7 +257,7 @@ function QuestionnaireSkip({
       )}
       {...props}
     >
-      {children ?? "Skip"}
+      {children}
     </QuestionnairePrimitive.Skip>
   )
 }
@@ -265,7 +269,9 @@ function QuestionnaireNext({
   variant = "default",
   ...props
 }: React.ComponentProps<typeof QuestionnairePrimitive.Next> &
-  Pick<React.ComponentProps<typeof Button>, "size" | "variant">) {
+  Pick<React.ComponentProps<typeof Button>, "size" | "variant"> & {
+    children: React.ReactNode
+  }) {
   return (
     <QuestionnairePrimitive.Next
       data-slot="questionnaire-next"
@@ -278,7 +284,7 @@ function QuestionnaireNext({
       )}
       {...props}
     >
-      {children ?? "Next"}
+      {children}
     </QuestionnairePrimitive.Next>
   )
 }
@@ -290,7 +296,9 @@ function QuestionnaireSubmit({
   variant = "default",
   ...props
 }: React.ComponentProps<typeof QuestionnairePrimitive.Submit> &
-  Pick<React.ComponentProps<typeof Button>, "size" | "variant">) {
+  Pick<React.ComponentProps<typeof Button>, "size" | "variant"> & {
+    children: React.ReactNode
+  }) {
   return (
     <QuestionnairePrimitive.Submit
       data-slot="questionnaire-submit"
@@ -303,7 +311,7 @@ function QuestionnaireSubmit({
       )}
       {...props}
     >
-      {children ?? "Submit"}
+      {children}
     </QuestionnairePrimitive.Submit>
   )
 }

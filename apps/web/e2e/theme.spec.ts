@@ -1,9 +1,7 @@
-import { setTimeout } from "node:timers/promises"
-
 import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
 
-import { holdScripts } from "./helpers/hold-requests"
+import { holdRequests, holdScripts } from "./helpers/hold-requests"
 import { recordProblems } from "./helpers/problems"
 
 const COLORS = { light: "oklch(0.991 0 0)", dark: "oklch(0.173 0 0)" }
@@ -142,10 +140,7 @@ test("keeps the last of two quick choices for a year", async ({
 })
 
 test("two quick choices never show the first one again", async ({ page }) => {
-  await page.route("**/_serverFn/**", async (route) => {
-    await setTimeout(150)
-    await route.continue()
-  })
+  const release = await holdRequests(page, "**/_serverFn/**")
   await page.goto("/", { waitUntil: "networkidle" })
   const seen = await page.evaluateHandle(() => {
     const classes: string[] = []
@@ -160,6 +155,7 @@ test("two quick choices never show the first one again", async ({ page }) => {
   })
   await choice(page, "Light").click()
   await choice(page, "Dark").click()
+  release()
   await read
   await expect(choice(page, "Dark")).toHaveAttribute("aria-pressed", "true")
   expect(await seen.jsonValue()).toEqual(["light", "dark"])

@@ -28,7 +28,6 @@ export function TablePages({
             <PaginationItem>
               <PaginationPrevious
                 text={m.pages_previous()}
-                aria-label={m.pages_previous()}
                 tabIndex={page <= 1 ? -1 : undefined}
                 render={
                   <Link
@@ -43,7 +42,6 @@ export function TablePages({
             <PaginationItem>
               <PaginationNext
                 text={m.pages_next()}
-                aria-label={m.pages_next()}
                 tabIndex={page >= count ? -1 : undefined}
                 render={
                   <Link

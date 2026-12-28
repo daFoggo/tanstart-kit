@@ -68,7 +68,7 @@ Unit tests sit in a `__tests__/` folder next to the file they test, in the app, 
 Imports go one way:
 
 ```text
-routes  ->  features  ->  components, lib  ->  packages/*
+routes, router.tsx  ->  features  ->  components, lib  ->  packages/*
 ```
 
 Packages go one way too: `packages/auth` may import `packages/core`, never the other way round. `packages/ui` never imports `packages/core`: it holds the look and no text.

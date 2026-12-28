@@ -14,7 +14,7 @@ h1, p { margin: 0; font: inherit }
 a { margin-inline-end: 1rem; color: inherit }
 `
 
-export type ErrorPageTexts = {
+type ErrorPageTexts = {
   title: string
   text: string
   badUrlTitle: string

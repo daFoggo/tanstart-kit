@@ -14,7 +14,7 @@ import { StatePage } from "@workspace/ui/components/state"
 import { ApiError, readRequestId } from "../api-error"
 import { ErrorHeading } from "./error-heading"
 
-export type DefaultErrorTexts = {
+type DefaultErrorTexts = {
   forbiddenTitle: string
   forbiddenText: string
   offlineTitle: string

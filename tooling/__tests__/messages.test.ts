@@ -34,17 +34,18 @@ test.each(settings)("%s reads the shared texts and its own", (file) => {
   }
 })
 
-const files = [shared, ...folders].flatMap((folder) =>
-  globSync("*.json", { cwd: folder }).map((name) => [
-    folder,
-    basename(name, ".json"),
-  ])
-)
+const files = [shared, ...folders].flatMap((folder) => {
+  const names = globSync("*.json", { cwd: folder }).map((name) =>
+    basename(name, ".json")
+  )
+  const [first = ""] = names
+  return names.map((name) => [folder, name, first] as const)
+})
 
-test.each(files)("%s has every text in %s", (folder = "", locale = "") => {
+test.each(files)("%s has in %s every text of %s", (folder, locale, first) => {
   const texts = readTexts(folder, locale)
   expect([...texts.keys()].toSorted()).toEqual(
-    [...readTexts(folder, "en").keys()].toSorted()
+    [...readTexts(folder, first).keys()].toSorted()
   )
   expect([...texts.values()]).not.toContain("")
 })

@@ -4,7 +4,12 @@ import { matchesGlob } from "node:path"
 import { RuleTester } from "vite-plus/lint/plugins-dev"
 import { describe, expect, it, test } from "vite-plus/test"
 
-import { componentsOnly, layoutOnly } from "../lint-markup"
+import {
+  componentsOnly,
+  confirmAfterAnswer,
+  layoutOnly,
+  noOwnText,
+} from "../lint-markup"
 
 RuleTester.describe = describe
 RuleTester.it = it
@@ -40,6 +45,57 @@ tester.run("components-only", componentsOnly, {
     {
       code: "const a = <button />",
       errors: [{ messageId: "raw", data: { tag: "button", use: "Button" } }],
+    },
+  ],
+})
+
+const text = [{ messageId: "text" }]
+tester.run("no-own-text", noOwnText, {
+  valid: [
+    "const a = <Button>{children ?? label}</Button>",
+    "const a = <Button aria-label={copied ? copiedLabel : label} />",
+    "const a = <span>{open ? <Icon /> : '…'}</span>",
+    "const a = <div className={cn('flex')} data-side={side ?? 'left'} />",
+    "function A({ size = 'default', label, title = '' }) {}",
+  ],
+  invalid: [
+    { code: "const a = <Button>{children ?? 'Next'}</Button>", errors: text },
+    {
+      code: "const a = <b>{copied ? 'Copied' : 'Copy'}</b>",
+      errors: [...text, ...text],
+    },
+    {
+      code: "const a = <Button aria-label={copied ? 'Copied' : label} />",
+      errors: text,
+    },
+    { code: "const a = <b title={`Page ${page}`} />", errors: text },
+    {
+      code: "const a = <b aria-roledescription={item ? 'slide' : name} />",
+      errors: text,
+    },
+    { code: "function A({ label = 'Sidebar' }) {}", errors: text },
+    { code: "function A({ closeLabel = 'Close' }) {}", errors: text },
+    { code: "function A({ title: t, text = 'Next' }) {}", errors: text },
+  ],
+})
+
+const saved = "toast.add({ type: 'success', title: m.saved() })"
+tester.run("confirm-after-answer", confirmAfterAnswer, {
+  valid: [
+    `useAppForm({ onSubmit: async () => { await save.mutateAsync(); ${saved} } })`,
+    `useAppForm({ validators: { onSubmitAsync: async () => { await send(); ${saved} } }, onSubmit: close })`,
+    `useAppForm({ validators: { onSubmitAsync: send }, onSubmit: () => { toast.add({ title }) } })`,
+    `save.mutate(value, { onSuccess: () => { ${saved} } })`,
+    `useAppForm({ validators: { onSubmitAsync: check }, onSubmit: () => { save.mutate(v, { onSuccess: () => { ${saved} } }) } })`,
+  ],
+  invalid: [
+    {
+      code: `useAppForm({ validators: { onSubmitAsync: send }, onSubmit: () => { ${saved} } })`,
+      errors: [{ messageId: "early" }],
+    },
+    {
+      code: `useAppForm({ validators: { onSubmitAsync: send }, onSubmit() { if (done) { ${saved} } } })`,
+      errors: [{ messageId: "early" }],
     },
   ],
 })

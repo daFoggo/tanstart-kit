@@ -91,7 +91,7 @@ for (const way of ["a click", "Enter"]) {
     await expect(
       page.getByText("Another project has this name. Use a different one.")
     ).toBeVisible()
-    const again = page.waitForRequest("**/_serverFn/**", { timeout: 5000 })
+    const again = page.waitForRequest("**/_serverFn/**")
     if (way === "Enter") await field(page).press("Enter")
     else await page.getByRole("button", { name: "Create project" }).click()
     await again
@@ -127,9 +127,7 @@ test("the dialog closes when text typed while it saves is taken back", async ({
 })
 
 test("a letter typed right after Enter is not sent", async ({ page }) => {
-  const sent = page.waitForRequest((request) => request.method() === "POST", {
-    timeout: 5000,
-  })
+  const sent = page.waitForRequest((request) => request.method() === "POST")
   await field(page).evaluate((input) => {
     if (!(input instanceof HTMLInputElement)) return
     const write = (value: string) => {

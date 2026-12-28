@@ -23,7 +23,8 @@ function ComboboxTrigger({
   className,
   children,
   ...props
-}: ComboboxPrimitive.Trigger.Props) {
+}: ComboboxPrimitive.Trigger.Props &
+  ({ children: React.ReactNode } | { "aria-label": string })) {
   return (
     <ComboboxPrimitive.Trigger
       data-slot="combobox-trigger"
@@ -36,7 +37,10 @@ function ComboboxTrigger({
   )
 }
 
-function ComboboxClear({ className, ...props }: ComboboxPrimitive.Clear.Props) {
+function ComboboxClear({
+  className,
+  ...props
+}: ComboboxPrimitive.Clear.Props & { "aria-label": string }) {
   return (
     <ComboboxPrimitive.Clear
       data-slot="combobox-clear"
@@ -54,14 +58,15 @@ function ComboboxInput({
   children,
   disabled = false,
   showTrigger = true,
-  showClear = false,
   triggerLabel,
+  clearLabel,
   ...props
 }: ComboboxPrimitive.Input.Props & {
-  showTrigger?: boolean
-  showClear?: boolean
-  triggerLabel?: string
-}) {
+  clearLabel?: string
+} & (
+    | { showTrigger?: true; triggerLabel: string }
+    | { showTrigger: false; triggerLabel?: undefined }
+  )) {
   return (
     <InputGroup className={cn("w-auto", className)}>
       <ComboboxPrimitive.Input
@@ -69,18 +74,19 @@ function ComboboxInput({
         {...props}
       />
       <InputGroupAddon align="inline-end">
-        {showTrigger && (
+        {triggerLabel && showTrigger && (
           <InputGroupButton
             size="icon-xs"
             variant="ghost"
-            render={<ComboboxTrigger />}
-            aria-label={triggerLabel}
+            render={<ComboboxTrigger aria-label={triggerLabel} />}
             data-slot="input-group-button"
             className="group-has-data-[slot=combobox-clear]/input-group:hidden data-pressed:bg-transparent"
             disabled={disabled}
           />
         )}
-        {showClear && <ComboboxClear disabled={disabled} />}
+        {clearLabel && (
+          <ComboboxClear aria-label={clearLabel} disabled={disabled} />
+        )}
       </InputGroupAddon>
       {children}
     </InputGroup>
@@ -239,10 +245,13 @@ function ComboboxChip({
   className,
   children,
   showRemove = true,
+  removeLabel,
   ...props
-}: ComboboxPrimitive.Chip.Props & {
-  showRemove?: boolean
-}) {
+}: ComboboxPrimitive.Chip.Props &
+  (
+    | { showRemove?: true; removeLabel: string }
+    | { showRemove: false; removeLabel?: undefined }
+  )) {
   return (
     <ComboboxPrimitive.Chip
       data-slot="combobox-chip"
@@ -255,6 +264,7 @@ function ComboboxChip({
       {children}
       {showRemove && (
         <ComboboxPrimitive.ChipRemove
+          aria-label={removeLabel}
           render={<Button variant="ghost" size="icon-xs" />}
           className="-ml-1 opacity-50 hover:opacity-100"
           data-slot="combobox-chip-remove"

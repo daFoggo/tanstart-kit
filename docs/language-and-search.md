@@ -14,7 +14,7 @@ import { m } from "@/paraglide/messages"
 
 A server function runs at a URL without a language, so it always sees English. Return a code or `null`, and let the page choose the text.
 
-`packages/ui` holds no text. Give its components their text as props.
+`packages/ui` holds no text. Give its components their text as props; the type check names each one that is missing.
 
 ## Show a date
 
