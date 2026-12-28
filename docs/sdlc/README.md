@@ -2,6 +2,15 @@
 
 One folder for each change, `<date>-<slug>/`, with its `spec.md`, `plan.md` and `review.md`. The [sdlc plugin](../../README.md#required-the-sdlc-plugin) holds the process and the templates. [lessons.md](lessons.md) lists the mistakes, [debt.md](debt.md) what was put off.
 
+## One change, from request to main
+
+![One change, from request to main: the owner asks; the main agent writes a spec that a fresh agent reads, and builds test first; a fresh reviewer and a verifier check the whole change; each fix pass gets a scoped review until no Must and no Should is open; the commit check and CI read the record; the owner's word pushes it](process.svg)
+
+- **Lane S**, a change without new logic, goes from the request to the commit check. Lane M writes its spec in the chat, unless it touches a risky path.
+- **A new page** adds two steps from the skill `ui-flow`: three versions are compared before the build, and the interface is audited before the record.
+- **Three reviews at most**: R1 and two scoped ones. What is still open then goes to the owner.
+- **No audit after a closed review**, except for a change on a risky path: on 2026-12-28 three of them found no Must and no Should ([look back](2026-12-28-look-back/report.md)).
+
 ## What we ask beyond the plugin
 
 `tooling/check-sdlc.ts` reads the records at each commit and in CI. It refuses:
