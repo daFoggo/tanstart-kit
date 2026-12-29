@@ -127,7 +127,7 @@ export function ProjectsPage({ search }: { search: ProjectsSearch }) {
                         >
                           <ButtonLink
                             variant="ghost"
-                            className="-mr-2 -ml-2.5"
+                            className="-mr-2 -ml-2.75"
                             render={
                               <Link
                                 to="/projects"

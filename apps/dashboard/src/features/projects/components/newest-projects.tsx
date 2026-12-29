@@ -87,7 +87,7 @@ export function NewestProjects({ isForbidden }: { isForbidden: boolean }) {
           <ButtonLink
             variant="ghost"
             size="wrap"
-            className="-ml-2.5 shrink"
+            className="-ml-2.75 shrink"
             render={<Link to="/projects" />}
           >
             {data

@@ -15,7 +15,6 @@ declare global {
 }
 
 const LIMIT = 0.001
-const QUIET_MS = 500
 
 const whenAllHtmlIsPainted = async () => {
   for (let frames = 0; frames < 2;) {
@@ -26,13 +25,7 @@ const whenAllHtmlIsPainted = async () => {
   return performance.now()
 }
 
-const collectShifts = async ({
-  since,
-  quiet,
-}: {
-  since: number
-  quiet: number
-}) => {
+const collectShifts = async (since: number) => {
   const shifts: { value: number; moved: string[] }[] = []
   new PerformanceObserver((list) => {
     for (const { startTime, value = 0, sources = [] } of list.getEntries()) {
@@ -48,8 +41,9 @@ const collectShifts = async ({
       shifts.push({ value, moved })
     }
   }).observe({ type: "layout-shift", buffered: true })
+  await document.fonts.ready
   await new Promise((resolve) => {
-    setTimeout(resolve, quiet)
+    requestAnimationFrame(() => requestAnimationFrame(resolve))
   })
   return shifts
 }
@@ -69,10 +63,8 @@ for (const { width, prefix } of [
       const since = await page.evaluate(whenAllHtmlIsPainted)
       release()
       await page.waitForLoadState("networkidle")
-      const shifts = await page.evaluate(collectShifts, {
-        since,
-        quiet: QUIET_MS,
-      })
+      await expect(page.locator("button:disabled")).toHaveCount(0)
+      const shifts = await page.evaluate(collectShifts, since)
       const total = shifts.reduce((sum, { value }) => sum + value, 0)
       expect
         .soft(total, `${path} ${JSON.stringify(shifts, null, 2)}`)

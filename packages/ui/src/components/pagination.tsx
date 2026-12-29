@@ -69,7 +69,7 @@ function PaginationPrevious({
     <PaginationLink
       aria-label={text}
       size="default"
-      className={cn("pl-1.5!", className)}
+      className={cn("pl-1.5! max-sm:px-1.75!", className)}
       {...props}
     >
       <IconChevronLeft data-icon="inline-start" />
@@ -87,7 +87,7 @@ function PaginationNext({
     <PaginationLink
       aria-label={text}
       size="default"
-      className={cn("pr-1.5!", className)}
+      className={cn("pr-1.5! max-sm:px-1.75!", className)}
       {...props}
     >
       <span className="hidden sm:block">{text}</span>

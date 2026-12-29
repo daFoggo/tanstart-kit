@@ -39,7 +39,7 @@ Trust a judge only after [its test](https://github.com/daFoggo/tanstart-kit/blob
 - **A changed screen**: the topic skills that fit, at most three, of `better-ui`, `better-layout`, `better-typography`, `better-colors`, `better-motion`, `better-accessibility` and `better-writing`.
 - **Both**: `break-ui` for data, `mobile-native` for drags and fixed parts, `fix-layout-shift` for jumps.
 
-Measure radii, contrast and widths.
+Judge padding by the [x-ray](../../../docs/ui.md#see-the-hidden-boxes). Measure radii, contrast and widths.
 
 ## Close
 
@@ -55,4 +55,4 @@ Look chosen: <base>, <votes>, <what was taken from the others>
 | `apps/dashboard/src/routes/_authed/tasks.tsx` | … | … | … | … |
 ```
 
-Show the owner the address and pictures. Then the [checks before you finish](../../../docs/ui.md#before-you-finish) and the review of the sdlc process.
+Show the owner the address and pictures. Then the [checks before you finish](../../../docs/ui.md#before-you-finish) and the sdlc review.

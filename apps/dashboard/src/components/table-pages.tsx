@@ -23,7 +23,10 @@ export function TablePages({
     <FrameFooter>
       <FrameStatus>{text}</FrameStatus>
       {count > 1 && (
-        <Pagination aria-label={m.pages_label()} className="mx-0 w-auto">
+        <Pagination
+          aria-label={m.pages_label()}
+          className="-mr-1.75 ml-0 w-auto"
+        >
           <PaginationContent>
             <PaginationItem>
               <PaginationPrevious

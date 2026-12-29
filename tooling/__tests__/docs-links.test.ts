@@ -4,6 +4,8 @@ import { basename, dirname, join } from "node:path"
 
 import { expect, test } from "vite-plus/test"
 
+import { plain } from "../check-sdlc"
+
 const skillFiles = globSync(
   ".agents/skills/{tanstart-base,ui-flow,verify-web}/SKILL.md"
 )
@@ -270,3 +272,102 @@ test("every TanStack skill we name is installed", () => {
   )
   expect(named.filter((id) => !installed.includes(`"${id}"`))).toEqual([])
 }, 30_000)
+
+function sentences(text: string) {
+  const body = withoutCode(text.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, ""))
+  const blocks: string[] = []
+  let current = ""
+  const flush = () => {
+    if (current) blocks.push(current)
+    current = ""
+  }
+  for (const raw of body.split(/\r?\n/)) {
+    const line = raw.replace(/^\s*>\s?/, "")
+    if (
+      /^\s*$/.test(line) ||
+      /^\s*#{1,6}\s/.test(line) ||
+      /^\s*\|/.test(line) ||
+      /^\s*[-*_]{3,}\s*$/.test(line)
+    ) {
+      flush()
+      continue
+    }
+    if (/^\s*(?:[-*+]|\d+\.)\s+/.test(line)) {
+      flush()
+      current = line.replace(/^\s*(?:[-*+]|\d+\.)\s+(?:\[[ x]\]\s+)?/i, "")
+      continue
+    }
+    current = current ? `${current} ${line.trim()}` : line.trim()
+  }
+  flush()
+  return blocks.flatMap((block) => {
+    const trimmed = block.trim()
+    if (/^`[^`]+`\.?$/.test(trimmed)) return []
+    return plain(trimmed.replaceAll(/(\[[^\]]+\])\([^)]+\)/g, "$1"))
+      .split(/(?<=[.!?]["”’)]?)\s+/)
+      .filter(Boolean)
+  })
+}
+
+const normalizeSentence = (sentence: string) =>
+  sentence.replaceAll(/[[\]]|^[("'“‘\s]+|[)"'”’.!?\s]+$/g, "").toLowerCase()
+
+const wordCount = (text: string) =>
+  text.split(/\s+/).filter((token) => /[\p{L}\p{N}]/u.test(token)).length
+
+function repeatedSentences(entries: [string, string][]) {
+  const seen = new Map<string, string>()
+  const repeats: string[] = []
+  for (const [rawFile, text] of entries) {
+    const file = rawFile.replaceAll("\\", "/")
+    for (const sentence of sentences(text)) {
+      const key = normalizeSentence(sentence)
+      if (wordCount(sentence.replaceAll(/\[[^\]]+\]/g, "")) < 5) continue
+      const first = seen.get(key)
+      if (first === undefined) {
+        seen.set(key, file)
+      } else {
+        repeats.push(`${first} & ${file}: ${sentence}`)
+      }
+    }
+  }
+  return repeats
+}
+
+test("finds a repeated sentence and ignores tables, headings and code", () => {
+  const repeated = "Measure radii, contrast and widths."
+  const doc = [
+    "# A heading that repeats in two places",
+    "# A heading that repeats in two places",
+    "| A table row with five or more words |",
+    "| --- |",
+    "| A table row with five or more words |",
+    "```md",
+    "Code blocks can repeat the same five words.",
+    "Code blocks can repeat the same five words.",
+    "```",
+    "1. `pnpm check && pnpm knip && pnpm test`",
+    "2. `pnpm check && pnpm knip && pnpm test`",
+    "",
+    `${repeated} Keep it short.`,
+    `${repeated} Keep it short.`,
+  ].join("\n")
+  expect(repeatedSentences([["ui-flow.md", doc]])).toEqual([
+    `ui-flow.md & ui-flow.md: ${repeated}`,
+  ])
+})
+
+test("finds a repeated line of a checklist and ignores the text of a link", () => {
+  const line = "Every shortcut the page shows works."
+  const link = "[How to add a new feature](a.md)."
+  expect(
+    repeatedSentences([
+      ["ui.md", `- [ ] ${line}\n\n${link} See ${link}`],
+      ["testing.md", `${line}\n\n${link} See ${link}`],
+    ])
+  ).toEqual([`ui.md & testing.md: ${line}`])
+})
+
+test("no sentence of five words or more repeats across guides and skills", () => {
+  expect(repeatedSentences(files.map((file) => [file, read(file)]))).toEqual([])
+})

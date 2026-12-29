@@ -281,6 +281,223 @@ describe("a new test", () => {
   })
 })
 
+describe("a limit", () => {
+  const file = "apps/web/e2e/layout-shift.spec.ts"
+  const after = "docs/sdlc/2026-12-30-box/review.md"
+  const old = "docs/sdlc/2026-12-29-emil-skills/review.md"
+  const row = (note: string) => broken(`| \`${file}\` | a block | ${note} |`)
+  const say = (source: string, record: string, before: Texts = {}) =>
+    judge({ [file]: source, [after]: record }, { before })
+
+  const moved = (value: string, earlier?: string) =>
+    problem({
+      files: [file, "apps/web/e2e/shift.spec.ts"],
+      added: ["apps/web/e2e/shift.spec.ts"],
+      message: "test: rename\n\nSdlc-Lane: S",
+      read: (path) => (path === file ? undefined : `const LIMIT = ${value}\n`),
+      before: (path) => (path === file ? "const LIMIT = 0.001\n" : earlier),
+    })
+
+  test("needs healthy and broken values with the limit strictly between them", () => {
+    expect(
+      say(
+        "const LIMIT = 0.003\n",
+        row("limit 0.003, healthy 0.0005, broken 0.0021")
+      )
+    ).toContain("Broken once")
+    expect(
+      say(
+        "const LIMIT = 0.001\n",
+        row("limit 0.001, healthy 0.0005, broken 0.0021")
+      )
+    ).toBeUndefined()
+    expect(
+      say(
+        "const minThreshold = 4.5\n",
+        row("limit 4.5, healthy 7.2, broken 3.1")
+      )
+    ).toBeUndefined()
+    expect(
+      say(
+        "const LIMIT = 0.001\n",
+        row("limit 0.001, healthy 0.001, broken 0.002")
+      )
+    ).toContain("limit 0.001, healthy")
+    expect(
+      say(
+        "const LIMIT = 0.001\n",
+        row("limit 0.001, healthy 0.0005, broken 0.001")
+      )
+    ).toContain("limit 0.001, healthy")
+    expect(
+      say(
+        "const LIMIT = 0.001\n",
+        row("limit 0.002, healthy 0.0005, broken 0.003")
+      )
+    ).toContain("limit 0.001, healthy")
+  })
+
+  test("sees limit, tolerance and threshold in any case, with separators and types", () => {
+    expect(say("const maxTolerance: number = 1_000\n", "")).toContain(
+      "maxTolerance"
+    )
+    expect(
+      say(
+        "const maxTolerance: number = 1_000\n",
+        row("limit 1000, healthy 200, broken 2_000")
+      )
+    ).toBeUndefined()
+    expect(say("const cls_threshold = 0.05\r\n", "")).toContain("cls_threshold")
+    expect(
+      say(
+        "const cls_threshold = 0.05\r\n",
+        row("limit 0.05, healthy 0.01, broken 0.2").replaceAll("\n", "\r\n")
+      )
+    ).toBeUndefined()
+    expect(say("const QUIET_MS = 500\n", "")).toBeUndefined()
+  })
+
+  test("reads a number with an exponent, on a line of its own or before a comment", () => {
+    for (const source of [
+      "const LIMIT = 1e+3\n",
+      "const LONG_LIMIT =\n  1000\n",
+      "const LIMIT = 1000 // shortcut: guessed\n",
+    ]) {
+      expect(say(source, "")).toContain("= 1000")
+      expect(
+        say(source, row("limit 1000, healthy 2, broken 2e+3."))
+      ).toBeUndefined()
+    }
+  })
+
+  test("may move with its file", () => {
+    expect(moved("0.001")).toBeUndefined()
+    expect(moved("0.003")).toContain("LIMIT = 0.003")
+    expect(moved("0.001", "const LIMIT = 9\n")).toContain("LIMIT = 0.001")
+  })
+
+  test("judges a commit without a record, and ignores unchanged or removed limits", () => {
+    expect(judge({ [file]: "const LIMIT = 0.001\n" })).toContain("Broken once")
+    expect(
+      say("const LIMIT = 0.001\n", "", { [file]: "const LIMIT = 0.003\n" })
+    ).toContain("Broken once")
+    expect(
+      say("const LIMIT = 0.001\n", "", { [file]: "const LIMIT = 0.001\n" })
+    ).toBeUndefined()
+    expect(
+      say("const QUIET_MS = 500\n", "", { [file]: "const LIMIT = 0.001\n" })
+    ).toBeUndefined()
+    expect(
+      problem({
+        files: [file],
+        added: [],
+        message: "test: remove",
+        read: () => undefined,
+        before: () => "const LIMIT = 0.001\n",
+      })
+    ).toBeUndefined()
+  })
+
+  test("excuses older records, reverts and the commit that brings the kit in", () => {
+    expect(
+      judge({ [file]: "const LIMIT = 0.001\n", [old]: "" })
+    ).toBeUndefined()
+    expect(
+      judge(
+        { [file]: "const LIMIT = 0.001\n" },
+        { message: `revert: x\n\nThis reverts commit ${"a".repeat(40)}.` }
+      )
+    ).toBeUndefined()
+    expect(
+      judge(
+        { "tooling/check-sdlc.ts": "", [file]: "const LIMIT = 0.001\n" },
+        { message: "chore: start\n\nSdlc-Lane: S" }
+      )
+    ).toBeUndefined()
+  })
+})
+
+describe("a cited doc in a spec", () => {
+  const afterReview = "docs/sdlc/2026-12-30-box/review.md"
+  const afterSpec = "docs/sdlc/2026-12-30-box/spec.md"
+  const oldReview = "docs/sdlc/2026-12-29-emil-skills/review.md"
+  const oldSpec = "docs/sdlc/2026-12-29-emil-skills/spec.md"
+  const check = (specText: string, docs: Texts = {}) =>
+    judge({ [afterReview]: "" }, { others: { [afterSpec]: specText, ...docs } })
+
+  test("needs a quotation that the named file holds", () => {
+    const ui = { "docs/ui.md": "The test sees no shift without a neighbour." }
+    expect(check("`docs/ui.md` says so.", ui)).toContain("docs/ui.md")
+    expect(check('`docs/ui.md` says "something else entirely".', ui)).toContain(
+      "docs/ui.md"
+    )
+    expect(check('`docs/missing.md` says "anything".', ui)).toContain(
+      "docs/missing.md"
+    )
+    expect(
+      check(
+        '`docs/ui.md` says "The test sees no shift without a neighbour."',
+        ui
+      )
+    ).toBeUndefined()
+    expect(
+      check("`docs/ui.md` says \u201cThe test sees no shift\u201d.", ui)
+    ).toBeUndefined()
+  })
+
+  test("checks all five verbs and ignores other clauses", () => {
+    const ui = {
+      "docs/ui.md": "| --- |\n\nEvery button keeps a visible focus.",
+    }
+    for (const verb of ["says", "states", "names", "explains", "tells"]) {
+      expect(check(`\`docs/ui.md\` ${verb} so.`, ui)).toContain("docs/ui.md")
+      expect(
+        check(`\`docs/ui.md\` ${verb} "visible focus".`, ui)
+      ).toBeUndefined()
+    }
+    for (const empty of ['" "', '"*"', '"a"', '"."', '"--- |"'])
+      expect(check(`\`docs/ui.md\` says ${empty}`, ui)).toContain("docs/ui.md")
+    expect(check('The old case: "`docs/ui.md` says so."', ui)).toBeUndefined()
+    expect(check("`docs/ui.md`, which says so.", ui)).toBeUndefined()
+    expect(check("`docs/ui.md` also says so.", ui)).toBeUndefined()
+  })
+
+  test("ignores markdown marks and whitespace differences on both sides", () => {
+    const ui = {
+      "docs/ui.md":
+        "The **browser** reports no shift for `text`\r\nthat grows without a neighbour.",
+    }
+    expect(
+      check(
+        '`docs/ui.md` explains "The browser reports no shift for `text` that grows without a neighbour."\r\n',
+        ui
+      )
+    ).toBeUndefined()
+    expect(
+      judge(
+        {
+          [afterReview]: "",
+          "docs/ui.md": "New rule in this commit.",
+        },
+        {
+          others: {
+            [afterSpec]: '`docs/ui.md` states "New rule in this commit."',
+          },
+        }
+      )
+    ).toBeUndefined()
+  })
+
+  test("starts after 2026-12-29", () => {
+    expect(
+      judge(
+        { [oldReview]: "" },
+        { others: { [oldSpec]: "`docs/ui.md` says so." } }
+      )
+    ).toBeUndefined()
+  })
+})
+
 const bringIn = (file: string, text: string) =>
   judge(
     { "tooling/check-sdlc.ts": "", [page]: "", [file]: text },

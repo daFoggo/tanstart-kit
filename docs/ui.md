@@ -120,6 +120,7 @@ Check the look on a production build: `pnpm --filter web build`, then `pnpm --fi
 
 - [ ] Every state from your list, not only the normal one.
 - [ ] From 320 to 1440 px: nothing overflows. The text of every language and a very long name still fit.
+- [ ] Every control has its room, also the background that shows only in a state: [look at the x-ray](#see-the-hidden-boxes), and add a new page to `apps/web/e2e/state-boxes.spec.ts`.
 - [ ] Nothing moves by itself. Add a new page to `apps/web/e2e/layout-shift.spec.ts`, which loads each one with late fonts and scripts. It does not see text that grows without moving a neighbour, nor what moves after a click: try an error at a field, a label that changes and a late answer yourself.
 - [ ] Light and dark: measure the contrast of each text. Lint compares a text color only with a background on the same element.
 - [ ] Keyboard only: the focus is visible and moves in reading order.
@@ -129,6 +130,17 @@ Check the look on a production build: `pnpm --filter web build`, then `pnpm --fi
 - [ ] Every shortcut the page shows works.
 - [ ] One main action stands out, and things that belong together stand together.
 - [ ] The text says what happens, in every language. The tab shows the page's own title, from `head` in the route.
+
+## See the hidden boxes
+
+A ghost button, a menu item and an icon button have a background that shows only under the pointer. In a picture at rest they look like bare text, so nobody sees that two of them collide or that one hangs unevenly in its corner. Judge padding and gaps from the x-ray: blue is the content, pink the padding, the red line the box.
+
+- **All screens**: `pnpm --filter web test:e2e state-boxes` puts one picture for each screen, at 1280 and 390 px, into the folder `test-results` of `apps/web`. Open them.
+- **One page in a browser**: apply `apps/web/e2e/helpers/x-ray.css` as a stylesheet. Our security policy refuses a `<style>`, so run `const s = new CSSStyleSheet(); s.replaceSync(css); document.adoptedStyleSheets = [s]`.
+
+The same test measures: controls that overlap, a control outside its surface, an icon that is not as far from one edge of a corner as from the other, and a hidden box whose text is not in line with its frame or its column. It does not judge gaps between groups, the color of a hover, or a focus ring that is cut off.
+
+How such a box lines up: [Hidden boxes](product/design-system.md#decided).
 
 ## When a skill and this repository disagree
 

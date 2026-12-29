@@ -1,0 +1,18 @@
+:is(
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  summary,
+  [role^="menuitem"],
+  [role="option"],
+  [role="tab"],
+  [class*="hover:bg-"]
+) {
+  background:
+    linear-gradient(rgb(0 120 255 / 0.3)) content-box,
+    linear-gradient(rgb(255 60 120 / 0.4)) border-box !important;
+  outline: 1px solid rgb(255 0 90) !important;
+  outline-offset: -1px !important;
+}

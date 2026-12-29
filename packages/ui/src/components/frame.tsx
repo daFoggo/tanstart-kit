@@ -56,7 +56,7 @@ function FrameFooter({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="frame-footer"
       className={cn(
-        "flex flex-wrap items-center justify-between gap-2 px-4 py-2 group-data-[size=lg]/frame:px-2 group-data-[size=lg]/frame:py-3 min-[20rem]:group-data-[size=lg]/frame:px-6 sm:group-data-[size=lg]/frame:px-10",
+        "flex min-h-12 flex-wrap items-center justify-between gap-2 px-4 py-2 group-data-[size=lg]/frame:px-2 group-data-[size=lg]/frame:py-3 min-[20rem]:group-data-[size=lg]/frame:px-6 sm:group-data-[size=lg]/frame:px-10",
         className
       )}
       {...props}
