@@ -190,6 +190,21 @@ test("the first Tab offers to skip the menu", async ({ page }) => {
   await expect(page.getByRole("main")).toBeFocused()
 })
 
+test("Back after the skip link leaves the page at once", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 320 })
+  await openAs(page, "admin", "/dashboard/")
+  await menu(page, "Users").click()
+  await expect(heading(page)).toBeFocused()
+  await page.getByRole("row").last().scrollIntoViewIfNeeded()
+  await expect(heading(page)).not.toBeInViewport()
+  await page.getByRole("link", { name: "Skip to the content" }).focus()
+  await page.keyboard.press("Enter")
+  await expect(page.getByRole("main")).toBeFocused()
+  await expect(heading(page)).toBeInViewport()
+  await page.goBack()
+  await expect(page).toHaveURL(/\/dashboard\/?$/)
+})
+
 test.describe("on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 } })
 
