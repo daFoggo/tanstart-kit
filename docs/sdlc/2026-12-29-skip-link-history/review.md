@@ -2,7 +2,9 @@
 
 Base `e4e779e`. Budget: R1 and up to two scoped rounds. Lane M.
 
-R1 has not run yet: the agent that asked for this change starts it and records it here.
+Status: closed. Snapshot: `75e44c7`.
+
+R1, full, by a fresh reviewer: must=0 should=0 minor=0, verdict ship. It noted two limits and did not count them: Ctrl+click on the skip link now moves the focus in the same tab, and a press before React has started still adds the entry.
 
 ## Broken once
 
