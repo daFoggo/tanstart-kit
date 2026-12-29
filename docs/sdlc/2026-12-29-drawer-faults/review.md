@@ -1,6 +1,6 @@
 # Review: faults of the drawer that the first shop on the kit found
 
-Status: R1 done, no finding for the drawer. Base `309225e`, snapshot `639c032347`.
+Status: closed. R1: no finding for the drawer; a scoped review read `openAs`: no finding. Base `309225e`, snapshot `639c032347`.
 
 Look chosen: existing pattern, the drawer of `8358acb`; only the color of its handle changed.
 

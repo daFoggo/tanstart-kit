@@ -1,6 +1,6 @@
 # Review: the test for pages that jump counts pixels
 
-Status: R1 done, its one finding fixed; the scoped review of that fix has not run. Snapshot `639c032347`, which holds the change of `2026-12-29-drawer-faults` too.
+Status: closed. R1: one finding, fixed; the scoped review of that fix: ship, must 0, should 0, minor 0. Snapshot `639c032347`, which holds the change of `2026-12-29-drawer-faults` too.
 
 ## R1, full, snapshot `aeae0f71c5`
 
