@@ -1,48 +1,77 @@
 import { execFileSync } from "node:child_process"
 import { appendFileSync } from "node:fs"
 
-export function scopeOf(changed: string[], isTested: boolean) {
-  if (isTested) return "nothing"
-  return changed.length > 0 && changed.every((path) => path.endsWith(".md"))
-    ? "guides"
-    : "all"
+type Read = (path: string, jq: string) => string
+
+const isGreen = (read: Read, commit: string, event = "") =>
+  Number(
+    read(
+      `actions/workflows/ci.yml/runs?head_sha=${commit}&status=success${event && `&event=${event}`}`,
+      ".total_count"
+    )
+  ) > 0
+
+function wasTestedInItsPullRequest(read: Read, commit: string, tree: string) {
+  const head = read(`commits/${commit}/pulls`, ".[0].head.sha // empty")
+  return (
+    head !== "" &&
+    read(`git/commits/${head}`, ".tree.sha") === tree &&
+    isGreen(read, head, "pull_request")
+  )
+}
+
+export function scopeOf(
+  read: Read,
+  push: {
+    event: string
+    base: string
+    commit: string
+    tree: string
+    changed: string[]
+  }
+) {
+  if (
+    push.event === "push" &&
+    wasTestedInItsPullRequest(read, push.commit, push.tree)
+  )
+    return "nothing"
+  const areGuides =
+    push.changed.length > 0 &&
+    push.changed.every((path) => path.endsWith(".md"))
+  return areGuides && isGreen(read, push.base) ? "guides" : "all"
 }
 
 const run = (command: string, ...args: string[]) =>
   execFileSync(command, args, { encoding: "utf8" }).trim()
 
-function wasTestedInItsPullRequest(repository: string, commit: string) {
-  const api = (path: string, jq: string) =>
-    run("gh", "api", `repos/${repository}/${path}`, "--jq", jq)
-  const head = api(`commits/${commit}/pulls`, ".[0].head.sha // empty")
-  if (!head) return false
-  const isSameTree =
-    api(`git/commits/${head}`, ".tree.sha") ===
-    run("git", "rev-parse", `${commit}^{tree}`)
-  return (
-    isSameTree &&
-    api(
-      `actions/workflows/ci.yml/runs?head_sha=${head}&event=pull_request&status=success`,
-      ".total_count"
-    ) !== "0"
-  )
-}
-
 if (import.meta.main) {
   const { GITHUB_REPOSITORY, GITHUB_SHA, GITHUB_OUTPUT } = process.env
   const [event, base] = process.argv.slice(2)
-  if (!GITHUB_REPOSITORY || !GITHUB_SHA || !GITHUB_OUTPUT || !base)
+  if (!GITHUB_REPOSITORY || !GITHUB_SHA || !GITHUB_OUTPUT || !event || !base)
     throw new Error(
       "Usage, in GitHub Actions: node tooling/ci-scope.ts <event> <base>"
     )
   let scope = "all"
   try {
     scope = scopeOf(
-      run("git", "diff", "--name-only", "--no-renames", base, GITHUB_SHA)
-        .split("\n")
-        .filter(Boolean),
-      event === "push" &&
-        wasTestedInItsPullRequest(GITHUB_REPOSITORY, GITHUB_SHA)
+      (path, jq) =>
+        run("gh", "api", `repos/${GITHUB_REPOSITORY}/${path}`, "--jq", jq),
+      {
+        event,
+        base,
+        commit: GITHUB_SHA,
+        tree: run("git", "rev-parse", `${GITHUB_SHA}^{tree}`),
+        changed: run(
+          "git",
+          "diff",
+          "--name-only",
+          "--no-renames",
+          base,
+          GITHUB_SHA
+        )
+          .split("\n")
+          .filter(Boolean),
+      }
     )
   } catch (error) {
     console.error("Could not tell what changed, so everything runs.", error)
