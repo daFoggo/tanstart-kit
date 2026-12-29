@@ -111,6 +111,13 @@ function SkipLink({ className, children }: React.ComponentProps<"a">) {
     <a
       data-slot="skip-link"
       href="#content"
+      onClick={(event) => {
+        // The browser's own jump adds a history entry that the router cannot place.
+        event.preventDefault()
+        const content = document.getElementById("content")
+        content?.scrollIntoView()
+        content?.focus({ preventScroll: true })
+      }}
       className={cn(
         "sr-only rounded-lg bg-popover text-sm font-medium text-popover-foreground ring-2 ring-ring focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-3 focus:py-2",
         className
