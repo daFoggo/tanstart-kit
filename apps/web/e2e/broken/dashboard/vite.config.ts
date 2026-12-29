@@ -1,10 +1,23 @@
+import { fileURLToPath } from "node:url"
+
 import { defineConfig } from "vite-plus"
 
 import app from "../../../../dashboard/vite.config"
 import { addSwitches } from "../add-switches"
 import type { Switches } from "../add-switches"
 
+const mountedDrawer = fileURLToPath(
+  new URL("mounted-drawer.tsx", import.meta.url)
+)
+
 const switches: Switches = {
+  "src/routes/_authed/preferences.tsx": [
+    [
+      'import { m } from "@/paraglide/messages"',
+      `$&\nimport { MountedDrawer } from ${JSON.stringify(mountedDrawer)}`,
+    ],
+    ["    </Page>", "      <MountedDrawer />\n$&"],
+  ],
   "src/routes/__root.tsx": [
     [
       "  shellComponent: RootDocument,",

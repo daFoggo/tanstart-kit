@@ -113,6 +113,10 @@ const redTints = readdirSync(components).flatMap((file) =>
   }))
 )
 
+const handle = /after:bg-([\w-]+)(?:\/(\d+))?/.exec(
+  readFileSync(new URL("drawer.tsx", components), "utf8")
+)
+
 for (const [theme, colors] of Object.entries(themes)) {
   const color = (name: string) => {
     const found = colors.get(name)
@@ -152,6 +156,12 @@ for (const [theme, colors] of Object.entries(themes)) {
           .map((back) => `${file}: ${name} on ${back}`)
       )
     expect(weak).toEqual([])
+  })
+
+  test(`${theme}: the handle of a drawer shows on it`, () => {
+    const [, name = "", percent = "100"] = handle ?? []
+    const front = { ...color(name), alpha: Number(percent) / 100 }
+    expect(contrast(front, color("popover"))).toBeGreaterThanOrEqual(3)
   })
 
   test(`${theme}: a hovered button keeps its text readable`, () => {
