@@ -26,6 +26,14 @@ The tests run in Chromium. Only `e2e/leave-early.spec.ts` runs in WebKit, for a 
 
 Playwright stops when one of these ports is taken, so that it never tests an old build. End the other process first.
 
+## Before you push
+
+A run of CI takes 10 to 20 minutes, so it comes last. `tooling/ci-scope.ts` leaves out what it need not test: nothing runs again after a merge whose files a green pull request already had, and a change of Markdown files alone skips the images and the browsers.
+
+- Width of text, line breaks and moving content differ on Linux. Run those files in a container with the image `mcr.microsoft.com/playwright` of the installed version.
+- Several branches that belong together: join them here, run their tests, then open one pull request.
+- An agent that builds one part of a change runs the tests of that part and does not push.
+
 ## The fake backend
 
 `pnpm --filter web dev:api` starts a fake backend. Any email signs in with the password `password`, and these behave differently:

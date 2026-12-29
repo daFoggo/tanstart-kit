@@ -48,5 +48,5 @@ Read [the rule card](../../../.claude/rules/features.md). Reviews fail on these 
 
 1. After adding a route, run `pnpm dev` or a build: it regenerates `routeTree.gen.ts`, which you never edit.
 2. `pnpm check && pnpm knip && pnpm test`
-3. `pnpm test:e2e` when a route, a server function or the router changed.
+3. The e2e files that open what you changed. The whole suite runs in CI.
 4. Use the `verify-web` skill to open what you changed, and add a row to its feature map for a new feature.

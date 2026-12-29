@@ -50,7 +50,7 @@ A 404 of the backend shows the same page by itself.
 ## Check it
 
 1. `pnpm check && pnpm knip && pnpm test`
-2. `pnpm test:e2e`, because a route or a server function changed.
+2. The e2e files that open the new page or call the new function: `pnpm --filter web exec playwright test <file>`.
 3. Open the page by its URL and by a link, then try one wrong input. The `verify-web` skill has the steps.
 
 ## Remove the examples
