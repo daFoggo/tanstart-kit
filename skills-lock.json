@@ -63,6 +63,13 @@
       "source": "jakubkrehel/skills",
       "sourceType": "github"
     },
+    "break-ui": {
+      "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+      "computedHash": "0c935c5466050f33881d3ee5fcd1a4f17d13372995d3c1171817066a770c8e72",
+      "skillPath": "skills/break-ui/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
     "build-design": {
       "commit": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
       "computedHash": "83502e9fd9f10c5598233a3a0f8e7b67382bc81a5650cf3804fbc251be9afb8e",
@@ -91,6 +98,13 @@
       "source": "jakubkrehel/skills",
       "sourceType": "github"
     },
+    "fix-layout-shift": {
+      "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+      "computedHash": "c940599357fc3b55033ec426070b2263bb49f9bb9768baeab876066c1bd0b747",
+      "skillPath": "skills/fix-layout-shift/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
     "grilling": {
       "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
       "computedHash": "d5a97de4772ce8bd340be2870235fe94a0c97ec19cfb33f1d9459d59a9dbbd40",
@@ -110,6 +124,13 @@
       "computedHash": "8b12f35c5ba192e321f6857beb795848597be821457b763d535bf8d6198e7460",
       "skillPath": "skills/interface-review/SKILL.md",
       "source": "jakubkrehel/skills",
+      "sourceType": "github"
+    },
+    "mobile-native": {
+      "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+      "computedHash": "6f92ddd89e79fea825c1ad99fccb9eba5fb031bf9f492f55ed0bf700bc8db0c9",
+      "skillPath": "skills/mobile-native/SKILL.md",
+      "source": "emilkowalski/skills",
       "sourceType": "github"
     },
     "prototype": {
@@ -152,6 +173,13 @@
       "computedHash": "31898ab11a1af0f3c291783bb14ab55a3e9b06bc38abfa0f220caecda63dfbd0",
       "skillPath": "skills/state-machine/SKILL.md",
       "source": "jakubkrehel/skills",
+      "sourceType": "github"
+    },
+    "ui-research": {
+      "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+      "computedHash": "8e48f4168e89545e4ae8e392e6d50cb8f8add1dbb1d4a4b77ca54d2510776cc9",
+      "skillPath": "skills/ui-research/SKILL.md",
+      "source": "emilkowalski/skills",
       "sourceType": "github"
     },
     "variant": {

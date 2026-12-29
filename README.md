@@ -31,7 +31,7 @@ Code is split by feature, and lint enforces the boundaries. The [guides](docs/RE
 
 ## Agent skills
 
-Skills live in `.agents/skills`, which Codex and Antigravity read. Claude Code reads `.claude/skills`, which holds one relative symlink per skill, so edit only `.agents/skills` and add a link with each new skill. `skills-lock.json` records where the copied ones come from.
+Skills live in `.agents/skills`, which Codex and Antigravity read. Claude Code reads `.claude/skills`, which holds one relative symlink per skill, so edit only `.agents/skills` and add a relative link with each new skill; on Windows `skills add` leaves a junction instead, which you replace. `skills-lock.json` records where the copied ones come from.
 
 Add a skill from its owner at the repository root. The command writes the files and the entry in `skills-lock.json`; never write its `commit` or `computedHash` by hand:
 

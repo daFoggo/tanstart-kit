@@ -1,5 +1,5 @@
-import { existsSync, globSync, readFileSync } from "node:fs"
-import { matchesGlob } from "node:path"
+import { existsSync, globSync, readFileSync, readlinkSync } from "node:fs"
+import { basename, dirname, matchesGlob } from "node:path"
 
 import { expect, test } from "vite-plus/test"
 
@@ -17,6 +17,21 @@ test("no skill runs npx while it loads: sdlc.json refuses it, so write `pnpm dlx
 test("the shadcn skill names the package it reads: at the root of the workspace the command fails", () => {
   const text = readFileSync(".agents/skills/shadcn/SKILL.md", "utf8")
   expect(/!`(.+)`/.exec(text)?.[1]).toMatch(/ -c packages\/ui$/)
+})
+
+function linkOf(name: string) {
+  try {
+    return readlinkSync(`.claude/skills/${name}`).replaceAll("\\", "/")
+  } catch {
+    return "no link"
+  }
+}
+
+test("Claude Code reads every skill through a relative link: the installer leaves a junction on Windows, which git stores as copies", () => {
+  const names = files.map((file) => basename(dirname(file)))
+  expect(
+    names.filter((name) => linkOf(name) !== `../../.agents/skills/${name}`)
+  ).toEqual([])
 })
 
 const uiFlow = readFileSync(".agents/skills/ui-flow/SKILL.md", "utf8")
