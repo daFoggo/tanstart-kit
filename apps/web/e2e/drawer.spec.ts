@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test"
 import type { Locator, Page } from "@playwright/test"
 
+import { broken } from "./helpers/broken"
 import { holdRequests } from "./helpers/hold-requests"
 import { openAs } from "./helpers/sign-in"
 
@@ -254,4 +255,185 @@ test("a mouse that selects the text does not move the drawer", async ({
   expect(await edges(page, drawer(page))).toEqual(before)
   await page.mouse.up()
   await expect(drawer(page)).toBeVisible()
+})
+
+const watchFrames = (page: Page) =>
+  page.evaluate(() => {
+    const places = new Set<string>()
+    const opacities = new Set<string>()
+    const overlays = new Set<string>()
+    const watch = () => {
+      const box = document.querySelector("[data-slot=drawer-popup]")
+      if (box) {
+        const { left, top } = box.getBoundingClientRect()
+        places.add(`${Math.round(left)} ${Math.round(top)}`)
+        opacities.add(getComputedStyle(box).opacity)
+        document.body.dataset.places = [...places].join()
+        document.body.dataset.opacities = [...opacities].join()
+      }
+      const overlay = document.querySelector("[data-slot=drawer-overlay]")
+      if (overlay) {
+        overlays.add(getComputedStyle(overlay).opacity)
+        document.body.dataset.overlays = [...overlays].join()
+      }
+      requestAnimationFrame(watch)
+    }
+    watch()
+  })
+
+const frames = async (page: Page, name: "places" | "opacities" | "overlays") =>
+  ((await page.locator("body").getAttribute(`data-${name}`)) ?? "").split(",")
+
+async function mountOpen(page: Page) {
+  await openAs(page, "lan", "/dashboard/preferences")
+  await watchFrames(page)
+}
+const mounter = (page: Page) =>
+  page.getByRole("button", { name: "Mount an open drawer" })
+const mounted = (page: Page) =>
+  page.getByRole("dialog", { name: "Mounted open" })
+
+test.describe("a drawer that is mounted open", () => {
+  test.use({ baseURL: broken })
+
+  for (const size of [phone, desktop]) {
+    const isPhone = size === phone
+    test(`slides in from ${isPhone ? "the bottom of a phone" : "the right side of a wide window"}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(size)
+      await mountOpen(page)
+      await mounter(page).click()
+      await expect(mounted(page)).toBeVisible()
+      await rest(page)
+      const places = (await frames(page, "places")).map((place) =>
+        place.split(" ").map(Number)
+      )
+      const still = isPhone ? 0 : 1
+      expect(new Set(places.map((place) => place[still]))).toEqual(new Set([0]))
+      expect(places.length).toBeGreaterThan(3)
+      expect((await frames(page, "overlays")).length).toBeGreaterThan(3)
+    })
+  }
+
+  test("fades in its place with less motion", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await mountOpen(page)
+    await mounter(page).click()
+    await expect(mounted(page)).toBeVisible()
+    await rest(page)
+    expect(await frames(page, "places")).toHaveLength(1)
+    expect((await frames(page, "opacities")).length).toBeGreaterThan(3)
+  })
+
+  for (const { size, answer } of [
+    { size: phone, answer: "Phone" },
+    { size: desktop, answer: "Wide" },
+  ]) {
+    test(`knows its window in its first render at ${size.width} px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(size)
+      await mountOpen(page)
+      await mounter(page).click()
+      await expect(mounted(page).getByRole("status")).toHaveText(answer)
+    })
+  }
+
+  test.describe("with a finger", () => {
+    test.use({ hasTouch: true, isMobile: true, viewport: phone })
+
+    test("takes the focus itself, so that no keyboard jumps up", async ({
+      page,
+    }) => {
+      await mountOpen(page)
+      await mounter(page).tap()
+      await rest(page)
+      await expect(mounted(page)).toBeFocused()
+    })
+  })
+
+  test("gives the focus to its field for a mouse", async ({ page }) => {
+    await mountOpen(page)
+    await mounter(page).click()
+    await expect(page.getByLabel("First field")).toBeFocused()
+  })
+})
+
+for (const size of [phone, desktop]) {
+  test(`with less motion the drawer fades in its place at ${size.width} px`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize(size)
+    await openAs(page, "lan", "/dashboard/projects")
+    await watchFrames(page)
+    await opener(page).click()
+    await expect(drawer(page)).toBeVisible()
+    await rest(page)
+    await page.keyboard.press("Escape")
+    await expect(drawer(page)).toHaveCount(0)
+    expect(await frames(page, "places")).toHaveLength(1)
+    expect((await frames(page, "opacities")).map(Number)).toContain(1)
+    expect(
+      Math.min(...(await frames(page, "opacities")).map(Number))
+    ).toBeLessThan(0.5)
+  })
+}
+
+test.describe("Back on Android", () => {
+  test.use({
+    userAgent:
+      "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36",
+    viewport: phone,
+  })
+
+  test("cannot close a form that sends, not even the second time", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "userAgentData", {
+        get: () => undefined,
+      })
+      Object.defineProperty(navigator, "platform", {
+        get: () => "Linux armv8l",
+      })
+      const watchers = new Set<EventTarget>()
+      class Watcher extends EventTarget {
+        constructor() {
+          super()
+          watchers.add(this)
+        }
+        destroy() {
+          watchers.delete(this)
+        }
+      }
+      Object.defineProperty(window, "CloseWatcher", { value: Watcher })
+      addEventListener("test-back", (event) => {
+        const cancelable = event instanceof CustomEvent && event.detail === true
+        document.body.dataset.watchers = String(watchers.size)
+        for (const watcher of watchers)
+          watcher.dispatchEvent(new Event("cancel", { cancelable }))
+      })
+    })
+    const back = (cancelable: boolean) =>
+      page.evaluate((detail) => {
+        dispatchEvent(new CustomEvent("test-back", { detail }))
+        return document.body.dataset.watchers
+      }, cancelable)
+    await open(page, phone)
+    const release = await holdRequests(page, "**/_serverFn/**", "POST")
+    await field(page).fill("broken")
+    await page.getByRole("button", { name: "Create project" }).click()
+    await expect(page.getByRole("button", { name: "Cancel" })).toBeDisabled()
+    expect(await back(true)).toBe("1")
+    expect(await back(false)).toBe("1")
+    await rest(page)
+    await expect(drawer(page)).toBeVisible()
+    release()
+    await expect(drawer(page).getByRole("alert")).toBeVisible()
+    await expect(field(page)).toHaveValue("broken")
+    await back(true)
+    await expect(drawer(page)).toHaveCount(0)
+  })
 })

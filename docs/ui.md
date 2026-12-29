@@ -103,7 +103,7 @@ A focus ring keeps its full color: at half strength it misses 3:1.
 
 A form with more than about eight fields, or one that people share as a link, is a page. Lint refuses `Dialog` and `Sheet` in an app.
 
-`new-project-dialog.tsx` is the example. Put the fields in `DrawerBody`, which scrolls, and the buttons in `DrawerFooter`. [In a drawer](forms.md#in-a-drawer) says when the text stays and when the drawer may not close.
+`new-project-dialog.tsx` is the example. `ResponsiveDrawer` needs `open` and `onOpenChange`: only a drawer whose state the app holds stays open on [a second Back of Android](forms.md#in-a-drawer). It may also be mounted open, without a `DrawerTrigger`. Put the fields in `DrawerBody`, which scrolls, and the buttons in `DrawerFooter`. [In a drawer](forms.md#in-a-drawer) says when the text stays and when the drawer may not close.
 
 ## When lint stops you
 
