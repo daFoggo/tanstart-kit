@@ -92,6 +92,19 @@ A surface that sits inside another with a small gap has the outer radius minus t
 
 A focus ring keeps its full color: at half strength it misses 3:1.
 
+### Open something over the page
+
+| Use                | For                                                                                                                                                    |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ResponsiveDrawer` | a form that creates or changes something, or the details of one row. It comes from the bottom on a phone and stands at the right side of a wide window |
+| `AlertDialog`      | a question that needs an answer before anything else happens, such as "Delete this project?". A swipe or a press outside does not answer it            |
+| `DropdownMenu`     | actions of one thing                                                                                                                                   |
+| `Popover`          | a small choice beside its button that nobody has to finish                                                                                             |
+
+A form with more than about eight fields, or one that people share as a link, is a page. Lint refuses `Dialog` and `Sheet` in an app.
+
+`new-project-dialog.tsx` is the example. Put the fields in `DrawerBody`, which scrolls, and the buttons in `DrawerFooter`. [In a drawer](forms.md#in-a-drawer) says when the text stays and when the drawer may not close.
+
 ## When lint stops you
 
 `pnpm check` runs [Outtrue](https://interfaces.dev/lint-rules). Its message names the class or the prop.

@@ -97,9 +97,9 @@ The field gets the message and the focus, and the user can correct it and send a
 
 Where nothing can be saved twice, such as sign-in or the theme, pass the form's own text as `unanswered` too.
 
-### In a dialog
+### In a drawer
 
-The dialog stays open while it sends, because closing it would hide a failure. After a write without an answer, closing opens the list and keeps the text as it last stood in the field: the person looks there and can come back to it. After a write that was not sent because the browser was offline, closing keeps the text too, but stays on the page. After a refused write, the dialog opens empty. `isUnanswered` from `@workspace/core/form/failure-text` and `wasOffline` of a `ConnectionError` tell these cases apart, and `new-project-dialog.tsx` is the example.
+The drawer stays open while it sends, because closing it would hide a failure. After a write without an answer, closing opens the list and keeps the text as it last stood in the field: the person looks there and can come back to it. After a write that was not sent because the browser was offline, closing keeps the text too, but stays on the page. After a refused write, the drawer opens empty. A swipe, a press outside and the Back gesture of Android can be an accident and keep the text in any case; "Cancel" and Escape do not. `isUnanswered` from `@workspace/core/form/failure-text` and `wasOffline` of a `ConnectionError` tell these cases apart, and `new-project-dialog.tsx` is the example.
 
 ## Confirm with a toast
 
