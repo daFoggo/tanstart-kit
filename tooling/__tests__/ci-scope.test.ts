@@ -4,19 +4,82 @@ import { expect, test } from "vite-plus/test"
 
 import { scopeOf } from "../ci-scope"
 
+const code = ["docs/ui.md", "apps/web/src/router.tsx"]
+const guides = ["docs/ui.md", "CLAUDE.md"]
+
+function scope({
+  event = "push",
+  changed = code,
+  pullRequest = "",
+  headTree = "tree",
+  green = [],
+}: {
+  event?: string
+  changed?: string[]
+  pullRequest?: string
+  headTree?: string
+  green?: string[]
+}) {
+  const answers: Record<string, string> = {
+    "commits/new/pulls": pullRequest,
+    "git/commits/head": headTree,
+  }
+  return scopeOf(
+    (path) => {
+      const [, commit = "", kind = ""] =
+        /head_sha=(\w+)&status=success(?:&event=(\w+))?$/.exec(path) ?? []
+      return commit
+        ? String(
+            green.filter((run) => `${run} `.startsWith(`${commit} ${kind}`))
+              .length
+          )
+        : (answers[path] ?? "unknown path")
+    },
+    { event, base: "base", commit: "new", tree: "tree", changed }
+  )
+}
+
 test.each([
-  ["code", ["docs/ui.md", "apps/web/src/router.tsx"], false, "all"],
-  ["no change that git can name", [], false, "all"],
-  ["a file that only looks like a guide", ["docs/ui.mdx"], false, "all"],
-  ["guides", ["docs/ui.md", "CLAUDE.md"], false, "guides"],
   [
-    "what a pull request already tested",
-    ["apps/web/src/a.ts"],
-    true,
+    "a green pull request had the same files",
+    { green: ["head pull_request"], pullRequest: "head" },
     "nothing",
   ],
-])("CI tests what is left: %s", (_, changed, isTested, scope) => {
-  expect(scopeOf(changed, isTested)).toBe(scope)
+  [
+    "a green pull request had other files",
+    { green: ["head pull_request"], pullRequest: "head", headTree: "other" },
+    "all",
+  ],
+  ["the pull request was not green", { pullRequest: "head" }, "all"],
+  [
+    "only another run of its commit was green",
+    { green: ["head push"], pullRequest: "head" },
+    "all",
+  ],
+  ["a push without a pull request", { green: ["base push"] }, "all"],
+  [
+    "a pull request is never a merge",
+    {
+      event: "pull_request",
+      green: ["head pull_request"],
+      pullRequest: "head",
+    },
+    "all",
+  ],
+  [
+    "guides on a green commit",
+    { changed: guides, green: ["base push"] },
+    "guides",
+  ],
+  ["guides on a commit that is red or still runs", { changed: guides }, "all"],
+  [
+    "a file that only looks like a guide",
+    { changed: ["docs/ui.mdx"], green: ["base push"] },
+    "all",
+  ],
+  ["no change that git can name", { changed: [], green: ["base push"] }, "all"],
+])("CI tests what is left: %s", (_, push, left) => {
+  expect(scope(push)).toBe(left)
 })
 
 test("the slow steps of CI ask for the scope, and the records are always read", () => {
