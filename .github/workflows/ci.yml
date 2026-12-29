@@ -7,6 +7,8 @@ on:
 
 permissions:
   contents: read
+  actions: read # ci-scope reads whether the pull request was green
+  pull-requests: read
 
 concurrency:
   # One group per push to main, so check-sdlc sees every push
@@ -16,7 +18,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -30,22 +32,39 @@ jobs:
       - run: node tooling/check-sdlc.ts range "$BASE"
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+      - run: node tooling/ci-scope.ts "$EVENT" "$BASE" # nothing after a merge that was tested, guides, or all
+        id: left
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          GH_TOKEN: ${{ github.token }}
       - run: pnpm audit --prod
+        if: steps.left.outputs.scope != 'nothing'
       - run: pnpm check
+        if: steps.left.outputs.scope != 'nothing'
       - run: pnpm knip
+        if: steps.left.outputs.scope != 'nothing'
       - run: pnpm test
+        if: steps.left.outputs.scope != 'nothing'
       - run: pnpm --filter web build && jq -e '[.routes[] | select(.dest // "" | startswith("https://dashboard.test/dashboard/"))] | length == 2' apps/web/.vercel/output/config.json
+        if: steps.left.outputs.scope == 'all'
         env: # Vercel forwards /dashboard with its own routes, which no other check sees
           NITRO_PRESET: vercel
           DASHBOARD_ORIGIN: https://dashboard.test
       - run: docker build -t web . && bash tooling/check-image.sh web
+        if: steps.left.outputs.scope == 'all'
       - run: docker build -t dashboard --build-arg APP=dashboard . && bash tooling/check-image.sh dashboard dashboard
+        if: steps.left.outputs.scope == 'all'
       - run: pnpm --filter web exec playwright install --with-deps chromium webkit
+        if: steps.left.outputs.scope == 'all'
       - run: docker compose up -d --wait
+        if: steps.left.outputs.scope == 'all'
       - run: pnpm test:e2e # builds the app first
+        if: steps.left.outputs.scope == 'all'
         env:
           E2E_KEYCLOAK: "1"
       - run: pnpm test:e2e # two servers that share a Redis
+        if: steps.left.outputs.scope == 'all'
         env:
           E2E_REDIS: "1"
       - if: failure()
