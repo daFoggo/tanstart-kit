@@ -1,8 +1,12 @@
 # Review: faults of the drawer that the first shop on the kit found
 
-Status: open, R1 has not run. The builder was told to start no other agent, so the parent dispatches it. Base `309225e`, snapshot `639c032347`.
+Status: R1 done, no finding for the drawer. Base `309225e`, snapshot `639c032347`.
 
 Look chosen: existing pattern, the drawer of `8358acb`; only the color of its handle changed.
+
+## R1, full, snapshot `aeae0f71c5`
+
+Must 0, minor 0. The one Should is about the test for pages that jump: [its record](../2026-12-29-shift-in-pixels/review.md).
 
 ## What was found in the kit
 
@@ -30,7 +34,7 @@ Look chosen: existing pattern, the drawer of `8358acb`; only the color of its ha
 
 ## Proof
 
-Made by the builder on snapshot `639c032347`. No verifier ran.
+Made by the builder on snapshot `639c032347`. The verifier passed all 10 requirements of both records on snapshot `aeae0f71c5`: 27 tests in the browser, 62 of `packages/ui`, and the `CloseWatcher` of Chromium itself, which held the form four times.
 
 | Requirement                   | Result  | Evidence                                                                                                                                 |
 | ----------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
@@ -43,6 +47,6 @@ Made by the builder on snapshot `639c032347`. No verifier ran.
 
 A swipe with less motion was tried by hand: the drawer follows the finger to 782 px and fades there.
 
-## Seen beside it, not fixed
+## Seen beside it
 
-For a moment while the dashboard starts, its menu button is there twice, and `openAs` can then fail. With the old hook in 34 of 120 starts, with the new one in 27 of 120, at 390 and 1280 px, in Chromium on Linux. It failed one run of `apps/web/e2e/drawer.spec.ts` here.
+For a moment while the dashboard starts, its menu button is there twice, with the old hook and with the new one, at 390 and 1280 px, in Chromium on Linux. `openAs` met that moment in 5 of 240 starts and failed. After R1, in a commit of its own, `apps/web/e2e/helpers/sign-in.ts` waits for one menu button that is enabled, as the first shop does: 240 of 240 starts passed there. Why the button is there twice is still open.

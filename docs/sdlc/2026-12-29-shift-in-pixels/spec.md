@@ -9,8 +9,9 @@ Different from what the owner asked: the limit to the side is 16 px and not the 
 2. A small thing counts beside five large ones. The browser names at most five elements for each shift, so the test compares the place of every element itself.
 3. Small jumps add up, and so does one there and back.
 4. An element that is replaced while the page starts is named.
+5. A large block that moves less than the limits in pixels still counts: the score of the browser keeps its limit of 0.001. Added after R1.
 
-Proved by: the three tests at the end of that file, and the two that open the pages.
+Proved by: the five tests at the end of that file, and the two that open the pages.
 
 ## Areas of concern
 

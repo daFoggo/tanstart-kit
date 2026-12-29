@@ -6,12 +6,19 @@ import { openAs } from "./helpers/sign-in"
 
 declare global {
   interface PerformanceEntry {
+    value?: number
     sources?: { previousRect: DOMRect; currentRect: DOMRect }[]
   }
 }
 
 const DOWN_LIMIT_PX = 4
 const SIDE_LIMIT_PX = 16
+const SCORE_LIMIT = 0.001
+
+const isStill = (moves: { down: number; side: number; score: number }) =>
+  moves.down <= DOWN_LIMIT_PX &&
+  moves.side <= SIDE_LIMIT_PX &&
+  moves.score <= SCORE_LIMIT
 
 const rememberPlaces = async () => {
   for (let frames = 0; frames < 2;) {
@@ -34,9 +41,11 @@ const movesSince = async ({
   places,
 }: Awaited<ReturnType<typeof rememberPlaces>>) => {
   const onTheWay = { down: 0, side: 0 }
+  let score = 0
   new PerformanceObserver((list) => {
-    for (const { startTime, sources = [] } of list.getEntries()) {
+    for (const { startTime, value = 0, sources = [] } of list.getEntries()) {
       if (startTime < since) continue
+      score += value
       const furthest = (axis: "x" | "y") =>
         Math.max(
           0,
@@ -63,6 +72,7 @@ const movesSince = async ({
         }
   })
   return {
+    score,
     down: Math.max(onTheWay.down, ...moved.map(({ down }) => down)),
     side: Math.max(onTheWay.side, ...moved.map(({ side }) => side)),
     furthest: moved
@@ -92,8 +102,7 @@ for (const { width, prefix } of [
       await expect(page.locator("button:disabled")).toHaveCount(0)
       const moves = await page.evaluate(movesSince, before)
       const report = `${path} ${JSON.stringify(moves, null, 2)}`
-      expect.soft(moves.down, report).toBeLessThanOrEqual(DOWN_LIMIT_PX)
-      expect.soft(moves.side, report).toBeLessThanOrEqual(SIDE_LIMIT_PX)
+      expect.soft(isStill(moves), report).toBe(true)
       expect.soft(moves.replaced, path).toEqual([])
     }
     const home = `/dashboard${prefix}`
@@ -166,3 +175,32 @@ test("an element that is replaced is named", async ({ page }) => {
   const { replaced } = await page.evaluate(movesSince, before)
   expect(replaced).toEqual(["P  Same text"])
 })
+
+for (const { name, width, style, move } of [
+  {
+    name: "12 px to the side",
+    width: 1440,
+    style: "width: 1000px",
+    move: "margin-left: 12px",
+  },
+  {
+    name: "4 px down",
+    width: 390,
+    style: "width: 350px",
+    move: "margin-top: 4px",
+  },
+]) {
+  test(`a large block that moves ${name} counts`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 })
+    await page.setContent(
+      `<p>Text</p><div style="float: left; height: 300px; ${style}">Large</div>`
+    )
+    const before = await page.evaluateHandle(rememberPlaces)
+    await page.locator("div").evaluate((block, [property = "", value = ""]) => {
+      block.style.setProperty(property, value)
+    }, move.split(": "))
+    const moves = await page.evaluate(movesSince, before)
+    expect(isStill({ ...moves, score: 0 })).toBe(true)
+    expect(isStill(moves)).toBe(false)
+  })
+}
