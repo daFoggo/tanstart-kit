@@ -13,7 +13,11 @@ Status: open. Base: `55fdeb0`.
 | 3   | Should. The kit's job limit rose from 20 to 30 minutes without a reason; the shop's rule on work from the kit was not in the spec  | kit: 20 again; shop: requirement 6                 |
 | 4   | Minor. The kit's guide gave the shop's run time                                                                                    | taken out                                          |
 
-Added in this pass, for the owner's second complaint: `tooling/check-push.ts`. The scoped review reads it as new code.
+**R2, scoped**, the fixes and the new `tooling/check-push.ts`. Counts: must=1 should=0 minor=0. The four fixes hold.
+
+| #   | Finding                                                                                                                                                     | Fix                                                                                                                                    |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| 5   | Must. After a rebase the range of new commits also held the commits of `main` and the old ones of the branch, so a used or foreign cause let a guess go out | commits of `origin/main` are left out, and a cause the last push already had does not count; tested on real repositories with a rebase |
 
 ## Proof
 
@@ -32,4 +36,4 @@ Run on `55fdeb0` with this change.
 | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
 | `tooling/__tests__/ci-scope.test.ts`, "CI tests what is left"                  | the comparison of trees out; the green run of the pull request out; the green base out; `.md` anywhere in the name | "had other files"; "was not green"; "is red or still runs"; "only looks like a guide" |
 | `tooling/__tests__/ci-scope.test.ts`, "the slow steps of CI ask for the scope" | the `if` of `pnpm test:e2e` out                                                                                    | that test                                                                             |
-| `tooling/__tests__/check-push.test.ts`                                         | the red run ignored; any text accepted as a cause                                                                  | "a guess after a red run"; "a cause without words"                                    |
+| `tooling/__tests__/check-push.test.ts`                                         | the commits of `origin/main` counted; the used causes counted                                                      | "another branch brought to main"; "does not count again after a rebase"               |
