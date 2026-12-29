@@ -77,6 +77,7 @@ export default defineConfig({
     ? []
     : [
         "redis.spec.ts",
+        "leave-early.spec.ts",
         ...(process.env.E2E_KEYCLOAK ? [] : ["keycloak*.spec.ts"]),
       ],
   fullyParallel: true,
@@ -85,7 +86,19 @@ export default defineConfig({
   retries: isCI ? 2 : 0,
   reporter: "list",
   use: { baseURL, trace: "on-first-retry" },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+    ...(isRedis
+      ? []
+      : [
+          {
+            name: "webkit",
+            testMatch: "leave-early.spec.ts",
+            testIgnore: [],
+            use: { ...devices["Desktop Safari"] },
+          },
+        ]),
+  ],
   webServer: [
     {
       command: "node scripts/fake-backend.ts",

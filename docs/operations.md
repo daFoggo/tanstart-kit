@@ -135,10 +135,17 @@ Its own address answers too, but sign-in works only through web, because the coo
 
 ## Router patch
 
-`patches/` changes `@tanstack/react-router`: without it, the browser throws away an error page that the server sent and draws it again, and a click in between is lost. pnpm stops with `ERR_PNPM_UNUSED_PATCH` when no package uses the patched version any more. An upgrade that leaves the old version somewhere installs without that error, and then "the browser keeps the page the server sent" in `e2e/errors.spec.ts` fails. In both cases check whether [TanStack/router#9281](https://github.com/TanStack/router/pull/9281) is in the new version:
+`patches/` changes three packages of the router. pnpm stops with `ERR_PNPM_UNUSED_PATCH` when no package uses a patched version any more. An upgrade that leaves the old version somewhere installs without that error, and then the test named below fails.
+
+**`@tanstack/react-router`**: without the patch, the browser throws away an error page that the server sent and draws it again, and a click in between is lost. Its test is "the browser keeps the page the server sent" in `e2e/errors.spec.ts`. Check whether [TanStack/router#9281](https://github.com/TanStack/router/pull/9281) is in the new version:
 
 - It is: delete the patch and its line in `pnpm-workspace.yaml`.
 - It is not: make the same change for the new version with `pnpm patch @tanstack/react-router`.
+
+**`@tanstack/react-start-client` and `@tanstack/router-core`**: without both patches, a page in WebKit (Safari, and the browsers of an iPhone) that is left while it starts can blank the next one. WebKit still [runs promise callbacks of the old page](https://bugs.webkit.org/show_bug.cgi?id=335145) when `window` is already the new page, and the router then deletes the new page's data ([TanStack/router#9082](https://github.com/TanStack/router/issues/9082)). One patch alone does not help. The test is `e2e/leave-early.spec.ts`. Check whether [TanStack/router#9083](https://github.com/TanStack/router/pull/9083) is in the new version:
+
+- It is: delete both patches and their lines in `pnpm-workspace.yaml`. Keep the test.
+- It is not: make the same changes for the new versions. Read the code first, because [TanStack/router#9390](https://github.com/TanStack/router/pull/9390) rewrites the same cleanup, and the old change may no longer fit or be enough.
 
 ## Updates
 

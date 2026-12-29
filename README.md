@@ -23,7 +23,7 @@ pnpm graph impact <file> # what depends on a file, needs uv
 
 [Vite+](https://viteplus.dev/guide/) runs all of it except Playwright and Knip. Lint, format and staged-file rules live in the root `vite.config.ts`; app plugins live in `apps/web/vite.config.ts`. Git hooks are in `.vite-hooks`; commit messages follow Conventional Commits.
 
-The first e2e run needs a browser: `pnpm --filter web exec playwright install chromium`.
+The first e2e run needs two browsers: `pnpm --filter web exec playwright install chromium webkit`.
 
 ## Structure
 

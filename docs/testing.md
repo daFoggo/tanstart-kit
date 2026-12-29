@@ -22,6 +22,8 @@ Wait for something visible, never for a fixed time. A page is ready for input wh
 
 Three more servers only fail. Port 4176 runs a second build, made with `e2e/broken/vite.config.ts`, in which the cookie `fail=<place>` makes that place throw; `e2e/broken/fail-at.ts` lists the places. Its log is `apps/web/.output/broken/error.log`. The app itself has no such switch. Port 4177 runs the normal build without a valid `SESSION_SECRET`, and 4186 a dashboard like the first.
 
+The tests run in Chromium. Only `e2e/leave-early.spec.ts` runs in WebKit, for a [fault that only WebKit has](operations.md#router-patch).
+
 Playwright stops when one of these ports is taken, so that it never tests an old build. End the other process first.
 
 ## The fake backend

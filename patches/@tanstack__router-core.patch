@@ -1,0 +1,24 @@
+diff --git a/dist/cjs/ssr/tsrScript.cjs b/dist/cjs/ssr/tsrScript.cjs
+index b91db8bdf0e090da1bbb80cd77d3ddd4fcf4240b..9061409477dc300b272e71f53f766edc2b6d4946 100644
+--- a/dist/cjs/ssr/tsrScript.cjs
++++ b/dist/cjs/ssr/tsrScript.cjs
+@@ -1,5 +1,5 @@
+ // src/ssr/tsrScript.ts?script-string
+-var tsrScript_default = "self.$_TSR={h(){this.hydrated=!0,this.c()},e(){this.streamEnded=!0,this.c()},c(){this.hydrated&&this.streamEnded&&(delete self.$_TSR,delete self.$R.tsr)},p(e){this.initialized?e():this.buffer.push(e)},buffer:[]}";
++var tsrScript_default = "self.$_TSR={h(){this.hydrated=!0,this.c()},e(){this.streamEnded=!0,this.c()},c(){this.hydrated&&this.streamEnded&&self.$_TSR===this&&(delete self.$_TSR,delete self.$R.tsr)},p(e){this.initialized?e():this.buffer.push(e)},buffer:[]}";
+ module.exports = tsrScript_default;
+ 
+ //# sourceMappingURL=tsrScript.cjs.map
+\ No newline at end of file
+diff --git a/dist/esm/ssr/tsrScript.js b/dist/esm/ssr/tsrScript.js
+index fba30b31811a997600c99d2732d54d1f79637c64..bf2cc9393b11996a863f9e42a001d5362cbd6460 100644
+--- a/dist/esm/ssr/tsrScript.js
++++ b/dist/esm/ssr/tsrScript.js
+@@ -1,5 +1,5 @@
+ // src/ssr/tsrScript.ts?script-string
+-var tsrScript_default = "self.$_TSR={h(){this.hydrated=!0,this.c()},e(){this.streamEnded=!0,this.c()},c(){this.hydrated&&this.streamEnded&&(delete self.$_TSR,delete self.$R.tsr)},p(e){this.initialized?e():this.buffer.push(e)},buffer:[]}";
++var tsrScript_default = "self.$_TSR={h(){this.hydrated=!0,this.c()},e(){this.streamEnded=!0,this.c()},c(){this.hydrated&&this.streamEnded&&self.$_TSR===this&&(delete self.$_TSR,delete self.$R.tsr)},p(e){this.initialized?e():this.buffer.push(e)},buffer:[]}";
+ export { tsrScript_default as default };
+ 
+ //# sourceMappingURL=tsrScript.js.map
+\ No newline at end of file
