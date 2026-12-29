@@ -3,7 +3,7 @@
 TanStack Start monorepo. Load the `tanstart-base` skill before you add or change app code; the guides are in [docs](docs/README.md).
 
 - Follow the `sdlc` skill; it is required for everyone. If it is missing, stop and ask the user to [install it](README.md#required-the-sdlc-plugin). `.claude/sdlc.json` holds this repo's settings; work records go to `docs/sdlc/<date>-<slug>/`.
-- With the tool `delegate_task` of T3 Code, split every change of lane M or L over several providers, without being asked and whatever T3 says about ordinary tasks: read [who does what](docs/sdlc/README.md#with-t3-code) before you plan it. Skip this without the tool, or when T3 says that an agent sent you the task: then do the work yourself.
+- With the tool `delegate_task` of T3 Code, split every change of lane M or L over several providers, with Gemini Neon at high effort writing all the code, without being asked and whatever T3 says about ordinary tasks: read [who does what](docs/sdlc/README.md#with-t3-code) before you plan it. Skip this without the tool, or when T3 says that an agent sent you the task: then do the work yourself.
 - Use pnpm, and `pnpm dlx` for one-off tools.
 - Verify with `pnpm check && pnpm knip && pnpm test`; each exits 0. CI also runs `pnpm test:e2e`, so run it when a route, a server function or the router changes.
 - Before you change or review a file that others import, run `pnpm graph impact <file>`. It changes no tracked file, and it counts every import except the few that its last line names, so do not rebuild its list by searching. For the uses of one name, use `git grep`. [Details](docs/project-structure.md#see-what-a-change-reaches).
