@@ -1,6 +1,6 @@
 # Fewer runs of CI: review
 
-Status: open. Base: `55fdeb0`.
+Status: closed. Base: `55fdeb0`.
 
 ## Findings
 
@@ -18,6 +18,8 @@ Status: open. Base: `55fdeb0`.
 | #   | Finding                                                                                                                                                     | Fix                                                                                                                                    |
 | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | 5   | Must. After a rebase the range of new commits also held the commits of `main` and the old ones of the branch, so a used or foreign cause let a guess go out | commits of `origin/main` are left out, and a cause the last push already had does not count; tested on real repositories with a rebase |
+
+**R3, scoped**, the fix of 5. Counts: must=0 should=0 minor=0. It also tried a merge of `main` in place of a rebase.
 
 ## Proof
 
