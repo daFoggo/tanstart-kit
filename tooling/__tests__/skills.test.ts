@@ -90,6 +90,8 @@ test.each([
   "sửa lại giao diện trang tài khoản",
   "Improve the dashboard layout",
   "write a landing page",
+  "Cập nhật trang cài đặt",
+  "make the site header smaller",
   "design a new card for the project list",
   "new page for invoices",
   "make the buttons bigger",
@@ -115,6 +117,10 @@ test.each([
   "trim the ui-flow skill and docs/ui.md",
   "add a test for the UI package exports",
   "change the authorization header",
+  "fix the CORS header",
+  "change the content-type header",
+  "add a cache-control header",
+  "implement the card payment API",
   "fix the header parsing in the API",
 ])("another request does not: %s", (request) => {
   expect(routed(request)).toEqual([])

@@ -1,6 +1,6 @@
 # Review
 
-Base: `15220ef`. Snapshot of R1: `6b5c80c`. R1: a fresh reviewer that the main agent arranged; must 0, should 5, minor 2. All seven are fixed in one pass. A scoped review of that pass: NOT RUN.
+Base: `15220ef`. Snapshot of R1: `6b5c80c`. R1: a fresh reviewer that the main agent arranged; must 0, should 5, minor 2. All seven are fixed in one pass. R2, scoped since `6b5c80c`: must 0, should 1, minor 1.
 
 ## R1
 
@@ -15,6 +15,13 @@ The report did not mark which two were minor.
 | 5   | a token test was removed that the spec did not name            | restored                                                                                                    |
 | 6   | the operations guide says the image checks run on every change | says when                                                                                                   |
 | 7   | the process picture still compares three versions              | the line says the new order                                                                                 |
+
+## R2
+
+| #   | Finding                                                                               | Fix                                                                                                   |
+| --- | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| 1   | "fix the CORS header" and the like still load the UI skill; "cập nhật trang" does not | only a site header or page header counts, `cập nhật` is a verb; the sentences are in `skills.test.ts` |
+| 8   | "implement the card payment API" loads it                                             | a card of payment is no interface; a case in the same test                                            |
 
 ## Proof
 
