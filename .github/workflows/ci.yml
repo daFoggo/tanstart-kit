@@ -52,9 +52,9 @@ jobs:
           NITRO_PRESET: vercel
           DASHBOARD_ORIGIN: https://dashboard.test
       - run: docker build -t web . && bash tooling/check-image.sh web
-        if: steps.left.outputs.scope == 'all'
+        if: steps.left.outputs.scope == 'all' && steps.left.outputs.images == 'true'
       - run: docker build -t dashboard --build-arg APP=dashboard . && bash tooling/check-image.sh dashboard dashboard
-        if: steps.left.outputs.scope == 'all'
+        if: steps.left.outputs.scope == 'all' && steps.left.outputs.images == 'true'
       - run: pnpm --filter web exec playwright install --with-deps chromium webkit
         if: steps.left.outputs.scope == 'all'
       - run: docker compose up -d --wait

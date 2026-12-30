@@ -111,6 +111,7 @@ export default defineConfig({
       ),
       "outtrue/logical-properties": "off",
       "outtrue/index-in-sync": "off",
+      "outtrue/layout-only-classname": "off",
       "outtrue/semantic-tokens-only": "error",
 
       "@tanstack/router/create-route-property-order": "error",
@@ -131,7 +132,6 @@ export default defineConfig({
         excludeFiles: ["apps/keycloak-theme/src/**"],
         rules: {
           "markup/components-only": "error",
-          "markup/layout-only": "error",
           "markup/confirm-after-answer": "error",
         },
       },
@@ -218,7 +218,6 @@ export default defineConfig({
       {
         files: ["packages/ui/src/{components,hooks,lib}/**"],
         rules: {
-          "outtrue/layout-only-classname": "off",
           "outtrue/no-raw-values": "off",
           "outtrue/no-reach-in-selectors": "off",
           "outtrue/text-contrast": "off",

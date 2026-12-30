@@ -41,6 +41,12 @@ export function scopeOf(
   return areGuides && isGreen(read, push.base) ? "guides" : "all"
 }
 
+const imageCode =
+  /^(Dockerfile$|\.dockerignore$|\.gitignore$|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|tsconfig\.json$|vite\.config\.ts$|patches\/|\.github\/workflows\/|tooling\/(check-image\.sh|ci-scope\.ts)$|(apps|packages)\/[^/]+\/(package\.json$|vite\.config\.ts$|public\/)|apps\/[^/]+\/src\/(server|start|env\.server)\.ts$)/
+
+export const buildsImages = (changed: string[]) =>
+  changed.length === 0 || changed.some((path) => imageCode.test(path))
+
 const run = (command: string, ...args: string[]) =>
   execFileSync(command, args, { encoding: "utf8" }).trim()
 
@@ -52,7 +58,19 @@ if (import.meta.main) {
       "Usage, in GitHub Actions: node tooling/ci-scope.ts <event> <base>"
     )
   let scope = "all"
+  let images = true
   try {
+    const changed = run(
+      "git",
+      "diff",
+      "--name-only",
+      "--no-renames",
+      base,
+      GITHUB_SHA
+    )
+      .split("\n")
+      .filter(Boolean)
+    images = buildsImages(changed)
     scope = scopeOf(
       (path, jq) =>
         run("gh", "api", `repos/${GITHUB_REPOSITORY}/${path}`, "--jq", jq),
@@ -61,21 +79,12 @@ if (import.meta.main) {
         base,
         commit: GITHUB_SHA,
         tree: run("git", "rev-parse", `${GITHUB_SHA}^{tree}`),
-        changed: run(
-          "git",
-          "diff",
-          "--name-only",
-          "--no-renames",
-          base,
-          GITHUB_SHA
-        )
-          .split("\n")
-          .filter(Boolean),
+        changed,
       }
     )
   } catch (error) {
     console.error("Could not tell what changed, so everything runs.", error)
   }
   process.stdout.write(`To test: ${scope}\n`)
-  appendFileSync(GITHUB_OUTPUT, `scope=${scope}\n`)
+  appendFileSync(GITHUB_OUTPUT, `scope=${scope}\nimages=${images}\n`)
 }

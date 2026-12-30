@@ -1,6 +1,6 @@
 # The look of this product
 
-What the owner decided, and why. The values are in `packages/ui/src/styles/globals.css`; this page names them. Each correction by the owner goes here, and into lint or a test when it can be measured.
+What the owner decided, and why. The values are in `packages/ui/src/styles/globals.css`; this page names them. Each correction by the owner goes here.
 
 ## In one line
 

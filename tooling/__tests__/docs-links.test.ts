@@ -4,8 +4,6 @@ import { basename, dirname, join } from "node:path"
 
 import { expect, test } from "vite-plus/test"
 
-import { plain } from "../check-sdlc"
-
 const skillFiles = globSync(
   ".agents/skills/{tanstart-base,ui-flow,verify-web}/SKILL.md"
 )
@@ -272,6 +270,13 @@ test("every TanStack skill we name is installed", () => {
   )
   expect(named.filter((id) => !installed.includes(`"${id}"`))).toEqual([])
 }, 30_000)
+
+const plain = (text: string) =>
+  text
+    .replaceAll(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replaceAll(/[`*~]/g, "")
+    .replaceAll(/\s+/g, " ")
+    .trim()
 
 function sentences(text: string) {
   const body = withoutCode(text.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, ""))

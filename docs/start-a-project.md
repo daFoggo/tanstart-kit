@@ -29,7 +29,7 @@ A project takes the files of the kit in one commit, without the kit's history. I
    git commit -m "chore: start from tanstart-kit at <commit>" -m "Sdlc-Lane: S"
    ```
 
-Put nothing else in this commit. The commit that adds `tooling/check-sdlc.ts` owes no record for new pages and tests, because the kit already has theirs, and the check cannot tell yours from the kit's. Everything after it is checked in full.
+Put nothing else in this commit. The commit that adds `tooling/check-sdlc.ts` owes no record for new pages, because the kit already has theirs, and the check cannot tell yours from the kit's. Everything after it is checked in full.
 
 Then [remove the examples](add-a-feature.md#remove-the-examples) you do not need.
 
@@ -45,4 +45,4 @@ node tooling/check-sdlc.ts range HEAD~1 # no hook reads a clean pick, but CI doe
 ```
 
 - When Git reports a conflict for an old record that you left behind, `git rm` it.
-- Most commits carry their own record and pass. One that only edits or cites an old record is refused. Give it a short record of yours, `docs/sdlc/<date>-<slug>/review.md`: name the kit's commit, and copy the rows that the check asks for from the kit's record, `git show kit/main:docs/sdlc/<folder>/review.md`. A row that is not there either you earn: take the code out, see the test fail, and write it down. The record has to be in the same commit: `git add` it, then `git cherry-pick --continue` after a conflict, or `git commit --amend` after a clean pick. Then run the range check again until it is silent: it names missing rows only once there is a record, and the hook does not see them in an amend. In the message, remove an `Sdlc-Review:` line that names a record you do not have.
+- Most commits carry their own record and pass. One that only edits or cites an old record is refused. Give it a short record of yours, `docs/sdlc/<date>-<slug>/review.md`, that names the kit's commit: `git add` it, then `git cherry-pick --continue` after a conflict, or `git commit --amend` after a clean pick. In the message, remove an `Sdlc-Review:` line that names a record you do not have.

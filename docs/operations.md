@@ -104,7 +104,7 @@ The image runs as user 1000, writes nothing to disk, and uses `/api/health` as i
 
 ## Vercel
 
-For build failures, logs, environment variables and domains, load the `vercel-cli` skill. It covers every Vercel project, so these points come first here:
+For build failures, logs, environment variables and domains, use the [Vercel CLI](https://vercel.com/docs/cli). These points come first here:
 
 - Run the CLI with `pnpm dlx vercel`, not from a global `npm` install.
 - A release is a push to `main`, after CI. `vercel --prod`, `vercel deploy --target=production` and `vercel promote` skip CI, and `vercel rollback` puts an older release back: the repo owner decides on each.
