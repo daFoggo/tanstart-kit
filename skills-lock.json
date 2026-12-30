@@ -56,13 +56,6 @@
       "source": "jakubkrehel/skills",
       "sourceType": "github"
     },
-    "break": {
-      "commit": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
-      "computedHash": "d8084299f3f5fc85fd9da1fb48685e92af60fe340212dd30c79bda25d38cb53b",
-      "skillPath": "skills/break/SKILL.md",
-      "source": "jakubkrehel/skills",
-      "sourceType": "github"
-    },
     "break-ui": {
       "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
       "computedHash": "0c935c5466050f33881d3ee5fcd1a4f17d13372995d3c1171817066a770c8e72",
@@ -91,13 +84,6 @@
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
-    "explain-interface": {
-      "commit": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
-      "computedHash": "3407d39c0abfeb2feddb5a28e54b8eb342b7362ec6e330da9de57c3628632293",
-      "skillPath": "skills/explain-interface/SKILL.md",
-      "source": "jakubkrehel/skills",
-      "sourceType": "github"
-    },
     "fix-layout-shift": {
       "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
       "computedHash": "c940599357fc3b55033ec426070b2263bb49f9bb9768baeab876066c1bd0b747",
@@ -119,25 +105,11 @@
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
-    "interface-review": {
-      "commit": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
-      "computedHash": "8b12f35c5ba192e321f6857beb795848597be821457b763d535bf8d6198e7460",
-      "skillPath": "skills/interface-review/SKILL.md",
-      "source": "jakubkrehel/skills",
-      "sourceType": "github"
-    },
     "mobile-native": {
       "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
       "computedHash": "6f92ddd89e79fea825c1ad99fccb9eba5fb031bf9f492f55ed0bf700bc8db0c9",
       "skillPath": "skills/mobile-native/SKILL.md",
       "source": "emilkowalski/skills",
-      "sourceType": "github"
-    },
-    "prototype": {
-      "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
-      "computedHash": "3401d13909707b567ebffae8759651699929ab1a4a771b71a2de9730712c6361",
-      "skillPath": "skills/engineering/prototype/SKILL.md",
-      "source": "mattpocock/skills",
       "sourceType": "github"
     },
     "redis-connections": {
@@ -168,32 +140,11 @@
       "source": "shadcn-ui/ui",
       "sourceType": "github"
     },
-    "state-machine": {
-      "commit": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
-      "computedHash": "31898ab11a1af0f3c291783bb14ab55a3e9b06bc38abfa0f220caecda63dfbd0",
-      "skillPath": "skills/state-machine/SKILL.md",
-      "source": "jakubkrehel/skills",
-      "sourceType": "github"
-    },
     "ui-research": {
       "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
       "computedHash": "8e48f4168e89545e4ae8e392e6d50cb8f8add1dbb1d4a4b77ca54d2510776cc9",
       "skillPath": "skills/ui-research/SKILL.md",
       "source": "emilkowalski/skills",
-      "sourceType": "github"
-    },
-    "variant": {
-      "commit": "0c1a63218beb7600046ab5e8b5bd6b6518468a36",
-      "computedHash": "d9e969045bb0b63b906ff78a98e4d7c2f3fac03d12c2fe85ceb7da8ae5af2ff7",
-      "skillPath": "skills/variant/SKILL.md",
-      "source": "jakubkrehel/skills",
-      "sourceType": "github"
-    },
-    "vercel-cli": {
-      "commit": "1171826449869b98c484b5932583f70cace3f924",
-      "computedHash": "89bc7dc7aed726d90ce3f4001a263f533a549d3cbc365695880eec8ea5693524",
-      "skillPath": "skills/vercel-cli/SKILL.md",
-      "source": "vercel/vercel",
       "sourceType": "github"
     },
     "vercel-composition-patterns": {
@@ -208,13 +159,6 @@
       "computedHash": "1a831b88c03ca334217cd80a4ecae3f821087592b54c5e7ca2f0d8bab4795be5",
       "skillPath": "skills/viewport-audit/SKILL.md",
       "source": "jakubkrehel/skills",
-      "sourceType": "github"
-    },
-    "web-design-guidelines": {
-      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
-      "computedHash": "5994e4cfd86144903d2ba750f862b9e36af15e3297aac983679e347b99f6cb71",
-      "skillPath": "skills/web-design-guidelines/SKILL.md",
-      "source": "vercel-labs/agent-skills",
       "sourceType": "github"
     }
   },

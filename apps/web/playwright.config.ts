@@ -83,6 +83,7 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: isCI,
   failOnFlakyTests: isCI,
+  ...(isCI ? {} : { workers: 2 }),
   retries: isCI ? 2 : 0,
   reporter: "list",
   use: { baseURL, trace: "on-first-retry" },

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs"
 
 import { expect, test } from "vite-plus/test"
 
-import { scopeOf } from "../ci-scope"
+import { buildsImages, scopeOf } from "../ci-scope"
 
 const code = ["docs/ui.md", "apps/web/src/router.tsx"]
 const guides = ["docs/ui.md", "CLAUDE.md"]
@@ -82,6 +82,29 @@ test.each([
   expect(scope(push)).toBe(left)
 })
 
+test.each([
+  ["Dockerfile", true],
+  [".dockerignore", true],
+  ["pnpm-lock.yaml", true],
+  ["apps/dashboard/package.json", true],
+  ["apps/web/src/server.ts", true],
+  ["apps/web/public/favicon.ico", true],
+  ["tooling/check-image.sh", true],
+  ["packages/auth/src/env.server.ts", true],
+  ["packages/core/src/env.server.ts", true],
+  ["packages/core/src/request/middleware.ts", true],
+  ["apps/dashboard/.env.example", true],
+  ["apps/web/src/routes/index.tsx", false],
+  ["packages/ui/src/components/button.tsx", false],
+  ["docs/operations.md", false],
+])("a change of %s builds the images: %s", (path, builds) => {
+  expect(buildsImages(["docs/ui.md", path])).toBe(builds)
+})
+
+test("images are built when git can name no change", () => {
+  expect(buildsImages([])).toBe(true)
+})
+
 test("the slow steps of CI ask for the scope, and the records are always read", () => {
   const steps = readFileSync(
     new URL("../../.github/workflows/ci.yml", import.meta.url),
@@ -95,6 +118,10 @@ test("the slow steps of CI ask for the scope, and the records are always read", 
     expect(step).toMatch(
       /if: .*steps\.left\.outputs\.scope (?:== 'all'|!= 'nothing')/
     )
+  expect(steps.filter((step) => step.includes("docker build"))).toSatisfy(
+    (images: string[]) =>
+      images.every((step) => step.includes("outputs.images == 'true'"))
+  )
   const records = steps.find((step) => step.includes("check-sdlc.ts range"))
   expect(records).toBeDefined()
   expect(records).not.toContain("if:")

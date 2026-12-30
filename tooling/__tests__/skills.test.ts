@@ -51,8 +51,10 @@ function wrongNames(text: string) {
 
 test("ui-flow names only installed skills, with a slash when only a person can start one", () => {
   expect(
-    wrongNames("`better-ui` `/break` `break` `/better-ui` `gone`")
-  ).toEqual(["`break`", "`/better-ui`", "`gone`"])
+    wrongNames(
+      "`better-ui` `/viewport-audit` `viewport-audit` `/better-ui` `gone`"
+    )
+  ).toEqual(["`viewport-audit`", "`/better-ui`", "`gone`"])
   expect(uiFlow).toContain("`better-interface`")
   expect(wrongNames(uiFlow)).toEqual([])
 })
@@ -84,6 +86,24 @@ test.each([
   "Create a settings page",
   "Add a new invoices page",
   "Redo the interface of the projects list",
+  "Polish the sidebar",
+  "sửa lại giao diện trang tài khoản",
+  "Improve the dashboard layout",
+  "write a landing page",
+  "Cập nhật trang cài đặt",
+  "make the site header smaller",
+  "make the header sticky",
+  "the header is broken",
+  "sửa header",
+  "header bị lệch",
+  "design a new card for the project list",
+  "new page for invoices",
+  "make the buttons bigger",
+  "the sidebar overlaps the content",
+  "The spacing is off",
+  "nút này to quá",
+  "Update the settings page",
+  "Implement the settings page",
 ])("an interface request gets the skill: %s", (request) => {
   expect(routed(request)).toEqual(["@ui-new"])
 })
@@ -95,6 +115,17 @@ test.each([
   "build a requirement for the guild",
   "make the page load faster",
   "Add the page size to the projects API",
+  "which UI library does this repo use?",
+  "explain the layout of the monorepo",
+  "the colors of the CI log are hard to read",
+  "trim the ui-flow skill and docs/ui.md",
+  "add a test for the UI package exports",
+  "change the authorization header",
+  "fix the CORS header",
+  "change the content-type header",
+  "add a cache-control header",
+  "implement the card payment API",
+  "fix the header parsing in the API",
 ])("another request does not: %s", (request) => {
   expect(routed(request)).toEqual([])
 })

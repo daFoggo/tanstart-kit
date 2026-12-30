@@ -28,7 +28,7 @@ Playwright stops when one of these ports is taken, so that it never tests an old
 
 ## Before you push
 
-A run of CI is slow, so it comes last. `tooling/ci-scope.ts` leaves out what it need not test: nothing runs again after a merge whose files a green pull request already had, and a change of Markdown files alone, on a commit that was green, skips the images and the browsers.
+A run of CI is slow, so it comes last. `tooling/ci-scope.ts` leaves out what it need not test: nothing runs again after a merge whose files a green pull request already had, and a change of Markdown files alone, on a commit that was green, skips the images and the browsers. The images are built only when the Dockerfile, the lockfile or another file that shapes them changes. Here the browser tests run with two workers.
 
 - Width of text, line breaks and moving content differ on Linux. Run those files in a container with the image `mcr.microsoft.com/playwright` of the installed version.
 - After a red run, `tooling/check-push.ts` refuses a push until a new commit has the line `CI-Cause: <what was wrong, and how you saw it here>`.
