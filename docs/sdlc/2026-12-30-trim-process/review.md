@@ -23,6 +23,10 @@ The report did not mark which two were minor.
 | 1   | "fix the CORS header" and the like still load the UI skill; "cập nhật trang" does not | only a site header or page header counts, `cập nhật` is a verb; the sentences are in `skills.test.ts` |
 | 8   | "implement the card payment API" loads it                                             | a card of payment is no interface; a case in the same test                                            |
 
+## R3
+
+Scoped since `dba7d76`: must 0, should 1. Findings 1 and 8 are closed. 9: a plain "header" no longer loaded the skill ("make the header sticky", "sửa header"). Fixed after the last round: `header` counts again, without the names of request headers. Its proof is the test of the sentences, there was no fourth review.
+
 ## Proof
 
 | Requirement                | Result  | Evidence                                                                                                  |
