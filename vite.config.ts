@@ -133,6 +133,7 @@ export default defineConfig({
         rules: {
           "markup/components-only": "error",
           "markup/confirm-after-answer": "error",
+          "react/no-danger": "error",
         },
       },
       {

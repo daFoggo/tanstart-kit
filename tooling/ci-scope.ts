@@ -42,7 +42,7 @@ export function scopeOf(
 }
 
 const imageCode =
-  /^(Dockerfile$|\.dockerignore$|\.gitignore$|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|tsconfig\.json$|vite\.config\.ts$|patches\/|\.github\/workflows\/|tooling\/(check-image\.sh|ci-scope\.ts)$|(apps|packages)\/[^/]+\/(package\.json$|vite\.config\.ts$|public\/)|apps\/[^/]+\/src\/(server|start|env\.server)\.ts$)/
+  /^(Dockerfile$|\.dockerignore$|\.gitignore$|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|tsconfig\.json$|vite\.config\.ts$|patches\/|\.github\/workflows\/|tooling\/(check-image\.sh|ci-scope\.ts)$|(apps|packages)\/[^/]+\/(package\.json$|vite\.config\.ts$|public\/)|apps\/[^/]+\/(src\/(server|start|env\.server)\.ts|\.env\.example)$|packages\/(auth|core)\/src\/env\.server\.ts$|packages\/core\/src\/request\/)/
 
 export const buildsImages = (changed: string[]) =>
   changed.length === 0 || changed.some((path) => imageCode.test(path))

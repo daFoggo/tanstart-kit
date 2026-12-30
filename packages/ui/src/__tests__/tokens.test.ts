@@ -211,6 +211,13 @@ test("a focus ring has an outline for forced colors", () => {
   expect(missing).toEqual([])
 })
 
+test("a card stands out from its frame in both themes", () => {
+  for (const theme of Object.values(themes)) {
+    expect(theme.get("card")?.l).toBeGreaterThan(theme.get("frame")?.l ?? 1)
+    expect(theme.get("sidebar")).toEqual(theme.get("background"))
+  }
+})
+
 test("no component draws a faint focus ring or animates everything", () => {
   const faint = readdirSync(components).filter((file) =>
     /ring-(?:ring|destructive)\/\d|transition-all/.test(

@@ -88,6 +88,16 @@ test.each([
   "Redo the interface of the projects list",
   "Polish the sidebar",
   "sửa lại giao diện trang tài khoản",
+  "Improve the dashboard layout",
+  "write a landing page",
+  "design a new card for the project list",
+  "new page for invoices",
+  "make the buttons bigger",
+  "the sidebar overlaps the content",
+  "The spacing is off",
+  "nút này to quá",
+  "Update the settings page",
+  "Implement the settings page",
 ])("an interface request gets the skill: %s", (request) => {
   expect(routed(request)).toEqual(["@ui-new"])
 })
@@ -104,6 +114,8 @@ test.each([
   "the colors of the CI log are hard to read",
   "trim the ui-flow skill and docs/ui.md",
   "add a test for the UI package exports",
+  "change the authorization header",
+  "fix the header parsing in the API",
 ])("another request does not: %s", (request) => {
   expect(routed(request)).toEqual([])
 })

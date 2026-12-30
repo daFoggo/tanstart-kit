@@ -122,6 +122,7 @@ test("the rules are on for every app and the shared code", async () => {
   const on = config.lint?.overrides?.find(
     ({ rules }) => rules?.["markup/components-only"] === "error"
   )
+  expect(on?.rules?.["react/no-danger"]).toBe("error")
   const isOn = (file: string) =>
     [on?.files, on?.excludeFiles].map((globs) =>
       globs?.some((glob) => matchesGlob(file, glob))

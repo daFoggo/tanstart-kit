@@ -100,7 +100,7 @@ Web sends its own scripts and styles compressed. Those of the dashboard, `/dashb
 
 The file holds the variables from `apps/web/.env.example`, without quotes around the values: Docker keeps quotes as part of the value, and every request then fails. None of them is needed to build, and none ends up in the image. `VITE_*` values are the exception: they are fixed at build time. Add an `ARG` for each new one to the `Dockerfile`, and pass it with `--build-arg`.
 
-The image runs as user 1000, writes nothing to disk, and uses `/api/health` as its health check, or `/dashboard/api/health` for the dashboard. `bash tooling/check-image.sh web` and `bash tooling/check-image.sh dashboard dashboard` prove all of this, and CI runs both on every change. `.dockerignore` lets in only what the build needs: when a new file or folder at the root is part of the build, add it there.
+The image runs as user 1000, writes nothing to disk, and uses `/api/health` as its health check, or `/dashboard/api/health` for the dashboard. `bash tooling/check-image.sh web` and `bash tooling/check-image.sh dashboard dashboard` prove all of this, and CI runs both when a file that shapes the images changes: `tooling/ci-scope.ts` lists them. `.dockerignore` lets in only what the build needs: when a new file or folder at the root is part of the build, add it there.
 
 ## Vercel
 
