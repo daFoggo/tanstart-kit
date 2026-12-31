@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "@t3-oss/env-core": "^0.13.11",
-    "@tabler/icons-react": "^3.62.0",
+    "@tabler/icons-react": "^3.64.0",
     "@tanstack/react-query": "^5.109.0",
     "@tanstack/react-router": "^1.172.1",
     "@tanstack/react-router-ssr-query": "^1.167.4",
@@ -22,14 +22,14 @@
     "@workspace/auth": "workspace:*",
     "@workspace/core": "workspace:*",
     "@workspace/ui": "workspace:*",
-    "nitro": "3.0.26122300",
+    "nitro": "3.0.26123000",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@babel/core": "^8.1.9",
-    "@inlang/paraglide-js": "3.5.1",
+    "@inlang/paraglide-js": "3.5.2",
     "@inlang/plugin-message-format": "^4.6.4",
     "@playwright/test": "^1.66.1",
     "@rolldown/plugin-babel": "^0.3.2",
