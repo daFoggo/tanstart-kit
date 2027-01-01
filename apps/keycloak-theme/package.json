@@ -9,8 +9,8 @@
     "test": "vp test run --config vitest.config.ts"
   },
   "dependencies": {
-    "@tabler/icons": "^3.62.0",
-    "@tabler/icons-react": "^3.62.0",
+    "@tabler/icons": "^3.64.0",
+    "@tabler/icons-react": "^3.64.0",
     "@workspace/ui": "workspace:*",
     "cn": "^0.5.2",
     "keycloakify": "11.16.8",
