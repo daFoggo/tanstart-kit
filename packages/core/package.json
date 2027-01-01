@@ -15,6 +15,7 @@
     "./redis": "./src/redis.server.ts",
     "./request/api": "./src/request/api.server.ts",
     "./request/browser-errors": "./src/request/browser-errors.server.ts",
+    "./request/connections": "./src/request/connections.server.ts",
     "./request/error-handler": "./src/request/error-handler.server.ts",
     "./request/log": "./src/request/log.server.ts",
     "./request/middleware": "./src/request/middleware.ts",

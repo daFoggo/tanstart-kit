@@ -11,7 +11,11 @@
       "ignoreDependencies": ["@commitlint/cli"]
     },
     "apps/*": {
-      "entry": ["project.inlang/paraglide.config.js", "src/error-handler.ts"],
+      "entry": [
+        "project.inlang/paraglide.config.js",
+        "src/connections.ts",
+        "src/error-handler.ts"
+      ],
       "ignoreDependencies": ["tailwindcss", "@inlang/plugin-message-format"]
     }
   }
