@@ -102,6 +102,15 @@ The file holds the variables from `apps/web/.env.example`, without quotes around
 
 The image runs as user 1000, writes nothing to disk, and uses `/api/health` as its health check, or `/dashboard/api/health` for the dashboard. `bash tooling/check-image.sh web` and `bash tooling/check-image.sh dashboard dashboard` prove all of this, and CI runs both when a file that shapes the images changes: `tooling/ci-scope.ts` lists them. `.dockerignore` lets in only what the build needs: when a new file or folder at the root is part of the build, add it there.
 
+## Connections behind a proxy
+
+A proxy in front, such as Caddy or Cloudflare Tunnel, sends the requests of many visitors over the same few connections. `packages/core/src/request/connections.server.ts` keeps those usable in both apps, also for what web forwards to the dashboard:
+
+- An idle connection stays open for 95 seconds. Node closes it after 5, and a request that the proxy sends at that moment answers 502. Let the proxy close its idle connections first: Cloudflare does so after 90 seconds.
+- After an answer that came before the end of the body, such as a 413, the server reads the rest and throws it away. Without that the next request on the connection waits until the connection is closed.
+
+Each app loads it in `src/connections.ts`, a plugin of Nitro. The test is `apps/web/e2e/reused-connection.spec.ts`.
+
 ## Vercel
 
 For build failures, logs, environment variables and domains, use the [Vercel CLI](https://vercel.com/docs/cli). These points come first here:
