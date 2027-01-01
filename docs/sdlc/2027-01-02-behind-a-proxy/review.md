@@ -1,6 +1,6 @@
 # Review: connections that a proxy uses again
 
-Status: open. R1 and the verifier have not run: the builder is a subagent that may start no other agent. The main agent runs both before the merge. Base `ea1eed8`.
+Base `ea1eed8`. Built by one Opus agent; the fixes after the review by the main agent.
 
 ## What was found in the kit
 
@@ -25,9 +25,21 @@ The times after the change are from the same listener, loaded with `--import` in
 
 - The comment in `packages/core/src/request/connections.server.ts` cited `lib/_http_server.js` of Node, which only passes on another file since Node 26. **Fixed**: it names `lib/internal/http/server.js`.
 
+## Findings
+
+R1, full, `Snapshot: cec2bd1`: one Must, one Should, one Minor, all fixed.
+
+- Must: when a body arrived slowly through web, the next request hung for 96 seconds. The forwarding had destroyed the request by then, and `resume()` does nothing on such a one. `_dump` of Node does.
+- Should: the test sent the body at once and missed that. It sends the rest after the 413 now; both cases through web were red on the old code, and all 7 pass.
+- Minor: the spec said that a client which stops in the middle holds its connection no longer than before. It does, and the spec says so.
+
+R2, scoped, since that snapshot: ship, no Must, no Should, no Minor. The reviewer sent 480 slow bodies over raw connections, and each next request got its 200.
+
+The very first answer after a start says `timeout=5`, because Node copies the value before the listener runs. That connection is kept for 95 seconds too.
+
 ## Proof
 
-Made by the builder, not by a verifier.
+By the builder and, for 1 and 2, also by a verifier: 48 combinations over raw connections against both built apps, each next request 200 within 31 ms; idle for 93 seconds, then 200. With the listener off both faults came back.
 
 | Requirement            | Result  | Evidence                                                                                                                                                                                                                                                                                                                       |
 | ---------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

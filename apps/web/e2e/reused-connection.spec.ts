@@ -63,10 +63,11 @@ for (const { name, port, base, headers } of [
     const { socket, answer } = open(port)
     socket.write(send("POST", `${base}/api/browser-errors`, headers))
     if (headers === inChunks) socket.write(`${size.toString(16)}\r\n`)
-    socket.write(Buffer.alloc(size, "x"))
-    if (headers === inChunks) socket.write("\r\n0\r\n\r\n")
+    socket.write(Buffer.alloc(size / 5, "x"))
     expect(await answer()).toContain("HTTP/1.1 413")
 
+    socket.write(Buffer.alloc(size - size / 5, "x"))
+    if (headers === inChunks) socket.write("\r\n0\r\n\r\n")
     socket.write(send("GET", `${base}/api/health`))
     expect(await answer()).toContain("HTTP/1.1 200")
     socket.destroy()

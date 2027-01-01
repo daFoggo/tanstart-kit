@@ -23,7 +23,7 @@ One visitor must not wait for, or lose a request to, what another one sent befor
 
 ## Design
 
-`packages/core/src/request/connections.server.ts` listens to `http.server.request.start` of `node:diagnostics_channel`. It sets `keepAliveTimeout` of the server, and when the response is finished it drops the readers of the body and resumes it. Each app loads it as a plugin of Nitro in `src/connections.ts`, so it also sees what web forwards, which never reaches `src/server.ts`.
+`packages/core/src/request/connections.server.ts` listens to `http.server.request.start` of `node:diagnostics_channel`. It sets `keepAliveTimeout` of the server, and when the response is finished it calls `_dump` of the request, as Node does for a body that nobody read: late chunks are thrown away, also when the request was destroyed by then, which the forwarding of h3 does. Each app loads it as a plugin of Nitro in `src/connections.ts`, so it also sees what web forwards, which never reaches `src/server.ts`.
 
 ## Approaches considered
 
@@ -39,7 +39,8 @@ One visitor must not wait for, or lose a request to, what another one sent befor
 ## Areas of concern
 
 - Code that goes on reading the body after its answer is finished loses the rest. Nothing in the kit does that.
-- A client that stops in the middle of a body still holds its connection, up to those 300 seconds. That is older than this change.
+- A client that stops in the middle of a body still holds its connection, up to those 300 seconds. Once the answer was sent that is longer than before: about 96 seconds instead of 6.
+- `_dump` is private to Node. Without it the listener does nothing, and the test turns red.
 - On Vercel the platform owns the connections. The build was made, not deployed.
 
 ## Fresh read

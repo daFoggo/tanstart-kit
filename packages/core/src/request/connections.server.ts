@@ -7,7 +7,7 @@ const IDLE_MS = 95_000
 
 type Started = {
   server: Server & { keepAliveTimeout: number }
-  request: IncomingMessage
+  request: IncomingMessage & { _dump: () => void }
   response: ServerResponse
 }
 
@@ -18,6 +18,7 @@ const isStarted = (message: unknown): message is Started =>
   message.server instanceof Server &&
   "request" in message &&
   message.request instanceof IncomingMessage &&
+  "_dump" in message.request &&
   "response" in message &&
   message.response instanceof ServerResponse
 
@@ -26,10 +27,8 @@ export function keepConnectionsUsable() {
     if (!isStarted(message)) return
     const { server, request, response } = message
     server.keepAliveTimeout = IDLE_MS
-    // why: Node throws away the rest of a body only when nobody began to read it, and until then the next request waits, https://github.com/nodejs/node/blob/v26.15.1/lib/internal/http/server.js
-    response.once("finish", () => {
-      request.removeAllListeners("data")
-      request.resume()
-    })
+    // why: Node calls its private _dump only when nobody began to read the body, and until then the next request waits. resume() is not enough: a forwarded request is destroyed by now, https://github.com/nodejs/node/blob/v26.15.1/lib/internal/http/server.js
+    // oxlint-disable-next-line no-underscore-dangle -- the name is Node's, docs/operations.md
+    response.once("finish", () => request._dump())
   })
 }
