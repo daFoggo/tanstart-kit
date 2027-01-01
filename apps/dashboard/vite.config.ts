@@ -28,6 +28,7 @@ export default defineConfig({
     }),
     nitro({
       errorHandler: "./src/error-handler.ts",
+      plugins: ["./src/connections.ts"],
       routeRules: {
         "/**": {
           headers: securityHeaders,
