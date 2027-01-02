@@ -1,6 +1,6 @@
 import { createFileRoute, redirect } from "@tanstack/react-router"
 import { auth } from "@workspace/auth/instance"
-import { logError } from "@workspace/core/request/log"
+import { logError, writeLine } from "@workspace/core/request/log"
 
 import { signInFailed } from "@/features/auth/server"
 
@@ -11,6 +11,18 @@ const isExpired = (answer: URLSearchParams) =>
 const restart = (flow: { provider: string; returnTo: string }) =>
   `/auth/start?${new URLSearchParams({ provider: flow.provider, redirect: flow.returnTo }).toString()}`
 
+let hasHinted = false
+function hintOnce() {
+  if (hasHinted) return
+  hasHinted = true
+  writeLine({
+    kind: "route",
+    path: "/auth/callback",
+    message:
+      "A callback came without its sign-in cookie. If nobody can sign in, check APP_URL and SESSION_SECRET",
+  })
+}
+
 export const Route = createFileRoute("/auth/callback")({
   server: {
     handlers: {
@@ -19,7 +31,10 @@ export const Route = createFileRoute("/auth/callback")({
         if (isExpired(new URL(request.url).searchParams)) {
           throw redirect({ href: flow ? restart(flow) : "/" })
         }
-        if (!flow) throw signInFailed()
+        if (!flow) {
+          hintOnce()
+          throw signInFailed()
+        }
         try {
           await auth.finish(request.url)
         } catch (error) {

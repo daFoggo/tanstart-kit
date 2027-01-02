@@ -290,7 +290,7 @@ Change `apps/dashboard/src/lib/menu.ts`:
  export const menuFor = (roles: string[]) =>
 ```
 
-A page under another page of the menu, such as `/tasks/costs`: give the parent `activeOptions: { exact: true, includeSearch: false }`, or both entries are marked, and put the entry of the child after it, because the breadcrumb takes the last entry that fits.
+A page under another page of the menu, such as `/tasks/costs`: give the parent `activeOptions: { exact: true, includeSearch: false }`, or both entries are marked, and put the entry of the child after it, because the breadcrumb takes the last entry that fits. An `exact` entry is not marked on its detail pages, such as `/tasks/7`. To keep that, give the other page an address beside it, such as `/task-costs`.
 
 Routes under `_authed` send `private, no-store`, so that no cache serves the page to someone else. A route outside it that shows data of the visitor needs the line itself: `headers: () => ({ "Cache-Control": "private, no-store" }),`.
 

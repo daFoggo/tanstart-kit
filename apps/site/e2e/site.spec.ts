@@ -556,6 +556,31 @@ test("after a deployment, another try opens a guide and the search", async ({
   await expect(page.getByRole("combobox")).toBeVisible()
 })
 
+test("after a deployment, a search that fails late leaves the next page alone", async ({
+  page,
+}) => {
+  await page.goto("/docs/auth")
+  await hydrated(page)
+  await page
+    .getByRole("navigation", { name: "Guides and examples" })
+    .getByRole("link", { name: "Redis" })
+    .click()
+  await expect(page).toHaveURL("/docs/redis")
+  const files = await replaceFiles(page)
+  const button = page.getByRole("button", { name: label.en })
+  await button.click()
+  await expect(page.getByRole("banner").getByRole("alert")).toBeVisible()
+  const release = files.hold()
+  await button.click()
+  await expect(button).toHaveAttribute("aria-busy", "true")
+  await page.goBack()
+  await expect(page).toHaveURL("/docs/auth")
+  const answered = page.waitForResponse("**/assets/*.js")
+  release()
+  await answered
+  await files.expectNoReload()
+})
+
 for (const width of [320, 390, 1280]) {
   test(`a search and a theme that fail do not break the header at ${width}`, async ({
     page,
