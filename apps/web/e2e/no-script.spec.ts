@@ -42,11 +42,11 @@ test("an unavailable page can be tried again, and has its own title", async ({
   const name = `busy-no-script-${Date.now()}`
   await signInElsewhere(browser, page, name)
 
-  await page.goto("/dashboard/account")
+  await page.goto("/dashboard/probe")
   expect(await page.title()).toBe("The service is unavailable")
   await page.getByRole("link", { name: "Try again" }).click()
   await expect(page.getByRole("main")).toContainText(`${name}@example.test`)
-  expect(await page.title()).toBe("Account")
+  expect(await page.title()).toBe("Probe")
 })
 
 test("a missing page of the dashboard names that in the title of the tab", async ({
@@ -54,7 +54,7 @@ test("a missing page of the dashboard names that in the title of the tab", async
   page,
 }) => {
   await signInElsewhere(browser, page, "gone")
-  for (const path of ["/dashboard/missing", "/dashboard/account"]) {
+  for (const path of ["/dashboard/missing", "/dashboard/probe"]) {
     // oxlint-disable-next-line no-await-in-loop -- one tab opens one page after the other
     await page.goto(path)
     // oxlint-disable-next-line no-await-in-loop -- one tab opens one page after the other

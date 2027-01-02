@@ -7,12 +7,12 @@ import { recordProblems } from "./helpers/problems"
 import { accountMenu, signIn, vietnamese } from "./helpers/sign-in"
 
 test("shows a refused permission, and the way home", async ({ page }) => {
-  await page.goto("/login?redirect=/dashboard/account")
+  await page.goto("/login?redirect=/dashboard/probe")
   await signIn(page, "forbidden")
   const heading = page.getByRole("heading", { level: 1 })
   await expect(heading).toHaveText("You do not have access")
 
-  const response = await page.goto("/dashboard/account")
+  const response = await page.goto("/dashboard/probe")
   expect(response?.status()).toBe(403)
   expect(await response?.text()).toContain("You do not have access")
   await expect(page.getByRole("link", { name: "Try again" })).toHaveCount(0)
@@ -24,11 +24,11 @@ test("shows a refused permission, and the way home", async ({ page }) => {
 })
 
 test("offers another try when the backend is down", async ({ page }) => {
-  await page.goto("/login?redirect=/dashboard/account")
+  await page.goto("/login?redirect=/dashboard/probe")
   await signIn(page, "down")
   await expect(page.getByRole("link", { name: "Try again" })).toBeVisible()
 
-  const response = await page.goto("/dashboard/account")
+  const response = await page.goto("/dashboard/probe")
   expect(response?.status()).toBe(500)
   await expect(page.getByRole("link", { name: "Try again" })).toBeVisible()
 })
@@ -59,10 +59,8 @@ for (const text of languages) {
   test(`${name}: an unavailable service works again after another try`, async ({
     page,
   }) => {
-    await page.goto(
-      `${text.path}/login?redirect=/dashboard${text.path}/account`
-    )
-    const answer = page.waitForResponse(`**/dashboard${text.path}/account`)
+    await page.goto(`${text.path}/login?redirect=/dashboard${text.path}/probe`)
+    const answer = page.waitForResponse(`**/dashboard${text.path}/probe`)
     const user = `busy-${Date.now()}`
     await signIn(page, user, "password", text.labels)
     expect((await answer).status()).toBe(503)
@@ -120,8 +118,8 @@ for (const text of languages) {
 test("a thing that the backend does not have is a missing page", async ({
   page,
 }) => {
-  await page.goto("/login?redirect=/dashboard/account")
-  const answer = page.waitForResponse("**/dashboard/account")
+  await page.goto("/login?redirect=/dashboard/probe")
+  const answer = page.waitForResponse("**/dashboard/probe")
   await signIn(page, "gone")
   expect((await answer).status()).toBe(404)
   const heading = page.getByRole("heading", { level: 1 })
@@ -130,7 +128,7 @@ test("a thing that the backend does not have is a missing page", async ({
   await page.getByRole("link", { name: "Go to the overview" }).click()
   await expect(heading).toHaveText("Hello, gone")
   await page.goBack()
-  await expect(page).toHaveURL("/dashboard/account")
+  await expect(page).toHaveURL("/dashboard/probe")
   await expect(heading).toHaveText("Page not found")
 })
 
@@ -142,7 +140,7 @@ for (const [user, role, name] of [
   test(`the browser keeps the page the server sent to ${user}@`, async ({
     page,
   }) => {
-    await page.goto("/login?redirect=/dashboard/account")
+    await page.goto("/login?redirect=/dashboard/probe")
     await signIn(page, user)
     const control = page.getByRole(role, { name })
     await expect(control).toBeVisible()
@@ -181,9 +179,9 @@ for (const text of unexpected) {
     page,
   }) => {
     const problems = recordProblems(page)
-    const address = `${broken}/dashboard${text.path}/preferences`
+    const address = `${broken}/dashboard${text.path}/probe-form`
     await page.goto(
-      `${broken}${text.path}/login?redirect=/dashboard${text.path}/preferences`
+      `${broken}${text.path}/login?redirect=/dashboard${text.path}/probe-form`
     )
     await signIn(page, "an", "password", text.path ? vietnamese : undefined)
     await expect(page).toHaveURL(address)
@@ -223,12 +221,12 @@ for (const { name, place, message } of [
   test(`the reference of ${place || "a backend answer"} is in the log`, async ({
     page,
   }) => {
-    await page.goto(`${broken}/login?redirect=/dashboard/account`)
+    await page.goto(`${broken}/login?redirect=/dashboard/probe`)
     await signIn(page, name)
-    await expect(page).toHaveURL(`${broken}/dashboard/account`)
+    await expect(page).toHaveURL(`${broken}/dashboard/probe`)
     if (place) await failAt(page, place)
     const response = await page.goto(
-      broken + (place ? "/" : "/dashboard/account"),
+      broken + (place ? "/" : "/dashboard/probe"),
       { waitUntil: "networkidle" }
     )
     const id = response?.headers()["x-request-id"] ?? ""
@@ -267,7 +265,7 @@ for (const [user, title] of [
   test(`${user}@ gets a title, the focus and no reference`, async ({
     page,
   }) => {
-    await page.goto("/login?redirect=/dashboard/account")
+    await page.goto("/login?redirect=/dashboard/probe")
     const account = user === "busy" ? `busy-title-${Date.now()}` : user
     await signIn(page, account)
     const heading = page.getByRole("heading", { level: 1 })

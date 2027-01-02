@@ -14,7 +14,11 @@
       "entry": [
         "project.inlang/paraglide.config.js",
         "src/connections.ts",
-        "src/error-handler.ts"
+        "src/error-handler.ts",
+        "e2e/vite.config.ts",
+        "e2e/pages/*.tsx",
+        "e2e/routeTree.gen.ts",
+        "e2e/probe/menu.ts"
       ],
       "ignoreDependencies": ["tailwindcss", "@inlang/plugin-message-format"]
     }

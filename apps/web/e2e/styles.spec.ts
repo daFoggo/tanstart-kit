@@ -12,13 +12,13 @@ async function readStyles(page: Page) {
 }
 
 test("an app ships no class that only another app uses", async ({ page }) => {
-  await page.goto("/login?redirect=/dashboard/account")
+  await page.goto("/login?redirect=/dashboard/probe")
   const web = await readStyles(page)
   await signIn(page, "lan")
-  await expect(page).toHaveURL("/dashboard/account")
+  await expect(page).toHaveURL("/dashboard/probe")
   const dashboard = await readStyles(page)
 
   expect(web).toContain(".flex-col")
-  expect(dashboard).toContain(".justify-items-start")
-  expect(web).not.toContain(".justify-items-start")
+  expect(dashboard).toContain(".flex-wrap-reverse")
+  expect(web).not.toContain(".flex-wrap-reverse")
 })

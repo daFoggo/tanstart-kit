@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test"
 
+import { examplePages } from "./helpers/example-pages"
 import { findTooWide, setLargeText } from "./helpers/large-text"
 import { accountMenu, openAs, signIn, vietnamese } from "./helpers/sign-in"
 
@@ -65,12 +66,12 @@ for (const { prefix, labels } of languages) {
       await expect(page).toHaveURL(new RegExp(`${home}/?$`))
       for (const path of [
         "/",
-        "/projects",
-        "/projects?q=nothing",
-        "/account",
-        "/preferences",
-        "/users",
+        "/probe",
+        "/probe?q=nothing",
+        "/probe-form",
+        "/probe-admin",
         "/nope",
+        ...examplePages,
       ]) {
         // oxlint-disable-next-line no-await-in-loop -- one tab opens one page after the other
         await visit(home + path)
@@ -84,11 +85,12 @@ test("a wide table scrolls beside the menu and does not widen the page", async (
   page,
 }) => {
   await page.setViewportSize({ width: 768, height: 1024 })
-  await openAs(page, "admin", "/dashboard/users")
-  await page.getByRole("table").evaluate((table) => {
-    table.style.minWidth = "1200px"
+  await openAs(page, "lan", "/dashboard/probe")
+  const table = page.getByRole("table", { name: "Items" })
+  await table.evaluate((element) => {
+    element.style.minWidth = "1200px"
   })
-  const frame = page.locator("[data-slot=table-container]")
+  const frame = table.locator("..")
   expect(await frame.evaluate((element) => element.scrollWidth)).toBe(1200)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     768
@@ -99,10 +101,10 @@ for (const width of [768, 1024, 1280, 1440]) {
   test(`the menu opens with large text at ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 })
     await setLargeText(page)
-    await openAs(page, "ada", "/dashboard/account")
+    await openAs(page, "ada", "/dashboard/probe")
     await page.getByRole("button", { name: "Show or hide the menu" }).click()
-    await page.getByRole("link", { name: "Projects" }).click()
-    await expect(page).toHaveURL("/dashboard/projects")
+    await page.getByRole("link", { name: "Probe form" }).click()
+    await expect(page).toHaveURL("/dashboard/probe-form")
     await expect(page.getByRole("dialog")).toBeHidden()
     await page.getByRole("button", { name: "Show or hide the menu" }).click()
     await accountMenu(page).click()
@@ -144,8 +146,14 @@ for (const prefix of ["", "/vi"] as const) {
         // oxlint-disable-next-line no-await-in-loop -- one tab opens one page after the other
         await expectFits(prefix + path)
       }
-      await openAs(page, "admin", `${home}/account`)
-      for (const path of ["/", "/projects", "/users", "/nope", "/account"]) {
+      await openAs(page, "admin", `${home}/probe`)
+      for (const path of [
+        "/",
+        "/probe-admin",
+        "/nope",
+        "/probe",
+        ...examplePages,
+      ]) {
         // oxlint-disable-next-line no-await-in-loop -- one tab opens one page after the other
         await page.goto(home + path)
         // oxlint-disable-next-line no-await-in-loop -- one tab opens one page after the other
@@ -153,8 +161,8 @@ for (const prefix of ["", "/vi"] as const) {
       }
       await page.goto(`${prefix}/`)
       await expectFits("the first page, signed in")
-      await page.goto(`${home}/preferences`)
-      await expectFits(`${home}/preferences`)
+      await page.goto(`${home}/probe-form`)
+      await expectFits(`${home}/probe-form`)
       for (const name of ["English", "Tiếng Việt"]) {
         // oxlint-disable-next-line no-await-in-loop -- the page scrolls to one after the other
         await page.getByRole("link", { name }).scrollIntoViewIfNeeded()

@@ -17,8 +17,8 @@ test("a guest signs in, returns to the page, and signs out", async ({
     bodies.push(response.text().catch(() => ""))
   })
 
-  await page.goto("/dashboard/account")
-  await expect(page).toHaveURL("/login?redirect=%2Fdashboard%2Faccount")
+  await page.goto("/dashboard/probe")
+  await expect(page).toHaveURL("/login?redirect=%2Fdashboard%2Fprobe")
 
   await signIn(page, "lan", "wrong")
   await expect(page.getByRole("alert")).toHaveText(
@@ -26,7 +26,7 @@ test("a guest signs in, returns to the page, and signs out", async ({
   )
 
   await signIn(page, "lan")
-  await expect(page).toHaveURL("/dashboard/account")
+  await expect(page).toHaveURL("/dashboard/probe")
   await expect(owner(page)).toHaveText("lan")
   const response = await page.reload({ waitUntil: "networkidle" })
   expect(response?.headers()["cache-control"]).toBe("private, no-store")
@@ -41,12 +41,12 @@ test("a guest signs in, returns to the page, and signs out", async ({
   await signOut(page)
   await expect(page).toHaveURL("/login")
   expect(await context.cookies()).toEqual([])
-  await page.goto("/dashboard/account")
+  await page.goto("/dashboard/probe")
   await expect(page).toHaveURL(/\/login/)
 })
 
 test("sign-out waits until the page can handle it", async ({ page }) => {
-  await page.goto("/login?redirect=/dashboard/account")
+  await page.goto("/login?redirect=/dashboard/probe")
   await signIn(page, "lan")
   await expect(owner(page)).toHaveText("lan")
   const release = await holdScripts(page)
@@ -59,7 +59,7 @@ test("sign-out waits until the page can handle it", async ({ page }) => {
 
 test("the next user does not see the previous one", async ({ page }) => {
   const visit = async (name: string) => {
-    await page.goto("/login?redirect=/dashboard/account")
+    await page.goto("/login?redirect=/dashboard/probe")
     await signIn(page, name)
     await expect(owner(page)).toHaveText(name)
     await signOut(page)
@@ -70,7 +70,7 @@ test("the next user does not see the previous one", async ({ page }) => {
 })
 
 test("parallel requests share a refresh", async ({ page }) => {
-  await page.goto("/login?redirect=/dashboard/account")
+  await page.goto("/login?redirect=/dashboard/probe")
   await signIn(page, "short")
   await expect(owner(page)).toHaveText("short")
 
@@ -83,7 +83,7 @@ test("signs out when the same request made the session larger", async ({
   page,
   context,
 }) => {
-  await page.goto("/login?redirect=/dashboard/account")
+  await page.goto("/login?redirect=/dashboard/probe")
   await signIn(page, "growing")
   await expect(owner(page)).toHaveText("growing")
   const before = (await context.cookies()).length
@@ -98,10 +98,10 @@ for (const [name, reason] of [
   ["blocked", "the API refuses the token"],
 ] as const) {
   test(`the session ends when ${reason}`, async ({ page, context }) => {
-    await page.goto("/login?redirect=/dashboard/account")
+    await page.goto("/login?redirect=/dashboard/probe")
     await signIn(page, name)
     await expect(page).toHaveURL(
-      "/login?redirect=%2Fdashboard%2Faccount&error=ended"
+      "/login?redirect=%2Fdashboard%2Fprobe&error=ended"
     )
     await expect.poll(() => context.cookies()).toEqual([])
   })
@@ -112,13 +112,13 @@ test("a background refresh without a session opens the sign-in page", async ({
   context,
 }) => {
   await page.clock.install()
-  await page.goto("/login?redirect=/dashboard/account")
+  await page.goto("/login?redirect=/dashboard/probe")
   await signIn(page, "lan")
   await expect(owner(page)).toHaveText("lan")
   await context.clearCookies()
   await page.clock.fastForward(31_000)
   await page.evaluate(() => window.dispatchEvent(new Event("visibilitychange")))
-  await expect(page).toHaveURL("/login?redirect=%2Fdashboard%2Faccount")
+  await expect(page).toHaveURL("/login?redirect=%2Fdashboard%2Fprobe")
 })
 
 test("stays on this site after sign-in", async ({ page }) => {
@@ -154,8 +154,8 @@ for (const [name, path, url] of [
   ],
   [
     "an unknown provider",
-    "/auth/start?provider=nope&redirect=/dashboard/account",
-    "/login?error=failed&redirect=%2Fdashboard%2Faccount",
+    "/auth/start?provider=nope&redirect=/dashboard/probe",
+    "/login?error=failed&redirect=%2Fdashboard%2Fprobe",
   ],
 ] as const) {
   test(`${name} returns to the sign-in page`, async ({ page }) => {
@@ -177,10 +177,10 @@ test("an expired answer without a sign-in in progress opens the home page", asyn
 })
 
 test("reads the roles of a FastAPI user", async ({ page }) => {
-  await page.goto("/login?redirect=/dashboard/account")
+  await page.goto("/login?redirect=/dashboard/probe")
   await signIn(page, "admin")
   await expect(owner(page)).toHaveText("admin")
-  const html = await (await page.request.get("/dashboard/account")).text()
+  const html = await (await page.request.get("/dashboard/probe")).text()
   expect(html).toMatch(/roles:[^}]*"admin"/)
 })
 
@@ -196,7 +196,7 @@ test("Back after a sign-in does not show an empty form", async ({ page }) => {
 
 for (const [address, target] of [
   ["/login", /\/dashboard\/?$/],
-  ["/login?redirect=/dashboard/projects?page=2", "/dashboard/projects?page=2"],
+  ["/login?redirect=/dashboard/probe?page=2", "/dashboard/probe?page=2"],
   ["/login?redirect=/login", /\/dashboard\/?$/],
   ["/vi/login", /\/dashboard\/vi\/?$/],
 ] as const) {

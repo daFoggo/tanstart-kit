@@ -57,12 +57,12 @@ A 404 of the backend shows the same page by itself.
 
 1. Delete the feature folder, its route and its e2e file:
    - the form: `features/preferences`, `routes/_authed/preferences.tsx`, `apps/web/e2e/preferences.spec.ts`
-   - the table: `features/projects`, `routes/_authed/projects.tsx`, `apps/web/e2e/projects.spec.ts`, `apps/web/e2e/new-project.spec.ts`
+   - the table: `features/projects`, `routes/_authed/projects.tsx`, `apps/web/e2e/projects.spec.ts`, `apps/web/e2e/new-project.spec.ts`, and in `apps/web/e2e/drawer.spec.ts` every test but those of "a drawer that is mounted open"
+   - with either: `apps/web/e2e/examples.spec.ts`, or only its tests of what you delete
 2. Search the repository for `preferences` or `projects`, outside `docs/sdlc`, and remove or change what is left: messages, the sidebar, the overview, the fake backend, these guides and the `verify-web` skill.
-3. `access`, `auth`, `connection`, `dashboard`, `errors`, `forms`, `keycloak-pages`, `language`, `layout`, `leaks`, `log`, `redis` and `security` in `apps/web/e2e/` also open an example page. Point those tests at a page of your own. Until you have one, delete only the tests that open it.
-4. Run `pnpm dev` or a build, which updates `routeTree.gen.ts`.
-5. Run `pnpm check` and `pnpm knip`, and remove the imports and packages they name.
-6. Run `pnpm test`. After removing the table it names `@tanstack/react-table`: delete the "Show a table" row in the `tanstart-base` skill, and `docs/tables.md` with the links to it. It also names the lines of [debt.md](sdlc/debt.md) about files that are gone: delete those lines.
-7. Run `pnpm test:e2e`.
+3. Run `pnpm dev` or a build, which updates `routeTree.gen.ts`.
+4. Run `pnpm check` and `pnpm knip`, and remove the imports and packages they name.
+5. Run `pnpm test`. After removing the table it names `@tanstack/react-table`: delete the "Show a table" row in the `tanstart-base` skill, and `docs/tables.md` with the links to it. It also names the lines of [debt.md](sdlc/debt.md) about files that are gone: delete those lines.
+6. Run `pnpm test:e2e`.
 
-`features/account` and `routes/_authed/account.tsx` are an example too, but the e2e tests for sign-in open that page.
+The account and users pages are examples too, and go the same way: `features/account` with `routes/_authed/account.tsx`, and `features/users` with `routes/_authed/users.tsx` and `apps/web/e2e/users.spec.ts`. An example that you keep may open the account page in its own tests. The tests of the base open the [pages for tests](testing.md#what-to-test-where), so they stay.

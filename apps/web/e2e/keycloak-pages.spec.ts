@@ -7,7 +7,7 @@ import { signOut } from "./helpers/sign-in"
 const KEYCLOAK = "http://localhost:8080"
 const MAILBOX = "http://localhost:8025/api/v1"
 
-const openKeycloak = async (page: Page, returnTo = "/dashboard/account") => {
+const openKeycloak = async (page: Page, returnTo = "/dashboard/probe") => {
   await page.goto(
     `/auth/start?${new URLSearchParams({ provider: "keycloak", redirect: returnTo }).toString()}`
   )
@@ -114,7 +114,7 @@ for (const theme of ["light", "dark"]) {
 test("the server's message is in Vietnamese and tied to its field", async ({
   page,
 }) => {
-  await openKeycloak(page, "/dashboard/vi/account")
+  await openKeycloak(page, "/dashboard/vi/probe")
   await enter(page, "nobody", "wrong-password")
   await expect(page.locator("#username")).toHaveAccessibleDescription(
     "Tên người dùng hoặc mật khẩu không hợp lệ."
@@ -127,7 +127,7 @@ test("language and theme come along, and system takes over again", async ({
 }) => {
   await page.emulateMedia({ colorScheme: "light" })
   await chooseTheme(page, "dark")
-  await openKeycloak(page, "/dashboard/vi/account")
+  await openKeycloak(page, "/dashboard/vi/probe")
   const root = page.locator("html")
   await expect(root).toHaveClass(/dark/)
   await page.getByRole("link", { name: "Quên mật khẩu?" }).click()
@@ -166,7 +166,7 @@ for (const { link, field } of [
   })
 }
 
-for (const returnTo of ["/dashboard/account", "/dashboard/vi/account"]) {
+for (const returnTo of ["/dashboard/probe", "/dashboard/vi/probe"]) {
   for (const { width, isLarge } of [
     { width: 320, isLarge: false },
     { width: 320, isLarge: true },
@@ -190,7 +190,7 @@ for (const returnTo of ["/dashboard/account", "/dashboard/vi/account"]) {
 }
 
 const signOutInVietnamese = async (page: Page) => {
-  await page.goto("/dashboard/vi/account")
+  await page.goto("/dashboard/vi/probe")
   await signOut(page, /^Menu tài khoản/, "Đăng xuất")
 }
 
@@ -199,14 +199,14 @@ test("signing out ends the Keycloak session without a question", async ({
 }) => {
   await openKeycloak(page)
   await enter(page)
-  await expect(page).toHaveURL("/dashboard/account")
+  await expect(page).toHaveURL("/dashboard/probe")
   const asked: string[] = []
   page.on("framenavigated", (frame) => asked.push(frame.url()))
   await signOutInVietnamese(page)
   await expect(page).toHaveURL("/vi/login")
   expect(asked.filter((url) => url.startsWith(KEYCLOAK))).toEqual([])
-  await page.goto("/dashboard/account")
-  await expect(page).toHaveURL("/login?redirect=%2Fdashboard%2Faccount")
+  await page.goto("/dashboard/probe")
+  await expect(page).toHaveURL("/login?redirect=%2Fdashboard%2Fprobe")
   await openKeycloak(page)
 })
 
@@ -215,7 +215,7 @@ test("signing out asks when another app uses the Keycloak session", async ({
 }) => {
   await openKeycloak(page)
   await enter(page)
-  await expect(page).toHaveURL("/dashboard/account")
+  await expect(page).toHaveURL("/dashboard/probe")
   await page.goto(
     `${KEYCLOAK}/realms/tanstart/protocol/openid-connect/auth?client_id=other&response_type=code&scope=openid&redirect_uri=http://localhost:4173/other`
   )
@@ -232,7 +232,7 @@ test("signing out asks when another app uses the Keycloak session", async ({
 test("an expired sign-in starts again and keeps its address", async ({
   page,
 }) => {
-  const returnTo = "/dashboard/projects?page=2&sort=-name"
+  const returnTo = "/dashboard/probe?page=2&sort=-name"
   await openKeycloak(page, returnTo)
   await page.goto(
     "/auth/callback?error=temporarily_unavailable&error_description=authentication_expired"
@@ -246,7 +246,7 @@ test("registers and resets a password by mail, in Vietnamese", async ({
 }) => {
   const name = `mai${Date.now()}`
   const email = `${name}@example.test`
-  await openKeycloak(page, "/dashboard/vi/account")
+  await openKeycloak(page, "/dashboard/vi/probe")
   await page.getByRole("link", { name: "Đăng ký" }).click()
   await page.locator("#username").fill(name)
   await page.locator("#email").fill(email)
@@ -260,16 +260,16 @@ test("registers and resets a password by mail, in Vietnamese", async ({
   expect(verify.subject).toBe("Xác thực email")
   await page.goto(verify.link)
   await choosePassword(page, "correct-horse")
-  await expect(page).toHaveURL("/dashboard/vi/account")
+  await expect(page).toHaveURL("/dashboard/vi/probe")
 
   await signOutInVietnamese(page)
   await expect(page).toHaveURL("/vi/login")
-  await openKeycloak(page, "/dashboard/vi/account")
+  await openKeycloak(page, "/dashboard/vi/probe")
   await page.getByRole("link", { name: "Quên mật khẩu?" }).click()
   await page.locator("#username").fill(name)
   await page.locator("[type=submit]").click()
   const reset = await linkFromMail(page, email, 2)
   await page.goto(reset.link)
   await choosePassword(page, "battery-staple")
-  await expect(page).toHaveURL("/dashboard/vi/account")
+  await expect(page).toHaveURL("/dashboard/vi/probe")
 })

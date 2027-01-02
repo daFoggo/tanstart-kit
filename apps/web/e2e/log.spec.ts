@@ -14,16 +14,16 @@ test("the backend gets the id that the browser sees", async ({
     expect(id).toBeTruthy()
     return (await request.get(`${backend}/requests/${id}`)).status()
   }
-  await page.goto("/login?redirect=/dashboard/account")
+  await page.goto("/login?redirect=/dashboard/probe")
   const signedIn = page.waitForResponse(
     (response) => response.request().method() === "POST"
   )
   await signIn(page, "an")
   expect(await seen((await signedIn).headers()["x-request-id"])).toBe(200)
-  await expect(page).toHaveURL("/dashboard/account")
+  await expect(page).toHaveURL("/dashboard/probe")
 
   await page.setExtraHTTPHeaders({ "X-Request-Id": "forged" })
-  const response = await page.goto("/dashboard/account")
+  const response = await page.goto("/dashboard/probe")
   expect(await seen(response?.headers()["x-request-id"])).toBe(200)
   expect(await seen("forged")).toBe(404)
 })
@@ -91,7 +91,7 @@ test("reports an error that the error page caught, not one of the backend", asyn
       reports.push(request.postDataJSON())
     }
   })
-  await page.goto("/login?redirect=/dashboard/account")
+  await page.goto("/login?redirect=/dashboard/probe")
   await signIn(page, "down")
   const again = page.getByRole("link", { name: "Try again" })
   await expect(accountMenu(page)).toBeEnabled()
@@ -103,32 +103,32 @@ test("reports an error that the error page caught, not one of the backend", asyn
 
   await signOut(page)
   await expect(page.getByLabel("Email")).toBeVisible()
-  await page.goto("/login?redirect=/dashboard/projects")
+  await page.goto("/login?redirect=/dashboard/probe")
   await signIn(page, "an")
-  const sort = page.getByRole("columnheader").locator("a, button").first()
+  const sort = page.getByRole("link", { name: "Next" })
   await expect(accountMenu(page)).toBeEnabled()
   await page.route("**/_serverFn/**", (route) => route.abort())
   await nextReport(page, () => sort.click())
   expect(reports).toMatchObject([
-    { name: "ConnectionError", path: "/dashboard/projects" },
+    { name: "ConnectionError", path: "/dashboard/probe" },
   ])
 })
 
 test("reports an error that a reload in the background causes", async ({
   page,
 }) => {
-  await page.goto("/login?redirect=/dashboard/projects")
+  await page.goto("/login?redirect=/dashboard/probe")
   await signIn(page, "an")
   await expect(accountMenu(page)).toBeEnabled()
   const loaded = page.waitForRequest("**/_serverFn/**")
-  await page.getByRole("link", { name: "Owner" }).click()
+  await page.getByRole("link", { name: "Next" }).click()
   const { pathname } = new URL((await loaded).url())
-  await expect(page).toHaveURL(/sort=/)
+  await expect(page).toHaveURL(/page=2/)
 
   await page.clock.setFixedTime(Date.now() + 60_000)
   await page.route(`**${pathname}*`, (route) => route.abort())
   expect(await nextReport(page, () => page.goBack())).toMatchObject({
     name: "ConnectionError",
-    path: "/dashboard/projects",
+    path: "/dashboard/probe",
   })
 })

@@ -2,7 +2,7 @@ import { fileURLToPath } from "node:url"
 
 import { defineConfig } from "vite-plus"
 
-import app from "../../../../dashboard/vite.config"
+import app from "../../../../dashboard/e2e/vite.config"
 import { addSwitches } from "../add-switches"
 import type { Switches } from "../add-switches"
 
@@ -11,9 +11,9 @@ const mountedDrawer = fileURLToPath(
 )
 
 const switches: Switches = {
-  "src/routes/_authed/preferences.tsx": [
+  "e2e/pages/_authed.probe-form.tsx": [
     [
-      'import { m } from "@/paraglide/messages"',
+      'import { useAppForm } from "@/components/form"',
       `$&\nimport { MountedDrawer } from ${JSON.stringify(mountedDrawer)}`,
     ],
     ["    </Page>", "      <MountedDrawer />\n$&"],
@@ -30,8 +30,8 @@ const switches: Switches = {
     ["  HeadContent,\n", "  HeadContent,\n  Outlet,\n"],
     ["  const nonce = useRouter()", `  failAt("shell")\n$&`],
   ],
-  "src/features/preferences/server.ts": [
-    ["export function readDisplayName() {", `$&\n  failAt("function")`],
+  "e2e/probe/server.ts": [
+    ["export function readDraft() {", `$&\n  failAt("function")`],
   ],
   "packages/auth/src/session.ts": [
     ["async ({ next }) =>\n", `$&  failAt("middleware") ??\n`],
