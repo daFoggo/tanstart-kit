@@ -49,13 +49,13 @@ test("answers 503, not a sign-in, while sessions cannot be read", async () => {
 })
 
 test.each([
-  [{ "X-Return-To": "/vi/projects?page=2" }, "/vi/projects?page=2"],
+  [{ "X-Return-To": "/vi/tasks?page=2" }, "/vi/tasks?page=2"],
   [{ "X-Return-To": "//evil.test" }, "/"],
   [{ "X-Return-To": "https://evil.test" }, "/"],
-  [{ Accept: "text/html" }, "/projects?page=2"],
+  [{ Accept: "text/html" }, "/tasks?page=2"],
   [{}, undefined],
 ])("a guest who sent %j comes back to %s", async (headers, path) => {
-  const request = new Request("https://app.test/projects?page=2", {
+  const request = new Request("https://app.test/tasks?page=2", {
     headers: new Headers(Object.entries(headers)),
   })
   const result = currentRequest.run({ id: "one", request }, () =>

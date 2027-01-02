@@ -26,9 +26,10 @@ export function PasswordForm({
     defaultValues: { email: "", password: "" },
     validationLogic,
     validators: { onDynamic: z.omit(signInSchema, { provider: true }) },
-    onSubmit: () => {
-      signIn.mutate({ provider, ...submitted.current })
-    },
+    onSubmit: () =>
+      signIn
+        .mutateAsync({ provider, ...submitted.current })
+        .catch(() => undefined),
   })
 
   return (

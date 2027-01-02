@@ -1,15 +1,15 @@
-import {
-  IconAdjustments,
-  IconFolder,
-  IconLayoutDashboard,
-  IconUserCircle,
-  IconUsers,
-} from "@tabler/icons-react"
+import { IconLayoutDashboard } from "@tabler/icons-react"
+import type { Icon } from "@tabler/icons-react"
 import { linkOptions } from "@tanstack/react-router"
 
 import { m } from "@/paraglide/messages"
 
-const pages = [
+const pages: {
+  link: Pick<Parameters<typeof linkOptions>[0], "to" | "activeOptions">
+  title: () => string
+  Icon: Icon
+  role?: string
+}[] = [
   {
     link: linkOptions({
       to: "/",
@@ -17,33 +17,6 @@ const pages = [
     }),
     title: m.home_title,
     Icon: IconLayoutDashboard,
-  },
-  {
-    link: linkOptions({
-      to: "/projects",
-      activeOptions: { includeSearch: false },
-    }),
-    title: m.projects_title,
-    Icon: IconFolder,
-  },
-  {
-    link: linkOptions({ to: "/account" }),
-    title: m.account_title,
-    Icon: IconUserCircle,
-  },
-  {
-    link: linkOptions({ to: "/preferences" }),
-    title: m.preferences_title,
-    Icon: IconAdjustments,
-  },
-  {
-    link: linkOptions({
-      to: "/users",
-      activeOptions: { includeSearch: false },
-    }),
-    title: m.users_title,
-    Icon: IconUsers,
-    role: "admin",
   },
 ]
 

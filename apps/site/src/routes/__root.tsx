@@ -6,18 +6,20 @@ import {
   Scripts,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
 } from "@tanstack/react-router"
 
 import { themeQuery } from "@workspace/core/theme/queries"
 import { NonceProvider } from "@workspace/ui/custom/csp"
-import { SkipLink } from "@workspace/ui/custom/page"
+import { PageProgress, SkipLink } from "@workspace/ui/custom/page"
+import { Toaster } from "@workspace/ui/custom/toaster"
 import { SiteHeader } from "@/components/site-header"
-import { GuideNav } from "@/features/guides/components/guide-nav"
 import { SearchButton } from "@/features/guides/components/search-button"
 import { siteName } from "@/lib/site"
 import { m } from "@/paraglide/messages"
 import { getLocale } from "@/paraglide/runtime"
 import appCss from "@/styles.css?url"
+import { SiteNav } from "./-site-nav"
 
 export const Route = createRootRouteWithContext<{
   queryClient: QueryClient
@@ -50,11 +52,15 @@ export const Route = createRootRouteWithContext<{
 })
 
 function Shell() {
+  const isLoading = useRouterState({ select: (state) => state.isLoading })
+
   return (
     <>
-      <SkipLink>{m.site_skip()}</SkipLink>
-      <SiteHeader search={<SearchButton />} Menu={GuideNav} />
+      <SkipLink>{m.skip_link()}</SkipLink>
+      <SiteHeader search={<SearchButton />} Menu={SiteNav} />
+      {isLoading && <PageProgress label={m.page_loading()} />}
       <Outlet />
+      <Toaster label={m.toast_region()} closeLabel={m.toast_close()} />
     </>
   )
 }

@@ -46,7 +46,6 @@ import { useRef } from "react"
 
 import { fieldErrors, useAppForm } from "@/components/form"
 import { FormError } from "@/components/form-error"
-import { TablePages } from "@/components/table-pages"
 import { createItemMutation, itemsQuery, probeQuery } from "../probe/queries"
 import {
   itemsSearchDefaults,
@@ -55,9 +54,11 @@ import {
   newItemSchema,
 } from "../probe/schemas"
 import type { ItemsSearch, NewItem } from "../probe/schemas"
+import { TablePages } from "../probe/table-pages"
 import { validationLogic } from "@workspace/core/form/create-app-form"
 
 const PROBE: string = "/probe"
+const toSearch = (search: ItemsSearch): object => search
 
 export const Route = createFileRoute("/_authed/probe")({
   validateSearch: itemsSearchSchema,
@@ -68,7 +69,7 @@ export const Route = createFileRoute("/_authed/probe")({
     const { total } = await context.queryClient.query(itemsQuery(deps))
     const last = lastItemsPage(total)
     if (deps.page > last) {
-      throw redirect({ to: PROBE, search: { ...deps, page: last } })
+      throw redirect({ to: PROBE, search: toSearch({ ...deps, page: last }) })
     }
   },
   head: () => ({ meta: [{ title: "Probe" }] }),
@@ -129,7 +130,7 @@ function Items({ search }: { search: ItemsSearch }) {
           const q = typeof input === "string" ? input : ""
           void navigate({
             to: PROBE,
-            search: { ...search, q, page: 1 },
+            search: toSearch({ ...search, q, page: 1 }),
           })
         }}
       >
@@ -155,7 +156,7 @@ function Items({ search }: { search: ItemsSearch }) {
                 )}
                 aria-label="Clear search"
                 to={PROBE}
-                search={{ ...search, q: "", page: 1 }}
+                search={toSearch({ ...search, q: "", page: 1 })}
               >
                 <IconX aria-hidden="true" />
               </Link>
@@ -181,7 +182,7 @@ function Items({ search }: { search: ItemsSearch }) {
               <Link
                 className={cn(buttonVariants({ variant: "outline" }))}
                 to={PROBE}
-                search={{ ...search, q: "", page: 1 }}
+                search={toSearch({ ...search, q: "", page: 1 })}
               >
                 Show all items
               </Link>
@@ -197,11 +198,11 @@ function Items({ search }: { search: ItemsSearch }) {
                     className={cn(buttonVariants({ variant: "ghost" }))}
                     to={PROBE}
                     activeOptions={{ exact: true }}
-                    search={{
+                    search={toSearch({
                       ...search,
                       sort: desc ? "name" : "-name",
                       page: 1,
-                    }}
+                    })}
                   >
                     Name
                     <IconSelector aria-hidden="true" data-icon="inline-end" />

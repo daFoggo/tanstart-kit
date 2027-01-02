@@ -9,7 +9,7 @@ vi.stubGlobal("fetch", send)
 vi.stubGlobal("navigator", browser)
 const reload = vi.fn<() => void>()
 vi.stubGlobal("location", {
-  pathname: "/vi/projects",
+  pathname: "/vi/tasks",
   search: "?page=2",
   reload,
 })
@@ -91,10 +91,10 @@ test("every call says which page it comes from", async () => {
   const [read, write] = send.mock.calls.map(([, init]) =>
     Object.fromEntries(new Headers(init?.headers))
   )
-  expect(read).toEqual({ "x-return-to": "/vi/projects?page=2" })
+  expect(read).toEqual({ "x-return-to": "/vi/tasks?page=2" })
   expect(write).toEqual({
     accept: "text/plain",
-    "x-return-to": "/vi/projects?page=2",
+    "x-return-to": "/vi/tasks?page=2",
   })
 })
 

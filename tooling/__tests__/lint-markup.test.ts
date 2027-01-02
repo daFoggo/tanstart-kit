@@ -10,6 +10,7 @@ import {
   mergeVariants,
   noOwnText,
   noReload,
+  waitForWrite,
 } from "../lint-markup"
 
 RuleTester.describe = describe
@@ -91,19 +92,19 @@ tester.run("merge-variants", mergeVariants, {
 const reload = [{ messageId: "reload" }]
 tester.run("no-reload", noReload, {
   valid: [
-    "const a = <a href={localizeHref('/projects')} />",
+    "const a = <a href={localizeHref('/tasks')} />",
     "const a = <a href={`/auth/start?${query}`} />",
     "const a = <a href='/auth/start' />",
     "const a = <a href='https://example.test/' />",
     "const a = <a href='//example.test/' />",
     "const a = <a href='#content' />",
     "const a = <a href='/guide.pdf' download />",
-    "const a = <Link to='/projects' />",
+    "const a = <Link to='/tasks' />",
   ],
   invalid: [
-    { code: "const a = <a href='/projects' />", errors: reload },
+    { code: "const a = <a href='/tasks' />", errors: reload },
     { code: "const a = <a href={'/'} />", errors: reload },
-    { code: "const a = <a href={`/projects/${id}`} />", errors: reload },
+    { code: "const a = <a href={`/tasks/${id}`} />", errors: reload },
     {
       code: "const a = <Button render={<a href='/users' />} />",
       errors: reload,
@@ -130,6 +131,24 @@ tester.run("confirm-after-answer", confirmAfterAnswer, {
       errors: [{ messageId: "early" }],
     },
   ],
+})
+
+tester.run("wait-for-write", waitForWrite, {
+  valid: [
+    "useAppForm({ onSubmit: () => save.mutateAsync(value).catch(() => undefined) })",
+    "useAppForm({ onSubmit: async () => { await save.mutateAsync(value); close() } })",
+    "useAppForm({ onSubmit: () => { return mutateAsync(value).catch(() => undefined) } })",
+    "useAppForm({ validators: { onSubmitAsync: () => save.mutateAsync(value) } })",
+    "const a = <Button onClick={() => { signOut.mutate() }} />",
+  ],
+  invalid: [
+    "useAppForm({ onSubmit: () => { save.mutate(value) } })",
+    "useAppForm({ onSubmit: () => save.mutate(value, { onSuccess }) })",
+    "useAppForm({ onSubmit() { if (ready) save.mutate(value) } })",
+    "useAppForm({ onSubmit: () => { mutate(value) } })",
+    "useAppForm({ onSubmit: () => { save.mutateAsync(value).catch(() => undefined) } })",
+    "useAppForm({ onSubmit: () => { void mutateAsync(value) } })",
+  ].map((code) => ({ code, errors: [{ messageId: "early" }] })),
 })
 
 const waives = (source: string) =>

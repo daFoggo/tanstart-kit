@@ -1,7 +1,6 @@
 import { expect, test } from "@playwright/test"
 import type { Locator, Page } from "@playwright/test"
 
-import { examplePages } from "./helpers/example-pages"
 import { holdRequests } from "./helpers/hold-requests"
 import { originOf } from "./helpers/ports"
 import { accountMenu, openAs } from "./helpers/sign-in"
@@ -59,7 +58,7 @@ for (const { name, ...viewport } of [
     await visit("/vi/login?error=ended")
     await visit(`${originOf("bareWeb")}/vi/login`)
     await openAs(page, "admin", "/dashboard/vi/probe-form")
-    for (const path of ["/", "/nope", ...examplePages]) {
+    for (const path of ["/", "/nope"]) {
       // oxlint-disable-next-line no-await-in-loop -- one tab opens one page after the other
       await visit(`/dashboard/vi${path}`)
     }
@@ -89,16 +88,6 @@ for (const { name, ...viewport } of [
     await expect(page.getByRole("menu")).toBeVisible()
     await look("account menu")
 
-    if (examplePages.some((path) => path.startsWith("/projects"))) {
-      await page.goto("/dashboard/vi/projects")
-      await page.getByRole("button", { name: "Dự án mới" }).click()
-      await expect(page.getByRole("dialog")).toBeVisible()
-      await look("new project")
-      await page.getByRole("button", { name: "Tạo dự án" }).click()
-      await expect(page.getByRole("dialog").getByRole("alert")).toBeVisible()
-      await look("new project with an error")
-    }
-
     await page.goto("/dashboard/vi/probe-form")
     const release = await holdRequests(page, "**/_serverFn/**", "POST")
     await page.getByLabel("Display name").fill("Lan")
@@ -113,11 +102,12 @@ for (const { name, ...viewport } of [
   })
 }
 
-for (const user of ["forbidden", "busy-vi", "gone", "down"]) {
+for (const user of ["forbidden", "busy", "gone", "down"]) {
   test(`the Vietnamese page for ${user} has no English word`, async ({
     page,
   }) => {
-    await openAs(page, user, "/dashboard/vi/probe")
+    const account = user === "busy" ? `busy-vi-${Date.now()}` : user
+    await openAs(page, account, "/dashboard/vi/probe")
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
     expect(await findEnglish(page.locator("html"))).toEqual([])
   })

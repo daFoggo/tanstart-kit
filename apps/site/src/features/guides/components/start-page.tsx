@@ -2,6 +2,7 @@ import { buttonVariants } from "@workspace/ui/components/button"
 import { CodeBlockLine } from "@workspace/ui/components/code-block"
 import { Page } from "@workspace/ui/custom/page"
 import { cn } from "@workspace/ui/lib/utils"
+import type { ReactNode } from "react"
 
 import { Code } from "@/components/code"
 import { repository, siteName } from "@/lib/site"
@@ -47,7 +48,7 @@ const contents = [
   },
 ]
 
-export function StartPage() {
+export function StartPage({ children }: { children: ReactNode }) {
   return (
     <Page className="mx-auto max-w-7xl gap-12 px-4 py-10 md:gap-16 md:px-4 md:py-20">
       <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-16">
@@ -68,6 +69,7 @@ export function StartPage() {
             >
               {m.start_guides()}
             </GuideLink>
+            {children}
           </div>
         </div>
         <section

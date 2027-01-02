@@ -8,6 +8,8 @@ const causes = new Set(
 )
 const lessons = text.split("\n").filter((line) => /^- \d/.test(line))
 
+const appOf = (path: string) => /^apps\/[^/]+/.exec(path)?.[0] ?? "."
+
 const causeOf = (lesson: string) =>
   /^- \d{4}-\d\d-\d\d `([\w-]+)` /.exec(lesson)?.[1]
 
@@ -16,11 +18,13 @@ test("every lesson names a cause of the list", () => {
   expect(lessons.filter((line) => !causes.has(causeOf(line)))).toEqual([])
 })
 
-test("every lesson names its guard or none, and the guard exists", () => {
+test("every lesson names its guard or none, and the guard exists unless its app was removed", () => {
   const guards = lessons.map((lesson) => lesson.split("| guard: ")[1] ?? "")
   expect(guards.filter((guard) => !guard)).toEqual([])
   const paths = guards.flatMap((guard) =>
     [...guard.matchAll(/`([\w.-]+\/[^`]+)`/g)].map(([, path = ""]) => path)
   )
-  expect(paths.filter((path) => !existsSync(path))).toEqual([])
+  expect(
+    paths.filter((path) => existsSync(appOf(path)) && !existsSync(path))
+  ).toEqual([])
 })

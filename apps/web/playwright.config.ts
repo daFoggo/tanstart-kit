@@ -142,7 +142,7 @@ export default defineConfig({
       : [
           {
             name: "webkit",
-            testMatch: "leave-early.spec.ts",
+            testMatch: ["leave-early.spec.ts", "submit-once.spec.ts"],
             testIgnore: [],
             use: { ...devices["Desktop Safari"] },
           },

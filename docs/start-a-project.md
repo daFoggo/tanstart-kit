@@ -20,7 +20,7 @@ A project takes the files of the kit in one commit, without the kit's history. I
 
 4. Rename: `name` in `package.json`, the titles of `README.md`, `CLAUDE.md` and `AGENTS.md`, and the last rule of `CLAUDE.md` if `main` does not deploy. Change the clone and deploy addresses in `README.md` later, when you have them. The Keycloak theme and its test realm are called `tanstart`; rename them only when you ship the theme. Empty `delegated` in `.claude/sdlc.json`: what an agent may approve or merge alone is for the owner of the new project to say.
 5. Keep the checks off folders that are not part of the base: add them to `generated` in `vite.config.ts` and to `ignore` in `knip.json`.
-6. Install, which also sets the hooks. Then remove the website of the kit, which shows these guides and deletes itself with one command, check and commit:
+6. Install, which also sets the hooks. Then remove the website of the kit, which shows these guides and the examples and deletes itself with one command, check and commit:
 
    ```bash
    pnpm install
@@ -34,7 +34,7 @@ A project takes the files of the kit in one commit, without the kit's history. I
 
 Put nothing else in this commit. The commit that adds `tooling/check-sdlc.ts` owes no record for new pages, because the kit already has theirs, and the check cannot tell yours from the kit's. Everything after it is checked in full.
 
-Then [remove the examples](add-a-feature.md#remove-the-examples) you do not need.
+What is left is the base: sign-in, the dashboard with its menu and an empty overview, errors, languages and the theme. Replace the overview with what your users look at first, and [add your first feature](add-a-feature.md).
 
 ## Bring a later fix in
 

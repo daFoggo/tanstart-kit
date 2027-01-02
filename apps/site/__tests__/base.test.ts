@@ -2,7 +2,8 @@ import { spawnSync } from "node:child_process"
 
 import { expect, test } from "vite-plus/test"
 
-const name = "apps/site|--filter[ =]site\\b|\\bsite#"
+const name =
+  "apps/site|--filter[ =]site\\b|\\bsite#|public-secret-of|sample\\.invalid"
 const mayNameIt = [
   "apps/site",
   "docs/sdlc",

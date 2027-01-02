@@ -1,6 +1,5 @@
 import { IconSquare } from "@tabler/icons-react"
 import { Link } from "@tanstack/react-router"
-import { CodeBlockLine } from "@workspace/ui/components/code-block"
 import {
   Table,
   TableBody,
@@ -12,8 +11,8 @@ import {
 import { Fragment, createElement as h } from "react"
 import type { ReactNode } from "react"
 
-import { Code } from "@/components/code"
-import type { Colored, Node } from "../types"
+import { ColoredCode } from "@/components/code"
+import type { Node } from "../types"
 import { GuideLink } from "./guide-link"
 
 const linkClass =
@@ -40,24 +39,6 @@ const textClass = {
 
 const showAll = (nodes: Node[]) =>
   h(Fragment, null, ...nodes.map((node) => h(Show, { node })))
-
-const showLine = (line: Colored[]) => (
-  <CodeBlockLine>
-    {line.length > 0
-      ? h(
-          Fragment,
-          null,
-          ...line.map(([text, light, dark]) =>
-            h(
-              "span",
-              { style: { color: `light-dark(${light}, ${dark})` } },
-              text
-            )
-          )
-        )
-      : undefined}
-  </CodeBlockLine>
-)
 
 const showItem = (isTask: boolean) => (nodes: Node[]) =>
   isTask ? (
@@ -98,11 +79,7 @@ function Show({ node }: { node: Node }): ReactNode {
       )
     }
     case "pre":
-      return (
-        <Code text={node[1]}>
-          {h(Fragment, null, ...node[2].map(showLine))}
-        </Code>
-      )
+      return <ColoredCode text={node[1]} lines={node[2]} />
     case "table":
       return (
         <Table>

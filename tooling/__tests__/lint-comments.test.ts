@@ -17,6 +17,7 @@ new RuleTester({
     "run() // why: Safari drops the cookie, https://webkit.org/b/1",
     "// why: https://webkit.org/b/1 drops the cookie,\n// so set it twice\nrun()",
     "const a = <p>{/* why: skipped when empty, https://webkit.org/b/1 */}</p>",
+    "// open to guests: it reads a setting of this browser\nrun()",
     "// shortcut: one server only, use Redis when there are two\nrun()",
     "// oxlint-disable-next-line no-console -- the CLI prints its address\nrun()",
     "// @ts-expect-error the types miss this option\nrun()",

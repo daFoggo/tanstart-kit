@@ -134,6 +134,7 @@ export default defineConfig({
         rules: {
           "markup/components-only": "error",
           "markup/confirm-after-answer": "error",
+          "markup/wait-for-write": "error",
           "markup/merge-variants": "error",
           "markup/no-reload": "error",
           "react/no-danger": "error",

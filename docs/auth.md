@@ -19,16 +19,211 @@ Give every server function that needs a user one of these guards from `@workspac
 | `requireUser`      | needs to know who is there, but never calls the backend                           | sign-in      | works                             |
 | `optionalUser`     | also answers guests; it only refuses [another person](#two-people-in-one-browser) | the answer   | works                             |
 
+A function that answers guests, without a guard or with `optionalUser`, says why in the line above it: `// open to guests: <reason>`. `tooling/__tests__/server-functions.test.ts` refuses one that does not.
+
 A guard that is too strong takes a page away in an outage, and no type or test says so.
 
 This is the only protection. Anyone can call a server function without opening the page, and `beforeLoad` only controls what the user sees. Being signed in is not permission either: when the input names a record, let the backend check that it belongs to this user.
 
 ## Require a role
 
+The backend of this page, `GET /members`, answers `[{ id, name, roles }]`:
+
+`apps/dashboard/src/features/members/schemas.ts`:
+
 ```ts
-export const deleteNote = createServerFn({ method: "POST" }).middleware([
-  requireRole("admin"),
-])
+import { z } from "zod/mini"
+
+export const membersSchema = z.array(
+  z.object({
+    id: z.string(),
+    name: z.string(),
+    roles: z.array(z.string()),
+  })
+)
+```
+
+`apps/dashboard/src/features/members/server.ts`:
+
+```ts
+import { api } from "@workspace/core/request/api"
+
+import { membersSchema } from "./schemas"
+
+export const readMembers = (session: { accessToken: string }) =>
+  api(session, "/members", membersSchema)
+```
+
+`apps/dashboard/src/features/members/functions.ts`:
+
+```ts
+import { createServerFn } from "@tanstack/react-start"
+import { requireRole } from "@workspace/auth/session"
+
+import { readMembers } from "./server"
+
+export const getMembers = createServerFn({ method: "GET" })
+  .middleware([requireRole("admin")])
+  .handler(({ context }) => readMembers(context.session))
+```
+
+`apps/dashboard/src/features/members/queries.ts`:
+
+```ts
+import { queryOptions } from "@tanstack/react-query"
+
+import { getMembers } from "./functions"
+
+export const membersQuery = queryOptions({
+  queryKey: ["members"],
+  queryFn: () => getMembers(),
+})
+```
+
+`apps/dashboard/src/features/members/components/members-page.tsx`:
+
+```tsx
+import { useSuspenseQuery } from "@tanstack/react-query"
+import { PageHeading } from "@workspace/core/components/page-heading"
+import { Empty, EmptyHeader, EmptyTitle } from "@workspace/ui/components/empty"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@workspace/ui/components/table"
+import { Page } from "@workspace/ui/custom/page"
+
+import { RoleBadges } from "@/components/role-badges"
+import { m } from "@/paraglide/messages"
+import { membersQuery } from "../queries"
+
+export function MembersPage() {
+  const { data: members } = useSuspenseQuery(membersQuery)
+
+  return (
+    <Page>
+      <PageHeading title={m.members_title()} />
+      <div className="overflow-hidden rounded-lg border">
+        {members.length === 0 && (
+          <Empty>
+            <EmptyHeader>
+              <EmptyTitle>{m.members_none()}</EmptyTitle>
+            </EmptyHeader>
+          </Empty>
+        )}
+        {members.length > 0 && (
+          <Table className="sm:table-fixed" aria-label={m.members_title()}>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{m.members_name()}</TableHead>
+                <TableHead>{m.members_roles()}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {members.map(({ id, name, roles }) => (
+                <TableRow key={id}>
+                  <TableCell className="wrap-anywhere whitespace-normal">
+                    {name}
+                  </TableCell>
+                  <TableCell className="wrap-anywhere whitespace-normal">
+                    <RoleBadges roles={roles} />
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
+      </div>
+    </Page>
+  )
+}
+```
+
+`apps/dashboard/src/routes/_authed/members.tsx`:
+
+```tsx
+import { createFileRoute } from "@tanstack/react-router"
+
+import { MembersPage } from "@/features/members/components/members-page"
+import { membersQuery } from "@/features/members/queries"
+import { m } from "@/paraglide/messages"
+
+export const Route = createFileRoute("/_authed/members")({
+  loader: async ({ context }) => {
+    await context.queryClient.query(membersQuery)
+  },
+  head: () => ({ meta: [{ title: m.members_title() }] }),
+  component: MembersPage,
+})
+```
+
+`apps/dashboard/src/components/role-badges.tsx`:
+
+```tsx
+import { Badge } from "@workspace/ui/components/badge"
+
+import { m } from "@/paraglide/messages"
+
+export function RoleBadges({ roles }: { roles: string[] }) {
+  if (roles.length === 0) {
+    return <span className="text-muted-foreground">{m.no_roles()}</span>
+  }
+  return (
+    <div className="flex flex-wrap gap-1">
+      {roles.map((role) => (
+        <Badge key={role} variant="secondary">
+          {role}
+        </Badge>
+      ))}
+    </div>
+  )
+}
+```
+
+Add to `apps/dashboard/messages/en.json`:
+
+```json
+{
+  "members_name": "Name",
+  "members_none": "No members yet",
+  "members_roles": "Roles",
+  "members_title": "Members",
+  "no_roles": "None"
+}
+```
+
+Add to `apps/dashboard/messages/vi.json`:
+
+```json
+{
+  "members_name": "Tên",
+  "members_none": "Chưa có thành viên nào",
+  "members_roles": "Vai trò",
+  "members_title": "Thành viên",
+  "no_roles": "Không có"
+}
+```
+
+The `role` in the menu hides the link from everyone else. It protects nothing.
+
+Change `apps/dashboard/src/lib/menu.ts`:
+
+```diff
++import { IconUsers } from "@tabler/icons-react"
+ import { linkOptions } from "@tanstack/react-router"
+@@
++  {
++    link: linkOptions({ to: "/members" }),
++    title: m.members_title,
++    Icon: IconUsers,
++    role: "admin",
++  },
+ ]
+
+ export const menuFor = (roles: string[]) =>
 ```
 
 `requireRole` from `@workspace/auth/session` includes `requireSession`. Another user gets the page **You do not have access**, with status 403.
@@ -41,21 +236,11 @@ Put its route under `routes/_authed/`. Guests go to `/login` and come back after
 
 ## Call the backend
 
-In the feature's `server.ts`:
-
-```ts
-export function readAccount(session: { accessToken: string }) {
-  return api(session, "/users/me", profileSchema)
-}
-```
-
-`api` from `@workspace/core/request/api` adds the token, gives up after 10 seconds, and validates the answer. For a write, pass `{ method: "POST", json: data }`. For data that needs no user, pass `null` instead of the session, and no token is sent.
+In the feature's [`server.ts`](add-a-feature.md#write-the-data). `api` from `@workspace/core/request/api` adds the token, gives up after 10 seconds, and validates the answer. For a write, pass `{ method: "POST", json: data }`. For data that needs no user, pass `null` instead of the session, and no token is sent.
 
 It throws an `ApiError`: 503 when the backend cannot be reached, 502 when the answer does not match the schema, and otherwise the backend's own status. A 401 ends the session, and a 404 on a `GET` shows the 404 page. When the session ends during a call from the browser, sign-in returns to the page in the address bar: `packages/core/src/request/server-fn-fetch.ts` sends its address in the header `X-Return-To`, and `safeReturnTo` checks it.
 
 The error also has the `code` and the names of the rejected fields, from these two formats: `errors: [{ field }]`, and FastAPI's `detail: [{ loc }]`. When your backend uses another one, change `problemSchema` in `packages/core/src/request/api.server.ts`.
-
-`profileSchema` is an example: match it to what your `GET /users/me` returns.
 
 Sign-in and sign-out load a new page instead of navigating in the browser. That drops everything cached for the previous user. The dashboard also reads the user again each time its tab gets the focus, and drops the rest when another person has signed in meanwhile.
 

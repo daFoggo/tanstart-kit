@@ -27,7 +27,7 @@ A new page needs this in its `review.md`; the commit check reads it:
 
 | Page | Who opens it and why | Beside what | Differences kept, and why |
 | --- | --- | --- | --- |
-| `apps/dashboard/src/routes/_authed/tasks.tsx` | … | … | … |
+| `apps/dashboard/src/routes/_authed/tasks.index.tsx` | … | … | … |
 ```
 
 Show the owner the address and the pictures. Then the [checks before you finish](../../../docs/ui.md#before-you-finish).

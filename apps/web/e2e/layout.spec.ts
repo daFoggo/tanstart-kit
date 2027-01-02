@@ -1,6 +1,5 @@
 import { expect, test } from "@playwright/test"
 
-import { examplePages } from "./helpers/example-pages"
 import { findTooWide, setLargeText } from "./helpers/large-text"
 import { accountMenu, openAs, signIn, vietnamese } from "./helpers/sign-in"
 
@@ -71,7 +70,6 @@ for (const { prefix, labels } of languages) {
         "/probe-form",
         "/probe-admin",
         "/nope",
-        ...examplePages,
       ]) {
         // oxlint-disable-next-line no-await-in-loop -- one tab opens one page after the other
         await visit(home + path)
@@ -147,13 +145,7 @@ for (const prefix of ["", "/vi"] as const) {
         await expectFits(prefix + path)
       }
       await openAs(page, "admin", `${home}/probe`)
-      for (const path of [
-        "/",
-        "/probe-admin",
-        "/nope",
-        "/probe",
-        ...examplePages,
-      ]) {
+      for (const path of ["/", "/probe-admin", "/nope", "/probe"]) {
         // oxlint-disable-next-line no-await-in-loop -- one tab opens one page after the other
         await page.goto(home + path)
         // oxlint-disable-next-line no-await-in-loop -- one tab opens one page after the other
@@ -213,30 +205,25 @@ for (const prefix of ["", "/vi"] as const) {
   }
 }
 
-for (const path of [
-  "/probe-form",
-  ...examplePages.filter((page) => page === "/preferences"),
-]) {
-  test(`${path}: a theme that was not saved says so below the whole row`, async ({
-    page,
-  }) => {
-    await openAs(page, "ada", `/dashboard${path}`)
-    await page.route("**/_serverFn/**", (route) => route.abort())
-    const row = page.getByRole("main").locator("[data-slot=field]", {
-      has: page.getByRole("button", { name: "Dark" }),
-    })
-    await row.getByRole("button", { name: "Dark" }).click()
-    const alert = row.getByRole("alert")
-    await expect(alert).toBeVisible()
-    const [all, choices, message] = await Promise.all(
-      [row, row.locator("[data-slot=toggle-group]"), alert].map((part) =>
-        part.evaluate((element) => element.getBoundingClientRect().toJSON())
-      )
-    )
-    expect(message.top).toBeGreaterThanOrEqual(choices.bottom)
-    expect(message.width).toBe(all.width)
+test("a theme that was not saved says so below the whole row", async ({
+  page,
+}) => {
+  await openAs(page, "ada", "/dashboard/probe-form")
+  await page.route("**/_serverFn/**", (route) => route.abort())
+  const row = page.getByRole("main").locator("[data-slot=field]", {
+    has: page.getByRole("button", { name: "Dark" }),
   })
-}
+  await row.getByRole("button", { name: "Dark" }).click()
+  const alert = row.getByRole("alert")
+  await expect(alert).toBeVisible()
+  const [all, choices, message] = await Promise.all(
+    [row, row.locator("[data-slot=toggle-group]"), alert].map((part) =>
+      part.evaluate((element) => element.getBoundingClientRect().toJSON())
+    )
+  )
+  expect(message.top).toBeGreaterThanOrEqual(choices.bottom)
+  expect(message.width).toBe(all.width)
+})
 
 test("one Escape closes the menu of a phone while a link has the focus", async ({
   page,

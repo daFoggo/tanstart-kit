@@ -29,6 +29,7 @@ export function GuideLink({
       to="/docs/{-$name}"
       params={guideParams(name)}
       hash={hash}
+      preload="intent"
       activeOptions={{ exact: true, includeHash: !!hash }}
       onClick={(event) => {
         onClick?.()

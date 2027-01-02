@@ -8,6 +8,7 @@ import type { BundledLanguage } from "shiki"
 import type { Plugin } from "vite-plus"
 
 import { slugOf } from "../../tooling/heading-slug"
+import type { Colored } from "./src/components/code"
 import { repository } from "./src/lib/site"
 import type { Guide, Node, Part } from "./src/features/guides/types"
 
@@ -55,23 +56,19 @@ const isPlain = (lang = "") => lang === "" || lang === "text"
 
 const isEntity = /&#?\w+;/
 
-async function toCode({ text, lang = "" }: Tokens.Code): Promise<Node> {
+export async function colorCode(text: string, lang = ""): Promise<Colored[][]> {
   const { tokens } = await codeToTokens(text, {
     lang: isKnown(lang) ? lang : "text",
     themes: { light: "github-light-default", dark: "github-dark-default" },
     defaultColor: false,
   })
-  return [
-    "pre",
-    text,
-    tokens.map((line) =>
-      line.map(({ content, htmlStyle }) => [
-        content,
-        htmlStyle?.["--shiki-light"] ?? "",
-        htmlStyle?.["--shiki-dark"] ?? "",
-      ])
-    ),
-  ]
+  return tokens.map((line) =>
+    line.map(({ content, htmlStyle }) => [
+      content,
+      htmlStyle?.["--shiki-light"] ?? "",
+      htmlStyle?.["--shiki-dark"] ?? "",
+    ])
+  )
 }
 
 async function toNode(name: string, token: MarkedToken): Promise<Node> {
@@ -106,7 +103,7 @@ async function toNode(name: string, token: MarkedToken): Promise<Node> {
       return toLink(name, token.href, await all(token.tokens))
     case "code":
       if (!isKnown(token.lang ?? "") && !isPlain(token.lang)) break
-      return toCode(token)
+      return ["pre", token.text, await colorCode(token.text, token.lang)]
     case "list": {
       const { ordered, start, items } = token
       if (ordered && start !== 1) break
@@ -243,7 +240,7 @@ export function split({ name, title, body }: Guide) {
   return parts
 }
 
-const toExport = (name: string, value: unknown) =>
+export const toExport = (name: string, value: unknown) =>
   `export const ${name} = JSON.parse(${JSON.stringify(JSON.stringify(value))})`
 
 export const guides = (): Plugin => ({

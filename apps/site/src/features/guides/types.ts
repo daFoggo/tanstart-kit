@@ -1,3 +1,5 @@
+import type { Colored } from "@/components/code"
+
 export type Node =
   | string
   | ["p" | "blockquote" | "strong" | "em" | "text", Node[]]
@@ -8,8 +10,6 @@ export type Node =
   | ["code", string]
   | ["guide", string, string, Node[]]
   | ["a", string, Node[]]
-
-export type Colored = [text: string, light: string, dark: string]
 
 export type GuideName = { name: string; title: string }
 

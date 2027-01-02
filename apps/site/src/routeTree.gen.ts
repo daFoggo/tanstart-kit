@@ -11,9 +11,19 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DocsRouteImport } from './routes/docs'
+import { Route as ExamplesRouteImport } from './routes/examples'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as DocsChar123NameChar125RouteImport } from './routes/docs.{-$name}'
+import { Route as ExamplesAuthedRouteImport } from './routes/examples/_authed'
+import { Route as ExamplesSignInRouteImport } from './routes/examples/sign-in'
+import { Route as ExamplesAuthedAccountRouteImport } from './routes/examples/_authed/account'
+import { Route as ExamplesAuthedPreferencesRouteImport } from './routes/examples/_authed/preferences'
+import { Route as ExamplesAuthedProjectsRouteImport } from './routes/examples/_authed/projects'
+import { Route as ExamplesAuthedUsersRouteImport } from './routes/examples/_authed/users'
+import { Route as ExamplesAuthedErrorsIndexRouteImport } from './routes/examples/_authed/errors.index'
+import { Route as ExamplesAuthedErrorsFaultRouteImport } from './routes/examples/_authed/errors.$fault'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -23,6 +33,16 @@ const IndexRoute = IndexRouteImport.update({
 const DocsRoute = DocsRouteImport.update({
   id: '/docs',
   path: '/docs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExamplesRoute = ExamplesRouteImport.update({
+  id: '/examples',
+  path: '/examples',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
@@ -40,46 +60,156 @@ const DocsChar123NameChar125Route = DocsChar123NameChar125RouteImport.update({
   path: '/{-$name}',
   getParentRoute: () => DocsRoute,
 } as any)
+const ExamplesAuthedRoute = ExamplesAuthedRouteImport.update({
+  id: '/_authed',
+  getParentRoute: () => ExamplesRoute,
+} as any)
+const ExamplesSignInRoute = ExamplesSignInRouteImport.update({
+  id: '/sign-in',
+  path: '/sign-in',
+  getParentRoute: () => ExamplesRoute,
+} as any)
+const ExamplesAuthedAccountRoute = ExamplesAuthedAccountRouteImport.update({
+  id: '/account',
+  path: '/account',
+  getParentRoute: () => ExamplesAuthedRoute,
+} as any)
+const ExamplesAuthedPreferencesRoute =
+  ExamplesAuthedPreferencesRouteImport.update({
+    id: '/preferences',
+    path: '/preferences',
+    getParentRoute: () => ExamplesAuthedRoute,
+  } as any)
+const ExamplesAuthedProjectsRoute = ExamplesAuthedProjectsRouteImport.update({
+  id: '/projects',
+  path: '/projects',
+  getParentRoute: () => ExamplesAuthedRoute,
+} as any)
+const ExamplesAuthedUsersRoute = ExamplesAuthedUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => ExamplesAuthedRoute,
+} as any)
+const ExamplesAuthedErrorsIndexRoute =
+  ExamplesAuthedErrorsIndexRouteImport.update({
+    id: '/errors/',
+    path: '/errors/',
+    getParentRoute: () => ExamplesAuthedRoute,
+  } as any)
+const ExamplesAuthedErrorsFaultRoute =
+  ExamplesAuthedErrorsFaultRouteImport.update({
+    id: '/errors/$fault',
+    path: '/errors/$fault',
+    getParentRoute: () => ExamplesAuthedRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/docs': typeof DocsRouteWithChildren
+  '/examples': typeof ExamplesRouteWithChildren
+  '/login': typeof LoginRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/docs/{-$name}': typeof DocsChar123NameChar125Route
+  '/examples/sign-in': typeof ExamplesSignInRoute
+  '/examples/account': typeof ExamplesAuthedAccountRoute
+  '/examples/preferences': typeof ExamplesAuthedPreferencesRoute
+  '/examples/projects': typeof ExamplesAuthedProjectsRoute
+  '/examples/users': typeof ExamplesAuthedUsersRoute
+  '/examples/errors/$fault': typeof ExamplesAuthedErrorsFaultRoute
+  '/examples/errors/': typeof ExamplesAuthedErrorsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/docs': typeof DocsRouteWithChildren
+  '/examples': typeof ExamplesRouteWithChildren
+  '/login': typeof LoginRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/docs/{-$name}': typeof DocsChar123NameChar125Route
+  '/examples/sign-in': typeof ExamplesSignInRoute
+  '/examples/account': typeof ExamplesAuthedAccountRoute
+  '/examples/preferences': typeof ExamplesAuthedPreferencesRoute
+  '/examples/projects': typeof ExamplesAuthedProjectsRoute
+  '/examples/users': typeof ExamplesAuthedUsersRoute
+  '/examples/errors/$fault': typeof ExamplesAuthedErrorsFaultRoute
+  '/examples/errors': typeof ExamplesAuthedErrorsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/docs': typeof DocsRouteWithChildren
+  '/examples': typeof ExamplesRouteWithChildren
+  '/login': typeof LoginRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/docs/{-$name}': typeof DocsChar123NameChar125Route
+  '/examples/_authed': typeof ExamplesAuthedRouteWithChildren
+  '/examples/sign-in': typeof ExamplesSignInRoute
+  '/examples/_authed/account': typeof ExamplesAuthedAccountRoute
+  '/examples/_authed/preferences': typeof ExamplesAuthedPreferencesRoute
+  '/examples/_authed/projects': typeof ExamplesAuthedProjectsRoute
+  '/examples/_authed/users': typeof ExamplesAuthedUsersRoute
+  '/examples/_authed/errors/$fault': typeof ExamplesAuthedErrorsFaultRoute
+  '/examples/_authed/errors/': typeof ExamplesAuthedErrorsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/docs' | '/robots.txt' | '/sitemap.xml' | '/docs/{-$name}'
+  fullPaths:
+    | '/'
+    | '/docs'
+    | '/examples'
+    | '/login'
+    | '/robots.txt'
+    | '/sitemap.xml'
+    | '/docs/{-$name}'
+    | '/examples/sign-in'
+    | '/examples/account'
+    | '/examples/preferences'
+    | '/examples/projects'
+    | '/examples/users'
+    | '/examples/errors/$fault'
+    | '/examples/errors/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/docs' | '/robots.txt' | '/sitemap.xml' | '/docs/{-$name}'
+  to:
+    | '/'
+    | '/docs'
+    | '/examples'
+    | '/login'
+    | '/robots.txt'
+    | '/sitemap.xml'
+    | '/docs/{-$name}'
+    | '/examples/sign-in'
+    | '/examples/account'
+    | '/examples/preferences'
+    | '/examples/projects'
+    | '/examples/users'
+    | '/examples/errors/$fault'
+    | '/examples/errors'
   id:
     | '__root__'
     | '/'
     | '/docs'
+    | '/examples'
+    | '/login'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/docs/{-$name}'
+    | '/examples/_authed'
+    | '/examples/sign-in'
+    | '/examples/_authed/account'
+    | '/examples/_authed/preferences'
+    | '/examples/_authed/projects'
+    | '/examples/_authed/users'
+    | '/examples/_authed/errors/$fault'
+    | '/examples/_authed/errors/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DocsRoute: typeof DocsRouteWithChildren
+  ExamplesRoute: typeof ExamplesRouteWithChildren
+  LoginRoute: typeof LoginRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
 }
@@ -98,6 +228,20 @@ declare module '@tanstack/react-router' {
       path: '/docs'
       fullPath: '/docs'
       preLoaderRoute: typeof DocsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/examples': {
+      id: '/examples'
+      path: '/examples'
+      fullPath: '/examples'
+      preLoaderRoute: typeof ExamplesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/robots.txt': {
@@ -121,6 +265,62 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DocsChar123NameChar125RouteImport
       parentRoute: typeof DocsRoute
     }
+    '/examples/_authed': {
+      id: '/examples/_authed'
+      path: ''
+      fullPath: '/examples'
+      preLoaderRoute: typeof ExamplesAuthedRouteImport
+      parentRoute: typeof ExamplesRoute
+    }
+    '/examples/sign-in': {
+      id: '/examples/sign-in'
+      path: '/sign-in'
+      fullPath: '/examples/sign-in'
+      preLoaderRoute: typeof ExamplesSignInRouteImport
+      parentRoute: typeof ExamplesRoute
+    }
+    '/examples/_authed/account': {
+      id: '/examples/_authed/account'
+      path: '/account'
+      fullPath: '/examples/account'
+      preLoaderRoute: typeof ExamplesAuthedAccountRouteImport
+      parentRoute: typeof ExamplesAuthedRoute
+    }
+    '/examples/_authed/preferences': {
+      id: '/examples/_authed/preferences'
+      path: '/preferences'
+      fullPath: '/examples/preferences'
+      preLoaderRoute: typeof ExamplesAuthedPreferencesRouteImport
+      parentRoute: typeof ExamplesAuthedRoute
+    }
+    '/examples/_authed/projects': {
+      id: '/examples/_authed/projects'
+      path: '/projects'
+      fullPath: '/examples/projects'
+      preLoaderRoute: typeof ExamplesAuthedProjectsRouteImport
+      parentRoute: typeof ExamplesAuthedRoute
+    }
+    '/examples/_authed/users': {
+      id: '/examples/_authed/users'
+      path: '/users'
+      fullPath: '/examples/users'
+      preLoaderRoute: typeof ExamplesAuthedUsersRouteImport
+      parentRoute: typeof ExamplesAuthedRoute
+    }
+    '/examples/_authed/errors/': {
+      id: '/examples/_authed/errors/'
+      path: '/errors'
+      fullPath: '/examples/errors/'
+      preLoaderRoute: typeof ExamplesAuthedErrorsIndexRouteImport
+      parentRoute: typeof ExamplesAuthedRoute
+    }
+    '/examples/_authed/errors/$fault': {
+      id: '/examples/_authed/errors/$fault'
+      path: '/errors/$fault'
+      fullPath: '/examples/errors/$fault'
+      preLoaderRoute: typeof ExamplesAuthedErrorsFaultRouteImport
+      parentRoute: typeof ExamplesAuthedRoute
+    }
   }
 }
 
@@ -134,9 +334,47 @@ const DocsRouteChildren: DocsRouteChildren = {
 
 const DocsRouteWithChildren = DocsRoute._addFileChildren(DocsRouteChildren)
 
+interface ExamplesAuthedRouteChildren {
+  ExamplesAuthedAccountRoute: typeof ExamplesAuthedAccountRoute
+  ExamplesAuthedPreferencesRoute: typeof ExamplesAuthedPreferencesRoute
+  ExamplesAuthedProjectsRoute: typeof ExamplesAuthedProjectsRoute
+  ExamplesAuthedUsersRoute: typeof ExamplesAuthedUsersRoute
+  ExamplesAuthedErrorsFaultRoute: typeof ExamplesAuthedErrorsFaultRoute
+  ExamplesAuthedErrorsIndexRoute: typeof ExamplesAuthedErrorsIndexRoute
+}
+
+const ExamplesAuthedRouteChildren: ExamplesAuthedRouteChildren = {
+  ExamplesAuthedAccountRoute: ExamplesAuthedAccountRoute,
+  ExamplesAuthedPreferencesRoute: ExamplesAuthedPreferencesRoute,
+  ExamplesAuthedProjectsRoute: ExamplesAuthedProjectsRoute,
+  ExamplesAuthedUsersRoute: ExamplesAuthedUsersRoute,
+  ExamplesAuthedErrorsFaultRoute: ExamplesAuthedErrorsFaultRoute,
+  ExamplesAuthedErrorsIndexRoute: ExamplesAuthedErrorsIndexRoute,
+}
+
+const ExamplesAuthedRouteWithChildren = ExamplesAuthedRoute._addFileChildren(
+  ExamplesAuthedRouteChildren,
+)
+
+interface ExamplesRouteChildren {
+  ExamplesAuthedRoute: typeof ExamplesAuthedRouteWithChildren
+  ExamplesSignInRoute: typeof ExamplesSignInRoute
+}
+
+const ExamplesRouteChildren: ExamplesRouteChildren = {
+  ExamplesAuthedRoute: ExamplesAuthedRouteWithChildren,
+  ExamplesSignInRoute: ExamplesSignInRoute,
+}
+
+const ExamplesRouteWithChildren = ExamplesRoute._addFileChildren(
+  ExamplesRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DocsRoute: DocsRouteWithChildren,
+  ExamplesRoute: ExamplesRouteWithChildren,
+  LoginRoute: LoginRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
 }

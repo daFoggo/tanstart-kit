@@ -28,7 +28,7 @@ The first e2e run needs two browsers: `pnpm --filter web exec playwright install
 
 ## Structure
 
-Code is split by feature, and lint enforces the boundaries. The [guides](docs/README.md) say how to add a feature, load data, protect it and test it. `/dashboard/preferences` (a form) and `/dashboard/projects` (a table and a form, needs the fake backend) are [examples you can delete](docs/add-a-feature.md#remove-the-examples).
+Code is split by feature, and lint enforces the boundaries. The [guides](docs/README.md) say how to add a feature, load data, protect it and test it. They hold the complete code of an example: a list, forms, a detail page and a page for one role. Such pages run on [the website of the kit](https://tanstart-kit.vercel.app), which [a new project deletes](docs/start-a-project.md).
 
 ## Agent skills
 
@@ -85,6 +85,8 @@ Everything under `/dashboard` needs a signed-in user. Sign-in is off until you s
 ## Deploy
 
 [Nitro](https://nitro.build/) builds the server. Vercel deploys `main` to <https://tanstart-kit.vercel.app> on every push once CI passes, and gives each pull request a preview.
+
+Until you [remove the website of the kit](docs/start-a-project.md), a deployment of `apps/web` publishes that website, with these guides, and not your app.
 
 To set up another Vercel project, import the repository and set **Root Directory** to `apps/web` and **Node.js Version** to the one in `.nvmrc`. Set the public `APP_URL` in the project settings, plus the variables of the integrations you use from `apps/web/.env.example`, with a new `SESSION_SECRET` for sign-in, and leave `DASHBOARD_ORIGIN` unset unless you also deploy `apps/dashboard`: [two projects](docs/operations.md#two-projects). Sign-in through Keycloak returns to `APP_URL`, so it does not work on a preview unless that preview has its own `APP_URL` and Keycloak allows its `/auth/callback`.
 
