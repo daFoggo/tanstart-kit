@@ -26,7 +26,7 @@ async function readText(request: Request) {
     if (size > MAX_BYTES) return undefined
     read += decoder.decode(chunk, { stream: true })
   }
-  return read
+  return read + decoder.decode()
 }
 
 function parse(json: string): unknown {

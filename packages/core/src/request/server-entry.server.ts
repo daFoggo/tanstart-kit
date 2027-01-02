@@ -5,6 +5,10 @@ import { wantsPage } from "../errors/error-page"
 import { currentRequest, logConsole, logError } from "./log.server"
 import { renderPage } from "./start-handler.server"
 
+const MAX_BODY_BYTES = 2_000_000
+// why: each piece waits in the copy as an object of its own, so two million of one byte fill the memory, https://streams.spec.whatwg.org/#queue-with-sizes
+const MIN_PIECE_BYTES = 256
+
 type Options = {
   appUrl: string
   errorPage: (failure: {
@@ -17,6 +21,23 @@ type Options = {
     render: () => ReturnType<typeof renderPage>,
     options: { effectiveRequestUrl: (request: Request) => URL }
   ) => Promise<Response>
+}
+
+async function findBodyFault(request: Request) {
+  if (Number(request.headers.get("Content-Length")) > MAX_BODY_BYTES) return 413
+  if (!request.body) return undefined
+  // why: Node answers only after a cancelled body has ended, so what is too much stays unread, https://nodejs.org/api/webstreams.html#readablestreamvaluesoptions
+  const pieces = request.clone().body?.values({ preventCancel: true }) ?? []
+  let counted = 0
+  try {
+    for await (const piece of pieces) {
+      counted += Math.max(piece.byteLength, MIN_PIECE_BYTES)
+      if (counted > MAX_BODY_BYTES) return 413
+    }
+  } catch {
+    return 400
+  }
+  return undefined
 }
 
 export function createEntry({
@@ -37,6 +58,8 @@ export function createEntry({
   return createServerEntry({
     fetch: (request, options) =>
       currentRequest.run({ id: crypto.randomUUID(), request }, async () => {
+        const fault = await findBodyFault(request)
+        if (fault) return new Response(null, { status: fault })
         try {
           return await fetchInLanguage(request, options)
         } catch (error) {

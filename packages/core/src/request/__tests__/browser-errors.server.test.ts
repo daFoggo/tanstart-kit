@@ -91,6 +91,15 @@ test("takes a report that a proxy sends without its length", async () => {
   expect(lines()).toMatchObject([{ kind: "browser", ...report }])
 })
 
+test("refuses a report that ends in the middle of a letter", async () => {
+  const request = new Request("https://app.test/api/browser-errors", {
+    method: "POST",
+    headers: { "Sec-Fetch-Site": "same-origin" },
+    body: Buffer.concat([Buffer.from(JSON.stringify(report)), Buffer.of(0xc3)]),
+  })
+  expect((await receiveBrowserError(request)).status).toBe(400)
+})
+
 test("stops reading a report that has no end", async () => {
   let sent = 0
   const body = new ReadableStream({
