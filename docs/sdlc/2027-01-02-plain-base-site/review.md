@@ -71,7 +71,8 @@ The pictures were taken again with the stock look, after the fixes.
 
 The first rehearsal was red and showed two faults of the base, mended here:
 
-- `pnpm rehearse` did not see the changed e2e files of an app whose Playwright config has no projects, such as this site. A test in `rehearse.test.ts` failed first.
+- `pnpm rehearse` did not see the changed e2e files of an app whose Playwright config has no projects, such as this site. The old pattern finds nothing in the list that the new test in `rehearse.test.ts` holds.
+  `pnpm rehearse` on `ac6a4a1` then passed: all checks, both e2e files of the site with the reset, and `language.spec.ts` of web.
 - The theme test "ties an error that appears while filling in the form" failed after 20 s. Keycloakify's form listens from an effect; the test acted before it under load, and more time never helped. Acting right after the page is inserted failed every time; the test now repeats the action.
 
 ## Proof
