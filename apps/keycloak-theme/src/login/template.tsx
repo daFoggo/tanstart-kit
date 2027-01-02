@@ -144,6 +144,7 @@ export function Template({
                 message &&
                 (message.type !== "warning" || !isAppInitiatedAction) && (
                   <Alert
+                    className="border-0 p-0"
                     variant={
                       message.type === "error" ? "destructive" : "default"
                     }

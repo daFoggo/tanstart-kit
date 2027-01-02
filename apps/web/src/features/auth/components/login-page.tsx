@@ -43,7 +43,7 @@ export function LoginPage({
         <CardContent>
           <FieldGroup>
             {options.length === 0 && (
-              <Alert role="note">
+              <Alert role="note" className="border-0 p-0">
                 <IconInfoCircle aria-hidden="true" />
                 <AlertDescription>
                   {m.login_not_set_up()}
@@ -53,7 +53,7 @@ export function LoginPage({
               </Alert>
             )}
             {error === "ended" && options.length > 0 && (
-              <Alert role="note">
+              <Alert role="note" className="border-0 p-0">
                 <IconInfoCircle aria-hidden="true" />
                 <AlertDescription>{m.login_ended()}</AlertDescription>
               </Alert>
@@ -63,7 +63,7 @@ export function LoginPage({
             )}
             {forms > 0 && (
               <noscript>
-                <Alert role="note">
+                <Alert role="note" className="border-0 p-0">
                   <IconInfoCircle aria-hidden="true" />
                   <AlertDescription>{m.login_no_script()}</AlertDescription>
                 </Alert>

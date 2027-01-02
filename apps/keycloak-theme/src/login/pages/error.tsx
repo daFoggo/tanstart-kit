@@ -17,6 +17,7 @@ export default function ErrorPage(
       <p dangerouslySetInnerHTML={{ __html: kcSanitize(message.summary) }} />
       {!skipLink && client?.baseUrl && (
         <a
+          data-slot="button"
           className={wrappingLink()}
           id="backToApplication"
           href={client.baseUrl}
