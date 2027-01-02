@@ -10,6 +10,7 @@ import {
   mergeVariants,
   noOwnText,
   noReload,
+  waitForWrite,
 } from "../lint-markup"
 
 RuleTester.describe = describe
@@ -130,6 +131,19 @@ tester.run("confirm-after-answer", confirmAfterAnswer, {
       errors: [{ messageId: "early" }],
     },
   ],
+})
+
+tester.run("wait-for-write", waitForWrite, {
+  valid: [
+    "useAppForm({ onSubmit: () => save.mutateAsync(value).catch(() => undefined) })",
+    "useAppForm({ validators: { onSubmitAsync: () => save.mutateAsync(value) } })",
+    "const a = <Button onClick={() => { signOut.mutate() }} />",
+  ],
+  invalid: [
+    "useAppForm({ onSubmit: () => { save.mutate(value) } })",
+    "useAppForm({ onSubmit: () => save.mutate(value, { onSuccess }) })",
+    "useAppForm({ onSubmit() { if (ready) save.mutate(value) } })",
+  ].map((code) => ({ code, errors: [{ messageId: "early" }] })),
 })
 
 const waives = (source: string) =>

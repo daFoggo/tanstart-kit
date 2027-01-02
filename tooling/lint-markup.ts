@@ -144,6 +144,27 @@ export const confirmAfterAnswer = defineRule({
   }),
 })
 
+export const waitForWrite = defineRule({
+  meta: {
+    type: "problem",
+    messages: {
+      early:
+        "mutate returns at once, so the form takes the next Enter before the button is disabled and sends again. Return mutateAsync(…).catch(() => undefined): the form then waits for the answer.",
+    },
+  },
+  create: ({ report }) => ({
+    CallExpression(node) {
+      const { callee } = node
+      if (callee.type !== "MemberExpression") return
+      if (callee.property.type !== "Identifier") return
+      if (callee.property.name !== "mutate") return
+      let part: ESTree.Node | null = node
+      while (part && nameOf(part) !== "onSubmit") part = part.parent
+      if (part) report({ node, messageId: "early" })
+    },
+  }),
+})
+
 export const mergeVariants = defineRule({
   meta: {
     type: "problem",
@@ -213,5 +234,6 @@ export default definePlugin({
     "components-only": componentsOnly,
     "no-own-text": noOwnText,
     "confirm-after-answer": confirmAfterAnswer,
+    "wait-for-write": waitForWrite,
   },
 })

@@ -97,7 +97,7 @@ Schemas hold no text. `createAppForm` turns the code of a failed check into a me
 
 ## Show what the backend rejects
 
-The form cannot know that a name is taken. So send from `onSubmitAsync`, and give the error to `fieldErrors` with a message for each `code` or status you expect, as `rejected` does above. A form that the backend never rejects can send from `onSubmit` with `mutate` instead, and confirm in the `onSuccess` of that call.
+The form cannot know that a name is taken. So send from `onSubmitAsync`, and give the error to `fieldErrors` with a message for each `code` or status you expect, as `rejected` does above. A form that the backend never rejects can send from `onSubmit` instead: return `save.mutateAsync(value, { onSuccess }).catch(() => undefined)`, and confirm in that `onSuccess`. Never `mutate`, which lint refuses there: it returns at once, and the form takes the next Enter before the button is disabled.
 
 Confirm the save after `mutateAsync`, in the same function, and not in `onSubmit`: that one also runs after a failure that names no field.
 

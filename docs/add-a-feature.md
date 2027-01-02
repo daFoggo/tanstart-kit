@@ -356,7 +356,7 @@ export function TaskPage({ id }: { id: string }) {
 
 ## Check it
 
-1. Build once, which writes the route trees: `pnpm --filter dashboard build`, then `pnpm --filter dashboard exec vp build --config e2e/vite.config.ts`.
+1. Build once, which writes the route trees: `pnpm --filter dashboard build`, then `pnpm --filter dashboard exec vp build --config e2e/vite.config.ts`. A route of another app needs the build of that app, such as `pnpm --filter web build`.
 2. Write [the tests](testing.md#test-a-feature), and add the page to [the four specs that measure every page](testing.md#test-a-feature).
 3. `pnpm check && pnpm knip && pnpm test`
 4. The e2e files that open the new page or call the new function: `pnpm --filter web exec playwright test <file>`.

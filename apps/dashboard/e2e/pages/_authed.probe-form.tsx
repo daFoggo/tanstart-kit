@@ -55,13 +55,14 @@ function DraftForm() {
     defaultValues: { name: draft },
     validationLogic,
     validators: { onDynamic: z.object({ name: draftSchema }) },
-    onSubmit: () => {
-      save.mutate(submitted.current.name, {
-        onSuccess: () => {
-          toast.add({ type: "success", title: "Saved" })
-        },
-      })
-    },
+    onSubmit: () =>
+      save
+        .mutateAsync(submitted.current.name, {
+          onSuccess: () => {
+            toast.add({ type: "success", title: "Saved" })
+          },
+        })
+        .catch(() => undefined),
   })
 
   return (

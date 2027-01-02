@@ -3,7 +3,7 @@
 A list that the backend searches, sorts and pages. The URL holds the state, and [the route](data.md#keep-filters-in-the-url) loads the rows for it. TanStack Table 9 turns both into headers and rows:
 
 ```bash
-pnpm --filter dashboard add @tanstack/react-table@^9.3.8
+pnpm --filter dashboard add @tanstack/react-table@9.3.8
 ```
 
 A short list that is always shown whole needs none of this: use the stock `Table` alone, as [the members](auth.md#require-a-role) do.

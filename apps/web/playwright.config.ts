@@ -112,8 +112,6 @@ const appWithoutSecret = {
   reuseExistingServer: false,
 }
 
-const inWebKit = ["leave-early.spec.ts", "submit-once.spec.ts"]
-
 export default defineConfig({
   testDir: "./e2e",
   testMatch: isRedis ? "redis.spec.ts" : "*.spec.ts",
@@ -121,7 +119,7 @@ export default defineConfig({
     ? []
     : [
         "redis.spec.ts",
-        ...inWebKit,
+        "leave-early.spec.ts",
         ...(process.env.E2E_KEYCLOAK ? [] : ["keycloak*.spec.ts"]),
       ],
   fullyParallel: true,
@@ -144,7 +142,7 @@ export default defineConfig({
       : [
           {
             name: "webkit",
-            testMatch: inWebKit,
+            testMatch: ["leave-early.spec.ts", "submit-once.spec.ts"],
             testIgnore: [],
             use: { ...devices["Desktop Safari"] },
           },

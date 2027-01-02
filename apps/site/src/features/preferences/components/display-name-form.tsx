@@ -40,19 +40,20 @@ export function DisplayNameForm() {
         }
       },
     },
-    onSubmit: () => {
-      save.mutate(submitted.current.name, {
-        onSuccess: () => {
-          if (
-            nameIsCurrent() &&
-            deepEqual(form.state.values, submitted.current)
-          ) {
-            form.reset(submitted.current)
-          }
-          toast.add({ type: "success", title: m.preferences_saved() })
-        },
-      })
-    },
+    onSubmit: () =>
+      save
+        .mutateAsync(submitted.current.name, {
+          onSuccess: () => {
+            if (
+              nameIsCurrent() &&
+              deepEqual(form.state.values, submitted.current)
+            ) {
+              form.reset(submitted.current)
+            }
+            toast.add({ type: "success", title: m.preferences_saved() })
+          },
+        })
+        .catch(() => undefined),
   })
 
   return (

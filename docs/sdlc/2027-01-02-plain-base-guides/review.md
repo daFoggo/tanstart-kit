@@ -1,6 +1,6 @@
 # The guides stand alone
 
-Status: R1 fixed, waits for the scoped re-check
+Status: R2 clean, merged into `feat/site-examples`
 
 Plan: stage 6 of [the plain base](../2027-01-02-plain-base/plan.md), the guide side. Requirement 11, and the ground for 12. `<base>`: `fd55074`.
 
@@ -63,7 +63,7 @@ Once the button is busy, nothing gets through: Enter makes the browser click it,
 - Fixed: A1 the comment is explained in `auth.md` and `standards.md`, and `apps.md` no longer speaks of a list. True only together with `feat/site-examples`, whose lint and test know the comment.
 - Fixed: A2 deleting the comment and the five lines below it is enough; done in the copy, all checks pass.
 - Fixed: A3 four rows name `/dashboard/probe`. The session rows keep any page: those accounts fail at the token.
-- Fixed: A4 the script also builds the dashboard twice and refuses a `diff` block without its "Change" line. Cost here: 80 seconds (24 for the script, 55 for the second `check`, `knip` and `test`). The whole spec took 3.3 minutes; its limit is 15. CI is slower and was not measured. On this branch alone the spec cannot pass: `lib/pages.ts` still stands in the dashboard, so the script refuses. It needs the merge.
+- Fixed: A4 the script also builds the dashboard twice and refuses a `diff` block without its "Change" line. Cost here: 80 seconds (24 for the script, 55 for the second `check`, `knip` and `test`). The whole spec took 3.3 minutes; its limit is 15. The time in CI was not measured. On this branch alone the spec cannot pass: `lib/pages.ts` still stands in the dashboard, so the script refuses. It needs the merge.
 - Fixed: A5, A6, A7, A9 as proposed.
 - Fixed: A8 and B7 the list is "Check it" in `add-a-feature.md`; the skill links to it, `ui.md` links to the four specs in `testing.md`.
 - Fixed: B2 the sentence names only `alert-dialog`, which the base keeps.
@@ -85,6 +85,25 @@ The copy: this branch at `d2628e7` merged with `feat/site-examples` at `6bb10db`
 | The merged tree                                                           | PASS    | `pnpm check`, `pnpm knip`, `pnpm test` exit 0                                                                                                                                                                                                |
 | `reset.spec.ts` with `CI=1`                                               | PASS    | 1 passed, 3.3 minutes                                                                                                                                                                                                                        |
 | The guides, pasted after `pnpm reset-project`                             | PASS    | script, `check`, `knip`, `test` exit 0; the new pages added to three measuring specs and the rename form to `submit-once`, then `tasks`, `layout`, `layout-shift`, `state-boxes`, `own-language`, `submit-once`, `forms`, `probe`: 68 passed |
-| This branch                                                               | BRANCH  |
+| This branch                                                               | PASS    | `pnpm check`, `pnpm knip`, `pnpm test` exit 0; 90 browser tests of the forms and 149 of the website passed, as its builder reported                                                                                                          |
 | The two new empty states in a browser                                     | NOT RUN | type check and lint only: the fake backend of the guide always has members and tasks                                                                                                                                                         |
 | `feat/site-examples` after `6bb10db`, `pnpm rehearse`, Linux, real Safari | NOT RUN | WebKit of Playwright stands for Safari                                                                                                                                                                                                       |
+
+## Round 2
+
+Scoped, at `60fd387`: must 0, should 0. Four small points, fixed after the merge into `feat/site-examples`:
+
+- A failed command of `reset.spec.ts` now shows what it printed; it said only "Command failed: pnpm check".
+- `tables.md` installs the exact `@tanstack/react-table@9.3.8`, so that a release cannot turn an unrelated pull request red.
+- "Check it" in `add-a-feature.md` says that a route of another app needs the build of that app.
+- This record: the row "This branch", and a guess about the speed of CI.
+
+**The guard of B1 was half of the answer.** A form that sent from `onSubmit` with `mutate` still sent again: `mutate` returns at once, so `isSubmitting` ends before the button is drawn as busy. The table of B1 missed it, because its keys came one by one. Measured on the merged tree with the name form of the website, 20 times Enter, the answer held, six rounds:
+
+| Keys                   | WebKit | Chromium |
+| ---------------------- | ------ | -------- |
+| one after the other    | 1 to 2 | 1 to 3   |
+| queued at once         | 1 to 3 | 20       |
+| queued, processor busy | 2 to 6 | 20       |
+
+Fixed in all five such forms (sign-in of web and of the website, name, note, `/dashboard/probe-form`): `onSubmit` returns `mutateAsync(…).catch(() => undefined)`, so the form waits for the answer. Then 1 request in each of 80 rounds: four forms of the website, both browsers, with and without load. `markup/wait-for-write` refuses `mutate` in an `onSubmit`, and `forms.md` no longer advises it. `submit-once.spec.ts` queues its keys and runs in Chromium too: without this fix `probe-form` sent 15 there, without the guard in `Form` the dialog form sent 5 in WebKit. A project built on the kit gets the fix only when it changes its own forms.

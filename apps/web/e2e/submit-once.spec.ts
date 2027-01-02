@@ -16,10 +16,9 @@ for (const { path, name, save } of [
     })
     const field = page.getByRole("textbox", { name, exact: true })
     await field.fill("Once")
-    for (let time = 1; time <= 15; time++) {
-      // oxlint-disable-next-line no-await-in-loop -- a held key repeats in order
-      await page.keyboard.down("Enter")
-    }
+    await Promise.all(
+      Array.from({ length: 15 }, () => page.keyboard.down("Enter"))
+    )
     await page.keyboard.up("Enter")
     const button = page.getByRole("button", { name: save, exact: true })
     await expect(button).toBeDisabled()

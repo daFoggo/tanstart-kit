@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process"
+import { execFileSync, spawnSync } from "node:child_process"
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
@@ -15,13 +15,21 @@ test("the last commit passes all checks without this website, and with the code 
   )
   test.setTimeout(900_000)
   const folder = mkdtempSync(join(tmpdir(), "reset-"))
-  const run = (command: string, ...options: string[]) =>
-    execFileSync(command, options, {
+  const run = (command: string, ...options: string[]) => {
+    const { status, stdout, stderr, error } = spawnSync(command, options, {
       cwd: folder,
       encoding: "utf8",
       shell: command === "pnpm",
       maxBuffer: 64_000_000,
     })
+    if (status !== 0) {
+      throw new Error(
+        `${command} ${options.join(" ")} failed\n${stdout}\n${stderr}`,
+        { cause: error }
+      )
+    }
+    return stdout
+  }
   try {
     const top = execFileSync("git", ["rev-parse", "--show-toplevel"], {
       encoding: "utf8",

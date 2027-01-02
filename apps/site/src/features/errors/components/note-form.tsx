@@ -40,13 +40,14 @@ export function NoteForm() {
     defaultValues: empty,
     validationLogic,
     validators: { onDynamic: noteSchema },
-    onSubmit: () => {
-      send.mutate(submitted.current, {
-        onSuccess: () => {
-          toast.add({ type: "success", title: m.errors_sent() })
-        },
-      })
-    },
+    onSubmit: () =>
+      send
+        .mutateAsync(submitted.current, {
+          onSuccess: () => {
+            toast.add({ type: "success", title: m.errors_sent() })
+          },
+        })
+        .catch(() => undefined),
   })
 
   return (
