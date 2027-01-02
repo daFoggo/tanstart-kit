@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query"
 import { Link, createFileRoute } from "@tanstack/react-router"
 import { PageName } from "@workspace/core/components/page-heading"
 import { buttonVariants } from "@workspace/ui/components/button"
+import { cn } from "@workspace/ui/lib/utils"
 
 import { EntryPage } from "@/components/entry-page"
 import { env } from "@/env"
@@ -46,7 +47,13 @@ function Landing() {
           </Link>
         )}
         {user && hasDashboard && (
-          <a href={localizeHref("/dashboard")} className={buttonVariants()}>
+          <a
+            href={localizeHref("/dashboard")}
+            className={cn(
+              buttonVariants(),
+              "h-auto min-h-8 shrink py-1 text-center whitespace-normal"
+            )}
+          >
             {m.home_dashboard()}
           </a>
         )}

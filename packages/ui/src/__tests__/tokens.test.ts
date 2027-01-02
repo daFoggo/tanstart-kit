@@ -104,6 +104,7 @@ const text = [
   ["muted-foreground", "background"],
   ["muted-foreground", "card"],
   ["muted-foreground", "card+muted/50"],
+  ["muted-foreground", "popover"],
   ["muted-foreground", "muted"],
   ["muted-foreground", "sidebar"],
   ["muted-foreground", "sidebar-accent"],
@@ -135,7 +136,7 @@ test.each([
     .filter(([where]) => where === name)
   expect(tints.length).toBeGreaterThan(0)
   const onTints = tints.flatMap(([, percent]) =>
-    ["background", "card"].map((back) => [
+    ["background", "card", "popover"].map((back) => [
       "destructive",
       `${back}+destructive/${percent}`,
     ])

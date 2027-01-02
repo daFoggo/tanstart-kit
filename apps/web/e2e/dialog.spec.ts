@@ -27,6 +27,9 @@ for (const size of [
     await pressOutside(page)
     await expect(dialog(page)).toHaveCount(0)
     await expect(opener(page)).toBeFocused()
+    await opener(page).click()
+    await expect(field(page)).toHaveValue("Half a name")
+    await page.keyboard.press("Escape")
 
     for (const leave of [
       () => page.keyboard.press("Escape"),
@@ -40,6 +43,8 @@ for (const size of [
       await leave()
       // oxlint-disable-next-line no-await-in-loop -- one way out after the other
       await expect(dialog(page)).toHaveCount(0)
+      // oxlint-disable-next-line no-await-in-loop -- one way out after the other
+      await expect(opener(page)).toBeFocused()
       // oxlint-disable-next-line no-await-in-loop -- one way out after the other
       await opener(page).click()
       // oxlint-disable-next-line no-await-in-loop -- one way out after the other
@@ -69,6 +74,26 @@ for (const size of [
     })
   })
 }
+
+test("text that was thrown away does not come back while the dialog still closes", async ({
+  page,
+}) => {
+  await opener(page).click()
+  await field(page).fill("Half a name")
+  const again = await page.locator("[data-slot=dialog-trigger]").elementHandle()
+  await page.getByRole("button", { name: "Cancel" }).dispatchEvent("click")
+  await again?.dispatchEvent("click")
+  await expect(field(page)).toHaveValue("")
+  await expect(field(page)).toBeVisible()
+})
+
+test("a field on a phone has 16 px, or iOS zooms the page", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await opener(page).click()
+  await expect(field(page)).toHaveCSS("font-size", "16px")
+})
 
 test("a press outside does not close a form that sends", async ({ page }) => {
   await opener(page).click()

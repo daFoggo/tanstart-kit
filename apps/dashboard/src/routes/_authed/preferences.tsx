@@ -32,7 +32,7 @@ function Preferences() {
       <Card className="max-w-2xl">
         <CardContent>
           <FieldGroup>
-            <Field orientation="responsive">
+            <Field orientation="responsive" className="flex-wrap">
               <FieldContent>
                 <FieldTitle>{m.theme_label()}</FieldTitle>
                 <FieldDescription>{m.preferences_theme()}</FieldDescription>

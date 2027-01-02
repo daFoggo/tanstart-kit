@@ -9,6 +9,7 @@ import {
   CardTitle,
 } from "@workspace/ui/components/card"
 import { Skeleton } from "@workspace/ui/components/skeleton"
+import { Spinner } from "@workspace/ui/components/spinner"
 import {
   Table,
   TableBody,
@@ -40,7 +41,7 @@ export function NewestProjects({ isForbidden }: { isForbidden: boolean }) {
 
   return (
     <Card>
-      <CardHeader>
+      <CardHeader className="flex flex-wrap justify-between gap-2">
         <CardTitle>
           <h2 ref={title} tabIndex={-1} className="outline-none">
             {m.projects_newest()}
@@ -50,7 +51,10 @@ export function NewestProjects({ isForbidden }: { isForbidden: boolean }) {
           <CardAction>
             <Link
               to="/projects"
-              className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+              className={cn(
+                buttonVariants({ variant: "outline", size: "sm" }),
+                "h-auto min-h-7 py-1 whitespace-normal"
+              )}
             >
               {data
                 ? m.projects_all_count({ total: data.total })
@@ -81,6 +85,9 @@ export function NewestProjects({ isForbidden }: { isForbidden: boolean }) {
                   void retry()
                 }}
               >
+                {isFetching && (
+                  <Spinner aria-hidden="true" data-icon="inline-start" />
+                )}
                 {m.error_retry()}
               </Button>
             )}

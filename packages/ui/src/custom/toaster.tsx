@@ -2,6 +2,7 @@ import { IconCircleCheck } from "@tabler/icons-react"
 
 import {
   Toast,
+  ToastAction,
   ToastClose,
   ToastContent,
   ToastDescription,
@@ -26,6 +27,7 @@ function Toasts({ closeLabel }: { closeLabel: string }) {
           <ToastTitle />
           <ToastDescription />
         </div>
+        <ToastAction />
         <ToastClose aria-label={closeLabel} />
       </ToastContent>
     </Toast>

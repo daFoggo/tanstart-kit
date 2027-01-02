@@ -93,7 +93,9 @@ export function Template({
                   data-slot="button"
                   className={cn(
                     buttonVariants({ variant: "outline" }),
-                    isCurrent && "bg-muted"
+                    isCurrent
+                      ? "bg-muted dark:bg-muted"
+                      : "bg-transparent dark:bg-transparent"
                   )}
                   href={href}
                   lang={languageTag}

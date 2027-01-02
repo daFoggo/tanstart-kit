@@ -37,7 +37,8 @@ export function ThemeSwitch({
       <ToggleGroup
         aria-label={texts.label}
         variant="outline"
-        spacing={0}
+        spacing={showNames ? 2 : 0}
+        className={showNames ? "flex-wrap" : undefined}
         disabled={!hydrated}
         value={[theme]}
         onValueChange={([value]) => {
@@ -45,7 +46,16 @@ export function ThemeSwitch({
         }}
       >
         {themes.map(({ value, Icon }) => (
-          <ToggleGroupItem key={value} value={value} aria-label={texts[value]}>
+          <ToggleGroupItem
+            key={value}
+            value={value}
+            aria-label={texts[value]}
+            className={
+              showNames
+                ? "h-auto min-h-8 shrink py-1 whitespace-normal"
+                : undefined
+            }
+          >
             {showNames ? texts[value] : <Icon aria-hidden="true" />}
           </ToggleGroupItem>
         ))}

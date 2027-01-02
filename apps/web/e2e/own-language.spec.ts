@@ -64,7 +64,23 @@ for (const { name, ...viewport } of [
       await visit(`/dashboard/vi${path}`)
     }
 
-    if (viewport.width < 768) {
+    await visit("/vi/")
+    await page.goto("/dashboard/vi/probe-form")
+
+    if (viewport.width >= 768) {
+      await openMenu(page)
+      const links = page.getByRole("navigation", { name: "Menu chính" })
+      for (const link of await links.getByRole("link").all()) {
+        // oxlint-disable-next-line no-await-in-loop -- one pointer
+        await link.hover()
+        const tooltip = page.locator("[data-slot=tooltip-content][data-open]")
+        // oxlint-disable-next-line no-await-in-loop -- one pointer
+        await expect(tooltip).toHaveText(await link.innerText())
+        // oxlint-disable-next-line no-await-in-loop -- one pointer
+        await look("a tooltip of the folded menu", tooltip)
+      }
+      await openMenu(page)
+    } else {
       await openMenu(page)
       await expect(page.getByRole("dialog")).toBeVisible()
       await look("menu")

@@ -33,7 +33,6 @@
   "preferences_title": "Preferences",
   "projects_all": "All projects",
   "projects_all_count": "All projects ({total})",
-  "projects_by": "{owner}, created {date}",
   "projects_cancel": "Cancel",
   "projects_clear": "Clear search",
   "projects_create": "Create project",

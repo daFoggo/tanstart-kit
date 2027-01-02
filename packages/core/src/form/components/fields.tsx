@@ -126,7 +126,7 @@ export function PasswordField({
           <InputGroupButton
             size="icon-xs"
             aria-label={isShown ? hideLabel : showLabel}
-            disabled={!hydrated}
+            className={hydrated ? undefined : "invisible"}
             onClick={() => {
               setIsShown(!isShown)
             }}

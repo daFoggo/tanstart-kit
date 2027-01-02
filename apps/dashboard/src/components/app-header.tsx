@@ -18,8 +18,10 @@ export function AppHeader({ roles }: { roles: string[] }) {
   const matchRoute = useMatchRoute()
   const isHome = matchRoute({ to: "/" }) !== false
   const page = menuFor(roles).find(
-    ({ link }) => link.to !== "/" && matchRoute({ to: link.to }) !== false
+    ({ link }) =>
+      link.to !== "/" && matchRoute({ to: link.to, fuzzy: true }) !== false
   )
+  const isNested = page && matchRoute({ to: page.link.to }) === false
 
   return (
     <header className="flex min-h-12 shrink-0 items-center gap-2 px-4">
@@ -47,7 +49,13 @@ export function AppHeader({ roles }: { roles: string[] }) {
             <>
               <BreadcrumbSeparator />
               <BreadcrumbItem>
-                <BreadcrumbPage>{page.title()}</BreadcrumbPage>
+                {isNested ? (
+                  <BreadcrumbLink render={<Link to={page.link.to} />}>
+                    {page.title()}
+                  </BreadcrumbLink>
+                ) : (
+                  <BreadcrumbPage>{page.title()}</BreadcrumbPage>
+                )}
               </BreadcrumbItem>
             </>
           )}

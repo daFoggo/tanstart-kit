@@ -9,6 +9,7 @@ import {
   confirmAfterAnswer,
   mergeVariants,
   noOwnText,
+  noReload,
 } from "../lint-markup"
 
 RuleTester.describe = describe
@@ -83,6 +84,28 @@ tester.run("merge-variants", mergeVariants, {
     {
       code: "const a = <a className={buttonVariants({ variant: 'outline' })} />",
       errors: [{ messageId: "bare" }],
+    },
+  ],
+})
+
+const reload = [{ messageId: "reload" }]
+tester.run("no-reload", noReload, {
+  valid: [
+    "const a = <a href={localizeHref('/projects')} />",
+    "const a = <a href={`/auth/start?${query}`} />",
+    "const a = <a href='/auth/start' />",
+    "const a = <a href='https://example.test/' />",
+    "const a = <a href='//example.test/' />",
+    "const a = <a href='#content' />",
+    "const a = <Link to='/projects' />",
+  ],
+  invalid: [
+    { code: "const a = <a href='/projects' />", errors: reload },
+    { code: "const a = <a href={'/'} />", errors: reload },
+    { code: "const a = <a href={`/projects/${id}`} />", errors: reload },
+    {
+      code: "const a = <Button render={<a href='/users' />} />",
+      errors: reload,
     },
   ],
 })

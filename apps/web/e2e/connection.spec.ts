@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
 
-import { signIn, vietnamese } from "./helpers/sign-in"
+import { holdRequests } from "./helpers/hold-requests"
+import { openAs, signIn, vietnamese } from "./helpers/sign-in"
 
 const texts = [
   {
@@ -146,3 +147,25 @@ test("only the pages in the menu of this person load ahead", async ({
   expect(loaded).toContain("_authed.probe-static")
   expect(loaded).not.toContain("_authed.probe-admin")
 })
+
+for (const reducedMotion of ["no-preference", "reduce"] as const) {
+  test(`a slow page shows a bar at the top, motion: ${reducedMotion}`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion })
+    await openAs(page, "lan", "/dashboard/probe-form")
+    const release = await holdRequests(page, "**/_serverFn/**")
+    await page.getByRole("link", { name: "Probe", exact: true }).click()
+    const bar = page.locator("[data-slot=page-progress]")
+    await expect(bar).toHaveCSS("opacity", "1")
+    await expect(bar).toHaveText("Loading the page")
+    await expect(bar).toBeInViewport({ ratio: 1 })
+    const line = bar.locator("span").first()
+    await expect(line).toHaveCSS(
+      "animation-name",
+      reducedMotion === "reduce" ? "none" : "pulse"
+    )
+    release()
+    await expect(bar).toHaveCount(0)
+  })
+}
