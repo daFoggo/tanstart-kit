@@ -200,3 +200,13 @@ test("an error around a logged one keeps the reference to its line", () => {
   expect(lines()).toHaveLength(1)
   expect(result).toMatchObject({ requestId: "one", status: 500 })
 })
+
+test.each([
+  ["function", 500],
+  ["loader", 500],
+  ["route", undefined],
+  ["console", undefined],
+] as const)("a %s error without a status is written as %s", (kind, status) => {
+  logError(kind, request, new Error("boom"))
+  expect(lines()[0]?.status).toBe(status)
+})

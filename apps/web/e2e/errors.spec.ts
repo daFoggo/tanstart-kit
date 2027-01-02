@@ -72,6 +72,29 @@ for (const text of languages) {
     const retry = page.getByRole("link", { name: text.retry })
     const menu = accountMenu(page, /^(Account menu|Menu tài khoản)/)
     await expect(menu).toBeEnabled()
+    for (const init of [{ altKey: true }, { button: 1 }]) {
+      // oxlint-disable-next-line no-await-in-loop -- one click after the other
+      const isLeftToBrowser = await retry.evaluate((link, options) => {
+        let isLeft = false
+        window.addEventListener(
+          "click",
+          (event) => {
+            isLeft = !event.defaultPrevented
+            event.preventDefault()
+          },
+          { once: true }
+        )
+        link.dispatchEvent(
+          new MouseEvent("click", {
+            bubbles: true,
+            cancelable: true,
+            ...options,
+          })
+        )
+        return isLeft
+      }, init)
+      expect(isLeftToBrowser, JSON.stringify(init)).toBe(true)
+    }
     const opened = page.context().waitForEvent("page")
     await retry.click({ modifiers: ["ControlOrMeta"] })
     await (await opened).close()

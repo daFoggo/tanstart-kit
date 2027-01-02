@@ -174,13 +174,83 @@ const writes: Record<string, string> = {
     "a guest's browser has errors too: same origin, limited size and number",
 }
 
+const writing = new Set(["POST", "PUT", "PATCH", "DELETE", "ANY"])
+const routeMakers = new Set(["createFileRoute", "createRootRouteWithContext"])
+
+function readPlain(node: ESTree.Node) {
+  if (node.type !== "ObjectExpression") return null
+  const entries = new Map<string, ESTree.Node>()
+  for (const property of node.properties) {
+    if (property.type !== "Property" || property.computed) return null
+    const { key, value } = property
+    if (key.type === "Identifier") entries.set(key.name, value)
+    if (key.type === "Literal") entries.set(String(key.value), value)
+  }
+  return entries
+}
+
+function optionsMayWrite(node: ESTree.Node) {
+  const options = readPlain(node)
+  if (!options) return true
+  const server = options.get("server")
+  if (!server) return false
+  const parts = readPlain(server)
+  if (!parts) return true
+  const handlers = parts.get("handlers")
+  if (!handlers) return false
+  const methods = readPlain(handlers)
+  return !methods || [...methods.keys()].some((name) => writing.has(name))
+}
+
+function mayWrite(source: string, file = "a.tsx") {
+  const { program, errors } = parseSync(file, source)
+  expect(errors).toEqual([])
+  let found = false
+  new Visitor({
+    CallExpression({ callee, arguments: [options] }) {
+      const isRoute =
+        (callee.type === "Identifier" && callee.name === "createRootRoute") ||
+        (callee.type === "CallExpression" &&
+          callee.callee.type === "Identifier" &&
+          routeMakers.has(callee.callee.name))
+      if (isRoute && options) found ||= optionsMayWrite(options)
+    },
+  }).visit(program)
+  return found
+}
+
+test.each([
+  ["server: { handlers: { POST: answer } }", true],
+  ["server: { handlers: { GET: read, ANY: answer } }", true],
+  ['server: { handlers: { "DELETE": answer } }', true],
+  ["server: { handlers: { GET: read, ...more } }", true],
+  ["server: { handlers: { [method]: answer } }", true],
+  ["server: { handlers: ({ createHandlers }) => createHandlers(all) }", true],
+  ["server: { handlers }", true],
+  ["server: { ...shared }", true],
+  ["server", true],
+  ["server: shared", true],
+  ["...shared", true],
+  ["server: { handlers: { GET: read } }", false],
+  ["server: { middleware: [log] }", false],
+  ['component: () => <form method="POST" />', false],
+  ["// a POST goes elsewhere\n component: Page", false],
+])("a route with { %s } may write: %s", (options, expected) => {
+  const source = `export const Route = createFileRoute("/a")({ ${options} })`
+  expect(mayWrite(source)).toBe(expected)
+})
+
+test("the options of a route that are not written out may write", () => {
+  expect(mayWrite('export const Route = createFileRoute("/a")(options)')).toBe(
+    true
+  )
+})
+
 test("every server route that writes says above why it needs no sign-in", () => {
   const found = globSync("apps/*/src/routes/**/*.{ts,tsx}").filter((file) =>
-    /\b(POST|PUT|PATCH|DELETE|ANY)\b|\bhandlers\b(?!\s*:\s*\{)/.test(
-      readFileSync(file, "utf8")
-    )
+    mayWrite(readFileSync(file, "utf8"), file)
   )
   expect(found.map((file) => file.replaceAll("\\", "/")).toSorted()).toEqual(
-    Object.keys(writes)
+    Object.keys(writes).toSorted()
   )
 })
