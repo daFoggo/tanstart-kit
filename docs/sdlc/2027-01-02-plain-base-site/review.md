@@ -69,6 +69,11 @@ The pictures were taken again with the stock look, after the fixes.
 | Request     | a wrong relative link, a description that repeats the title | both stop the build and name the guide; the two descriptions are new                                                                                                                                                                                                                                         |
 | Request     | the start guide                                             | `git init`, addresses later, one commit message, `pnpm approve`                                                                                                                                                                                                                                              |
 
+The first rehearsal was red and showed two faults of the base, mended here:
+
+- `pnpm rehearse` did not see the changed e2e files of an app whose Playwright config has no projects, such as this site. A test in `rehearse.test.ts` failed first.
+- The theme test "ties an error that appears while filling in the form" failed after 20 s. Keycloakify's form listens from an effect; the test acted before it under load, and more time never helped. Acting right after the page is inserted failed every time; the test now repeats the action.
+
 ## Proof
 
 By the builder, on Windows and Node 26, after the fixes of R1 and with `feat/stock-look` at `aa734f3`. The reset proof after R1 ran before the last two merges of that branch; `reset.ts` did not change since.
