@@ -2,7 +2,7 @@
 
 Stage 3 of [the plan](../2027-01-02-plain-base/plan.md), requirements 5, 6 and 7 of [the spec](../2027-01-02-plain-base/spec.md). Lane L, risky: `packages/auth`, `packages/core`. Built by Claude Sonnet 5.6; reviewed by Gemini Neon (`sdlc:reviewer` and verifier).
 
-Status: waits for R2
+Status: closed after R2
 
 Base: `ed3d920`
 
@@ -59,8 +59,12 @@ After the fixes, by the builder:
 
 Each removal ran in its own copy. Gaps found by the replay and closed in the guides: formatting and the checks to run (all), the Keycloak variables in the FastAPI tests, the `import` of the settings in the Redis removal, and plain mentions of `Dockerfile`. The replay did not run the browser tests, and it did not rewrite those that sign in with a removed form or open `/vi`.
 
+## R2, scoped
+
+Snapshot: f2225b3. `sdlc:reviewer` followed five removal guides in clones of its own: all findings addressed, one Minor on `verify-web`, fixed. `must=0 should=0 minor=1`.
+
+After the merge of `origin/main` the whole browser suite ran with Keycloak (400 passed) and with Redis (6 passed) against containers on this machine.
+
 ## Not proven
 
-- The Redis and Keycloak browser tests: Docker is off.
 - No axe check: the repository has no axe helper.
-- R2 has not read the fixes.
