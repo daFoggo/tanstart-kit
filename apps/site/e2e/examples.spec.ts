@@ -50,7 +50,9 @@ for (const name of names) {
     for (const [index, file] of files.entries()) {
       // oxlint-disable-next-line no-await-in-loop -- one tab after the other
       await fileTabs(page).nth(index).click()
-      const code = page.locator("[data-slot=code-block-code]")
+      const code = page
+        .getByRole("tabpanel", { name: file.split("/").at(-1), exact: true })
+        .locator("[data-slot=code-block-code]")
       const text = readFileSync(`src/${file}`, "utf8").replaceAll(/\s/g, "")
       // oxlint-disable-next-line no-await-in-loop -- one tab after the other
       await expect
@@ -106,6 +108,8 @@ test("the tabs work with the keyboard and a look at the code keeps the text of a
   await expect(fileTabs(page).first()).toBeVisible()
   await fileTabs(page).first().focus()
   await page.keyboard.press("ArrowDown")
+  await page.keyboard.press("ArrowDown")
+  await page.keyboard.press("ArrowUp")
   await page.keyboard.press("Enter")
   await expect(fileTabs(page).nth(1)).toHaveAttribute("aria-selected", "true")
   await page.getByRole("tab", { name: "Preview" }).click()
@@ -169,7 +173,12 @@ test("a browser keeps the cookie of twenty long names", async ({ page }) => {
 test("a cookie of an older shape is dropped", async ({ page, context }) => {
   await openAs(page, "admin", "/examples/projects")
   await context.addCookies([
-    { name: "sample-projects", value: "eyJhIjoxfQ", url: page.url() },
+    {
+      name: "sample-projects",
+      value: "eyJhIjoxfQ",
+      domain: "localhost",
+      path: "/",
+    },
   ])
   await page.reload()
   await expect(page.getByText("Page 1 of 4, 35 projects")).toBeVisible()
@@ -308,6 +317,7 @@ test("a failed note says what helps and keeps its text", async ({ page }) => {
 for (const [width, isLarge] of [
   [320, false],
   [320, true],
+  [390, true],
   [768, false],
   [1440, false],
 ] as const) {

@@ -58,7 +58,7 @@ test("sort, page and search are in the URL, and Back returns", async ({
   await expect(page.getByText("Page 2 of 4")).toBeVisible()
 
   await page.getByRole("searchbox").fill("atlas 3")
-  await page.getByRole("button", { name: "Search" }).click()
+  await page.getByRole("button", { name: "Search", exact: true }).click()
   await expect(rows(page)).toHaveCount(6)
   await expect(page.getByText("Page 1 of 1")).toBeVisible()
 
@@ -73,7 +73,7 @@ test("a search for a number finds it, also from a typed URL", async ({
 }) => {
   await open(page, "/examples/projects")
   await page.getByRole("searchbox").fill("35")
-  await page.getByRole("button", { name: "Search" }).click()
+  await page.getByRole("button", { name: "Search", exact: true }).click()
   await expect(rows(page)).toHaveCount(1)
 
   await expect(page.getByRole("searchbox")).toHaveValue("35")
@@ -190,4 +190,38 @@ test("text typed before the page is ready stays", async ({ page }) => {
   await expect(box).toHaveValue("atlas 3")
   await box.press("Enter")
   await expect(rows(page)).toHaveCount(6)
+})
+
+test("a screen reader hears how many rows a search found", async ({ page }) => {
+  await open(page, "/examples/projects")
+  const status = page.getByRole("status").filter({ hasText: "projects" })
+  await expect(status).toHaveText("Page 1 of 4, 35 projects")
+  await status.evaluate((element) => {
+    element.dataset.same = "yes"
+  })
+  await page.getByRole("searchbox").fill("zzz")
+  await page.keyboard.press("Enter")
+  await expect(status).toHaveText("Page 1 of 1, 0 projects")
+  await expect(status).toHaveAttribute("data-same", "yes")
+  await page
+    .getByRole("link", { name: "Clear search" })
+    .filter({ hasText: "Clear search" })
+    .click()
+  await expect(status).toHaveText("Page 1 of 4, 35 projects")
+  await expect(page.getByRole("searchbox")).toBeFocused()
+})
+
+test("the dialog fits a short window and scrolls", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 256 })
+  await open(page, "/examples/projects")
+  await page.getByRole("button", { name: "New project" }).click()
+  const dialog = page.getByRole("dialog")
+  await dialog.getByLabel("Name").fill("unavailable")
+  await dialog.getByRole("button", { name: "Create project" }).click()
+  await expect(dialog.getByRole("alert")).toBeVisible()
+  const box = await dialog.boundingBox()
+  expect(box?.y).toBeGreaterThanOrEqual(0)
+  expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(256)
+  await dialog.getByRole("button", { name: "Cancel" }).click()
+  await expect(dialog).toBeHidden()
 })

@@ -52,7 +52,7 @@ export function ExamplePage({
         </p>
       </div>
       <Tabs defaultValue="preview" className="gap-4">
-        <TabsList>
+        <TabsList className="max-w-full flex-wrap group-data-horizontal/tabs:h-auto">
           <TabsTrigger value="preview">{m.examples_preview()}</TabsTrigger>
           <TabsTrigger value="code">{m.examples_code()}</TabsTrigger>
         </TabsList>

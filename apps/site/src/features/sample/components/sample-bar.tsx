@@ -49,7 +49,10 @@ export function SampleBar({ user }: { user: { id: string; name: string } }) {
           {user.name}
           <IconSelector aria-hidden="true" data-icon="inline-end" />
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="min-w-56">
+        <DropdownMenuContent
+          align="end"
+          className="max-w-(--available-width) min-w-[min(14rem,var(--available-width))]"
+        >
           <DropdownMenuGroup>
             <DropdownMenuLabel>{m.sample_label()}</DropdownMenuLabel>
             {Object.entries(samplePeople)

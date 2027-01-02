@@ -89,7 +89,11 @@ export function NoteForm() {
                       }}
                     >
                       {noteAnswerSchema.options.map((answer) => (
-                        <ToggleGroupItem key={answer} value={answer}>
+                        <ToggleGroupItem
+                          key={answer}
+                          value={answer}
+                          className="h-auto min-h-8 max-w-full whitespace-normal"
+                        >
                           {answers[answer]()}
                         </ToggleGroupItem>
                       ))}

@@ -10,12 +10,25 @@ import {
 } from "@workspace/ui/components/tabs"
 import { FailureAlert } from "@workspace/ui/custom/failure-alert"
 import { cn } from "@workspace/ui/lib/utils"
+import type { KeyboardEvent } from "react"
 
 import { ColoredCode } from "@/components/code"
 import { repository } from "@/lib/site"
 import { m } from "@/paraglide/messages"
 import { sourcesQuery } from "../queries"
 import type { ExampleName } from "../types"
+
+// why: the stock tabs keep `orientation` to themselves, so Base UI listens for Left and Right only, https://base-ui.com/react/components/tabs#root
+function moveFocus(event: KeyboardEvent) {
+  const tab = document.activeElement
+  const next = {
+    ArrowDown: tab?.nextElementSibling,
+    ArrowUp: tab?.previousElementSibling,
+  }[event.key]
+  if (!(next instanceof HTMLElement)) return
+  event.preventDefault()
+  next.focus()
+}
 
 export function ExampleCode({ name }: { name: ExampleName }) {
   const { data: sources, isError, refetch } = useQuery(sourcesQuery(name))
@@ -45,9 +58,19 @@ export function ExampleCode({ name }: { name: ExampleName }) {
       className="grid items-start gap-4 lg:grid-cols-[14rem_minmax(0,1fr)]"
     >
       <div className="max-h-44 overflow-y-auto rounded-lg bg-muted lg:sticky lg:top-20 lg:max-h-[calc(100svh-6rem)]">
-        <TabsList lang="en" aria-label={m.examples_files()} className="w-full">
+        <TabsList
+          lang="en"
+          aria-label={m.examples_files()}
+          aria-orientation="vertical"
+          className="w-full"
+          onKeyDown={moveFocus}
+        >
           {sources.map(({ path }) => (
-            <TabsTrigger key={path} value={path} className="py-1">
+            <TabsTrigger
+              key={path}
+              value={path}
+              className="py-1 text-start wrap-anywhere whitespace-normal"
+            >
               {path.split("/").at(-1)}
             </TabsTrigger>
           ))}
