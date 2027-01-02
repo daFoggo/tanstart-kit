@@ -31,7 +31,7 @@ For each page you changed:
 
 Update a row when a change adds or alters a feature.
 
-`<page>` is a page behind sign-in that reads from the backend: one of yours, or `/dashboard/probe` of the [build for the tests](../../../docs/testing.md#what-to-test-where).
+`<page>` is a page behind sign-in that reads from the backend: one of yours, or `/dashboard/probe` of the [build for the tests](../../../docs/testing.md#what-to-test-where). The fake backend refuses an account only there, so four rows name that page.
 
 | Feature | Where | What to check |
 | --- | --- | --- |
@@ -46,10 +46,10 @@ Update a row when a change adds or alters a feature.
 | Keycloak sign-out | landing, or the account menu of the dashboard | ends on `/login`; the next sign-in asks for the password |
 | Protected page | `/dashboard` | a guest goes to `/login` and comes back after sign-in |
 | Session refresh | `<page>` as `short@example.test` | five parallel loads stay signed in |
-| No access | `<page>` as `forbidden@example.test` | status 403, a way home, sign-out still works |
-| Backend down | `<page>` as `down@example.test` | "Something went wrong", "Try again", a link home, and a reference that is the `requestId` of a line in the server log |
-| Backend busy | `<page>` as `busy-<anything>@example.test` | status 503, "The service is unavailable"; "Try again" opens the page |
-| Missing thing | `<page>` as `gone@example.test` | status 404, "Page not found" |
+| No access | `/dashboard/probe` as `forbidden@example.test` | status 403, a way home, sign-out still works |
+| Backend down | `/dashboard/probe` as `down@example.test` | "Something went wrong", "Try again", a link home, and a reference that is the `requestId` of a line in the server log |
+| Backend busy | `/dashboard/probe` as `busy-<anything>@example.test` | status 503, "The service is unavailable"; "Try again" opens the page |
+| Missing thing | `/dashboard/probe` as `gone@example.test` | status 404, "Page not found" |
 | Health | `/api/health` | 200, `{"ok":true}` |
 | Session end | `<page>` as `revoked@` or `blocked@example.test` | back to `/login`, which says that the session has ended; cookie gone |
 | Redis down | with `REDIS_URL` set, stop Redis, open `/dashboard` | status 503, "The service is unavailable", still signed in once Redis is back; `/` works |
@@ -59,8 +59,8 @@ Update a row when a change adds or alters a feature.
 | Second tab | sign in as someone else in another tab, then return to the first | the first shows the new person and nothing of the previous one, unsaved text included |
 | Unknown address | `/dashboard/nope` | signed in, a 404 inside the menu; a guest gets a plain 404 |
 | Sign out | landing, or the account menu of the dashboard | `/dashboard` asks for sign-in again |
-| No connection | go offline, open a page you have not opened yet from the sidebar | "Could not reach the service" has the focus and is the title of the tab; "Try again" recovers |
-| Failed write | a form that writes to the backend, such as the dialog of `/dashboard/probe`: save `forbidden`, `unavailable` or `broken`; then any name while offline | a different message for each; the text stays in the field; nothing is sent later by itself |
+| No connection | go offline, open a page you have not opened yet from the sidebar: one of yours, or "Probe static" of the build for the tests | "Could not reach the service" has the focus and is the title of the tab; "Try again" recovers |
+| Failed write | a form that writes to the backend, such as the one on `/dashboard/probe`: save `forbidden`, `unavailable` or `broken`; then any name while offline | a different message for each; the text stays in the field; nothing is sent later by itself |
 | Session ends during a write | the same form with `?page=2`: save `signed out` | sign-in returns to the same address, search included |
 | Malformed URL | `/%` and `/vi/%`, a production build only | status 400, a page in the language of the URL and the theme of the cookie |
 

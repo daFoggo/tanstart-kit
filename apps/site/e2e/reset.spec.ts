@@ -7,7 +7,7 @@ import { expect, test } from "@playwright/test"
 
 const isOwnChange = /^( D apps\/site\/.*| M package\.json| M pnpm-lock\.yaml)$/
 
-test("the last commit passes all checks without this website", () => {
+test("the last commit passes all checks without this website, and with the code of the guides", () => {
   test.skip(
     !process.env.CI || test.info().repeatEachIndex > 0,
     "takes minutes: runs once in CI and in a rehearsal, or here with CI=1"
@@ -51,6 +51,11 @@ test("the last commit passes all checks without this website", () => {
     )
     expect(run("git", "diff", "--numstat", "pnpm-lock.yaml")).toMatch(/^0\t/)
     for (const script of ["check", "knip", "test", "build"]) run("pnpm", script)
+
+    run("git", "add", "-A")
+    run("git", "commit", "-q", "-m", "chore: reset", "-m", "Sdlc-Lane: S")
+    run("node", "tooling/guide-code.ts")
+    for (const script of ["check", "knip", "test"]) run("pnpm", script)
   } finally {
     rmSync(folder, { recursive: true, force: true, maxRetries: 5 })
   }

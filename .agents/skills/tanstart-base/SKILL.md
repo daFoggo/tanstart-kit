@@ -46,7 +46,4 @@ Read [the rule card](../../../.claude/rules/features.md). Reviews fail on these 
 
 ## Before you finish
 
-1. After adding a route, run `pnpm dev` or a build: it regenerates `routeTree.gen.ts`, which you never edit.
-2. `pnpm check && pnpm knip && pnpm test`
-3. The e2e files that open what you changed. The whole suite runs in CI.
-4. Use the `verify-web` skill to open what you changed, and add a row to its feature map for a new feature.
+Go through [Check it](../../../docs/add-a-feature.md#check-it): the route trees, the tests, the checks, the page itself. A change without a new page skips what names one.

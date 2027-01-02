@@ -8,12 +8,15 @@ import {
 } from "node:fs"
 import { dirname } from "node:path"
 
+export const read = (file: string) =>
+  readFileSync(file, "utf8").replaceAll("\r\n", "\n")
+
 type Block = { verb: string; path: string; code: string }
 
 export const blocksOf = (text: string): Block[] =>
   [
     ...text.matchAll(
-      /^(?:(Add to|Change) )?`([^`\n]+)`:\n\n```\w+\n([\s\S]*?)^```$/gm
+      /^(?:(Add to|Change) )?`((?:apps|packages|tooling)\/[^`\s]+)`:\n\n```\w+\n([\s\S]*?)^```$/gm
     ),
   ].map(([, verb = "", path = "", code = ""]) => ({ verb, path, code }))
 
@@ -34,7 +37,7 @@ const side = (lines: string[], sign: string) =>
 export function paste({ verb, code }: Omit<Block, "path">, before: string) {
   if (verb === "Add to") {
     const entries = code.replace(/^\{\n/, "").replace(/\n\}\n$/, "")
-    return before.replace(/\n\}\n$/, () => `,\n${entries}\n}\n`)
+    return replaceOnce(before, "\n}\n", `,\n${entries}\n}\n`)
   }
   if (verb === "Change") {
     return code.split(/^@@\n/m).reduce((text, hunk) => {
@@ -46,27 +49,46 @@ export function paste({ verb, code }: Omit<Block, "path">, before: string) {
 }
 
 export const addedPackages = (text: string) =>
-  [...text.matchAll(/^pnpm --filter \S+ add (@?[^@\s]+)\S*$/gm)].map(
-    ([command, name = ""]) => ({ command, name })
-  )
+  [
+    ...text.matchAll(/^\s*(pnpm (?:--filter \S+ )?add ([^<#\n]+))(?:#.*)?$/gm),
+  ].map(([, command = "", list = ""]) => ({
+    command,
+    packages: list
+      .split(/\s+/)
+      .filter((word) => word && !word.startsWith("-"))
+      .map((word) => word.replace(/(?<=.)@.*$/, "")),
+  }))
 
-const read = (file: string) =>
-  existsSync(file) ? readFileSync(file, "utf8").replaceAll("\r\n", "\n") : ""
+const unreadDiffs = (text: string) =>
+  text.split(/^```diff$/m).length -
+  1 -
+  blocksOf(text).filter(({ verb }) => verb === "Change").length
 
 if (import.meta.main) {
   if (execFileSync("git", ["status", "--porcelain"], { encoding: "utf8" })) {
     throw new Error("Commit first: this writes the code of the guides here.")
   }
-  for (const guide of globSync("docs/*.md")) {
+  for (const guide of globSync("docs/*.md").toSorted()) {
+    if (unreadDiffs(read(guide)) !== 0) {
+      throw new Error(`${guide}: a diff block has no line "Change \`<path>\`:"`)
+    }
     for (const block of blocksOf(read(guide))) {
       if (!block.verb && existsSync(block.path)) {
         throw new Error(`${guide}: ${block.path} exists already`)
       }
       mkdirSync(dirname(block.path), { recursive: true })
-      writeFileSync(block.path, paste(block, read(block.path)))
+      writeFileSync(
+        block.path,
+        paste(block, block.verb ? read(block.path) : "")
+      )
     }
     for (const { command } of addedPackages(read(guide))) {
       execSync(command, { stdio: "inherit" })
     }
+  }
+  for (const options of ["", " --config e2e/vite.config.ts"]) {
+    execSync(`pnpm --filter dashboard exec vp build${options}`, {
+      stdio: "inherit",
+    })
   }
 }

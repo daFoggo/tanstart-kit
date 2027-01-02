@@ -57,7 +57,10 @@ export function NewestTasks() {
         </CardTitle>
       </CardHeader>
       <CardContent>
-        {data && (
+        {data?.items.length === 0 && (
+          <p className="text-muted-foreground">{m.tasks_none()}</p>
+        )}
+        {data && data.items.length > 0 && (
           <ul className="grid gap-2">
             {data.items.slice(0, 5).map(({ id, name }) => (
               <li key={id} className="wrap-anywhere">
@@ -191,13 +194,13 @@ A `ConnectionError` is the `ApiError` of the browser, made in `packages/core/src
 
 ### Which level shows what
 
-| Level                                                                                      | Mechanism                                                                  |
-| ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------- |
-| Outside the router: a malformed URL, a broken configuration, a crash of middleware or root | the [static page](operations.md#the-static-error-page)                     |
-| Root, layout, page                                                                         | `DefaultError` and `DefaultNotFound`, set once in `router.tsx`             |
-| A secondary part of a page                                                                 | `useQuery` with `isError`, see [Load secondary data](#load-secondary-data) |
-| A form                                                                                     | [`FormError`](forms.md#show-a-failed-write) next to it                     |
-| A field                                                                                    | [`fieldErrors`](forms.md#show-what-the-backend-rejects)                    |
+| Level                                                                                      | Mechanism                                                                           |
+| ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| Outside the router: a malformed URL, a broken configuration, a crash of middleware or root | the [static page](operations.md#the-static-error-page)                              |
+| Root, layout, page                                                                         | `DefaultError` and `DefaultNotFound`, set once in `router.tsx`                      |
+| A secondary part of a page                                                                 | `useQuery` with `errorUpdateCount`, see [Load secondary data](#load-secondary-data) |
+| A form                                                                                     | [`FormError`](forms.md#show-a-failed-write) next to it                              |
+| A field                                                                                    | [`fieldErrors`](forms.md#show-what-the-backend-rejects)                             |
 
 Do not give a route its own `errorComponent`: the default already protects every route by itself and keeps the healthy layouts around it.
 

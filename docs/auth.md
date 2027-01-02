@@ -19,6 +19,8 @@ Give every server function that needs a user one of these guards from `@workspac
 | `requireUser`      | needs to know who is there, but never calls the backend                           | sign-in      | works                             |
 | `optionalUser`     | also answers guests; it only refuses [another person](#two-people-in-one-browser) | the answer   | works                             |
 
+A function that answers guests, without a guard or with `optionalUser`, says why in the line above it: `// open to guests: <reason>`. `tooling/__tests__/server-functions.test.ts` refuses one that does not.
+
 A guard that is too strong takes a page away in an outage, and no type or test says so.
 
 This is the only protection. Anyone can call a server function without opening the page, and `beforeLoad` only controls what the user sees. Being signed in is not permission either: when the input names a record, let the backend check that it belongs to this user.
@@ -83,6 +85,7 @@ export const membersQuery = queryOptions({
 ```tsx
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { PageHeading } from "@workspace/core/components/page-heading"
+import { Empty, EmptyHeader, EmptyTitle } from "@workspace/ui/components/empty"
 import {
   Table,
   TableBody,
@@ -104,26 +107,35 @@ export function MembersPage() {
     <Page>
       <PageHeading title={m.members_title()} />
       <div className="overflow-hidden rounded-lg border">
-        <Table className="sm:table-fixed" aria-label={m.members_title()}>
-          <TableHeader>
-            <TableRow>
-              <TableHead>{m.members_name()}</TableHead>
-              <TableHead>{m.members_roles()}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {members.map(({ id, name, roles }) => (
-              <TableRow key={id}>
-                <TableCell className="wrap-anywhere whitespace-normal">
-                  {name}
-                </TableCell>
-                <TableCell className="wrap-anywhere whitespace-normal">
-                  <RoleBadges roles={roles} />
-                </TableCell>
+        {members.length === 0 && (
+          <Empty>
+            <EmptyHeader>
+              <EmptyTitle>{m.members_none()}</EmptyTitle>
+            </EmptyHeader>
+          </Empty>
+        )}
+        {members.length > 0 && (
+          <Table className="sm:table-fixed" aria-label={m.members_title()}>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{m.members_name()}</TableHead>
+                <TableHead>{m.members_roles()}</TableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHeader>
+            <TableBody>
+              {members.map(({ id, name, roles }) => (
+                <TableRow key={id}>
+                  <TableCell className="wrap-anywhere whitespace-normal">
+                    {name}
+                  </TableCell>
+                  <TableCell className="wrap-anywhere whitespace-normal">
+                    <RoleBadges roles={roles} />
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
       </div>
     </Page>
   )
@@ -176,6 +188,7 @@ Add to `apps/dashboard/messages/en.json`:
 ```json
 {
   "members_name": "Name",
+  "members_none": "No members yet",
   "members_roles": "Roles",
   "members_title": "Members",
   "no_roles": "None"
@@ -187,6 +200,7 @@ Add to `apps/dashboard/messages/vi.json`:
 ```json
 {
   "members_name": "Tên",
+  "members_none": "Chưa có thành viên nào",
   "members_roles": "Vai trò",
   "members_title": "Thành viên",
   "no_roles": "Không có"

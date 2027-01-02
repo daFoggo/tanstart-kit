@@ -42,7 +42,7 @@ export type TasksSearch = z.output<typeof tasksSearchSchema>
 export const taskIdSchema = z.string().check(z.regex(/^[\w-]+$/))
 
 export const taskSchema = z.object({
-  id: z.string(),
+  id: taskIdSchema,
   name: z.string(),
   created_at: z.iso.datetime({ offset: true }),
 })
@@ -51,7 +51,7 @@ export type Task = z.output<typeof taskSchema>
 
 export const tasksSchema = z.object({
   items: z.array(taskSchema),
-  total: z.int(),
+  total: z.int().check(z.nonnegative()),
 })
 
 export const newTaskSchema = z.object({
@@ -268,7 +268,7 @@ Add to `apps/dashboard/messages/vi.json`:
 
 ## Write the page
 
-1. [The route and its filters](data.md#keep-filters-in-the-url), then [the table](tables.md) and [the dialog](forms.md#in-a-dialog). Under `routes/_authed/` guests sign in first. When a page combines two features, the page itself stands in its route, because a feature never imports another.
+1. [The route and its filters](data.md#keep-filters-in-the-url), then [the table](tables.md) and [the dialog](forms.md#in-a-dialog). Under `routes/_authed/` guests sign in first. A page that [combines two features](project-structure.md#the-app) stands in its route.
 2. The entry in the menu. It also gives the page its name in the breadcrumb:
 
 Change `apps/dashboard/src/lib/menu.ts`:
@@ -357,7 +357,7 @@ export function TaskPage({ id }: { id: string }) {
 ## Check it
 
 1. Build once, which writes the route trees: `pnpm --filter dashboard build`, then `pnpm --filter dashboard exec vp build --config e2e/vite.config.ts`.
-2. Write [the tests](testing.md#test-a-feature), and add the page to the four specs that measure every page.
+2. Write [the tests](testing.md#test-a-feature), and add the page to [the four specs that measure every page](testing.md#test-a-feature).
 3. `pnpm check && pnpm knip && pnpm test`
 4. The e2e files that open the new page or call the new function: `pnpm --filter web exec playwright test <file>`.
-5. Open the page by its URL and by a link, then try one wrong input. The `verify-web` skill has the steps.
+5. Open the page by its URL and by a link, then try one wrong input. The `verify-web` skill has the steps. Add a row to its feature map.

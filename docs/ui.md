@@ -44,7 +44,7 @@ The fonts are Geist, from Vercel's `geist` package. `globals.css` imports its pl
 
 ## Add or change a shared component
 
-`packages/ui/src/components` holds files exactly as `shadcn` writes them, and only those that something imports. Two are there for what comes next: `code-block` for the website, `alert-dialog` for [questions](#open-something-over-the-page). Lint and the formatter leave the folder alone, as they do `hooks` and `lib`.
+`packages/ui/src/components` holds files exactly as `shadcn` writes them. Some wait for their first use, such as `alert-dialog` for [questions](#open-something-over-the-page); `pnpm knip` does not name those. Lint and the formatter leave the folder alone, as they do `hooks` and `lib`.
 
 1. Look in `packages/ui/src/components` and `packages/ui/src/custom`. Take what is missing from shadcn:
 
@@ -118,8 +118,8 @@ Lint reads classes in the source, not the page. Open it with the `verify-web` sk
 
 - [ ] Every state from your list.
 - [ ] From 320 to 1440 px: nothing overflows. The text of every language and a very long name still fit.
-- [ ] Nothing moves by itself. Add a new page to `apps/web/e2e/layout-shift.spec.ts`. It does not see text that grows without moving a neighbour, a narrow thing that moves up to 16 px to the side, nor what moves after a click: try those yourself.
-- [ ] Add a new page to `apps/web/e2e/state-boxes.spec.ts` and `apps/web/e2e/own-language.spec.ts`.
+- [ ] A new page is in [the four specs that measure every page](testing.md#test-a-feature).
+- [ ] Nothing moves by itself. `layout-shift.spec.ts` does not see text that grows without moving a neighbour, a narrow thing that moves up to 16 px to the side, nor what moves after a click: try those yourself.
 - [ ] Light and dark: measure the contrast of each text. Lint compares a text color only with a background on the same element.
 - [ ] Keyboard only: the focus is visible and moves in reading order.
 - [ ] Movement stops when the system asks for reduced motion. `globals.css` does this for CSS transitions and `tw-animate-css`; movement from JavaScript or your own `@keyframes` needs its own check.

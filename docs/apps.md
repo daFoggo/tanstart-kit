@@ -78,11 +78,7 @@ Outside the copy, add the new app to:
 | `tooling/check-image.sh` and `.github/workflows/ci.yml`         | nothing builds its image. The step that counts forwarding routes sees only the dashboard, and stays green when the new rules are wrong: give it the new origin and a count of its own                                                     |
 | [its Vercel project](operations.md#two-projects)                | it is not deployed                                                                                                                                                                                                                        |
 
-`pnpm test` stops at two more places:
-
-- `tooling/__tests__/messages.test.ts` refuses a text that stands in two apps: move it to `packages/core/messages`. Only `error_home` and `error_bad_url_text` stay in each app, and there every app needs its own words.
-- `tooling/__tests__/server-functions.test.ts` lists each server function without a guard, by a name that may exist once. Rename one that you copied, such as `getSidebarOpen`, and add the new name with its reason; or move it to a shared package.
-
+`pnpm test` stops at one more place: `tooling/__tests__/messages.test.ts` refuses a text that stands in two apps: move it to `packages/core/messages`. Only `error_home` and `error_bad_url_text` stay in each app, and there every app needs its own words.
 Lint, `pnpm knip`, the tests and the review rules find a new folder in `apps/` by themselves. Keycloak needs nothing, because sign-in stays on web.
 
 ## Shared packages

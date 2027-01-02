@@ -24,7 +24,7 @@ Wait for something visible, never for a fixed time. A page is ready for input wh
 
 Three more servers only fail. Port 4176 runs a second build, made with `e2e/broken/vite.config.ts`, in which the cookie `fail=<place>` makes that place throw; `e2e/broken/fail-at.ts` lists the places. Its log is `apps/web/.output/broken/error.log`. The app itself has no such switch. Port 4177 runs the normal build without a valid `SESSION_SECRET`, and 4186 a dashboard like the first.
 
-The tests run in Chromium. Only `e2e/leave-early.spec.ts` runs in WebKit, for a [fault that only WebKit has](operations.md#router-patch).
+The tests run in Chromium. Two files run in WebKit, each for a fault that only WebKit has: `e2e/leave-early.spec.ts` for [a page left while it starts](operations.md#router-patch), and `e2e/submit-once.spec.ts` for [a key held down](forms.md#build-a-form).
 
 Ports 4178 and 4188 run web and the dashboard with `APP_URL` alone, as a project without sign-in does.
 
@@ -36,7 +36,7 @@ A run of CI is slow, so it comes last. Commit, then try the commit as CI does:
 
 ```sh
 pnpm rehearse            # what the job `checks` runs, and the e2e files you changed, three times each
-pnpm rehearse dialog     # also every e2e file with such a name: name those that open what you changed
+pnpm rehearse layout     # also every e2e file with such a name: name those that open what you changed
 ```
 
 `tooling/rehearse.ts` runs the last commit, without what is not in it, in the Playwright image, with the Node of `.nvmrc` and without your `.env.local`; it needs Docker. The images, the whole browser suite and the files that need Keycloak or Redis stay for CI.
@@ -294,7 +294,9 @@ test("the task stays when the list beside it fails", async ({ page }) => {
   const main = page.getByRole("main")
   await expect(main.getByRole("alert")).toHaveText("Could not load the tasks.")
   const retry = main.getByRole("button", { name: "Try again" })
+  const answered = page.waitForResponse(/_serverFn/)
   await retry.click()
+  await answered
   await expect(retry).toBeEnabled()
   await expect(retry).toBeFocused()
 })
