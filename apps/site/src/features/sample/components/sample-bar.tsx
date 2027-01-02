@@ -1,6 +1,6 @@
 import { IconRestore, IconSelector, IconUserCircle } from "@tabler/icons-react"
-import { useMutation } from "@tanstack/react-query"
-import { useHydrated, useLocation } from "@tanstack/react-router"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { useHydrated, useLocation, useRouter } from "@tanstack/react-router"
 import { Button } from "@workspace/ui/components/button"
 import {
   DropdownMenu,
@@ -26,6 +26,8 @@ const loginAs = (as: string, redirect: string) =>
 export function SampleBar({ user }: { user: { id: string; name: string } }) {
   const here = useLocation({ select: ({ publicHref }) => publicHref })
   const reset = useMutation(resetSampleMutation)
+  const queryClient = useQueryClient()
+  const router = useRouter()
   const hydrated = useHydrated()
   const [isOpen, setOpen] = useState(false)
 
@@ -34,7 +36,13 @@ export function SampleBar({ user }: { user: { id: string; name: string } }) {
       <p className="min-w-0 flex-1 basis-64 text-sm text-pretty text-muted-foreground">
         {m.sample_note()}
       </p>
-      <DropdownMenu open={isOpen} onOpenChange={setOpen}>
+      <DropdownMenu
+        open={isOpen}
+        onOpenChange={(next) => {
+          if (!next && reset.isError) reset.reset()
+          setOpen(next)
+        }}
+      >
         <DropdownMenuTrigger
           render={
             <Button
@@ -91,6 +99,14 @@ export function SampleBar({ user }: { user: { id: string; name: string } }) {
                       type: "success",
                       title: m.sample_reset_done(),
                     })
+                  },
+                  onSettled: () => {
+                    const failed = queryClient.getQueryCache().findAll({
+                      type: "active",
+                      predicate: ({ state }) => state.status === "error",
+                    })
+                    // why: the loaders would show an error page over what the person typed, https://tanstack.com/router/latest/docs/api/router/RouterType#invalidate-method
+                    if (failed.length === 0) void router.invalidate()
                   },
                 })
               }}

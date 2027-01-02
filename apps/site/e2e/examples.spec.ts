@@ -4,9 +4,10 @@ import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
 
 import { findTooWide, setLargeText } from "../../web/e2e/helpers/large-text"
+import { holdRequests, holdScripts } from "../../web/e2e/helpers/hold-requests"
 import { recordProblems } from "../../web/e2e/helpers/problems"
 import { filesOf } from "../examples"
-import { openAs, personMenu } from "./helpers/open-as"
+import { openAs, personMenu, resetSample } from "./helpers/open-as"
 
 const names = [
   "projects",
@@ -83,18 +84,62 @@ test("the code is not sent until somebody asks for it", async ({ page }) => {
   expect(await sent()).toContain(source)
 })
 
-test("code that does not load says so and can be asked for again", async ({
+test("code that does not load says so each time, and another try keeps the focus", async ({
   page,
 }) => {
   await openAs(page, "admin", "/examples/account")
   await page.route("**/assets/*.js", (route) => route.abort())
   await codeTab(page).click()
-  await expect(page.getByRole("alert")).toHaveText(
-    "The code did not load. Try again."
-  )
+  const alert = page.getByRole("alert")
+  await expect(alert).toHaveText("The code did not load. Try again.")
+  await alert.evaluate((element) => {
+    element.dataset.first = "yes"
+  })
+  const retry = page.getByRole("button", { name: "Try again" })
+  await retry.press("Enter")
+  await expect(page.locator("[data-first]")).toHaveCount(0)
+  await expect(alert).toBeVisible()
+  await expect(retry).toBeFocused()
+
   await page.unroute("**/assets/*.js")
-  await page.getByRole("button", { name: "Try again" }).click()
+  const release = await holdRequests(page, "**/assets/*.js")
+  await retry.press("Enter")
+  await expect(retry).toBeDisabled()
+  await expect(retry).toBeFocused()
+  release()
+  await expect(fileTabs(page).first()).toBeFocused()
+})
+
+test("the code cannot be asked for before the page is ready", async ({
+  page,
+}) => {
+  await openAs(page, "admin", "/examples/account")
+  const release = await holdScripts(page)
+  await page.reload({ waitUntil: "commit" })
+  await expect(codeTab(page)).toBeDisabled()
+  release()
+  await codeTab(page).click()
   await expect(fileTabs(page).first()).toBeVisible()
+})
+
+test("the variables of another app change nothing", async ({ page }) => {
+  await openAs(page, "admin", "/examples/account")
+  await expect(page.getByText("Email and password")).toBeVisible()
+})
+
+test("a page that needs no backend opens without a connection", async ({
+  page,
+}) => {
+  await page.clock.install()
+  await openAs(page, "admin", "/examples/account")
+  await page.waitForLoadState("networkidle")
+  await page.clock.fastForward(31_000)
+  await page.route("**/_serverFn/**", (route) => route.abort())
+  await page
+    .getByRole("navigation", { name: "Guides and examples" })
+    .getByRole("link", { name: "Errors" })
+    .click()
+  await expect(heading(page)).toHaveText("Errors")
 })
 
 test("the tabs work with the keyboard and a look at the code keeps the text of a form", async ({
@@ -136,8 +181,7 @@ test("what one visitor adds stays out of another browser, and a reset removes it
 
   await page.reload()
   await expect(mine).toBeVisible()
-  await personMenu(page).click()
-  await page.getByRole("menuitem", { name: "Reset the sample data" }).click()
+  await resetSample(page)
   await expect(page.getByText("Sample data reset")).toBeVisible()
   await expect(mine).toHaveCount(0)
   await expect(page.getByText("Page 1 of 4, 35 projects")).toBeVisible()
@@ -148,12 +192,50 @@ test("what one visitor adds stays out of another browser, and a reset removes it
 test("a reset that fails says so in the menu", async ({ page }) => {
   await openAs(page, "member", "/examples/projects")
   await page.route("**/_serverFn/**", (route) => route.abort())
-  await personMenu(page).click()
-  await page.getByRole("menuitem", { name: "Reset the sample data" }).click()
+  await resetSample(page)
   await expect(page.getByRole("menu").getByRole("alert")).toHaveText(
     "Could not reset the sample data. Try again."
   )
 })
+
+test("an old error of the reset is gone when the menu opens again", async ({
+  page,
+}) => {
+  await openAs(page, "member", "/examples/projects")
+  await page.route("**/_serverFn/**", (route) => route.abort())
+  await resetSample(page)
+  const alert = page.getByRole("menu").getByRole("alert")
+  await expect(alert).toBeVisible()
+  await page.keyboard.press("Escape")
+  await personMenu(page).click()
+  await expect(page.getByRole("menu")).toBeVisible()
+  await expect(alert).toHaveCount(0)
+})
+
+for (const isLost of [false, true]) {
+  test(`a reset ${isLost ? "without an answer " : ""}on a page that is then gone opens the last one`, async ({
+    page,
+  }) => {
+    await openAs(page, "member", "/examples/projects")
+    for (const name of ["A", "B", "C", "D", "E", "F"]) {
+      // oxlint-disable-next-line no-await-in-loop -- one project after the other
+      await createProject(page, name)
+    }
+    await page.goto("/examples/projects?page=5")
+    await expect(page.getByText("Page 5 of 5, 41 projects")).toBeVisible()
+    await expect(personMenu(page)).toBeEnabled()
+    if (isLost) {
+      await page.route("**/_serverFn/**", async (route) => {
+        if (route.request().method() !== "POST") return route.continue()
+        await route.fetch()
+        return route.abort()
+      })
+    }
+    await resetSample(page)
+    await expect(page).toHaveURL("/examples/projects?page=4")
+    await expect(page.getByText("Page 4 of 4, 35 projects")).toBeVisible()
+  })
+}
 
 test("a browser keeps the cookie of twenty long names", async ({ page }) => {
   await openAs(page, "member", "/examples/projects")

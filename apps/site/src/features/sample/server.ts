@@ -42,13 +42,13 @@ export async function signInSample(request: Request) {
   }
   if (await auth.load()) {
     return go(
-      safeReturnTo(asked.redirect ?? localizeHref("/examples/projects"))
+      safeReturnTo(asked.redirect || localizeHref("/examples/projects"))
     )
   }
   const page = errorPage({
     status: 400,
     request,
-    homeHref: again,
+    homeHref: again.replaceAll("&", "&amp;"),
     texts: {
       badUrlTitle: m.cookies_title(),
       badUrlText: m.cookies_text(),

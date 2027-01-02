@@ -49,7 +49,7 @@
   "examples_loading": "Đang tải mã nguồn",
   "examples_preferences": "Một biểu mẫu có một ô. Máy chủ giữ tên trong một cookie mà mã trên trang không đọc được, và xoá nó khi đổi người dùng.",
   "examples_preview": "Xem thử",
-  "examples_projects": "Một danh sách có tìm kiếm, sắp xếp và số trang nằm trong địa chỉ, cùng một biểu mẫu trong hộp thoại để thêm vào danh sách. Trình duyệt này giữ {count} dự án gần nhất bạn thêm.",
+  "examples_projects": "Một danh sách có tìm kiếm, sắp xếp và số trang nằm trong địa chỉ, cùng một biểu mẫu trong hộp thoại để thêm vào danh sách. Trình duyệt này giữ {count} dự án gần nhất bạn thêm. Hãy đặt tên một dự án là “broken” hoặc “forbidden” để xem khi ghi thất bại.",
   "examples_sign_in": "Biểu mẫu đăng nhập, với một phiên thật phía sau. Hãy điền thông tin của một người dùng mẫu.",
   "examples_users": "Chỉ vai trò admin được xem danh sách này. Hãy đổi người dùng mẫu ở menu phía trên để thấy trang từ chối.",
   "guides_build": "Xây dựng",

@@ -9,7 +9,7 @@ import { displayNameSchema } from "./schemas"
 
 const displayNameCookie = "personal-display-name"
 
-export function readDisplayName(userId: string) {
+export function readDisplayName(userId?: string) {
   setResponseHeader("Cache-Control", "private, no-store")
   const [owner, name] = (getCookie(displayNameCookie) ?? "").split(/ (.*)/s)
   if (owner !== userId) return null

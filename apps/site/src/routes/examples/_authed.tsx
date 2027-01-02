@@ -14,12 +14,16 @@ export const Route = createFileRoute("/examples/_authed")({
     try {
       await context.queryClient.query(currentUserQuery)
     } catch (error) {
-      if (!isRedirect(error)) throw error
-      throw redirect({
-        to: "/login",
-        search: { redirect: location.publicHref },
-        reloadDocument: true,
-      })
+      if (isRedirect(error)) {
+        throw redirect({
+          to: "/login",
+          search: { redirect: location.publicHref },
+          reloadDocument: true,
+        })
+      }
+      if (!context.queryClient.getQueryData(currentUserQuery.queryKey)) {
+        throw error
+      }
     }
   },
   headers: () => ({ "Cache-Control": "private, no-store" }),

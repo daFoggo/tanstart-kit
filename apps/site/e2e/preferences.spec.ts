@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
 
-import { openAs, personMenu } from "./helpers/open-as"
+import { holdRequests } from "../../web/e2e/helpers/hold-requests"
+import { openAs, personMenu, resetSample } from "./helpers/open-as"
 
 const path = "/examples/preferences"
 
@@ -101,4 +102,59 @@ test("a new sign-in does not find the name of the person before", async ({
   await context.clearCookies({ name: "web" })
   await page.goto(path)
   await expect(greeting(page, "Lan Nguyễn")).toBeVisible()
+})
+
+test("what one person typed does not stay when another tab changes the person", async ({
+  page,
+  context,
+}) => {
+  await open(page)
+  await page.getByLabel("Display name").fill("Hương")
+  const other = await context.newPage()
+  await openAs(other, "member", path)
+  await page.evaluate(() => window.dispatchEvent(new Event("visibilitychange")))
+  await expect(greeting(page, "Minh Trần")).toBeVisible()
+  await expect(page.getByLabel("Display name")).toHaveValue("")
+})
+
+test("a reset empties the field after a save", async ({ page }) => {
+  await open(page)
+  await save(page, "Hương")
+  await resetSample(page)
+  await expect(greeting(page, "Lan Nguyễn")).toBeVisible()
+  await expect(page.getByLabel("Display name")).toHaveValue("")
+})
+
+test("text typed while a name is saved stays, with the focus", async ({
+  page,
+}) => {
+  await open(page)
+  const release = await holdRequests(page, "**/_serverFn/**", "POST")
+  const field = page.getByLabel("Display name")
+  await field.fill("Hương")
+  await field.press("Enter")
+  await field.pressSequentially(" Lan")
+  release()
+  await expect(greeting(page, "Hương")).toBeVisible()
+  await expect(page.getByText("Name saved")).toBeVisible()
+  await expect(field).toHaveValue("Hương Lan")
+  await expect(field).toBeFocused()
+})
+
+test("no answer about the name may be kept by a cache", async ({ page }) => {
+  await open(page)
+  const read = page.waitForRequest(
+    (request) =>
+      request.url().includes("/_serverFn/") && request.method() === "GET"
+  )
+  await save(page, "Hương")
+  const request = await read
+  const { cookie: _cookie, ...headers } = await request.allHeaders()
+  const guest = await fetch(request.url(), {
+    headers: Object.fromEntries(
+      Object.entries(headers).filter(([name]) => !name.startsWith(":"))
+    ),
+  })
+  expect(guest.status).toBe(200)
+  expect(guest.headers.get("cache-control")).toBe("private, no-store")
 })

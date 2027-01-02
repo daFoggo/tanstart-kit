@@ -13,3 +13,8 @@ export async function openAs(
   await expect(page).toHaveURL(path)
   await expect(personMenu(page)).toBeEnabled()
 }
+
+export async function resetSample(page: Page) {
+  await personMenu(page).click()
+  await page.getByRole("menuitem", { name: "Reset the sample data" }).click()
+}

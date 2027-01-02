@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router"
+import { Link, useHydrated } from "@tanstack/react-router"
 import { PageName } from "@workspace/core/components/page-heading"
 import {
   Tabs,
@@ -23,6 +23,7 @@ export function ExamplePage({
   children: ReactNode
 }) {
   const { title, text, guides: names } = examples[name]
+  const hydrated = useHydrated()
 
   return (
     <Page className="mx-auto max-w-5xl gap-6 px-4 py-8 md:px-8 md:py-10">
@@ -54,7 +55,9 @@ export function ExamplePage({
       <Tabs defaultValue="preview" className="gap-4">
         <TabsList className="max-w-full flex-wrap group-data-horizontal/tabs:h-auto">
           <TabsTrigger value="preview">{m.examples_preview()}</TabsTrigger>
-          <TabsTrigger value="code">{m.examples_code()}</TabsTrigger>
+          <TabsTrigger value="code" disabled={!hydrated}>
+            {m.examples_code()}
+          </TabsTrigger>
         </TabsList>
         <TabsContent
           value="preview"

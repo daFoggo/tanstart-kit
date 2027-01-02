@@ -49,7 +49,7 @@
   "examples_loading": "Loading the code",
   "examples_preferences": "A form with one field. The server keeps the name in a cookie that no script can read, and clears it when the person changes.",
   "examples_preview": "Preview",
-  "examples_projects": "A list with search, sorting and pages in the address, and a form in a dialog that adds to it. The last {count} projects you add are kept in this browser.",
+  "examples_projects": "A list with search, sorting and pages in the address, and a form in a dialog that adds to it. The last {count} projects you add are kept in this browser. Name one “broken” or “forbidden” to see a write fail.",
   "examples_sign_in": "The sign-in form, with a real session behind it. Fill it in as one of the sample people.",
   "examples_users": "Only the role admin may read this list. Change the sample person in the menu above to see it refused.",
   "guides_build": "Build",

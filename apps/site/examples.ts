@@ -69,7 +69,7 @@ export function filesOf(name: string) {
   if (!isShown(name)) throw new Error(`There is no example ${name}`)
   const { feature, others } = shown[name]
   const folder = `features/${feature}`
-  const components = readdirSync(join(root, folder, "components"))
+  const components = readdirSync(join(root, folder, "components")).toSorted()
   return [
     ...layers.map((file) => `${folder}/${file}`),
     ...components.map((file) => `${folder}/components/${file}`),

@@ -2,6 +2,7 @@ import { IconBrandGithub } from "@tabler/icons-react"
 import { useQuery } from "@tanstack/react-query"
 import { Button, buttonVariants } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
+import { Spinner } from "@workspace/ui/components/spinner"
 import {
   Tabs,
   TabsContent,
@@ -10,6 +11,7 @@ import {
 } from "@workspace/ui/components/tabs"
 import { FailureAlert } from "@workspace/ui/custom/failure-alert"
 import { cn } from "@workspace/ui/lib/utils"
+import { useRef } from "react"
 import type { KeyboardEvent } from "react"
 
 import { ColoredCode } from "@/components/code"
@@ -22,8 +24,9 @@ import type { ExampleName } from "../types"
 function moveFocus(event: KeyboardEvent) {
   const tab = document.activeElement
   const next = {
-    ArrowDown: tab?.nextElementSibling,
-    ArrowUp: tab?.previousElementSibling,
+    ArrowDown: tab?.nextElementSibling ?? tab?.parentElement?.firstElementChild,
+    ArrowUp:
+      tab?.previousElementSibling ?? tab?.parentElement?.lastElementChild,
   }[event.key]
   if (!(next instanceof HTMLElement)) return
   event.preventDefault()
@@ -31,13 +34,32 @@ function moveFocus(event: KeyboardEvent) {
 }
 
 export function ExampleCode({ name }: { name: ExampleName }) {
-  const { data: sources, isError, refetch } = useQuery(sourcesQuery(name))
+  const {
+    data: sources,
+    errorUpdateCount,
+    isFetching,
+    refetch,
+  } = useQuery(sourcesQuery(name))
+  const askedAgain = useRef(false)
 
-  if (isError) {
+  if (!sources && errorUpdateCount > 0) {
     return (
       <div className="flex flex-col items-start gap-3">
-        <FailureAlert>{m.examples_code_failed()}</FailureAlert>
-        <Button variant="outline" onClick={() => void refetch()}>
+        <FailureAlert key={errorUpdateCount}>
+          {m.examples_code_failed()}
+        </FailureAlert>
+        <Button
+          variant="outline"
+          disabled={isFetching}
+          focusableWhenDisabled={isFetching}
+          onClick={() => {
+            askedAgain.current = true
+            void refetch()
+          }}
+        >
+          {isFetching && (
+            <Spinner aria-hidden="true" data-icon="inline-start" />
+          )}
           {m.error_retry()}
         </Button>
       </div>
@@ -59,16 +81,21 @@ export function ExampleCode({ name }: { name: ExampleName }) {
     >
       <div className="max-h-44 overflow-y-auto rounded-lg bg-muted lg:sticky lg:top-20 lg:max-h-[calc(100svh-6rem)]">
         <TabsList
-          lang="en"
           aria-label={m.examples_files()}
           aria-orientation="vertical"
           className="w-full"
           onKeyDown={moveFocus}
         >
-          {sources.map(({ path }) => (
+          {sources.map(({ path }, index) => (
             <TabsTrigger
               key={path}
               value={path}
+              lang="en"
+              ref={(tab: HTMLElement | null) => {
+                if (index > 0 || !tab || !askedAgain.current) return
+                askedAgain.current = false
+                if (document.activeElement === document.body) tab.focus()
+              }}
               className="py-1 text-start wrap-anywhere whitespace-normal"
             >
               {path.split("/").at(-1)}

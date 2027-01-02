@@ -86,6 +86,8 @@ Everything under `/dashboard` needs a signed-in user. Sign-in is off until you s
 
 [Nitro](https://nitro.build/) builds the server. Vercel deploys `main` to <https://tanstart-kit.vercel.app> on every push once CI passes, and gives each pull request a preview.
 
+Until you [remove the website of the kit](docs/start-a-project.md), a deployment of `apps/web` publishes that website, with these guides, and not your app.
+
 To set up another Vercel project, import the repository and set **Root Directory** to `apps/web` and **Node.js Version** to the one in `.nvmrc`. Set the public `APP_URL` in the project settings, plus the variables of the integrations you use from `apps/web/.env.example`, with a new `SESSION_SECRET` for sign-in, and leave `DASHBOARD_ORIGIN` unset unless you also deploy `apps/dashboard`: [two projects](docs/operations.md#two-projects). Sign-in through Keycloak returns to `APP_URL`, so it does not work on a preview unless that preview has its own `APP_URL` and Keycloak allows its `/auth/callback`.
 
 Anywhere else, run the Node.js server after `pnpm build`:
