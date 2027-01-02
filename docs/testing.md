@@ -32,12 +32,29 @@ Playwright stops when one of these ports is taken, so that it never tests an old
 
 ## Before you push
 
-A run of CI is slow, so it comes last. `tooling/ci-scope.ts` leaves out what it need not test: nothing runs again after a merge whose files a green pull request already had, and a change of Markdown files alone, on a commit that was green, skips the images and the browsers. The images are built only when the Dockerfile, the lockfile or another file that shapes them changes. Here the browser tests run with two workers.
+A run of CI is slow, so it comes last. Commit, then try the commit as CI does:
 
-- Chromium runs with `--font-render-hinting=none`, so that text is measured without the rounding of Linux. The fonts of the system (`₫` and other signs that Geist lacks), the drawing of text and the speed of the machine still differ, so width of text, line breaks and moving content can differ on Linux. Run those files in a container with the image `mcr.microsoft.com/playwright` of the installed version.
-- After a red run, `tooling/check-push.ts` refuses a push until a new commit has the line `CI-Cause: <what was wrong, and how you saw it here>`.
-- Several branches that belong together: join them here, run their tests, then open one pull request.
-- An agent that builds one part of a change runs the tests of that part and does not push.
+```sh
+pnpm rehearse            # what the job `checks` runs, and the e2e files you changed, three times each
+pnpm rehearse dialog     # also every e2e file with such a name: name those that open what you changed
+```
+
+`tooling/rehearse.ts` runs the last commit, without what is not in it, in the Playwright image, with the Node of `.nvmrc` and without your `.env.local`; it needs Docker. The images, the whole browser suite and the files that need Keycloak or Redis stay for CI.
+
+`tooling/check-push.ts` refuses a push:
+
+- of code that was not rehearsed as it is pushed; guides and records may still change. When Docker cannot run: `REHEARSE_SKIP="<why>"`, 20 characters or more;
+- after a red run, until a new commit has the line `CI-Cause: <what was wrong, and how you saw it here>`.
+
+A test that fails only sometimes has a cause: find it, do not run CI again in the hope that it passes. Often it measured once while the page still moved. Wait for the end of the movement, or ask again until it holds:
+
+```ts
+await expect.poll(async () => (await menu.boundingBox())?.width).toBe(288) // not: expect((await menu.boundingBox())?.width).toBe(288) on a menu that still grows
+```
+
+`tooling/ci-scope.ts` leaves out what CI need not test: nothing runs again after a merge whose files a green pull request already had, and a change of Markdown files alone, on a commit that was green, skips the images and the browsers. The images are built only when the Dockerfile, the lockfile or another file that shapes them changes. Here the browser tests run with two workers; Chromium runs with `--font-render-hinting=none`, so that text is measured without the rounding of Linux.
+
+Several branches that belong together: join them here, run their tests, then open one pull request. An agent that builds one part of a change runs the tests of that part and does not push.
 
 ## The fake backend
 

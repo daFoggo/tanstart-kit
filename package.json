@@ -13,7 +13,8 @@
     "test:e2e": "vp run -r --concurrency-limit 1 test:e2e",
     "reset-project": "node apps/site/reset.ts",
     "knip": "knip",
-    "graph": "node tooling/graph.ts"
+    "graph": "node tooling/graph.ts",
+    "rehearse": "node tooling/rehearse.ts"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",

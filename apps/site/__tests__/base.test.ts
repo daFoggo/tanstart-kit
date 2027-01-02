@@ -9,7 +9,6 @@ const mayNameIt = [
   "package.json",
   "pnpm-lock.yaml",
   "apps/web/vercel.json",
-  ".github/workflows/reset.yml",
 ].map((path) => `:(top,exclude)${path}`)
 
 test("nothing that stays after the reset names this app", () => {

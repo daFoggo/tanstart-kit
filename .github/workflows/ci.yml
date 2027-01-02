@@ -16,19 +16,19 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  check:
+  scope:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 5
+    outputs:
+      scope: ${{ steps.left.outputs.scope }}
+      images: ${{ steps.left.outputs.images }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # check-sdlc reads the pushed commits
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
       - run: node tooling/check-sdlc.ts range "$BASE"
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
@@ -38,38 +38,88 @@ jobs:
           EVENT: ${{ github.event_name }}
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
           GH_TOKEN: ${{ github.token }}
+
+  checks: # `pnpm rehearse` runs the `- run: pnpm` lines of this job
+    needs: scope
+    if: needs.scope.outputs.scope != 'nothing'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # tooling/__tests__/start-a-project.test.ts pushes HEAD, which Git refuses from a shallow clone
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       - run: pnpm audit --prod
-        if: steps.left.outputs.scope != 'nothing'
       - run: pnpm check
-        if: steps.left.outputs.scope != 'nothing'
       - run: pnpm knip
-        if: steps.left.outputs.scope != 'nothing'
       - run: pnpm test
-        if: steps.left.outputs.scope != 'nothing'
+
+  images:
+    needs: scope
+    if: needs.scope.outputs.scope == 'all'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       - run: pnpm --filter web build && jq -e '[.routes[] | select(.dest // "" | startswith("https://dashboard.test/dashboard/"))] | length == 2' apps/web/.vercel/output/config.json
-        if: steps.left.outputs.scope == 'all'
         env: # Vercel forwards /dashboard with its own routes, which no other check sees
           NITRO_PRESET: vercel
           DASHBOARD_ORIGIN: https://dashboard.test
       - run: docker build -t web . && bash tooling/check-image.sh web
-        if: steps.left.outputs.scope == 'all' && steps.left.outputs.images == 'true'
+        if: needs.scope.outputs.images == 'true'
       - run: docker build -t dashboard --build-arg APP=dashboard . && bash tooling/check-image.sh dashboard dashboard
-        if: steps.left.outputs.scope == 'all' && steps.left.outputs.images == 'true'
+        if: needs.scope.outputs.images == 'true'
+
+  e2e:
+    needs: scope
+    if: needs.scope.outputs.scope == 'all'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        run: [1/2, 2/2, redis]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       - run: pnpm --filter web exec playwright install --with-deps chromium webkit
-        if: steps.left.outputs.scope == 'all'
       - run: docker compose up -d --wait
-        if: steps.left.outputs.scope == 'all'
-      - run: pnpm test:e2e # every app that has the script; each builds first
-        if: steps.left.outputs.scope == 'all'
+      - run: pnpm test:e2e --shard=${{ matrix.run }} # every app that has the script; each builds first
+        if: matrix.run != 'redis'
         env:
           E2E_KEYCLOAK: "1"
       - run: pnpm --filter web test:e2e # two servers that share a Redis
-        if: steps.left.outputs.scope == 'all'
+        if: matrix.run == 'redis'
         env:
           E2E_REDIS: "1"
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: playwright-traces
+          name: playwright-traces-${{ strategy.job-index }}
           path: apps/*/test-results
           retention-days: 7
+
+  check: # branch rules require this name: red when any other job is red or cancelled
+    needs: [scope, checks, images, e2e]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: exit 1
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')

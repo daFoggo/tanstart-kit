@@ -41,7 +41,10 @@ export function GuidePage({ guide }: { guide: Guide }) {
         ref={focusTarget}
         className="mx-auto max-w-2xl gap-8 px-4 py-8 md:px-8 md:py-10"
       >
-        <article lang="en" className="flex min-w-0 flex-col gap-5 leading-7">
+        <article
+          lang="en"
+          className="flex min-w-0 flex-col gap-5 leading-7 wrap-break-word"
+        >
           <header className="flex flex-col gap-2">
             <h1
               tabIndex={-1}
@@ -83,12 +86,14 @@ export function GuidePage({ guide }: { guide: Guide }) {
               name={previous.name}
               className={cn(
                 buttonVariants({ variant: "outline" }),
-                "h-auto min-h-8 whitespace-normal"
+                "h-auto min-h-8 max-w-full shrink whitespace-normal"
               )}
             >
               <IconArrowLeft data-icon="inline-start" aria-hidden="true" />
               <span className="sr-only">{m.guides_previous()}</span>
-              <span lang="en">{previous.title}</span>
+              <span lang="en" className="min-w-0 wrap-break-word">
+                {previous.title}
+              </span>
             </GuideLink>
           )}
           {next && (
@@ -96,11 +101,13 @@ export function GuidePage({ guide }: { guide: Guide }) {
               name={next.name}
               className={cn(
                 buttonVariants({ variant: "outline" }),
-                "ms-auto h-auto min-h-8 whitespace-normal"
+                "ms-auto h-auto min-h-8 max-w-full shrink whitespace-normal"
               )}
             >
               <span className="sr-only">{m.guides_next()}</span>
-              <span lang="en">{next.title}</span>
+              <span lang="en" className="min-w-0 wrap-break-word">
+                {next.title}
+              </span>
               <IconArrowRight data-icon="inline-end" aria-hidden="true" />
             </GuideLink>
           )}

@@ -6,10 +6,10 @@ Each fact lives in one guide. The code wins when a guide disagrees with it: fix 
 
 | To do this                                                                  | Read                                                                | Check with                               |
 | --------------------------------------------------------------------------- | ------------------------------------------------------------------- | ---------------------------------------- |
-| Start a project from the kit                                                | [Start a project](start-a-project.md)                               | `pnpm check`, `pnpm test`                |
+| Take the files of the kit into a new or an existing repository              | [Start a project](start-a-project.md)                               | `pnpm check`, `pnpm test`                |
 | Find where code belongs                                                     | [Project structure](project-structure.md)                           | `pnpm check`                             |
 | See what a change reaches                                                   | [Project structure](project-structure.md#see-what-a-change-reaches) | `pnpm graph impact <file>`               |
-| Add a feature                                                               | [Add a feature](add-a-feature.md)                                   | the steps at its end                     |
+| Add a page, a list or a form, from its data to its tests                    | [Add a feature](add-a-feature.md)                                   | the steps at its end                     |
 | Build, change or review what users see                                      | [User interface](ui.md)                                             | the steps for your task                  |
 | Read, write, filter or stream data                                          | [Data](data.md)                                                     | `pnpm test`, then the page               |
 | Build a form, confirm with a toast                                          | [Forms and toasts](forms.md)                                        | `pnpm test:e2e`                          |

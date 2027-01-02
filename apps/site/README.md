@@ -1,6 +1,6 @@
 # The website of the kit
 
-It shows the guides in `docs/`. A new project does not need it: `pnpm reset-project` at the root deletes this folder, `.github/workflows/reset.yml` and its own line in `package.json`, and installs again. It stops when work is not committed, unless you add `--force`.
+It shows the guides in `docs/`. A new project does not need it: `pnpm reset-project` at the root deletes this folder and its own line in `package.json`, and installs again. It stops when work is not committed, unless you add `--force`.
 
 ```bash
 pnpm --filter site dev      # http://localhost:3002, needs no variable
