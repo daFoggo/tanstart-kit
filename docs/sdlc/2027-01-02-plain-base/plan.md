@@ -21,10 +21,10 @@
 Inputs that no stage would test by itself, each given to the stage that owns the code:
 
 1. A project that had a sign-in provider loses its variable in production: everyone becomes a guest and the page says so; no page opens (stage 3).
-2. A visitor with cookies off opens an example: one page with the reason, no endless redirect (stage 5).
-3. A visitor comes back with a cookie of an older shape after a deployment: it is dropped, the page works (stage 5).
+2. A visitor with cookies off opens an example: one page with the reason, no endless redirect (stage 6).
+3. A visitor comes back with a cookie of an older shape after a deployment: it is dropped, the page works (stage 6).
 4. `pnpm reset-project` is run from another folder, on Windows, or with uncommitted work: it stops or works, and never stops halfway (stage 5).
-5. A link to a heading of a guide, opened from outside or from the search: the heading is in view and has the focus (stage 6).
+5. A link to a heading of a guide, opened from outside or from the search: the heading is in view and has the focus (stage 5).
 
 ## Stage 2: the base proves itself (`test/base-page`) [9]
 
@@ -62,33 +62,34 @@ Files: `packages/ui/**`, `packages/core/src/**/components`, all apps' components
 - [ ] Remove the lint rules, tests and guide parts that guard the old taste; keep those for keyboard, names, focus, zoom, motion, overflow and layout shift.
 - [ ] Pictures at 1440 and 390, light and dark, beside the same kind of page on ui.shadcn.com.
 
-## Stage 5: examples in one app (`feat/site`) [8, 10, 11, 14, 15, 16]
+## Stage 5: the site with the documentation, and the reset (`feat/site`) [10, 13, 17, 18]
 
-Files: new `apps/site/**`, `apps/site/reset.ts`, `.github/workflows/reset.yml`, root `package.json` (`"reset-project": "node apps/site/reset.ts"`), `ci.yml`; out of `apps/dashboard`: account, preferences, projects, users; `tooling/__tests__/{server-functions,docs-links,messages,lessons}.test.ts`; all guides and skills.
+It comes before the examples move, as it touches nothing that stage 4 changes.
 
-- The site's shell is the stock sidebar with sections Guides and Examples. `/examples/{account,preferences,projects,users,sign-in,errors}`, in English and `/vi`. Each has the tabs Preview and Code.
+Files: new `apps/site/**` with `guides.ts`, `reset.ts`, `src/features/guides/**`, `src/routes/**`; `.github/workflows/reset.yml`; root `package.json` (`"reset-project": "node apps/site/reset.ts"`); `ci.yml`.
+
+- `guides.ts` is a Vite plugin with `virtual:guides` (names, titles, groups), one lazy module for each guide, and a lazy index for the search. Slugs of headings as in `docs-links.test.ts`; both use one function in `tooling/`.
+- Pages: `/` (what the kit is, how to start, links), `/docs/$name`, in English and `/vi`. The shell is the stock sidebar. Table of contents from `h2` and `h3`. Search in the stock `Command`, opened by a button and by Ctrl or Cmd K. The site runs on port 3002 with no variable.
+
+- [ ] Renderer with a unit test over all guides; an unknown element fails it.
+- [ ] Search, contents, copy button; e2e in `apps/site` for keyboard, phone width, both languages, no English name on the Vietnamese frame outside `lang="en"`. `ci.yml` runs the e2e suite of each app that has one.
+- [ ] `reset.ts`, started from any folder: check `git status` (or `--force`), check that all targets exist, then delete, edit `package.json`, run `pnpm install`, print the next steps.
+- [ ] `reset.yml`: copy, reset, `git status` shows only the expected paths, check, knip, test, build. Start guide: reset before the first commit.
+- [ ] Pictures beside the shadcn and Supabase docs.
+
+## Stage 6: examples in the site, and the live address (`feat/site-examples`) [8, 11, 14, 15, 16]
+
+Files: `apps/site/**`, `apps/site/to-vercel.ts`, `apps/web/vercel.json`; out of `apps/dashboard`: account, preferences, projects, users; `tooling/__tests__/{server-functions,docs-links,messages,lessons}.test.ts`; all guides and skills.
+
+- `/examples/{account,preferences,projects,users,sign-in,errors}`, in English and `/vi`, in the site's shell. Each has the tabs Preview and Code.
 - `src/lib/sample.server.ts`: `answer(request: Request): Promise<Response>`; people `admin` and `member`; projects seeded, a visitor's own at most 20 of 60 characters in the cookie `sample-projects`.
 - `/login` in the site: signs in as `?as=admin|member` (default admin) and returns to `redirect`; a second pass without a session answers 400 with the reason (cookies are off). A "Reset sample data" button and a switch of the person are in the user menu.
 - Dashboard: an overview and a menu with one entry; the texts both shells use live in `packages/core/messages`.
 - Open server functions carry `// open to guests: <reason>`.
 
-- [ ] Move the four features with their specs; the site runs on port 3002 with no variable.
-- [ ] `reset.ts`, started from any folder: check `git status` (or `--force`), check that all targets exist, then delete, edit `package.json`, run `pnpm install`, print the next steps.
+- [ ] Move the four features with their specs.
 - [ ] Guides with complete code, each proven by pasting it into a throwaway copy; `docs-links.test.ts` refuses names that only `apps/site` knows, seen failing first.
-- [ ] `reset.yml`: copy, reset, `git status` shows only the expected paths, check, knip, test, build. `ci.yml` runs the e2e suite of each app that has one.
-- [ ] Start guide: reset before the first commit.
-
-## Stage 6: the documentation (`feat/docs-site`) [13, 17, 18]
-
-Files: `apps/site/{guides.ts,to-vercel.ts}`, `src/features/guides/**`, `src/routes/**`, `apps/web/vercel.json`.
-
-- `guides.ts` is a Vite plugin with `virtual:guides` (names, titles, groups), one lazy module for each guide, and a lazy index for the search. Slugs of headings as in `docs-links.test.ts`; both use one function in `tooling/`.
-- Pages: `/` (what the kit is, how to start, links), `/docs/$name`. Table of contents from `h2` and `h3`. Search in the stock `Command`, opened by a button and by Ctrl or Cmd K.
-
-- [ ] Renderer with a unit test over all guides; an unknown element fails it.
-- [ ] Search, contents, copy button, code beside each example; e2e for keyboard, phone width, both languages, no English name on the Vietnamese frame outside `lang="en"`.
-- [ ] `vercel.json`: build command, and `git diff` of the output against a build of web alone; the preview deployment answers for `/`, a guide, each example, a write, and a second browser.
-- [ ] Pictures beside the shadcn and Supabase docs.
+- [ ] `vercel.json`: build command; the preview deployment answers for `/`, a guide, each example, a write, and a second browser.
 
 ## Stage 7: proof (`docs/proof`) [7, 12]
 
