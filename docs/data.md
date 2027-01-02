@@ -73,7 +73,7 @@ Data that does not come from `api()` needs its own `throw notFound()` in the ser
 
 An `ApiError` from `@workspace/core/errors/api-error` is the same on the server and in the browser: `status`, and `code` and `fields` when the backend names them. It never holds the backend's sentences, which can contain personal data and are in one language. Turn `status` and `code` into a message in the component. Any other error that the server throws arrives as an `ApiError` with status 500 and the `requestId` of its line in the log: `errorAdapter` in `packages/core/src/request/middleware.ts` leaves its text on the server. Rejected input is the exception, so that a form can show it. The adapter only sees an `Error`, so never throw a plain string or object in a loader; lint refuses it.
 
-A `ConnectionError` is the `ApiError` of the browser, made in `packages/core/src/request/server-fn-fetch.ts`. Its status is 0 when the connection failed. An answer without our `X-Answered-By` header came from a proxy or a wifi sign-in page: it keeps its own status from 400 up and otherwise gets 502, and its text goes nowhere.
+A `ConnectionError` is the `ApiError` of the browser, made in `packages/core/src/request/server-fn-fetch.ts`. Its status is 0 when the connection failed. An answer without our `X-Answered-By` header came from a proxy or a wifi sign-in page: it keeps its own status from 400 up and otherwise gets 502, and its text goes nowhere. Our own 413 for a [body that is too big](operations.md#limits-on-a-request-body) has no such header either, so it arrives the same way.
 
 ### Which level shows what
 
