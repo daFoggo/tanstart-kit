@@ -153,3 +153,5 @@ All windows of a browser share one cookie. When another person signs in from a s
 ## Keep the CSRF check
 
 Keep `createCsrfMiddleware` in `packages/auth/src/start.ts`, which each app's `src/start.ts` uses. Start adds this check by itself only when an app has no `src/start.ts`. Without it, another site can post to our server functions with the visitor's cookie.
+
+It checks server functions and every request that is not GET, HEAD or OPTIONS, server routes included, also one that nobody has written yet. A request from another site, or one without `Sec-Fetch-Site`, `Origin` and `Referer`, gets 403 `Forbidden`. A webhook sends none of them. Give it its exception in the `filter` in `packages/auth/src/start.ts`, for its one path, and let that route check the signature of the sender. A server route that writes also needs a line in `tooling/__tests__/server-functions.test.ts` that says why it needs no signed-in user.

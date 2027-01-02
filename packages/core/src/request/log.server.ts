@@ -93,11 +93,12 @@ export function logError(
   logged.add(error)
 
   const status: unknown = Reflect.get(error, "status")
+  const answers500 = kind === "function" || kind === "loader"
   writeLine({
     kind,
     method: request.method,
     path: new URL(request.url).pathname,
-    status: typeof status === "number" ? status : undefined,
+    status: typeof status === "number" ? status : answers500 ? 500 : undefined,
     ...describeError(error),
     cause: describeCause(error.cause),
     backend: error instanceof ApiError ? error.backend : undefined,

@@ -93,12 +93,12 @@ test("reports an error that the error page caught, not one of the backend", asyn
   })
   await page.goto("/login?redirect=/dashboard/account")
   await signIn(page, "down")
-  const again = page.getByRole("button", { name: "Try again" })
-  await expect(again).toBeEnabled()
+  const again = page.getByRole("link", { name: "Try again" })
+  await expect(accountMenu(page)).toBeEnabled()
   const answer = page.waitForResponse("**/_serverFn/**")
   await again.click()
   await answer
-  await expect(again).toBeEnabled()
+  await expect(again).toBeVisible()
   expect(reports).toEqual([])
 
   await signOut(page)

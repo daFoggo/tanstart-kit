@@ -10,7 +10,9 @@ import { sessionMiddleware } from "./session"
 
 export function createAppStart(getUrlOrigin: () => string) {
   const csrfMiddleware = createCsrfMiddleware({
-    filter: (context) => context.handlerType === "serverFn",
+    filter: ({ handlerType, request }) =>
+      handlerType === "serverFn" ||
+      !["GET", "HEAD", "OPTIONS"].includes(request.method),
     origin: (value) => value === getUrlOrigin(),
   })
   return createStart(() => ({

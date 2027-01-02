@@ -51,6 +51,7 @@ apps/web/src/
   start.ts         middleware for every request
   server.ts        server entry
   client.tsx       browser entry
+  styles.css       the stylesheet of this app
   connections.ts   keeps the connections of a proxy usable
   error-handler.ts failures that never reach the server entry
   env.ts           validated public variables (VITE_*)
@@ -62,7 +63,7 @@ apps/web/src/
 
 A secret is validated with `createEnv` once, where it is used: for sign-in in `packages/auth/src/env.server.ts`, for what every app needs in `packages/core/src/env.server.ts`, and for one app in its own `env.server.ts`. Add it to `apps/web/.env.example` too.
 
-TanStack Start looks for `router.tsx`, `start.ts`, `server.ts` and `client.tsx` in `src/`.
+TanStack Start looks for `router.tsx`, `start.ts`, `server.ts` and `client.tsx` in `src/`. `styles.css` there is the app's stylesheet: it imports the shared theme and [names where Tailwind looks for classes](ui.md#where-a-decision-goes).
 
 Unit tests sit in a `__tests__/` folder next to the file they test, in the app, the packages and `tooling/`.
 

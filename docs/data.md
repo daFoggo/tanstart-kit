@@ -89,6 +89,8 @@ Do not give a route its own `errorComponent`: the default already protects every
 
 `DefaultError` shows "no access" for 403, "could not reach the service" for 0 and "unavailable" for 429, 502, 503 and 504. For everything else it says that the problem is ours and, from status 500 up, shows the `requestId` as a reference. After a navigation or another try, `ErrorHeading` moves the focus to the heading. On a page load it does not.
 
+**Try again** is a link to the same address, so it works without JavaScript; with it, it retries in place. A page that failed in its loader or was not found has one title, the failure's. A page that crashes while it renders on the server has sent its own title by then.
+
 A failed loader shows the route's `errorComponent` but does not call its `onCatch`, because of our [patch](operations.md#router-patch).
 
 The server writes each of these failures to its [log](operations.md#error-log).
