@@ -72,3 +72,5 @@ Asked for by the owner after the live check: the sidebar moved a little when the
 - The header was 65 px high and both lists beside a guide stuck at 56 px, so they moved by 9 px. The header is 64 px now and both stick there. `sidebar.spec.ts` holds it at 1280 and 1920 px.
 - From `docs-sidebar.tsx` of shadcn: no scrollbar, `scroll-fade`, a line that fades at its ends, entries as wide as their text. Left out: their `Sidebar` component, which brings Ctrl+B and folding.
 - `scroll-fade` is an animation that follows the scroll and never ends, so the test of the dialog now waits only for those that follow the time.
+
+`pnpm rehearse` at `0062231`: every step passed.
