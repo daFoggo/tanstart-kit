@@ -89,7 +89,7 @@ Files: `apps/site/**`, `apps/site/to-vercel.ts`, `apps/web/vercel.json`; out of 
 - Dashboard: an overview and a menu with one entry; the texts both shells use live in `packages/core/messages`.
 - Open server functions carry `// open to guests: <reason>`.
 
-- [ ] Move the four features with their specs.
+- [x] Move the four features with their specs.
 - [x] Guides with complete code, each proven by pasting it into a throwaway copy; `docs-links.test.ts` refuses names that only `apps/site` knows, seen failing first.
 - [ ] `vercel.json`: build command; the preview deployment answers for `/`, a guide, each example, a write, and a second browser.
 

@@ -107,3 +107,14 @@ Scoped, at `60fd387`: must 0, should 0. Four small points, fixed after the merge
 | queued, processor busy | 2 to 6 | 20       |
 
 Fixed in all five such forms (sign-in of web and of the website, name, note, `/dashboard/probe-form`): `onSubmit` returns `mutateAsync(…).catch(() => undefined)`, so the form waits for the answer. Then 1 request in each of 80 rounds: four forms of the website, both browsers, with and without load. `markup/wait-for-write` refuses `mutate` in an `onSubmit`, and `forms.md` no longer advises it. `submit-once.spec.ts` queues its keys and runs in Chromium too: without this fix `probe-form` sent 15 there, without the guard in `Form` the dialog form sent 5 in WebKit. A project built on the kit gets the fix only when it changes its own forms.
+
+### Proof on the merged tree
+
+At `07aea08` of `feat/site-examples`. The copy is deleted.
+
+| What                                            | Result  | Evidence                                                                                                                                                                                           |
+| ----------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The guides, pasted after `pnpm reset-project`   | PASS    | the script, `check`, `knip`, `test` exit 0; the new pages added to the four measuring specs and the rename form to `submit-once`; then the whole suite of web in both browsers: 327 passed         |
+| The two new empty states                        | PASS    | members and newest tasks, with a backend that has none: 1440 and 390 px, light and dark, English and Vietnamese. Looked at six pictures of them; no overflow and no console error in any of the 16 |
+| `pnpm rehearse`, Linux, real Safari             | NOT RUN |                                                                                                                                                                                                    |
+| A person who knows only the guides can build it | NOT RUN | requirement 12, stage 7                                                                                                                                                                            |
