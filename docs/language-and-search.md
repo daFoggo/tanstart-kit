@@ -48,6 +48,12 @@ export const Route = createFileRoute("/pricing")({
 
 `robots.txt` blocks nothing: a crawler has to open a page to read its `noindex`.
 
+## Add or remove search engines
+
+**Add it:** it is on for the landing page. Give another page `publicPage()`, as above.
+
+**Remove it:** delete `apps/web/src/lib/seo.ts`, `apps/web/src/routes/robots[.]txt.ts`, `apps/web/src/routes/sitemap[.]xml.ts`, `apps/web/e2e/seo.spec.ts` and the `head` of `apps/web/src/routes/index.tsx`. Every page stays `noindex`. Build, which updates the route tree. Then delete these two sections, and what `pnpm test` names in the guides, `.claude/rules/features.md` and the `tanstart-base` skill.
+
 ## Theme
 
 The `theme` cookie holds the choice. The server renders `class="light"` or `class="dark"` on `<html>`, so the first paint is right without a script. System sets no class, and CSS follows the OS.
@@ -60,3 +66,12 @@ Use the color tokens (`bg-background`) and Tailwind's `dark:` variant; both cove
 2. Add `messages/<locale>.json` with every key, in `packages/core` and in both apps.
 3. Give it an address in `packages/core/src/request/url-patterns.ts`, before `en`: that pattern matches every address, and the first match wins.
 4. With Keycloak: add it in `apps/keycloak-theme/src/login/i18n.ts`, to the languages of the realm, and add `<app>/<locale>/login` to the _Valid post logout redirect URIs_, or sign-out ends in an error.
+
+## Remove the second language
+
+1. Leave only `en` in `locales` of both `project.inlang/settings.json`.
+2. Delete `messages/vi.json` in `packages/core`, `apps/web` and `apps/dashboard`, and the `vi` line in `packages/core/src/request/url-patterns.ts`.
+3. Delete the `/vi` rows of `packages/core/src/request/__tests__/url-patterns.test.ts`, the test of the two links in `apps/web/src/components/__tests__/language-switch.test.tsx`, and the language row of the dashboard's preferences page. The switch hides itself with one language.
+4. The browser tests open `/vi` pages: delete those cases. Then run `pnpm test`, and delete what it names in the guides.
+
+The Keycloak theme keeps its own Vietnamese; leave `vi` out of the languages of the realm. **Add it** again with the steps above.

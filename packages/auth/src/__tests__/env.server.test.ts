@@ -31,6 +31,7 @@ test.each([
   ["a password provider alone", {}],
   ["Keycloak alone", { FASTAPI_AUTH_URL: "", ...keycloak }],
   ["both providers", keycloak],
+  ["no provider and no secret", { FASTAPI_AUTH_URL: "", SESSION_SECRET: "" }],
 ])("accepts %s", async (_name, changes) => {
   await expect(load(changes)).resolves.toBeDefined()
 })
@@ -43,6 +44,15 @@ test("drops the slash at the end of the sign-in address", async () => {
 test.each([
   ["half a Keycloak", { ...keycloak, KEYCLOAK_CLIENT_SECRET: "" }],
   ["a short secret", { SESSION_SECRET: "short" }],
+  [
+    "a short secret without a provider",
+    { SESSION_SECRET: "short", FASTAPI_AUTH_URL: "" },
+  ],
+  ["a password provider without a secret", { SESSION_SECRET: "" }],
+  [
+    "Keycloak without a secret",
+    { ...keycloak, FASTAPI_AUTH_URL: "", SESSION_SECRET: "" },
+  ],
   ["the example secret on a public host", { APP_URL: "https://app.test" }],
 ])("refuses %s", async (_name, changes) => {
   vi.spyOn(console, "error").mockReturnValue()
@@ -52,6 +62,15 @@ test.each([
 test("two apps on Vercel need Redis", async () => {
   const { requireRedisOnVercel } = await load({ VERCEL: "1", REDIS_URL: "" })
   expect(requireRedisOnVercel).toThrow("REDIS_URL")
+})
+
+test("without a provider, Vercel needs no Redis", async () => {
+  const { requireRedisOnVercel } = await load({
+    VERCEL: "1",
+    REDIS_URL: "",
+    FASTAPI_AUTH_URL: "",
+  })
+  expect(requireRedisOnVercel).not.toThrow()
 })
 
 test.each([

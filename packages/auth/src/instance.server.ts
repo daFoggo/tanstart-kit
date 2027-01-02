@@ -1,8 +1,8 @@
 import { env as core } from "@workspace/core/env"
-import { requestIdHeader } from "@workspace/core/request/log"
+import { requestIdHeader, writeLine } from "@workspace/core/request/log"
 import { redis } from "@workspace/core/redis"
 
-import { createAuth } from "./auth.server"
+import { createAuth, guestsOnly } from "./auth.server"
 import { env } from "./env.server"
 import { fastapi } from "./providers/fastapi.server"
 import { keycloak } from "./providers/keycloak.server"
@@ -27,15 +27,22 @@ if (
     clientSecret: env.KEYCLOAK_CLIENT_SECRET,
   })
 }
-if (Object.keys(providers).length === 0) {
-  throw new Error("Set a sign-in provider, see apps/web/.env.example")
+const hasNoProvider = Object.keys(providers).length === 0
+if (hasNoProvider && import.meta.env.PROD) {
+  writeLine({
+    kind: "start",
+    message: "No sign-in is set up: everyone is a guest. See docs/auth.md",
+  })
 }
 
-export const auth = createAuth({
-  cookieName: "web",
-  secret: env.SESSION_SECRET,
-  appUrl: core.APP_URL,
-  providers,
-  store: redis,
-  webOrigin: env.WEB_ORIGIN,
-})
+export const auth =
+  hasNoProvider || !env.SESSION_SECRET
+    ? guestsOnly
+    : createAuth({
+        cookieName: "web",
+        secret: env.SESSION_SECRET,
+        appUrl: core.APP_URL,
+        providers,
+        store: redis,
+        webOrigin: env.WEB_ORIGIN,
+      })

@@ -24,6 +24,8 @@ Three more servers only fail. Port 4176 runs a second build, made with `e2e/brok
 
 The tests run in Chromium. Only `e2e/leave-early.spec.ts` runs in WebKit, for a [fault that only WebKit has](operations.md#router-patch).
 
+Ports 4178 and 4188 run web and the dashboard with `APP_URL` alone, as a project without sign-in does.
+
 Playwright stops when one of these ports is taken, so that it never tests an old build. End the other process first.
 
 ## Before you push

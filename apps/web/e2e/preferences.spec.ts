@@ -9,7 +9,9 @@ const heading = (page: Page) => page.getByRole("heading", { level: 1 })
 const open = (page: Page) => openAs(page, "an", path)
 
 const hasName = async (page: Page) =>
-  (await page.context().cookies()).some(({ name }) => name === "display-name")
+  (await page.context().cookies()).some(
+    ({ name }) => name === "personal-display-name"
+  )
 
 async function save(page: Page, name: string) {
   await page.getByLabel("Display name").fill(name)
@@ -25,7 +27,7 @@ test("each visitor's HTML has only their own name", async ({ page }) => {
     .join("; ")
   const pages = await Promise.all(
     names.map(async (name) => {
-      const own = name === "Nobody" ? "" : `; display-name=${name}`
+      const own = name === "Nobody" ? "" : `; personal-display-name=${name}`
       const response = await fetch(new URL(path, page.url()), {
         headers: { cookie: cookies + own },
       })

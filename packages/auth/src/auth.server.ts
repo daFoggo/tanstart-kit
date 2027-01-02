@@ -1,13 +1,13 @@
 import {
   deleteCookie,
   getCookie,
+  getCookies,
   getRequest,
   setCookie,
   setResponseHeader,
 } from "@tanstack/react-start/server"
 import { getIronSession } from "iron-session"
 
-import { personalCookies } from "./personal-cookies"
 import { safeReturnTo } from "./return-to"
 import { SESSION_TTL, cookieSessions, storedSessions } from "./sessions.server"
 import type { SavedSession, SessionCookie } from "./sessions.server"
@@ -56,7 +56,9 @@ function remember(name: string, value: string) {
   written.set(request, values.set(name, value))
 }
 function clearPersonalCookies() {
-  for (const name of personalCookies) deleteCookie(name, { path: "/" })
+  for (const name of Object.keys(getCookies())) {
+    if (name.startsWith("personal-")) deleteCookie(name, { path: "/" })
+  }
 }
 const cookies = {
   read: (name: string) =>
@@ -227,4 +229,23 @@ export function createAuth(options: Options) {
     clear: endSession,
     hasEnded: () => ended.has(getRequest()),
   }
+}
+
+const refuse = async () => {
+  throw new AuthRejected("No sign-in is set up")
+}
+
+export const guestsOnly: ReturnType<typeof createAuth> = {
+  load: async () => null,
+  options: () => [],
+  signIn: refuse,
+  start: refuse,
+  flow: async () => undefined,
+  finish: refuse,
+  async signOut() {
+    clearPersonalCookies()
+    return undefined
+  },
+  clear: async () => {},
+  hasEnded: () => false,
 }

@@ -7,11 +7,9 @@
     "./env": "./src/env.server.ts",
     "./functions": "./src/functions.ts",
     "./instance": "./src/instance.server.ts",
-    "./personal-cookies": "./src/personal-cookies.ts",
     "./return-to": "./src/return-to.ts",
     "./server": "./src/auth.server.ts",
     "./session": "./src/session.ts",
-    "./start": "./src/start.ts",
     "./types": "./src/types.ts"
   },
   "scripts": {

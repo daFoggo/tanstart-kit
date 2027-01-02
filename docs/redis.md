@@ -54,3 +54,18 @@ The skills `redis-core`, `redis-connections` and `redis-security` come from Redi
 ## Local and tests
 
 `docker compose up -d --wait` starts one on port 6379. It keeps nothing on disk. Set `REDIS_URL=redis://localhost:6379` in `.env.local` to use it. [How the tests use it](testing.md#two-servers-with-redis).
+
+## Add or remove it
+
+**Add it:** set `REDIS_URL`, in both apps. Nothing else changes.
+
+**Remove it**, when one server is all you will ever run. The two apps then cannot both run on Vercel.
+
+1. Delete `packages/core/src/redis.server.ts` with its test, and its export in `packages/core/package.json`. Run `pnpm remove @redis/client --filter @workspace/core`.
+2. Take `store: redis` out of `packages/auth/src/instance.server.ts`, and `REDIS_URL` out of `packages/core/src/env.server.ts` and `apps/web/.env.example`.
+3. In `packages/core/src/request/browser-errors.server.ts`, count in the process only and drop the counter name, also in both `routes/api/browser-errors.ts`.
+4. Delete `requireRedisOnVercel` with its `VERCEL` variable and its two calls. The dashboard then needs `WEB_ORIGIN`.
+5. Delete the Redis cases in the tests of these files.
+6. Delete `apps/web/e2e/redis.spec.ts`, its servers in `apps/web/playwright.config.ts` and `secondWeb` in `e2e/helpers/ports.ts`, the `redis` service and the `tanstart-once` realm in `compose.yaml`, and the `E2E_REDIS` step in `.github/workflows/ci.yml`.
+7. Delete the three `redis-*` skills, their links in `.claude/skills`, their entries in `skills-lock.json` and the Redis entry in `.claude/sdlc.json`.
+8. Delete this guide, then run `pnpm test`: it names the links, paths and lessons that still point at Redis.

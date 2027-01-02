@@ -50,6 +50,7 @@ Watch this log, not only HTTP status codes: when the browser calls a server func
 | `backend`                     | the backend answered 404 to a read                                                                                                                                                                                                                        |
 | `console`                     | in code that prints the error itself: React while it renders, `packages/auth` when a token refresh, a sign-out at the provider or Redis fails, or when the app lacks the provider of a session. `note` holds the text printed with it. Only in production |
 | `browser`                     | in the browser                                                                                                                                                                                                                                            |
+| `start`                       | not an error: a production server started [without a sign-in provider](auth.md#without-a-provider)                                                                                                                                                        |
 
 ### Follow one request
 
@@ -102,6 +103,12 @@ The file holds the variables from `apps/web/.env.example`, without quotes around
 
 The image runs as user 1000, writes nothing to disk, and uses `/api/health` as its health check, or `/dashboard/api/health` for the dashboard. `bash tooling/check-image.sh web` and `bash tooling/check-image.sh dashboard dashboard` prove all of this, and CI runs both when a file that shapes the images changes: `tooling/ci-scope.ts` lists them. `.dockerignore` lets in only what the build needs: when a new file or folder at the root is part of the build, add it there.
 
+### Add or remove Docker
+
+**Add it:** the commands above work as the kit is. For another app, add `--build-arg APP=<name>`.
+
+**Remove it:** delete `Dockerfile`, `.dockerignore` and `tooling/check-image.sh`, the two `docker build` steps in `.github/workflows/ci.yml`, and `/` from the `docker` entry of `.github/dependabot.yml`. Then delete this whole section, and what `pnpm test` names in [two apps](apps.md#add-an-app). `compose.yaml` and the Keycloak image belong to Keycloak and Redis.
+
 ## Connections behind a proxy
 
 A proxy in front, such as Caddy or Cloudflare Tunnel, sends the requests of many visitors over the same few connections. `packages/core/src/request/connections.server.ts` keeps those usable in both apps, also for what web forwards to the dashboard:
@@ -130,9 +137,9 @@ The two apps are two Vercel projects of one repository. Without the dashboard, s
 | ----------------------------------------------- | -------------------------------------------------- | ---------------- |
 | Root Directory                                  | `apps/web`                                         | `apps/dashboard` |
 | `APP_URL`                                       | the public address                                 | the same         |
-| `SESSION_SECRET`, `REDIS_URL`, `VITE_APP_TITLE` | yes                                                | the same         |
+| `SESSION_SECRET`, `REDIS_URL`, `VITE_APP_TITLE` | with sign-in                                       | the same         |
 | `FASTAPI_AUTH_URL` or `KEYCLOAK_*`              | yes                                                | the same         |
-| `API_BASE_URL`                                  | no, it never calls the backend                     | yes              |
+| `API_BASE_URL`                                  | no, it never calls the backend                     | for its data     |
 | `DASHBOARD_ORIGIN`                              | the dashboard's production address, for production | no               |
 
 1. Create the dashboard first and note its production address, `https://<project>.vercel.app`.

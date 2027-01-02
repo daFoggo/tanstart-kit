@@ -13,6 +13,11 @@ function load(changes: Record<string, string>) {
   return import("../env.server")
 }
 
+const provider = {
+  FASTAPI_AUTH_URL: "http://localhost:4100/api/v1/auth",
+  SESSION_SECRET: "change-me-this-value-is-for-development-only",
+}
+
 function withDashboard(hasDashboard: boolean) {
   vi.doMock("@/lib/dashboard", () => ({ hasDashboard }))
 }
@@ -28,22 +33,25 @@ test("accepts the example file", async () => {
   await expect(load({})).resolves.toBeDefined()
 })
 
-test("a server without a provider fails here, where each request is logged", async () => {
-  await expect(load({ FASTAPI_AUTH_URL: "" })).rejects.toThrow("provider")
+test("starts with APP_URL alone, also with a dashboard on Vercel", async () => {
+  withDashboard(true)
+  await expect(load({ VERCEL: "1" })).resolves.toBeDefined()
 })
 
 test("starts without API_BASE_URL, because web never calls the backend", async () => {
-  await expect(load({ API_BASE_URL: "" })).resolves.toBeDefined()
+  await expect(load(provider)).resolves.toBeDefined()
 })
 
 test("refuses two apps on Vercel without Redis", async () => {
   withDashboard(true)
-  await expect(load({ VERCEL: "1", REDIS_URL: "" })).rejects.toThrow(
-    "REDIS_URL"
-  )
+  await expect(
+    load({ ...provider, VERCEL: "1", REDIS_URL: "" })
+  ).rejects.toThrow("REDIS_URL")
 })
 
 test("accepts web alone on Vercel without Redis", async () => {
   withDashboard(false)
-  await expect(load({ VERCEL: "1", REDIS_URL: "" })).resolves.toBeDefined()
+  await expect(
+    load({ ...provider, VERCEL: "1", REDIS_URL: "" })
+  ).resolves.toBeDefined()
 })

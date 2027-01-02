@@ -6,8 +6,10 @@ export const ports = {
   secondWeb: base + 2,
   brokenWeb: base + 3,
   webWithoutSecret: base + 4,
+  bareWeb: base + 5,
   dashboard: base + 10,
   brokenDashboard: base + 13,
+  bareDashboard: base + 15,
 }
 
 export const originOf = (name: keyof typeof ports) =>

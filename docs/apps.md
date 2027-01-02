@@ -27,12 +27,12 @@ A provider may take each refresh token once, so two apps that refresh at the sam
 - **One server:** only web refreshes. Set `WEB_ORIGIN` for the dashboard, the address where it reaches web: `http://localhost:3000`, or `http://web:3000` between containers. The dashboard sends the visitor's cookie to `GET /api/session` there and passes the new cookie on. Use loopback, a private network or https, because the cookie travels there. Run one process of web.
 - **Several servers, Vercel included:** set `REDIS_URL` in both. It wins over `WEB_ORIGIN`.
 
-Without either, the dashboard answers every request with 500 and says so in its log. Without Redis, a copied cookie still works after sign-out until the provider refuses its token.
+With a sign-in provider and neither of them, the dashboard answers every request with 500 and says so in its log. [Without a provider](auth.md#without-a-provider) it needs neither. Without Redis, a copied cookie still works after sign-out until the provider refuses its token.
 
 ## Run both
 
 ```bash
-cp apps/web/.env.local apps/dashboard/.env.local
+cp apps/web/.env.local apps/dashboard/.env.local # after you set up sign-in there
 echo "WEB_ORIGIN=http://localhost:3000" >> apps/dashboard/.env.local
 pnpm dev
 ```
