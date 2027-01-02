@@ -1,7 +1,8 @@
-import { execFileSync } from "node:child_process"
+import { execFileSync, spawnSync } from "node:child_process"
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
+import { fileURLToPath } from "node:url"
 import { afterEach, beforeEach, expect, test } from "vite-plus/test"
 
 import { hasNewCause, needsRehearsal, skipReason } from "../check-push"
@@ -112,4 +113,25 @@ test.each([
   ["  Docker cannot run on this laptop  ", "Docker cannot run on this laptop"],
 ])("a push without a rehearsal needs a reason: %s", (given, reason) => {
   expect(skipReason(given)).toBe(reason)
+})
+
+test("a guide whose name is not plain ASCII is a guide", () => {
+  const guide = change("docs/hướng-dẫn.md", "guide")
+  expect(needsRehearsal(nothing, guide, [], repo)).toBe(false)
+})
+
+test("the hook lets an old branch move forward to origin/main", () => {
+  const old = commit("feat: old")
+  git("update-ref", "refs/remotes/origin/main", change("src/a.ts", "one"))
+  const main = git("rev-parse", "HEAD")
+  const { status } = spawnSync(
+    "node",
+    [fileURLToPath(new URL("../check-push.ts", import.meta.url))],
+    {
+      cwd: repo,
+      input: `refs/heads/x ${main} refs/heads/x ${old}\n`,
+      env: { ...process.env, REHEARSE_SKIP: "" },
+    }
+  )
+  expect(status).toBe(0)
 })

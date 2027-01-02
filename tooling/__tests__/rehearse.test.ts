@@ -3,7 +3,14 @@ import { readFileSync } from "node:fs"
 
 import { expect, test } from "vite-plus/test"
 
-import { browserRuns, dockerfile, readWorkflow, steps } from "../rehearse"
+import {
+  browserRuns,
+  cpus,
+  dockerfile,
+  readWorkflow,
+  specsToRun,
+  steps,
+} from "../rehearse"
 
 const workflow = readFileSync(
   new URL("../../.github/workflows/ci.yml", import.meta.url),
@@ -109,3 +116,22 @@ test.skipIf(process.platform === "win32")(
     ])
   }
 )
+
+test.each([
+  [16, 4],
+  [4, 4],
+  [2, 2],
+])("Docker with %s processors gives the rehearsal %s", (has, takes) => {
+  expect(cpus(has)).toBe(takes)
+})
+
+test("a changed e2e file that needs Redis is named as left to CI", () => {
+  const specs = ["apps/web/e2e/a.spec.ts", "apps/web/e2e/redis.spec.ts"]
+  const asked = specsToRun(specs, [], () => [])
+  expect(asked).toEqual([])
+  const found = specsToRun(specs, [], (_, env) =>
+    env["E2E_REDIS"] ? ["redis.spec.ts"] : ["a.spec.ts"]
+  )
+  expect(browserRuns(found).left).toEqual(["apps/web/e2e/redis.spec.ts"])
+  expect(found).toHaveLength(2)
+})

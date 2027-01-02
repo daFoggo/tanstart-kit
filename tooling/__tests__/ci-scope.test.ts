@@ -141,3 +141,13 @@ test("the job `check` is red when any other job is red or cancelled", () => {
     /- run: exit 1\n {8}if: contains\(needs\.\*\.result, 'failure'\) \|\| contains\(needs\.\*\.result, 'cancelled'\)/
   )
 })
+
+test("a job that runs the unit tests has the whole history: tooling/__tests__/start-a-project.test.ts pushes HEAD, which Git refuses from a shallow clone", () => {
+  const testing = everyJob.filter((job) => / {6}- run: pnpm test\n/.test(job))
+  expect(testing.map(nameOf)).toEqual(["checks"])
+  for (const job of testing) expect(job).toMatch(/^ {10}fetch-depth: 0 # .+$/m)
+})
+
+test("only the Redis leg names web: the root script may run the tests of every app", () => {
+  expect(workflow).toContain("- run: pnpm --filter web test:e2e # two servers")
+})

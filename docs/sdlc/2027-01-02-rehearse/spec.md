@@ -6,7 +6,15 @@ Status: lane M
 
 > speed up the way from a local change to a merge and stop silly red CI runs
 
-The owner's order of 2027-01-02, passed on by the main agent. In a sister project, most red jobs came from a Linux that differs from the machine, from a test that measured once while the page still moved, or from a commit that was never tried as it was pushed. After this change one command tries the committed tree in CI's browser image, a push of untried code is refused, and CI runs its slow parts side by side.
+The owner's order of 2027-01-02, passed on by the main agent.
+
+The owner's words that `delegated` in `.claude/sdlc.json` rests on, 2027-01-02, chat, passed on by the main agent:
+
+> nghiên cứu xong thì cứ chủ động đề xuất xử lý loop đến hết triệt để các project luôn nhá. t sẽ treo máy nên m tự động làm tới hết, ko cần hỏi xin gì cả t cấp all quyền
+
+> tất cả xong thì cứ chủ động commit push all lên ko bỏ sót gì cả, ko cần chờ hỏi
+
+Earlier words of 2026-12-28 and 2026-12-29 said the same. In a sister project, most red jobs came from a Linux that differs from the machine, from a test that measured once while the page still moved, or from a commit that was never tried as it was pushed. After this change one command tries the committed tree in CI's browser image, a push of untried code is refused, and CI runs its slow parts side by side.
 
 Out of scope: dropping tests, paid runners, changes to app source.
 

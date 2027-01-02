@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process"
 import { readFileSync } from "node:fs"
 
+import { changedFiles } from "./ci-scope.ts"
 import { rehearsedTrees } from "./rehearse.ts"
 
 const run = (command: string, args: string[], cwd = process.cwd()) =>
@@ -30,9 +31,7 @@ const emptyTree = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 
 const changesCode = (cwd: string, from: string, to: string) => {
   try {
-    return run("git", ["diff", "--name-only", "--no-renames", from, to], cwd)
-      .split("\n")
-      .some((path) => path !== "" && !path.endsWith(".md"))
+    return changedFiles(from, to, cwd).some((path) => !path.endsWith(".md"))
   } catch {
     return true
   }
@@ -43,6 +42,15 @@ const forkPoint = (cwd: string, commit: string) => {
     return run("git", ["merge-base", "origin/main", commit], cwd)
   } catch {
     return emptyTree
+  }
+}
+
+const isOnMain = (commit: string) => {
+  try {
+    run("git", ["merge-base", "--is-ancestor", commit, "origin/main"])
+    return true
+  } catch {
+    return false
   }
 }
 
@@ -74,7 +82,7 @@ if (import.meta.main) {
   const skipped = skipReason(process.env.REHEARSE_SKIP)
   for (const line of readFileSync(0, "utf8").split("\n").filter(Boolean)) {
     const [, local = "", , remote = ""] = line.split(" ")
-    if (isGone(local)) continue
+    if (isGone(local) || isOnMain(local)) continue
     if (needsRehearsal(remote, local, rehearsedTrees())) {
       if (skipped) console.error(`Pushed without a rehearsal: ${skipped}`)
       else {

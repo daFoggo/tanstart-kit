@@ -4,7 +4,7 @@ One folder for each change, `<date>-<slug>/`, with its `spec.md`, `plan.md` and 
 
 ## One change, from request to main
 
-![One change, from request to main: the owner asks; the main agent writes a spec that a fresh agent reads, and builds test first; a fresh reviewer and a verifier check the whole change; each fix pass gets a scoped review until no Must and no Should is open; the commit check and CI read the record; the owner's word pushes it](process.svg)
+![One change, from request to main: the owner asks; the main agent writes a spec that a fresh agent reads, and builds test first; a fresh reviewer and a verifier check the whole change; each fix pass gets a scoped review until no Must and no Should is open; the commit check and CI read the record; it is merged once the review is closed and CI is green](process.svg)
 
 Lanes, approvals, review rounds, pushes and merges are the plugin's; `.claude/sdlc.json` says what the owner handed over. This repo adds:
 

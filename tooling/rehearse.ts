@@ -12,6 +12,8 @@ const read = (command: string, args: string[], input?: string) =>
 const git = (...args: string[]) => read("git", args)
 const lines = (text: string) => text.split("\n").filter(Boolean)
 
+export const cpus = (docker: number) => Math.min(4, docker)
+
 const passedFile = () =>
   join(resolve(git("rev-parse", "--git-common-dir")), "rehearsed")
 
@@ -69,24 +71,35 @@ export function browserRuns(specs: string[]) {
   return { runs, left }
 }
 
-const changedSpecs = (specs: string[], base: string) =>
-  [...new Set(specs.map((path) => path.split("/e2e/")[0] ?? ""))].flatMap(
-    (app) =>
-      Array.from(
-        execFileSync(
-          "node",
-          `node_modules/@playwright/test/cli.js test --only-changed=${base} --list --pass-with-no-tests`.split(
-            " "
-          ),
-          {
-            cwd: app,
-            encoding: "utf8",
-            env: { ...process.env, E2E_KEYCLOAK: "1" },
-          }
-        ).matchAll(/› (\S+\.spec\.ts):/g),
-        ([, file = ""]) => `${app}/e2e/${file}`
-      )
+type List = (app: string, env: Record<string, string>) => string[]
+
+// why: a config runs either the Redis file or all the others, so each set is asked for, https://playwright.dev/docs/api/class-testconfig#test-config-test-match
+const suites: Record<string, string>[] = [
+  { E2E_KEYCLOAK: "1" },
+  { E2E_REDIS: "1" },
+]
+
+export function specsToRun(specs: string[], named: string[], list: List) {
+  const apps = [...new Set(specs.map((path) => path.split("/e2e/")[0] ?? ""))]
+  const affected = apps.flatMap((app) =>
+    suites.flatMap((env) => list(app, env).map((file) => `${app}/e2e/${file}`))
   )
+  return [...new Set([...named, ...affected])]
+}
+
+const listChanged =
+  (base: string): List =>
+  (app, env) =>
+    Array.from(
+      execFileSync(
+        "node",
+        `node_modules/@playwright/test/cli.js test --only-changed=${base} --list --pass-with-no-tests`.split(
+          " "
+        ),
+        { cwd: app, encoding: "utf8", env: { ...process.env, ...env } }
+      ).matchAll(/› (\S+\.spec\.ts):/g),
+      ([, file = ""]) => file
+    )
 
 const checkout = `cd /work
 git config --global safe.directory '*'
@@ -116,13 +129,18 @@ const mergeBase = () => {
 }
 
 if (import.meta.main) {
-  const specs = lines(git("ls-files", "apps/*/e2e/*.spec.ts"))
+  const specs = git("ls-files", "-z", "apps/*/e2e/*.spec.ts")
+    .split("\0")
+    .filter(Boolean)
   const named = process.argv.slice(2).flatMap((name) => {
     const found = specs.filter((path) => path.includes(name))
     if (found.length === 0) throw new Error(`No e2e file is named like ${name}`)
     return found
   })
-  if (spawnSync("docker", ["info"], { stdio: "ignore" }).status !== 0) {
+  const docker = spawnSync("docker", ["info", "--format", "{{.NCPU}}"], {
+    encoding: "utf8",
+  })
+  if (docker.status !== 0) {
     console.error(
       "Docker does not answer. Install or start it, then run this again."
     )
@@ -141,9 +159,9 @@ if (import.meta.main) {
   execFileSync("node", ["tooling/check-sdlc.ts", "range", base], {
     stdio: "inherit",
   })
-  const { runs, left } = browserRuns([
-    ...new Set([...named, ...changedSpecs(specs, base)]),
-  ])
+  const { runs, left } = browserRuns(
+    specsToRun(specs, named, listChanged(base))
+  )
 
   const image = read(
     "docker",
@@ -156,7 +174,7 @@ if (import.meta.main) {
       "run",
       "--volume",
       `${resolve(git("rev-parse", "--git-common-dir"))}:/repo:ro`,
-      ...`--rm --interactive --init --ipc=host --cpus 4 --volume ${name}-rehearse-store:/store --env HEAD=${head} --env BASE=${base} ${image} bash -s`.split(
+      ...`--rm --interactive --init --ipc=host --cpus ${cpus(Number(docker.stdout))} --volume ${name}-rehearse-store:/store --env HEAD=${head} --env BASE=${base} ${image} bash -s`.split(
         " "
       ),
     ],
