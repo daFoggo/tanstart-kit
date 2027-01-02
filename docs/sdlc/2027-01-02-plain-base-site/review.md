@@ -59,7 +59,7 @@ The pictures were taken again with the stock look, after the fixes.
 
 ## Proof
 
-By the builder, on Windows and Node 26, after the fixes of R1.
+By the builder, on Windows and Node 26, after the fixes of R1 and with `feat/stock-look` at `aa734f3`. The reset proof after R1 ran before the last two merges of that branch; `reset.ts` did not change since.
 
 | Req. | Result                   | Evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | ---- | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -68,13 +68,13 @@ By the builder, on Windows and Node 26, after the fixes of R1.
 | 17   | PASS                     | the same file: all scripts that `/docs/auth` loads, and its HTML, hold the titles of the sidebar and no description or heading of another guide                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | 18   | PASS here, NOT RUN in CI | `guides.test.ts` refuses each kind of Markdown that the site cannot show and passes all 15 guides; the e2e run of each app is in the job `check`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 
-| Command                                               | Result                                                                        |
-| ----------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `pnpm check`, `pnpm knip`, `pnpm test` with the site  | exit 0 each                                                                   |
-| `pnpm --filter web test:e2e language`                 | 23 passed                                                                     |
-| `NITRO_PRESET=vercel pnpm --filter site build`        | exit 0; the function has 2.4 MB, 0.6 MB as gzip                               |
-| what the browser loads for `/docs/auth`, gzip         | scripts 212 kB, styles 36 kB, HTML 29 kB; the search adds 61 kB when it opens |
-| contrast of code colours on the page, `/vi/docs/data` | at least 5.2 in light and 7.5 in dark                                         |
+| Command                                               | Result                                                                                                                 |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `pnpm check`, `pnpm knip`, `pnpm test` with the site  | exit 0 each                                                                                                            |
+| `pnpm --filter web test:e2e language`                 | 23 passed                                                                                                              |
+| `NITRO_PRESET=vercel pnpm --filter site build`        | exit 0; the function has 2.4 MB, 0.6 MB as gzip                                                                        |
+| what the browser loads for `/docs/auth`, gzip         | the scripts that its HTML names 193 kB, styles 20 kB, HTML 27 kB; the search added 61 kB before R1, not measured again |
+| contrast of code colours on the page, `/vi/docs/data` | at least 5.2 in light and 7.5 in dark                                                                                  |
 
 ## Broken once
 
