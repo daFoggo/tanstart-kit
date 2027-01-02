@@ -78,21 +78,21 @@ Choose the tokens with `better-colors` and `better-typography`, or apply a prese
 | `Page`, `PageHeading` | every screen: `PageHeading` from `@workspace/core` takes the title and at most one sentence as `lead`, then the content                |
 | `Card`                | things that belong together. Never a card in a card                                                                                    |
 | `Table`               | facts, one per row. A list stands in one `rounded-lg border`, or in a `Card` without one. `sm:table-fixed` keeps its columns still     |
-| `FieldGroup`, `Field` | the fields of a form, and settings: a name and a hint on one side, the control on the other. See Preferences                           |
+| `FieldGroup`, `Field` | the fields of a form, and settings: a name and a hint on one side, the control on the other                                            |
 | `ToggleGroup`         | two to five choices that apply at once                                                                                                 |
 | `StatePage`           | a page that is one message: error, not found, no access. Inside a page, use `Empty`. The landing and the sign-in use web's `EntryPage` |
 
 ## Open something over the page
 
-| Use            | For                                                                                                                        |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `Dialog`       | a form that creates or changes something, or the details of one row                                                        |
-| `AlertDialog`  | a question that needs an answer before anything else happens, such as "Delete this project?". A press outside is no answer |
-| `DropdownMenu` | actions of one thing                                                                                                       |
+| Use            | For                                                                                                                     |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `Dialog`       | a form that creates or changes something, or the details of one row                                                     |
+| `AlertDialog`  | a question that needs an answer before anything else happens, such as "Delete this task?". A press outside is no answer |
+| `DropdownMenu` | actions of one thing                                                                                                    |
 
 A form with more than about eight fields, or one that people share as a link, is a page.
 
-`new-project-dialog.tsx` is the example. [In a dialog](forms.md#in-a-dialog) says when the text stays and when the dialog may not close. `globals.css` lets a dialog that is taller than the window scroll.
+[In a dialog](forms.md#in-a-dialog) has a whole one, and says when the text stays and when the dialog may not close. `globals.css` lets a dialog that is taller than the window scroll.
 
 ## When lint stops you
 
@@ -106,7 +106,7 @@ A form with more than about eight fields, or one that people share as a link, is
 | `markup/components-only`: a raw control or table          | use the component it names, or [add it](#add-or-change-a-shared-component) |
 | `wrapped-libraries` or `@base-ui/`: a direct import       | use or add the component in `packages/ui`                                  |
 | `markup/merge-variants`: `buttonVariants` without `cn`    | wrap it in `cn()`                                                          |
-| `markup/no-reload`: `<a href="/projects">`                | use `Link`; for the other app, `localizeHref`                              |
+| `markup/no-reload`: `<a href="/tasks">`                   | use `Link`; for the other app, `localizeHref`                              |
 | `icon-button-label`: a button without a name              | add an `aria-label` from the messages                                      |
 | `text-contrast`: text too close to its background         | use the matching `-foreground` token, or change the token                  |
 

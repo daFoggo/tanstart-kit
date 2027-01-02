@@ -18,11 +18,35 @@ A server function runs at a URL without a language, so it always sees English. R
 
 ## Show a date
 
-Format it with the locale and a fixed `timeZone`, as `lib/format-date.ts` in the dashboard does. The server and the browser must use the same zone, or the page changes after it loads. The kit shows Vietnamese time; change that one place for another country.
+Format it with the locale and a fixed `timeZone`, in one place for the whole app. The server and the browser must use the same zone, or the page changes after it loads. This one shows Vietnamese time.
+
+`apps/dashboard/src/lib/format-date.ts`:
+
+```ts
+import { getLocale } from "@/paraglide/runtime"
+
+export const formatDate = (value: string) =>
+  new Date(value).toLocaleDateString(getLocale(), {
+    dateStyle: "medium",
+    timeZone: "Asia/Ho_Chi_Minh",
+  })
+```
+
+`apps/dashboard/src/lib/__tests__/format-date.test.ts`:
+
+```ts
+import { expect, test } from "vite-plus/test"
+
+import { formatDate } from "../format-date"
+
+test("a project made early in the morning has the date of that morning", () => {
+  expect(formatDate("2026-12-27T23:30:00Z")).toBe("Dec 28, 2026")
+})
+```
 
 ## Link to a page
 
-English is at `/login`, Vietnamese at `/vi/login`; in the dashboard, `/dashboard/account` and `/dashboard/vi/account`. The URL alone decides the language.
+English is at `/login`, Vietnamese at `/vi/login`; in the dashboard, `/dashboard/tasks` and `/dashboard/vi/tasks`. The URL alone decides the language.
 
 - Write routes, `<Link to>` and `redirect({ to })` without `/vi`. The router's `rewrite` adds it.
 - Use `localizeHref("/login")` where the router does not build the URL: a plain `<a>` or `window.location`.
@@ -71,7 +95,7 @@ Use the color tokens (`bg-background`) and Tailwind's `dark:` variant; both cove
 
 1. Leave only `en` in `locales` of both `project.inlang/settings.json`.
 2. Delete `messages/vi.json` in `packages/core`, `apps/web` and `apps/dashboard`, and the `vi` line in `packages/core/src/request/url-patterns.ts`.
-3. Delete the `/vi` rows of `packages/core/src/request/__tests__/url-patterns.test.ts`, the test of the two links in `apps/web/src/components/__tests__/language-switch.test.tsx`, and the language row of the dashboard's preferences page. The switch hides itself with one language.
+3. Delete the `/vi` rows of `packages/core/src/request/__tests__/url-patterns.test.ts` and the test of the two links in `apps/web/src/components/__tests__/language-switch.test.tsx`. The switch hides itself with one language.
 4. The browser tests open `/vi` pages: delete those cases. Then run `pnpm exec vp check --fix`, `pnpm check` and `pnpm test`, and delete what the tests name in the guides, this section included.
 
 The Keycloak theme keeps its own Vietnamese; leave `vi` out of the languages of the realm. **Add it** again with the steps above.

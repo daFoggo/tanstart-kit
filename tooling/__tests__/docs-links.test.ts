@@ -1,9 +1,10 @@
 import { execFileSync } from "node:child_process"
 import { existsSync, globSync, readFileSync } from "node:fs"
-import { basename, dirname, join } from "node:path"
+import { basename, dirname, join, matchesGlob } from "node:path"
 
 import { expect, test } from "vite-plus/test"
 
+import { addedPackages, blocksOf, paste } from "../guide-code"
 import { slugOf } from "../heading-slug"
 
 const skillFiles = globSync(
@@ -24,6 +25,35 @@ const files = [
 
 const read = (file: string) => readFileSync(file, "utf8")
 const withoutCode = (text: string) => text.replaceAll(/^```[\s\S]*?^```/gm, "")
+const inBackticks = (text: string) =>
+  [...withoutCode(text).matchAll(/`([^`\n]+)`/g)].map(([, token = ""]) => token)
+
+const website = globSync("apps/*/reset.ts").map(
+  (file) => `${dirname(file).replaceAll("\\", "/")}{,/**}`
+)
+const leaves = (path: string) =>
+  [
+    ...website,
+    // shortcut: the examples still stand in the dashboard, delete the lines below once they have moved to the site
+    "apps/dashboard/src/features/{account,preferences,projects,users}{,/**}",
+    "apps/dashboard/src/routes/_authed/{account,preferences,projects,users}.tsx",
+    "apps/dashboard/src/components/{role-badges,table-pages}.tsx",
+    "apps/dashboard/src/lib/{,__tests__/}{pages,format-date}{,.test}.ts",
+    "apps/web/e2e/{preferences,projects,new-project,users,dialog,examples}.spec.ts",
+  ].some((pattern) => matchesGlob(path.replaceAll("\\", "/"), pattern))
+
+const guides = globSync("docs/*.md").toSorted().map(read)
+const blocks = guides.flatMap(blocksOf)
+const printed = blocks.filter(({ verb }) => !verb).map(({ path }) => path)
+const added = new Set(guides.flatMap(addedPackages).map(({ name }) => name))
+
+const exists = (path: string) => {
+  const clean = path.replaceAll("\\", "/").replace(/\/$/, "")
+  return (
+    (existsSync(clean) && !leaves(clean)) ||
+    printed.some((file) => file === clean || file.startsWith(`${clean}/`))
+  )
+}
 
 const workspaceExports = new Map<
   string,
@@ -67,17 +97,36 @@ function workspaceImportExists(specifier: string) {
 }
 
 function existsWithExtension(base: string) {
-  return ["", ".ts", ".tsx", ".js", ".mjs"].some((ext) =>
-    existsSync(base + ext)
-  )
+  return ["", ".ts", ".tsx", ".js", ".mjs"].some((ext) => exists(base + ext))
 }
+
+const sourceFiles = globSync(
+  [
+    "{apps,packages}/*/{src,e2e,scripts,project.inlang}/**",
+    "tooling/**/*.ts",
+    "{apps,packages}/*/{*.ts,package.json}",
+  ],
+  {
+    exclude: ["**/{paraglide,node_modules}/**", "tooling/__tests__/**"],
+    withFileTypes: true,
+  }
+)
+  .filter((entry) => entry.isFile())
+  .map((entry) => join(entry.parentPath, entry.name).replaceAll("\\", "/"))
+  .filter((file) => !leaves(file))
+const source = sourceFiles.map(read)
+const fileNames = new Set(
+  [...sourceFiles, ...globSync("*.ts"), ...printed].map((file) =>
+    basename(file)
+  )
+)
 
 const ignoredCodePaths = [
   /(^|\/)\.env\.local$/,
   /(^|\/)\.output\//,
   /^src\/paraglide(\/|$)/,
   /^components\/form\/$/,
-  /^features\/items(\/|$)/,
+  /^tasks\.tsx$/,
 ]
 
 function codePathExists(token: string) {
@@ -93,30 +142,29 @@ function codePathExists(token: string) {
     )
   }
   if (/^(apps|packages|tooling|docs|patches|\.claude|\.agents)\//.test(token)) {
-    return existsSync(token)
+    return exists(token)
   }
   if (/^(src|e2e|messages|scripts|project\.inlang)\//.test(token)) {
     return (
-      existsSync(join("apps/web", token)) ||
-      existsSync(join("apps/dashboard", token))
+      exists(join("apps/web", token)) || exists(join("apps/dashboard", token))
     )
   }
   if (/^(features|routes|components|lib)\//.test(token)) {
     const clean = token.replace(/\/$/, "")
     if (!clean) return true
     return (
-      existsSync(join("apps/web/src", clean)) ||
-      existsSync(join("apps/dashboard/src", clean))
+      exists(join("apps/web/src", clean)) ||
+      exists(join("apps/dashboard/src", clean))
     )
   }
+  if (/^[\w$][\w.$-]*\.tsx?$/.test(token)) return fileNames.has(token)
   return true
 }
 
 function brokenCodePaths(file: string, text = read(file)) {
-  const tokens = [...withoutCode(text).matchAll(/`([^`\n]+)`/g)].map(
-    ([, token = ""]) => token
-  )
-  return [...new Set(tokens.filter((token) => !codePathExists(token)))]
+  return [
+    ...new Set(inBackticks(text).filter((token) => !codePathExists(token))),
+  ]
 }
 
 function anchors(text: string) {
@@ -199,24 +247,17 @@ const notOurs = new Set([
   "useReactTable",
   "useServerFn",
 ])
-const source = globSync(
-  [
-    "{apps,packages,tooling}/*/{src,e2e,scripts,project.inlang}/**",
-    "{apps,packages}/*/{*.ts,package.json}",
-  ],
-  { exclude: ["**/paraglide/**"], withFileTypes: true }
-)
-  .filter((entry) => entry.isFile())
-  .map((entry) => read(join(entry.parentPath, entry.name)))
 const names = new Set(
-  [...source, ...globSync("{*.ts,*.json,.claude/*.json}").map(read)].flatMap(
-    (text) => text.match(/[A-Za-z_]\w*/g) ?? []
-  )
+  [
+    ...source,
+    ...globSync("{*.ts,*.json,.claude/*.json}").map(read),
+    ...blocks.map(({ code }) => code),
+  ].flatMap((text) => text.match(/[A-Za-z_]\w*/g) ?? [])
 )
 
 function unknownNames(file: string, text = read(file)) {
-  const found = [...withoutCode(text).matchAll(/`([^`\n]+)`/g)]
-    .flatMap(([, token = ""]) => token.match(/\b[A-Za-z]\w*\b/g) ?? [])
+  const found = inBackticks(text)
+    .flatMap((token) => token.match(/\b[A-Za-z]\w*\b/g) ?? [])
     .filter((name) => /[a-z][A-Z]/.test(name))
   return [...new Set(found)].filter(
     (name) => !names.has(name) && !notOurs.has(name)
@@ -234,6 +275,99 @@ test("knows a name that only the config file of an app holds", () => {
 
 test.each(files)("%s names only code that exists", (file) => {
   expect(unknownNames(file)).toEqual([])
+})
+
+const routeName = (file: string) =>
+  file
+    .replace(/^.*?\/(?:routes|pages)\//, "")
+    .replace(/\.tsx?$/, "")
+    .split(/[./]/)
+    .find((part) => !part.startsWith("_"))
+const dashboardRoutes = new Set(
+  [...sourceFiles, ...printed]
+    .filter((file) => /^apps\/dashboard\/(src\/routes|e2e\/pages)\//.test(file))
+    .map(routeName)
+)
+
+const unknownRoutes = (text: string) =>
+  [...text.matchAll(/(?<![\w.])\/dashboard\/(?:vi\/)?([a-z][\w-]*)(?![\w*])/g)]
+    .filter(([, name]) => !["vi", "nope", "assets"].includes(name ?? ""))
+    .filter(([, name]) => !dashboardRoutes.has(name))
+    .map(([path]) => path)
+
+test("finds an address of the dashboard that no page has", () => {
+  expect(
+    unknownRoutes("`/dashboard/gone` `/dashboard/vi/gone` `/dashboard/login`")
+  ).toEqual(["/dashboard/gone", "/dashboard/vi/gone"])
+})
+
+test.each(files)("%s names only pages that exist", (file) => {
+  expect(unknownRoutes(read(file))).toEqual([])
+})
+
+const used = [...source, read("pnpm-workspace.yaml")].join("\n")
+const unknownPackages = (text: string) =>
+  [
+    ...[...text.matchAll(/^import .*from "([^"]+)"$|^\} from "([^"]+)"$/gm)]
+      .map(([, one, many]) => one ?? many ?? "")
+      .filter((name) => !/^(@\/|@workspace\/|\.|node:)/.test(name)),
+    ...inBackticks(text).filter((token) => /^@tanstack\/[\w-]+$/.test(token)),
+  ].filter((name) => {
+    const parts = name.split("/")
+    const root = parts.slice(0, name.startsWith("@") ? 2 : 1).join("/")
+    return !added.has(root) && !used.includes(root)
+  })
+
+test("finds a package that the base does not have and no guide adds", () => {
+  const text =
+    'import { a } from "react"\nimport {\n  b,\n} from "not-here/deep"\n`@tanstack/nope`'
+  expect(unknownPackages(text)).toEqual(["not-here/deep", "@tanstack/nope"])
+})
+
+test.each(files)("%s uses only packages that are there or added", (file) => {
+  expect(unknownPackages(read(file))).toEqual([])
+})
+
+const importsOf = ({ path, code }: { path: string; code: string }) =>
+  [...code.matchAll(/^(?:import .*|\}) from "([^"]+)"$/gm)]
+    .map(([, name = ""]) => name)
+    .filter((name) => /^(@\/|@workspace\/|\.)/.test(name))
+    .filter((name) => {
+      if (name.startsWith("@workspace/")) return !workspaceImportExists(name)
+      const base = name.startsWith("@/")
+        ? join(path.split("/").slice(0, 2).join("/"), "src", name.slice(2))
+        : join(dirname(path), name)
+      return !base.includes("paraglide") && !existsWithExtension(base)
+    })
+
+test("the code of the guides imports only files that exist or that they print", () => {
+  const path = "apps/dashboard/src/features/x/server.ts"
+  const code = 'import { a } from "@/lib/gone"\nimport { b } from "./schemas"\n'
+  expect(importsOf({ path, code })).toEqual(["@/lib/gone", "./schemas"])
+  expect(blocks.flatMap(importsOf)).toEqual([])
+})
+
+test("pastes a block into a file", () => {
+  const change = "@@\n b\n+c\n"
+  expect(
+    paste({ verb: "Change", code: `+z\n a\n\n${change}` }, "a\n\nb\n")
+  ).toBe("z\na\n\nb\nc\n")
+  expect(() => paste({ verb: "Change", code: " gone\n+c\n" }, "a\n")).toThrow(
+    "found 0 times"
+  )
+  expect(
+    paste({ verb: "Add to", code: '{\n  "b": 2\n}\n' }, '{\n  "a": 1\n}\n')
+  ).toBe('{\n  "a": 1,\n  "b": 2\n}\n')
+})
+
+test.runIf(isTheKit)("the changes in the guides fit the files of today", () => {
+  const now = new Map<string, string>()
+  for (const block of blocks.filter(({ verb }) => verb)) {
+    const before =
+      now.get(block.path) ?? read(block.path).replaceAll("\r\n", "\n")
+    now.set(block.path, paste(block, before))
+  }
+  expect(now.size).toBeGreaterThan(0)
 })
 
 test("our skills follow the Agent Skills format", () => {
@@ -267,7 +401,10 @@ test("every TanStack skill we name is installed", () => {
     ["node_modules/@tanstack/intent/dist/cli.mjs", "list", "--json"],
     { encoding: "utf8" }
   )
-  expect(named.filter((id) => !installed.includes(`"${id}"`))).toEqual([])
+  const missing = named.filter(
+    (id) => !installed.includes(`"${id}"`) && !added.has(id.split("#")[0] ?? "")
+  )
+  expect(missing).toEqual([])
 }, 30_000)
 
 const plain = (text: string) =>
@@ -279,10 +416,10 @@ const plain = (text: string) =>
 
 function sentences(text: string) {
   const body = withoutCode(text.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, ""))
-  const blocks: string[] = []
+  const paragraphs: string[] = []
   let current = ""
   const flush = () => {
-    if (current) blocks.push(current)
+    if (current) paragraphs.push(current)
     current = ""
   }
   for (const raw of body.split(/\r?\n/)) {
@@ -304,7 +441,7 @@ function sentences(text: string) {
     current = current ? `${current} ${line.trim()}` : line.trim()
   }
   flush()
-  return blocks.flatMap((block) => {
+  return paragraphs.flatMap((block) => {
     const trimmed = block.trim()
     if (/^`[^`]+`\.?$/.test(trimmed)) return []
     return plain(trimmed.replaceAll(/(\[[^\]]+\])\([^)]+\)/g, "$1"))
@@ -374,4 +511,14 @@ test("finds a repeated line of a checklist and ignores the text of a link", () =
 
 test("no sentence of five words or more repeats across guides and skills", () => {
   expect(repeatedSentences(files.map((file) => [file, read(file)]))).toEqual([])
+})
+
+test.runIf(website.length)("refuses a name that only the website has", () => {
+  const app = website[0]?.replace("{,/**}", "") ?? ""
+  const text = `\`${app}/guides.ts\` \`guide-nav.tsx\` \`GuideNav\``
+  expect(brokenCodePaths("README.md", text)).toEqual([
+    `${app}/guides.ts`,
+    "guide-nav.tsx",
+  ])
+  expect(unknownNames("README.md", text)).toEqual(["GuideNav"])
 })

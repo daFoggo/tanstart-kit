@@ -13,14 +13,14 @@ Find your task, read that section, then load the TanStack skill if you need the 
 | --- | --- | --- | --- |
 | Decide where code goes | feature folder; routes combine features; a feature never imports another | [structure](../../../docs/project-structure.md) | |
 | Change something shared | `pnpm graph impact <file>` lists every file that depends on it | [reach](../../../docs/project-structure.md#see-what-a-change-reaches) | |
-| Add a feature or page | `schemas` → `server` → `functions` → `queries` → `components` → route | [steps](../../../docs/add-a-feature.md) | `@tanstack/start-client-core#start-core/server-functions` |
+| Add a feature or page | `schemas` → `server` → `functions` → `queries` → `components` → route; copy the guide's example, which passes lint | [steps](../../../docs/add-a-feature.md) | `@tanstack/start-client-core#start-core/server-functions` |
 | Load page data | await `context.queryClient.query(options)` in the loader, read with `useSuspenseQuery` | [load a page](../../../docs/data.md#load-a-page) | `@tanstack/react-router#compositions/router-query` |
 | Load slower, less important data | start the query without awaiting, read with `useQuery` | [secondary data](../../../docs/data.md#load-secondary-data) | |
 | Filter, sort or page a list | URL search params, `loaderDeps`, `stripSearchParams`; defaults from `schema.parse({})` | [filters](../../../docs/data.md#keep-filters-in-the-url) | `@tanstack/router-core#router-core/search-params` |
 | Save something | mutation options that return `invalidateQueries` | [write](../../../docs/data.md#write) | |
 | Build a form | `useAppForm` with the server function's schema; the mutation owns pending and failure | [forms](../../../docs/forms.md#build-a-form) | |
 | Confirm an action | `toast.add` for success only; failures stay next to the form | [toast](../../../docs/forms.md#confirm-with-a-toast) | |
-| Show a table | Table 9, state from the URL, sorted and paged by the backend | [tables](../../../docs/tables.md) | `@tanstack/react-table#getting-started` |
+| Show a table | Table 9, state from the URL, sorted and paged by the backend | [tables](../../../docs/tables.md), which also says how to install it | |
 | Show what the backend rejects | `fieldErrors(error, { field: { code: message } })` from `onSubmitAsync` | [rejected fields](../../../docs/forms.md#show-what-the-backend-rejects) | |
 | Handle not found, redirect, failure | let `api()` throw: an `ApiError` with `status` and `code`, or the 404 page | [errors](../../../docs/data.md#errors) | `@tanstack/router-core#router-core/not-found-and-errors` |
 | Require a signed-in user | a guard on the function, `requireSession` when it calls the backend; `routes/_authed/` for the page | [protect data](../../../docs/auth.md#protect-data) | |
