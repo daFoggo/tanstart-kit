@@ -20,10 +20,11 @@ A project takes the files of the kit in one commit, without the kit's history. I
 
 4. Rename: `name` in `package.json`, the titles of `README.md`, `CLAUDE.md` and `AGENTS.md`, the clone and deploy addresses in `README.md`, and the last rule of `CLAUDE.md` if `main` does not deploy. The Keycloak theme and its test realm are called `tanstart`; rename them only when you ship the theme.
 5. Keep the checks off folders that are not part of the base: add them to `generated` in `vite.config.ts` and to `ignore` in `knip.json`.
-6. Install, which also sets the hooks, then check and commit:
+6. Install, which also sets the hooks. Then remove the website of the kit, which shows these guides and deletes itself with one command, check and commit:
 
    ```bash
    pnpm install
+   pnpm reset-project --force # the files are not committed yet
    pnpm check && pnpm knip && pnpm test
    git add -A
    git commit -m "chore: start from tanstart-kit at <commit>" -m "Sdlc-Lane: S"
@@ -44,5 +45,5 @@ git cherry-pick -x <commit>
 node tooling/check-sdlc.ts range HEAD~1 # no hook reads a clean pick, but CI does
 ```
 
-- When Git reports a conflict for an old record that you left behind, `git rm` it.
+- When Git reports a conflict for an old record that you left behind, or for a file of the website that you removed, `git rm` it.
 - Most commits carry their own record and pass. One that only edits or cites an old record is refused. Give it a short record of yours, `docs/sdlc/<date>-<slug>/review.md`, that names the kit's commit: `git add` it, then `git cherry-pick --continue` after a conflict, or `git commit --amend` after a clean pick. In the message, remove an `Sdlc-Review:` line that names a record you do not have.

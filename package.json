@@ -11,6 +11,7 @@
     "fix": "pnpm -r run messages && vp check --fix",
     "test": "vp test run --dir tooling --testTimeout 30000 && vp run --cache -r test",
     "test:e2e": "vp run web#test:e2e",
+    "reset-project": "node apps/site/reset.ts",
     "knip": "knip",
     "graph": "node tooling/graph.ts"
   },
