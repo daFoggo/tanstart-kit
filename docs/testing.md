@@ -36,7 +36,7 @@ A run of CI is slow, so it comes last. Commit, then try the commit as CI does:
 
 ```sh
 pnpm rehearse            # what the job `checks` runs, and the e2e files you changed, three times each
-pnpm rehearse drawer     # also every e2e file with such a name: name those that open what you changed
+pnpm rehearse dialog     # also every e2e file with such a name: name those that open what you changed
 ```
 
 `tooling/rehearse.ts` runs the last commit, without what is not in it, in the Playwright image, with the Node of `.nvmrc` and without your `.env.local`; it needs Docker. The images, the whole browser suite and the files that need Keycloak or Redis stay for CI.

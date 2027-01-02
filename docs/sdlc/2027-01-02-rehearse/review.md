@@ -1,6 +1,6 @@
 # Review: rehearse before push, and a faster CI
 
-Status: R1 fixed, waits for the scoped re-check
+Status: closed after R2
 
 Base: `ad1e844`. Lane M. Built by a child agent of the main agent. R1 by `sdlc:reviewer`, which built nothing.
 
@@ -45,4 +45,8 @@ Last ten runs before this change: a pull request took 7 to 9 min in one job. Exp
 
 - A rehearsed tree does not say which e2e files ran with it.
 - `git push --no-verify` passes the hook.
-- The theme test that fails now and then: see [debt](../debt.md). It failed once on this machine and once in the clone of `checks`.
+- The theme test "ties an error that appears while filling in the form" failed twice under load, because 4 s were too short for a lazy import. It waits up to 20 s now.
+
+## R2, scoped
+
+Snapshot: 31715c7. `sdlc:reviewer`: `must=0 should=0 minor=2`, both fixed: the `<desc>` of `process.svg` still told the old rule, and the example in `docs/testing.md` named a spec that is gone.
