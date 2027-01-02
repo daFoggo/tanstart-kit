@@ -14,15 +14,22 @@ Base: `c6952af`
 - `createAppStart(getUrlOrigin, requestMiddleware)` is in `@workspace/core/request/start`. `packages/auth/src/start.ts` is gone; each app passes `sessionMiddleware`.
 - Sign-in and sign-out clear every cookie whose name starts with `personal-`. `display-name` is now `personal-display-name`, so a name saved before the deployment is no longer shown.
 - The language switch shows nothing when there is one language.
+- Added by the main agent during the stage: after merging `t3/stage-1-open-faults`, `findBodyFault` counts bytes and pieces apart, so a body just below 2 MB is no longer refused ([body limit](../2027-01-02-body-limit/spec.md)). The two new unit tests failed first.
 - Guides say how to add and remove Keycloak, FastAPI sign-in, Redis, the second language, search engines and Docker.
 
 ## Proof
 
-| Requirement | Result    | Evidence                                                                                |
-| ----------- | --------- | --------------------------------------------------------------------------------------- |
-| 5           | see below | unit tests of the settings and of `auth`; `e2e/nothing-set.spec.ts`                     |
-| 6           | PASS      | `packages/core/src/request/__tests__/start.test.ts`; `core` has no dependency on `auth` |
-| 7           | PASS      | the removals below                                                                      |
+| Requirement | Result | Evidence                                                                                                                                                                     |
+| ----------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 5           | PASS   | unit tests of the settings and of `auth`; `e2e/nothing-set.spec.ts`: both apps started with `APP_URL` alone, and a session cookie of web opens nothing on the bare dashboard |
+| 6           | PASS   | `packages/core/src/request/__tests__/start.test.ts`; `core` has no dependency on `auth`                                                                                      |
+| 7           | PASS   | the removals below                                                                                                                                                           |
+
+`E2E_PORT=5500 playwright test auth.spec access security log.spec errors language.spec nothing-set preferences body-limit`, which takes in `dashboard-errors`: 106 passed.
+
+2,000,000 bytes through web to the dashboard, both started with `APP_URL` alone, 75 times with a `Content-Length` and 75 times in chunks: none refused. Each answered 500, because the server function `any` does not exist.
+
+The login page was looked at in English at 1440 and in Vietnamese at 390.
 
 ### Removals followed
 

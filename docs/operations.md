@@ -129,7 +129,7 @@ Anyone can call a server function, so both apps limit what they take:
 | 2 MB                                                                  | 413    | `MAX_BODY_BYTES` in `server-entry.server.ts` |
 | 30 seconds to arrive. Node checks every 30 seconds, so it can take 60 | 408    | `RECEIVE_MS` in `connections.server.ts`      |
 
-They hold for every address. A piece of a body counts for at least 256 bytes, because very many tiny ones fill the memory too: a body in chunks, and any body that web forwards to the dashboard, can therefore be refused in the last 10 kB below 2 MB. A body that breaks off gets a 400. Neither counts the time of our answer, and neither writes to the error log.
+They hold for every address. A body in more than 7,813 pieces gets a 413 too, because very many tiny ones fill the memory as well. A body that breaks off gets a 400. Neither counts the time of our answer, and neither writes to the error log.
 
 - **An upload:** let the browser send the file straight to the storage, with an address that a server function signs. The file then never passes through the app. Otherwise raise `MAX_BODY_BYTES`: each such body may then be in memory at once.
 - **Many requests at once** still add up. Limit their rate in the proxy in front.
