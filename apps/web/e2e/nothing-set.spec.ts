@@ -43,13 +43,13 @@ test("the dashboard leads to that page", async ({ page }) => {
 test("the session of a deployment that had sign-in opens nothing", async ({
   page,
 }) => {
-  await page.goto("/login?redirect=/dashboard/preferences")
+  await page.goto("/login?redirect=/dashboard/")
   await signIn(page, "lan")
   await expect(accountMenu(page)).toBeEnabled()
 
-  await page.goto(`${bareDashboard}/dashboard/preferences`)
+  await page.goto(`${bareDashboard}/dashboard/`)
   await expect(page).toHaveURL(
-    `${bare}/login?redirect=%2Fdashboard%2Fpreferences&error=ended`
+    `${bare}/login?redirect=%2Fdashboard%2F&error=ended`
   )
   await expect(page.getByRole("main").getByRole("note")).toBeVisible()
 })
@@ -58,13 +58,13 @@ test("a dashboard that lacks web's provider asks to sign in, and stops there", a
   page,
   baseURL,
 }) => {
-  await page.goto("/login?redirect=/dashboard/preferences")
+  await page.goto("/login?redirect=/dashboard/")
   await signIn(page, "lan")
   await expect(accountMenu(page)).toBeEnabled()
 
-  await page.goto(`${lostDashboard}/dashboard/preferences`)
+  await page.goto(`${lostDashboard}/dashboard/`)
   await expect(page).toHaveURL(
-    `${baseURL}/login?redirect=%2Fdashboard%2Fpreferences&error=ended`
+    `${baseURL}/login?redirect=%2Fdashboard%2F&error=ended`
   )
   await expect(page.getByRole("button", { name: "Sign in" })).toBeEnabled()
 })
