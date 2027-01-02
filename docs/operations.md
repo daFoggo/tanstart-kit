@@ -34,6 +34,8 @@ Each error is one JSON line on stderr:
 
 `backend` is there when a call to the backend failed: the call, without its query, and the status that came back, or `"no answer"`. A 200 there means that the body was not what the app expects. The browser never gets this field.
 
+A line of the kind `route` or `console` has a `status` only when the error carries one, because the visitor may have got a normal page. So do not search for failed pages by `status` alone.
+
 A failed token refresh is remembered for 10 seconds and written once by the server that asked the sign-in service. A dashboard that refreshes through web writes a line for each request. For a 503 without a `cause`, look for the line whose `note` is `[auth] refresh failed` in the 10 seconds before it.
 
 A line whose `note` is `[auth] could not use a session` names a sign-in provider that this app does not have, while another app started a session with it. The app that lacks the provider asks the visitor to sign in again. When it is web, and the dashboard refreshes its sessions through web, the dashboard answers 503 once the token has run out. Set the same [sign-in variables](apps.md#what-both-apps-must-share) in every app. After you remove a provider on purpose, each request with such a session writes this line until the person signs in again.
@@ -62,7 +64,7 @@ A page that says "Something went wrong" shows this id as its reference when a li
 
 ### Errors in the browser
 
-`src/client.tsx` sends errors that nobody caught, and those that an error page caught, to `/api/browser-errors`: at most 5 for each page load. It leaves out an `ApiError`, which the server wrote already. A `ConnectionError` is the exception, because no other line tells of it: the answer of a proxy that never reached this app, or a connection that failed. Nothing is sent when the browser was offline.
+`src/client.tsx` sends errors that nobody caught, and those that an error page caught, to `/api/browser-errors`: at most 5 for each page load. It leaves out an `ApiError`, which the server wrote already. A `ConnectionError` is the exception, because no other line tells of it: the answer of a proxy that never reached this app, our own 413 for a [body that is too big](#limits-on-a-request-body), or a connection that failed. Nothing is sent when the browser was offline.
 
 Anyone can post to this address, so never trust what a `browser` line says. It takes 60 reports a minute: for all instances together with `REDIS_URL`, otherwise for each server process.
 
@@ -117,6 +119,22 @@ A proxy in front, such as Caddy or Cloudflare Tunnel, sends the requests of many
 - After an answer that came before the end of the body, such as a 413, the server reads the rest and throws it away. Without that the next request on the connection waits until the connection is closed.
 
 Each app loads it in `src/connections.ts`, a plugin of Nitro. The test is `apps/web/e2e/reused-connection.spec.ts`.
+
+## Limits on a request body
+
+Anyone can call a server function, so both apps limit what they take:
+
+| Limit                                                                 | Answer | Constant, in `packages/core/src/request/`    |
+| --------------------------------------------------------------------- | ------ | -------------------------------------------- |
+| 2 MB                                                                  | 413    | `MAX_BODY_BYTES` in `server-entry.server.ts` |
+| 30 seconds to arrive. Node checks every 30 seconds, so it can take 60 | 408    | `RECEIVE_MS` in `connections.server.ts`      |
+
+They hold for every address. A piece of a body counts for at least 256 bytes, because very many tiny ones fill the memory too: a body in chunks, and any body that web forwards to the dashboard, can therefore be refused in the last 10 kB below 2 MB. A body that breaks off gets a 400. Neither counts the time of our answer, and neither writes to the error log.
+
+- **An upload:** let the browser send the file straight to the storage, with an address that a server function signs. The file then never passes through the app. Otherwise raise `MAX_BODY_BYTES`: each such body may then be in memory at once.
+- **Many requests at once** still add up. Limit their rate in the proxy in front.
+
+The test is `apps/web/e2e/body-limit.spec.ts`. On Vercel the platform limits the time.
 
 ## Vercel
 

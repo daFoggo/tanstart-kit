@@ -87,7 +87,7 @@ test.each([
   "Add a new invoices page",
   "Redo the interface of the orders list",
   "Polish the sidebar",
-  "sửa lại giao diện trang tài khoản",
+  "sửa lại giao diện trang đơn hàng",
   "Improve the dashboard layout",
   "write a landing page",
   "Cập nhật trang cài đặt",

@@ -26,6 +26,7 @@ Out of scope: one CI job in several (finding 15 calls it worth exploring; not ne
 5. Chromium runs with `--font-render-hinting=none` in `playwright.config.ts`, and `docs/testing.md` says what is still different on Linux.
 6. `docs/ui.md` says in one sentence that `cn` drops a custom text size such as `text-title` beside a text color, because it reads both as colors, and what to do. Try it first, and write what you saw.
 7. `tooling/__tests__/risky-paths.test.ts` and `skills.test.ts` name no example feature: account, preferences, projects and users.
+8. A log line of a failed server function or loader without a numeric status says `status: 500`; `route` and `console` lines, whose errors may be handled, get none by default. Proved by: `log.server.test.ts`.
 
 ## Design
 

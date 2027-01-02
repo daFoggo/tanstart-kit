@@ -78,7 +78,10 @@ export function DefaultError({
           <ButtonLink
             href={sameAddress}
             onClick={(event) => {
-              if (event.ctrlKey || event.metaKey || event.shiftKey) return
+              const { button, altKey, ctrlKey, metaKey, shiftKey } = event
+              if (button !== 0 || altKey || ctrlKey || metaKey || shiftKey) {
+                return
+              }
               event.preventDefault()
               reset()
               void router.invalidate()
