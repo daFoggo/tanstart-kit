@@ -1,20 +1,26 @@
 import {
   IconAlertCircle,
   IconAlertTriangle,
-  IconChevronLeft,
   IconCircleCheck,
   IconInfoCircle,
 } from "@tabler/icons-react"
 import { Alert, AlertDescription } from "@workspace/ui/components/alert"
-import { ButtonLink, Button } from "@workspace/ui/components/button"
+import { Button, buttonVariants } from "@workspace/ui/components/button"
 import { ButtonGroup } from "@workspace/ui/components/button-group"
-import { Card, CardContent, CardHeader } from "@workspace/ui/components/card"
-import { Frame, FrameFooter } from "@workspace/ui/components/frame"
-import { Page, PageDescription, PageTitle } from "@workspace/ui/components/page"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@workspace/ui/components/card"
+import { Page, PageTitle } from "@workspace/ui/custom/page"
+import { cn } from "cn"
 import { kcSanitize } from "keycloakify/lib/kcSanitize"
 import { useInitialize } from "keycloakify/login/Template.useInitialize"
 import type { TemplateProps } from "keycloakify/login/TemplateProps"
 
+import { wrapping, wrappingLink } from "./classes"
 import type { I18n } from "./i18n"
 import type { KcContext } from "./KcContext"
 import { repairMarkup } from "./repair-markup"
@@ -74,21 +80,45 @@ export function Template({
   const Icon = icons[message?.type ?? "info"]
 
   return (
-    <Page size="md">
+    <>
       <title>{documentTitle ?? msgStr("loginTitle", realmName)}</title>
-      {back && (
-        <div>
-          <ButtonLink variant="ghost" size="wrap" href={back.href}>
-            <IconChevronLeft aria-hidden="true" data-icon="inline-start" />
-            {msg(back.text)}
-          </ButtonLink>
-        </div>
+      {enabledLanguages.length > 1 && (
+        <header className="flex justify-end p-4">
+          <ButtonGroup aria-label={msgStr("languages")}>
+            {enabledLanguages.map(({ languageTag, label, href }) => {
+              const isCurrent = languageTag === currentLanguage.languageTag
+              return (
+                <a
+                  key={languageTag}
+                  data-slot="button"
+                  className={cn(
+                    buttonVariants({ variant: "outline" }),
+                    isCurrent
+                      ? "bg-muted dark:bg-muted"
+                      : "bg-transparent dark:bg-transparent"
+                  )}
+                  href={href}
+                  lang={languageTag}
+                  hrefLang={languageTag}
+                  aria-current={isCurrent || undefined}
+                >
+                  {languageTag.toUpperCase()}
+                  <span className="sr-only">{label}</span>
+                </a>
+              )
+            })}
+          </ButtonGroup>
+        </header>
       )}
-      <Frame size="lg">
-        <Card>
+      <Page className="items-center justify-center">
+        <Card className="w-full max-w-sm">
           <CardHeader>
-            {title && <PageTitle id="kc-page-title">{title}</PageTitle>}
-            <PageDescription>{realmName}</PageDescription>
+            {title && (
+              <CardTitle>
+                <PageTitle id="kc-page-title">{title}</PageTitle>
+              </CardTitle>
+            )}
+            <CardDescription>{realmName}</CardDescription>
             {auth?.showUsername && !auth.showResetCredentials && (
               <div id="kc-username" className="flex flex-wrap gap-x-2">
                 <span
@@ -107,7 +137,7 @@ export function Template({
               </div>
             )}
             {displayRequiredFields && (
-              <PageDescription>{required}</PageDescription>
+              <CardDescription>{required}</CardDescription>
             )}
           </CardHeader>
           <CardContent>
@@ -116,6 +146,7 @@ export function Template({
                 message &&
                 (message.type !== "warning" || !isAppInitiatedAction) && (
                   <Alert
+                    className="border-0 p-0"
                     variant={
                       message.type === "error" ? "destructive" : "default"
                     }
@@ -135,7 +166,7 @@ export function Template({
                   <Button
                     type="submit"
                     variant="link"
-                    size="wrap"
+                    className={wrapping}
                     id="try-another-way"
                   >
                     {msg("doTryAnotherWay")}
@@ -147,28 +178,12 @@ export function Template({
             </div>
           </CardContent>
         </Card>
-        {enabledLanguages.length > 1 && (
-          <FrameFooter>
-            <ButtonGroup aria-label={msgStr("languages")}>
-              {enabledLanguages.map(({ languageTag, label, href }) => (
-                <ButtonLink
-                  key={languageTag}
-                  variant="outline"
-                  href={href}
-                  lang={languageTag}
-                  hrefLang={languageTag}
-                  aria-current={
-                    languageTag === currentLanguage.languageTag || undefined
-                  }
-                >
-                  {languageTag.toUpperCase()}
-                  <span className="sr-only">{label}</span>
-                </ButtonLink>
-              ))}
-            </ButtonGroup>
-          </FrameFooter>
+        {back && (
+          <a className={wrappingLink("link")} href={back.href}>
+            {msg(back.text)}
+          </a>
         )}
-      </Frame>
-    </Page>
+      </Page>
+    </>
   )
 }

@@ -1,38 +1,17 @@
-import { PageHeading } from "@workspace/core/components/page-heading"
-import { Card, CardContent, CardHeader } from "@workspace/ui/components/card"
-import { Frame, FrameFooter } from "@workspace/ui/components/frame"
-import { Page } from "@workspace/ui/components/page"
+import { Page } from "@workspace/ui/custom/page"
 import type { ReactNode } from "react"
 
 import { LanguageSwitch } from "./language-switch"
 import { ThemeSwitch } from "./theme-switch"
 
-export function EntryPage({
-  back,
-  title,
-  lead,
-  children,
-}: {
-  back?: ReactNode
-  title: string
-  lead?: string
-  children: ReactNode
-}) {
+export function EntryPage({ children }: { children: ReactNode }) {
   return (
-    <Page size="md">
-      {back && <div>{back}</div>}
-      <Frame size="lg">
-        <Card>
-          <CardHeader>
-            <PageHeading title={title} lead={lead} />
-          </CardHeader>
-          <CardContent>{children}</CardContent>
-        </Card>
-        <FrameFooter>
-          <LanguageSwitch />
-          <ThemeSwitch />
-        </FrameFooter>
-      </Frame>
-    </Page>
+    <>
+      <header className="flex flex-wrap justify-end gap-2 p-4">
+        <LanguageSwitch />
+        <ThemeSwitch />
+      </header>
+      <Page className="items-center justify-center">{children}</Page>
+    </>
   )
 }

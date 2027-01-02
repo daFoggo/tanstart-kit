@@ -14,8 +14,7 @@ import {
   useTable,
 } from "@tanstack/react-table"
 import { PageHeading } from "@workspace/core/components/page-heading"
-import { ButtonLink } from "@workspace/ui/components/button"
-import { Card } from "@workspace/ui/components/card"
+import { buttonVariants } from "@workspace/ui/components/button"
 import {
   Empty,
   EmptyContent,
@@ -24,8 +23,6 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@workspace/ui/components/empty"
-import { Frame } from "@workspace/ui/components/frame"
-import { Page } from "@workspace/ui/components/page"
 import {
   Table,
   TableBody,
@@ -34,6 +31,8 @@ import {
   TableHeader,
   TableRow,
 } from "@workspace/ui/components/table"
+import { Page } from "@workspace/ui/custom/page"
+import { cn } from "@workspace/ui/lib/utils"
 
 import { TablePages } from "@/components/table-pages"
 import { PAGE_SIZE, lastPage } from "@/lib/pages"
@@ -84,117 +83,124 @@ export function ProjectsPage({ search }: { search: ProjectsSearch }) {
       <PageHeading title={m.projects_title()}>
         <NewProjectDialog />
       </PageHeading>
-      <Frame>
-        <ProjectSearch search={search} />
-        <Card>
-          {data.total === 0 && !search.q && <NoProjects />}
-          {data.total === 0 && search.q && (
-            <Empty>
-              <EmptyHeader>
-                <EmptyMedia variant="icon" aria-hidden="true">
-                  <IconSearch />
-                </EmptyMedia>
-                <EmptyTitle>{m.projects_empty()}</EmptyTitle>
-                <EmptyDescription>
-                  {m.projects_no_match({ q: search.q })}
-                </EmptyDescription>
-              </EmptyHeader>
-              <EmptyContent>
-                <ClearSearch search={search} variant="outline">
-                  {m.projects_clear()}
-                </ClearSearch>
-              </EmptyContent>
-            </Empty>
-          )}
-          {data.total > 0 && (
-            <Table aria-label={m.projects_title()} aria-busy={isLoading}>
-              <TableHeader>
-                {table.getHeaderGroups().map((group) => (
-                  <TableRow key={group.id}>
-                    {group.headers.map((header) => {
-                      const sorted = header.column.getIsSorted()
-                      const next = header.column.getNextSortingOrder()
-                      return (
-                        <TableHead
-                          key={header.id}
-                          aria-sort={
-                            sorted
-                              ? sorted === "asc"
-                                ? "ascending"
-                                : "descending"
-                              : undefined
-                          }
-                        >
-                          <ButtonLink
-                            variant="ghost"
-                            className="-mr-2 -ml-2.75"
-                            render={
-                              <Link
-                                to="/projects"
-                                activeOptions={{ exact: true }}
-                                search={{
-                                  ...search,
-                                  sort: projectsSortSchema.parse(
-                                    `${next === "desc" ? "-" : ""}${header.column.id}`
-                                  ),
-                                  page: 1,
-                                }}
-                              />
-                            }
-                          >
-                            <table.FlexRender header={header} />
-                            {!sorted && (
-                              <IconSelector
-                                aria-hidden="true"
-                                data-icon="inline-end"
-                              />
-                            )}
-                            {sorted === "asc" && (
-                              <IconArrowUp
-                                aria-hidden="true"
-                                data-icon="inline-end"
-                              />
-                            )}
-                            {sorted === "desc" && (
-                              <IconArrowDown
-                                aria-hidden="true"
-                                data-icon="inline-end"
-                              />
-                            )}
-                          </ButtonLink>
-                        </TableHead>
-                      )
-                    })}
-                  </TableRow>
-                ))}
-              </TableHeader>
-              <TableBody>
-                {table.getRowModel().rows.map((row) => (
-                  <TableRow key={row.id}>
-                    {row.getAllCells().map((cell) => (
-                      <TableCell
-                        key={cell.id}
-                        wrap={cell.column.id !== "created"}
+      <ProjectSearch search={search} />
+      <div className="overflow-hidden rounded-lg border">
+        {data.total === 0 && !search.q && <NoProjects />}
+        {data.total === 0 && search.q && (
+          <Empty>
+            <EmptyHeader>
+              <EmptyMedia variant="icon" aria-hidden="true">
+                <IconSearch />
+              </EmptyMedia>
+              <EmptyTitle>{m.projects_empty()}</EmptyTitle>
+              <EmptyDescription>
+                {m.projects_no_match({ q: search.q })}
+              </EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent>
+              <ClearSearch
+                search={search}
+                className={cn(buttonVariants({ variant: "outline" }))}
+              >
+                {m.projects_clear()}
+              </ClearSearch>
+            </EmptyContent>
+          </Empty>
+        )}
+        {data.total > 0 && (
+          <Table
+            className="sm:table-fixed"
+            aria-label={m.projects_title()}
+            aria-busy={isLoading}
+          >
+            <TableHeader>
+              {table.getHeaderGroups().map((group) => (
+                <TableRow key={group.id}>
+                  {group.headers.map((header) => {
+                    const sorted = header.column.getIsSorted()
+                    const next = header.column.getNextSortingOrder()
+                    return (
+                      <TableHead
+                        key={header.id}
+                        aria-sort={
+                          sorted
+                            ? sorted === "asc"
+                              ? "ascending"
+                              : "descending"
+                            : undefined
+                        }
                       >
-                        <table.FlexRender cell={cell} />
-                      </TableCell>
-                    ))}
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
-        </Card>
-        <TablePages
-          text={m.projects_page({
-            page: search.page,
-            count,
-            total: data.total,
-          })}
-          page={search.page}
-          count={count}
-        />
-      </Frame>
+                        <Link
+                          className={cn(
+                            buttonVariants({ variant: "ghost" }),
+                            "-ml-2 px-2"
+                          )}
+                          to="/projects"
+                          activeOptions={{ exact: true }}
+                          search={{
+                            ...search,
+                            sort: projectsSortSchema.parse(
+                              `${next === "desc" ? "-" : ""}${header.column.id}`
+                            ),
+                            page: 1,
+                          }}
+                        >
+                          <table.FlexRender header={header} />
+                          {!sorted && (
+                            <IconSelector
+                              aria-hidden="true"
+                              data-icon="inline-end"
+                            />
+                          )}
+                          {sorted === "asc" && (
+                            <IconArrowUp
+                              aria-hidden="true"
+                              data-icon="inline-end"
+                            />
+                          )}
+                          {sorted === "desc" && (
+                            <IconArrowDown
+                              aria-hidden="true"
+                              data-icon="inline-end"
+                            />
+                          )}
+                        </Link>
+                      </TableHead>
+                    )
+                  })}
+                </TableRow>
+              ))}
+            </TableHeader>
+            <TableBody>
+              {table.getRowModel().rows.map((row) => (
+                <TableRow key={row.id}>
+                  {row.getAllCells().map((cell) => (
+                    <TableCell
+                      key={cell.id}
+                      className={
+                        cell.column.id === "created"
+                          ? undefined
+                          : "wrap-anywhere whitespace-normal"
+                      }
+                    >
+                      <table.FlexRender cell={cell} />
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
+      </div>
+      <TablePages
+        text={m.projects_page({
+          page: search.page,
+          count,
+          total: data.total,
+        })}
+        page={search.page}
+        count={count}
+      />
     </Page>
   )
 }

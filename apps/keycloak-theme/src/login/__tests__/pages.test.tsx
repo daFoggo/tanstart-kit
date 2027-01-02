@@ -144,12 +144,12 @@ test.each(PAGES)("%s, %s: shows without a wait", async (id, language) => {
 })
 
 test.each(LOGIN_THEME_PAGE_IDS)(
-  "%s has our frame, a heading and no text of its own",
+  "%s has our card, a heading and no text of its own",
   async (id) => {
     const known = knownData(id)
     await open(id, "en", known)
     expect(document.querySelectorAll("link[rel=stylesheet]")).toHaveLength(0)
-    expect(document.querySelectorAll("[data-slot=frame]")).toHaveLength(1)
+    expect(document.querySelectorAll("[data-slot=card]")).toHaveLength(1)
     expect(document.querySelector("h1, h2")?.textContent).toMatch(/\S/)
     const controls = document.querySelectorAll(
       "a[href], button, input:not([type=hidden]), select, textarea"
@@ -205,14 +205,14 @@ test.each(PAGES)(
   async (id, language) => {
     await open(id, language, knownData(id))
     expect(texts().filter((text) => WRONG_WORDS.test(text))).toEqual([])
-    const wayBackInTheTray = Array.from(
-      document.querySelectorAll("[data-slot=frame] a:not([data-slot])")
+    const wayBackInTheCard = Array.from(
+      document.querySelectorAll("[data-slot=card] a:not([data-slot])")
     ).filter(
       (link) =>
         /^(back|quay lại)/i.test(link.textContent.trim()) &&
         !link.closest("#kc-register-form #kc-form-options")
     )
-    expect(wayBackInTheTray).toEqual([])
+    expect(wayBackInTheCard).toEqual([])
     const narrow = Array.from(document.querySelectorAll(".kcButtonClass"))
       .filter((button) => !button.classList.contains("w-full"))
       .map((button) => button.outerHTML)
@@ -225,15 +225,15 @@ test.each([
   ["register.ftl", "/login"],
   ["login-reset-password.ftl", "/login"],
   ["logout-confirm.ftl", "/app"],
-] as const)("%s has its way back above the tray", async (id, href) => {
+] as const)("%s has its way back below the card", async (id, href) => {
   await open(id, "en", {
     url: { loginUrl: "/login" },
     client: { baseUrl: "/app" },
     logoutConfirm: { code: "123", skipLink: false },
   })
-  const back = document.querySelector("[data-slot=button-link][href]")
+  const back = document.querySelector("main > a[href]")
   expect(back?.getAttribute("href")).toBe(href)
-  expect(back?.closest("[data-slot=frame]")).toBeNull()
+  expect(back?.closest("[data-slot=card]")).toBeNull()
 })
 
 test("a logout without an app has no way back", async () => {

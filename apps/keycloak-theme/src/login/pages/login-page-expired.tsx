@@ -1,6 +1,6 @@
-import { ButtonLink } from "@workspace/ui/components/button"
 import type { PageProps } from "keycloakify/login/pages/PageProps"
 
+import { wrappingLink } from "../classes"
 import type { I18n } from "../i18n"
 import type { KcContext } from "../KcContext"
 
@@ -18,17 +18,20 @@ export default function LoginPageExpired(
     <Template {...props} headerNode={msg("pageExpiredTitle")}>
       <p>{msg("pageExpiredHelp")}</p>
       <div className="kc-steps">
-        <ButtonLink size="wrap" id="loginContinueLink" href={url.loginAction}>
+        <a
+          className={wrappingLink()}
+          id="loginContinueLink"
+          href={url.loginAction}
+        >
           {msg("continueSignIn")}
-        </ButtonLink>
-        <ButtonLink
-          size="wrap"
-          variant="outline"
+        </a>
+        <a
+          className={wrappingLink("outline")}
           id="loginRestartLink"
           href={url.loginRestartFlowUrl}
         >
           {msg("restartSignIn")}
-        </ButtonLink>
+        </a>
       </div>
     </Template>
   )

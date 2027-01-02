@@ -1,7 +1,7 @@
-import { ButtonLink } from "@workspace/ui/components/button"
 import { kcSanitize } from "keycloakify/lib/kcSanitize"
 import type { PageProps } from "keycloakify/login/pages/PageProps"
 
+import { wrappingLink } from "../classes"
 import type { I18n } from "../i18n"
 import type { KcContext } from "../KcContext"
 
@@ -48,11 +48,11 @@ export default function Info(
         </ul>
       )}
       {next && (
-        <ButtonLink size="wrap" href={next}>
+        <a className={wrappingLink()} href={next}>
           {msg(
             !pageRedirectUri && actionUri ? "doContinue" : "backToApplication"
           )}
-        </ButtonLink>
+        </a>
       )}
     </Template>
   )

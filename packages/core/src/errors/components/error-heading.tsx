@@ -1,5 +1,5 @@
 import { useHydrated } from "@tanstack/react-router"
-import { PageTitle } from "@workspace/ui/components/page"
+import { PageTitle } from "@workspace/ui/custom/page"
 import { useCallback, useState } from "react"
 
 export function ErrorHeading({
@@ -21,9 +21,7 @@ export function ErrorHeading({
   return (
     <>
       <title>{children}</title>
-      <PageTitle ref={focusNewError} tabIndex={-1}>
-        {children}
-      </PageTitle>
+      <PageTitle ref={focusNewError}>{children}</PageTitle>
     </>
   )
 }

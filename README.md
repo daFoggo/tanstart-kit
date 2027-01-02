@@ -98,13 +98,13 @@ Or build the [Docker image](docs/operations.md#docker-image).
 
 ## Components
 
-`packages/ui` already holds almost every shadcn/ui component, so look there first. Add a missing one from the repository root:
+`packages/ui/src/components` holds the shadcn/ui components that the apps use, exactly as `shadcn` writes them. Add a missing one from the repository root, and [never edit it](docs/ui.md#add-or-change-a-shared-component):
 
 ```bash
 pnpm dlx shadcn@latest add <name> -c packages/ui
 ```
 
-Shared components go to `packages/ui/src/components`. Import them from the `ui` package:
+Your own shared components go to `packages/ui/src/custom`. Import both from the `ui` package:
 
 ```tsx
 import { Button } from "@workspace/ui/components/button"

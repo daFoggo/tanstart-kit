@@ -212,3 +212,63 @@ for (const prefix of ["", "/vi"] as const) {
     })
   }
 }
+
+for (const path of [
+  "/probe-form",
+  ...examplePages.filter((page) => page === "/preferences"),
+]) {
+  test(`${path}: a theme that was not saved says so below the whole row`, async ({
+    page,
+  }) => {
+    await openAs(page, "ada", `/dashboard${path}`)
+    await page.route("**/_serverFn/**", (route) => route.abort())
+    const row = page.getByRole("main").locator("[data-slot=field]", {
+      has: page.getByRole("button", { name: "Dark" }),
+    })
+    await row.getByRole("button", { name: "Dark" }).click()
+    const alert = row.getByRole("alert")
+    await expect(alert).toBeVisible()
+    const [all, choices, message] = await Promise.all(
+      [row, row.locator("[data-slot=toggle-group]"), alert].map((part) =>
+        part.evaluate((element) => element.getBoundingClientRect().toJSON())
+      )
+    )
+    expect(message.top).toBeGreaterThanOrEqual(choices.bottom)
+    expect(message.width).toBe(all.width)
+  })
+}
+
+test("one Escape closes the menu of a phone while a link has the focus", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await openAs(page, "ada", "/dashboard/probe")
+  await page.getByRole("button", { name: "Show or hide the menu" }).click()
+  const menu = page.getByRole("dialog")
+  await expect(menu).toBeVisible()
+  const link = menu.getByRole("link", { name: "Probe form" })
+  await page.keyboard.press("Tab")
+  await link.focus()
+  await page.keyboard.press("Escape")
+  await expect(menu).toBeHidden()
+})
+
+test("the menu that large text opens shows no tooltip over its names", async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  await context.addCookies([
+    { name: "sidebar_state", value: "false", url: baseURL ?? "" },
+  ])
+  await setLargeText(page)
+  await openAs(page, "ada", "/dashboard/probe")
+  await page.getByRole("button", { name: "Show or hide the menu" }).click()
+  const link = page
+    .getByRole("dialog")
+    .getByRole("link", { name: "Probe form" })
+  await link.hover()
+  await link.focus()
+  await page.keyboard.press("Shift")
+  await expect(page.locator("[data-slot=tooltip-content]")).toHaveCount(0)
+})

@@ -23,6 +23,14 @@ test("the sign-in says that it needs JavaScript", async ({ page }) => {
   await expect(note).toContainText("Signing in needs JavaScript.")
 })
 
+test("the password field does not look closed", async ({ page }) => {
+  await page.goto("/login")
+  const field = page.locator("[data-slot=input-group]")
+  await expect(field.getByLabel("Password", { exact: true })).toBeEnabled()
+  await expect(field).toHaveCSS("opacity", "1")
+  await expect(field.getByRole("button")).toBeHidden()
+})
+
 test("a missing or broken page names the failure in the title of the tab", async ({
   page,
 }) => {

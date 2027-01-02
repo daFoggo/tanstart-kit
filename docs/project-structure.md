@@ -5,7 +5,7 @@ apps/web/          the site, with the sign-in pages
 apps/dashboard/    a second app under /dashboard, see apps.md
 apps/keycloak-theme/  the look of Keycloak's sign-in pages, see auth.md
 packages/          code shared between apps
-  ui/              components, theme and fonts
+  ui/              stock shadcn components, our own in custom/, theme and fonts
   auth/            sessions, sign-in providers and the guards of server functions
   core/            what every app needs, one folder for each subject
     errors/        the error the apps share, its pages, its report

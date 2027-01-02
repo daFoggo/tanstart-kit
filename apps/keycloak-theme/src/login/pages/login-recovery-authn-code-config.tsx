@@ -43,7 +43,7 @@ export default function LoginRecoveryAuthnCodeConfig({
       classes={classes}
       headerNode={msg("recovery-code-config-header")}
     >
-      <Alert>
+      <Alert className="border-0 p-0">
         <IconAlertTriangle aria-hidden="true" />
         <AlertTitle>{msg("recovery-code-config-warning-title")}</AlertTitle>
         <AlertDescription>

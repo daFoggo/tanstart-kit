@@ -1,14 +1,43 @@
+import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react"
 import { Link } from "@tanstack/react-router"
-import { FrameFooter, FrameStatus } from "@workspace/ui/components/frame"
+import { buttonVariants } from "@workspace/ui/components/button"
 import {
   Pagination,
   PaginationContent,
   PaginationItem,
-  PaginationNext,
-  PaginationPrevious,
 } from "@workspace/ui/components/pagination"
+import { cn } from "@workspace/ui/lib/utils"
+import type { ReactNode } from "react"
 
 import { m } from "@/paraglide/messages"
+
+function PageLink({
+  page,
+  isOff,
+  children,
+}: {
+  page: number
+  isOff: boolean
+  children: ReactNode
+}) {
+  return (
+    <PaginationItem>
+      <Link
+        to="."
+        activeOptions={{ exact: true }}
+        search={(current) => ({ ...current, page })}
+        disabled={isOff}
+        tabIndex={isOff ? -1 : undefined}
+        className={cn(
+          buttonVariants({ variant: "ghost" }),
+          isOff && "pointer-events-none opacity-50"
+        )}
+      >
+        {children}
+      </Link>
+    </PaginationItem>
+  )
+}
 
 export function TablePages({
   text,
@@ -20,45 +49,24 @@ export function TablePages({
   count: number
 }) {
   return (
-    <FrameFooter>
-      <FrameStatus>{text}</FrameStatus>
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <output className="text-sm text-muted-foreground tabular-nums">
+        {text}
+      </output>
       {count > 1 && (
-        <Pagination
-          aria-label={m.pages_label()}
-          className="-mr-1.75 ml-0 w-auto"
-        >
-          <PaginationContent>
-            <PaginationItem>
-              <PaginationPrevious
-                text={m.pages_previous()}
-                tabIndex={page <= 1 ? -1 : undefined}
-                render={
-                  <Link
-                    to="."
-                    activeOptions={{ exact: true }}
-                    search={(current) => ({ ...current, page: page - 1 })}
-                    disabled={page <= 1}
-                  />
-                }
-              />
-            </PaginationItem>
-            <PaginationItem>
-              <PaginationNext
-                text={m.pages_next()}
-                tabIndex={page >= count ? -1 : undefined}
-                render={
-                  <Link
-                    to="."
-                    activeOptions={{ exact: true }}
-                    search={(current) => ({ ...current, page: page + 1 })}
-                    disabled={page >= count}
-                  />
-                }
-              />
-            </PaginationItem>
+        <Pagination aria-label={m.pages_label()} className="mx-0 w-auto">
+          <PaginationContent className="flex-wrap">
+            <PageLink page={page - 1} isOff={page <= 1}>
+              <IconChevronLeft aria-hidden="true" data-icon="inline-start" />
+              {m.pages_previous()}
+            </PageLink>
+            <PageLink page={page + 1} isOff={page >= count}>
+              {m.pages_next()}
+              <IconChevronRight aria-hidden="true" data-icon="inline-end" />
+            </PageLink>
           </PaginationContent>
         </Pagination>
       )}
-    </FrameFooter>
+    </div>
   )
 }

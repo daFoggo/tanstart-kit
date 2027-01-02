@@ -81,7 +81,7 @@
         "apps/*/src/routes/**/*.tsx",
         "apps/keycloak-theme/src/login/**/*.tsx",
         "packages/core/src/**/components/**",
-        "packages/ui/src/components/**"
+        "packages/ui/src/custom/**"
       ],
       "skill": "ui-flow"
     },

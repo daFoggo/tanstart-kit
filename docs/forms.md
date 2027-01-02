@@ -97,9 +97,9 @@ The field gets the message and the focus, and the user can correct it and send a
 
 Where nothing can be saved twice, such as sign-in or the theme, pass the form's own text as `unanswered` too.
 
-### In a drawer
+### In a dialog
 
-The drawer stays open while it sends, because closing it would hide a failure. `details.cancel()` in `onOpenChange` puts it back after a swipe, but the browser lets nobody cancel a second Back on Android, so also leave `open` as it is. After a write without an answer, closing opens the list and keeps the text as it last stood in the field: the person looks there and can come back to it. After a write that was not sent because the browser was offline, closing keeps the text too, but stays on the page. After a refused write, the drawer opens empty. A swipe, a press outside and the Back gesture of Android can be an accident and keep the text in any case; "Cancel" and Escape do not. `isUnanswered` from `@workspace/core/form/failure-text` and `wasOffline` of a `ConnectionError` tell these cases apart, and `new-project-dialog.tsx` is the example.
+The dialog stays open while it sends, because closing it would hide a failure: `details.cancel()` in `onOpenChange` refuses. After a write without an answer, closing opens the list and keeps the text as it last stood in the field: the person looks there and can come back to it. After a write that was not sent because the browser was offline, closing keeps the text too, but stays on the page. After a refused write, the dialog opens empty. A press outside can be an accident and keeps the text in any case; "Cancel" and Escape do not. `isUnanswered` from `@workspace/core/form/failure-text` and `wasOffline` of a `ConnectionError` tell these cases apart, and `new-project-dialog.tsx` is the example.
 
 ## Confirm with a toast
 
@@ -111,6 +111,6 @@ save.mutate(submitted.current.name, {
 })
 ```
 
-Use a toast only for good news that the user may miss. It disappears, so a failure stays next to the form, in an element with `role="alert"`.
+Use a toast only for good news that the user may miss. It disappears, so a failure stays next to the form, in an element with `role="alert"`. So our `Toaster` draws an icon for `success` alone; a toast with an action shows its button.
 
-`toast` comes from `@workspace/ui/components/toast`. The root route of the dashboard renders its `Toaster` and gives it the translated labels. `apps/web` shows no toast, so it has none: copy that line, its import and the two `toast_` messages when it needs one.
+`toast` comes from `@workspace/ui/components/toast`. The root route of the dashboard renders `Toaster` from `@workspace/ui/custom/toaster` and gives it the translated labels. `apps/web` shows no toast, so it has none: copy that line, its import and the two `toast_` messages when it needs one.

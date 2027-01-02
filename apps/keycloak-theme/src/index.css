@@ -106,14 +106,14 @@ i.kcSelectAuthListItemArrowIconClass {
       margin-left: 0 !important;
     }
     .kcLoginOTPListInputClass:checked + .kcLoginOTPListClass {
-      @apply border-primary bg-accent;
+      @apply border-primary bg-muted;
     }
     .kcLoginOTPListInputClass:focus-visible + .kcLoginOTPListClass {
-      @apply ring-2 ring-ring outline-hidden;
+      @apply border-ring ring-3 ring-ring/50;
     }
     a:not([class]),
     #continue {
-      @apply rounded-sm font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden dark:text-accent-foreground;
+      @apply font-medium underline underline-offset-4;
     }
     .kcFormOptionsWrapperClass a {
       @apply inline-block py-1;
@@ -145,7 +145,7 @@ i.kcSelectAuthListItemArrowIconClass {
     }
   }
   .kc-link {
-    @apply rounded-sm font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden dark:text-accent-foreground;
+    @apply font-medium underline underline-offset-4;
   }
   [data-slot="card-content"]:has(> .kc-content:empty) {
     display: none;

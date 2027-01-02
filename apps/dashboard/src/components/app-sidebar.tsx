@@ -1,21 +1,20 @@
 import type { Icon } from "@tabler/icons-react"
-import { Link, useHydrated } from "@tanstack/react-router"
+import { Link, useMatchRoute } from "@tanstack/react-router"
 import {
-  Sidebar,
   SidebarContent,
   SidebarFooter,
   SidebarGroup,
   SidebarHeader,
-  SidebarLabel,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarNav,
-  SidebarTitle,
-  SidebarTrigger,
   useSidebar,
 } from "@workspace/ui/components/sidebar"
-import type { ReactElement, ReactNode } from "react"
+import {
+  ResponsiveSidebar,
+  useIsNarrow,
+} from "@workspace/ui/custom/responsive-sidebar"
+import type { ComponentProps, ReactNode } from "react"
 
 import { LanguageSwitch } from "@/components/language-switch"
 import { ThemeSwitch } from "@/components/theme-switch"
@@ -28,23 +27,29 @@ function Entry({
   title,
   Icon,
 }: {
-  link: ReactElement
+  link: Pick<ComponentProps<typeof Link>, "to" | "activeOptions">
   title: string
   Icon: Icon
 }) {
   const { setOpenMobile } = useSidebar()
+  const matchRoute = useMatchRoute()
+  const isNarrow = useIsNarrow()
 
   return (
     <SidebarMenuItem>
       <SidebarMenuButton
-        tooltip={title}
-        render={link}
+        tooltip={isNarrow ? undefined : title}
+        isActive={
+          matchRoute({ to: link.to, fuzzy: !link.activeOptions?.exact }) !==
+          false
+        }
+        render={<Link {...link} />}
         onClick={() => {
           setOpenMobile(false)
         }}
       >
         <Icon aria-hidden="true" />
-        <SidebarLabel>{title}</SidebarLabel>
+        <span>{title}</span>
       </SidebarMenuButton>
     </SidebarMenuItem>
   )
@@ -57,39 +62,37 @@ export function AppSidebar({
   roles: string[]
   children: ReactNode
 }) {
-  const hydrated = useHydrated()
+  const isNarrow = useIsNarrow()
 
   return (
-    <Sidebar collapsible="icon" label={m.nav_label()}>
-      <SidebarHeader>
-        <div className="flex items-center">
-          <SidebarTitle>{env.VITE_APP_TITLE}</SidebarTitle>
-          <SidebarTrigger label={m.nav_toggle()} disabled={!hydrated} />
+    <ResponsiveSidebar
+      collapsible="icon"
+      label={m.nav_label()}
+      closeLabel={m.nav_toggle()}
+    >
+      <SidebarHeader className={isNarrow ? "pr-10" : undefined}>
+        <div className="flex h-8 items-center px-2 text-sm font-medium group-data-[collapsible=icon]:invisible">
+          <span className="truncate">{env.VITE_APP_TITLE}</span>
         </div>
       </SidebarHeader>
       <SidebarContent>
-        <SidebarNav aria-label={m.nav_label()}>
+        <nav aria-label={m.nav_label()}>
           <SidebarGroup>
             <SidebarMenu>
               {menuFor(roles).map(({ link, title, Icon }) => (
-                <Entry
-                  key={link.to}
-                  link={<Link {...link} />}
-                  title={title()}
-                  Icon={Icon}
-                />
+                <Entry key={link.to} link={link} title={title()} Icon={Icon} />
               ))}
             </SidebarMenu>
           </SidebarGroup>
-        </SidebarNav>
+        </nav>
       </SidebarContent>
       <SidebarFooter>
-        <div className="flex flex-wrap-reverse justify-between gap-2 px-2 group-data-[collapsible=icon]:hidden">
+        <div className="flex flex-wrap justify-between gap-2 group-data-[collapsible=icon]:hidden">
           <LanguageSwitch />
           <ThemeSwitch />
         </div>
         {children}
       </SidebarFooter>
-    </Sidebar>
+    </ResponsiveSidebar>
   )
 }

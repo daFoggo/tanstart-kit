@@ -8,9 +8,9 @@ import {
   useRouterState,
 } from "@tanstack/react-router"
 import { themeQuery } from "@workspace/core/theme/queries"
-import { NonceProvider } from "@workspace/ui/components/csp"
-import { PageProgress, SkipLink } from "@workspace/ui/components/page"
-import { Toaster } from "@workspace/ui/components/toast"
+import { NonceProvider } from "@workspace/ui/custom/csp"
+import { PageProgress, SkipLink } from "@workspace/ui/custom/page"
+import { Toaster } from "@workspace/ui/custom/toaster"
 
 import { env } from "@/env"
 import { m } from "@/paraglide/messages"

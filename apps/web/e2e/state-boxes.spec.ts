@@ -14,8 +14,6 @@ const css = readFileSync(
 )
 
 const LIMIT = 1.5
-const corner = 16
-const side = 24
 
 const gapsOf = ({ box, surface }: StateBox) => ({
   top: box.top - surface.top,
@@ -50,16 +48,6 @@ const outside = (boxes: StateBox[], windowWidth: number) =>
       : []),
   ])
 
-const inCorners = (boxes: StateBox[]) =>
-  boxes.flatMap((one) => {
-    const { top, right, bottom, left } = gapsOf(one)
-    const across = Math.min(left, right)
-    const along = Math.min(top, bottom)
-    return one.isIcon && across < corner && along < corner
-      ? [{ what: `${one.name} in its corner`, off: across - along }]
-      : []
-  })
-
 const inTheMiddle = (boxes: StateBox[]) =>
   boxes
     .filter(({ isIcon }) => isIcon)
@@ -67,27 +55,6 @@ const inTheMiddle = (boxes: StateBox[]) =>
       what: `the two sides of the icon in ${name}`,
       off: content.left - box.left - (box.right - content.right),
     }))
-
-const besideText = (boxes: StateBox[]) =>
-  boxes
-    .filter(({ isHidden }) => isHidden)
-    .flatMap((one) => {
-      const { name, content, surface, textColumn = NaN } = one
-      const { left, right } = gapsOf(one)
-      const inset = textColumn - surface.left
-      const what = `${name} and the text of its frame`
-      return [
-        { gap: left, what, off: content.left - surface.left - inset },
-        { gap: right, what, off: surface.right - content.right - inset },
-      ].filter(({ gap }) => gap < side && !Number.isNaN(inset))
-    })
-
-const overColumns = (boxes: StateBox[]) =>
-  boxes.flatMap(({ name, content, isHidden, cellColumn }) =>
-    isHidden && cellColumn !== undefined
-      ? [{ what: `${name} and its column`, off: content.left - cellColumn }]
-      : []
-  )
 
 const showBoxes = (page: Page, text: string) =>
   page.evaluate((rules) => {
@@ -105,7 +72,7 @@ for (const { name, ...viewport } of sizes) {
   test(`every control has its room on ${name}`, async ({ page }, info) => {
     await page.setViewportSize(viewport)
     await page.emulateMedia({ reducedMotion: "reduce" })
-    const measured = { corners: 0, icons: 0, texts: 0, columns: 0 }
+    let measured = 0
 
     const look = async (screen: string) => {
       await expect(page.locator("button:disabled")).toHaveCount(0)
@@ -118,11 +85,8 @@ for (const { name, ...viewport } of sizes) {
         )
       )
       const boxes = await readBoxes(page)
-      const corners = inCorners(boxes)
       const icons = inTheMiddle(boxes)
-      const texts = besideText(boxes)
-      const columns = overColumns(boxes)
-      const uneven = [...corners, ...icons, ...texts, ...columns]
+      const uneven = icons
         .filter(({ off }) => Math.abs(off) > LIMIT)
         .map(({ what, off }) => `${what}: ${off} apart`)
       expect.soft(boxes.length, `${screen} has controls`).toBeGreaterThan(0)
@@ -132,10 +96,7 @@ for (const { name, ...viewport } of sizes) {
           screen
         )
         .toEqual([])
-      measured.corners += corners.length
-      measured.icons += icons.length
-      measured.texts += texts.length
-      measured.columns += columns.length
+      measured += icons.length
       await showBoxes(page, css)
       await page.screenshot({ path: info.outputPath(`${screen}.png`) })
       await showBoxes(page, "")
@@ -182,6 +143,6 @@ for (const { name, ...viewport } of sizes) {
       await look("new project")
     }
 
-    expect(Math.min(...Object.values(measured))).toBeGreaterThan(0)
+    expect(measured).toBeGreaterThan(0)
   })
 }

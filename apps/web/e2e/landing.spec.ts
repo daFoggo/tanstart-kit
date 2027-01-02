@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test"
 
+import { holdRequests } from "./helpers/hold-requests"
 import { recordProblems } from "./helpers/problems"
 import { signIn } from "./helpers/sign-in"
 
@@ -28,7 +29,13 @@ test("a signed-in visitor opens the dashboard or signs out", async ({
   ).toHaveAttribute("href", "/dashboard")
   const response = await page.reload()
   expect(response?.headers()["cache-control"]).toBe("private, no-store")
-  await page.getByRole("button", { name: "Sign out" }).click()
+  const release = await holdRequests(page, "**/_serverFn/**")
+  const leave = page.getByRole("button", { name: "Sign out" })
+  await expect(leave).toHaveCSS("cursor", "pointer")
+  await leave.click()
+  await expect(leave.locator("[data-slot=spinner]")).toBeVisible()
+  await expect(leave).not.toHaveCSS("cursor", "pointer")
+  release()
   await expect(page).toHaveURL("/login")
 })
 
@@ -59,17 +66,10 @@ test("a wrong email says so when the field is left, and the password can be read
   await expect(password).toHaveAttribute("type", "password")
 })
 
-test("the landing gives its content room, and the name one line on a phone", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1280, height: 720 })
+test("the name on the landing takes one line on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
   await page.goto("/")
   const heading = page.getByRole("heading", { level: 1 })
-  const tray = await page.locator("[data-slot=frame]").boundingBox()
-  const name = await heading.boundingBox()
-  expect(tray?.width).toBeGreaterThan(440)
-  expect((name?.x ?? 0) - (tray?.x ?? 0)).toBeGreaterThan(32)
-  await page.setViewportSize({ width: 320, height: 640 })
   const lines = await heading.evaluate(
     (element) =>
       element.clientHeight / parseFloat(getComputedStyle(element).lineHeight)

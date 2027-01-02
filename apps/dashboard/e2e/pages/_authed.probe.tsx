@@ -8,8 +8,13 @@ import {
 } from "@tanstack/react-router"
 import { IconSearch, IconSelector, IconX } from "@tabler/icons-react"
 import { PageHeading } from "@workspace/core/components/page-heading"
-import { ButtonLink } from "@workspace/ui/components/button"
-import { Card, CardContent } from "@workspace/ui/components/card"
+import { buttonVariants } from "@workspace/ui/components/button"
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@workspace/ui/components/card"
 import {
   Empty,
   EmptyContent,
@@ -18,14 +23,6 @@ import {
   EmptyTitle,
 } from "@workspace/ui/components/empty"
 import { Field, FieldGroup } from "@workspace/ui/components/field"
-import { SearchForm } from "@workspace/ui/components/form"
-import {
-  Frame,
-  FrameFooter,
-  FrameHeader,
-  FrameStatus,
-  FrameTitle,
-} from "@workspace/ui/components/frame"
 import { Input } from "@workspace/ui/components/input"
 import {
   InputGroup,
@@ -33,14 +30,6 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "@workspace/ui/components/input-group"
-import { Page } from "@workspace/ui/components/page"
-import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationNext,
-  PaginationPrevious,
-} from "@workspace/ui/components/pagination"
 import {
   Table,
   TableBody,
@@ -50,10 +39,14 @@ import {
   TableRow,
 } from "@workspace/ui/components/table"
 import { toast } from "@workspace/ui/components/toast"
+import { SearchForm } from "@workspace/ui/custom/form"
+import { Page } from "@workspace/ui/custom/page"
+import { cn } from "@workspace/ui/lib/utils"
 import { useRef } from "react"
 
 import { fieldErrors, useAppForm } from "@/components/form"
 import { FormError } from "@/components/form-error"
+import { TablePages } from "@/components/table-pages"
 import { createItemMutation, itemsQuery, probeQuery } from "../probe/queries"
 import {
   itemsSearchDefaults,
@@ -89,25 +82,31 @@ function Probe() {
   return (
     <Page data-marker="probe-page">
       <PageHeading title="Probe" />
-      <Frame>
-        <FrameHeader>
-          <FrameTitle>Profile</FrameTitle>
-        </FrameHeader>
-        <Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>
+            <h2>Profile</h2>
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
           <Table aria-label="Profile">
             <TableBody>
               <TableRow>
                 <TableHead scope="row">Name</TableHead>
-                <TableCell wrap>{profile.name}</TableCell>
+                <TableCell className="wrap-anywhere whitespace-normal">
+                  {profile.name}
+                </TableCell>
               </TableRow>
               <TableRow>
                 <TableHead scope="row">Email</TableHead>
-                <TableCell wrap>{profile.email}</TableCell>
+                <TableCell className="wrap-anywhere whitespace-normal">
+                  {profile.email}
+                </TableCell>
               </TableRow>
             </TableBody>
           </Table>
-        </Card>
-      </Frame>
+        </CardContent>
+      </Card>
       <Items search={search} />
       <NewItemForm />
     </Page>
@@ -121,7 +120,7 @@ function Items({ search }: { search: ItemsSearch }) {
   const desc = search.sort.startsWith("-")
 
   return (
-    <Frame>
+    <>
       <SearchForm
         key={search.q}
         onSubmit={(event) => {
@@ -135,7 +134,7 @@ function Items({ search }: { search: ItemsSearch }) {
         }}
       >
         <Input type="hidden" name="sort" value={search.sort} />
-        <InputGroup variant="panel" className="min-w-0 flex-1">
+        <InputGroup className="max-w-sm">
           <InputGroupInput
             type="search"
             id="probe-search"
@@ -147,16 +146,19 @@ function Items({ search }: { search: ItemsSearch }) {
           />
           <InputGroupAddon align="inline-end">
             {search.q && (
-              <ButtonLink
-                variant="ghost"
-                size="icon-xs"
+              <Link
+                className={cn(
+                  buttonVariants({
+                    variant: "ghost",
+                    size: "icon-xs",
+                  })
+                )}
                 aria-label="Clear search"
-                render={
-                  <Link to={PROBE} search={{ ...search, q: "", page: 1 }} />
-                }
+                to={PROBE}
+                search={{ ...search, q: "", page: 1 }}
               >
                 <IconX aria-hidden="true" />
-              </ButtonLink>
+              </Link>
             )}
             <InputGroupButton
               type="submit"
@@ -168,7 +170,7 @@ function Items({ search }: { search: ItemsSearch }) {
           </InputGroupAddon>
         </InputGroup>
       </SearchForm>
-      <Card>
+      <div className="overflow-hidden rounded-lg border">
         {data.total === 0 && (
           <Empty>
             <EmptyHeader>
@@ -176,14 +178,13 @@ function Items({ search }: { search: ItemsSearch }) {
               <EmptyDescription>Nothing matches “{search.q}”.</EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
-              <ButtonLink
-                variant="outline"
-                render={
-                  <Link to={PROBE} search={{ ...search, q: "", page: 1 }} />
-                }
+              <Link
+                className={cn(buttonVariants({ variant: "outline" }))}
+                to={PROBE}
+                search={{ ...search, q: "", page: 1 }}
               >
                 Show all items
-              </ButtonLink>
+              </Link>
             </EmptyContent>
           </Empty>
         )}
@@ -192,77 +193,40 @@ function Items({ search }: { search: ItemsSearch }) {
             <TableHeader>
               <TableRow>
                 <TableHead aria-sort={desc ? "descending" : "ascending"}>
-                  <ButtonLink
-                    variant="ghost"
-                    className="-mr-2 -ml-2.75"
-                    render={
-                      <Link
-                        to={PROBE}
-                        activeOptions={{ exact: true }}
-                        search={{
-                          ...search,
-                          sort: desc ? "name" : "-name",
-                          page: 1,
-                        }}
-                      />
-                    }
+                  <Link
+                    className={cn(buttonVariants({ variant: "ghost" }))}
+                    to={PROBE}
+                    activeOptions={{ exact: true }}
+                    search={{
+                      ...search,
+                      sort: desc ? "name" : "-name",
+                      page: 1,
+                    }}
                   >
                     Name
                     <IconSelector aria-hidden="true" data-icon="inline-end" />
-                  </ButtonLink>
+                  </Link>
                 </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {data.items.map(({ id, name }) => (
                 <TableRow key={id}>
-                  <TableCell wrap>{name}</TableCell>
+                  <TableCell className="wrap-anywhere whitespace-normal">
+                    {name}
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
           </Table>
         )}
-      </Card>
-      <FrameFooter>
-        <FrameStatus>
-          Page {search.page} of {count}, {data.total} items
-        </FrameStatus>
-        {count > 1 && (
-          <Pagination aria-label="Pages" className="-mr-1.75 ml-0 w-auto">
-            <PaginationContent>
-              <PaginationItem>
-                <PaginationPrevious
-                  text="Previous"
-                  tabIndex={search.page <= 1 ? -1 : undefined}
-                  render={
-                    <Link
-                      to={PROBE}
-                      activeOptions={{ exact: true }}
-                      search={{ ...search, page: search.page - 1 }}
-                      disabled={search.page <= 1}
-                    />
-                  }
-                />
-              </PaginationItem>
-              <PaginationItem>
-                <PaginationNext
-                  text="Next"
-                  tabIndex={search.page >= count ? -1 : undefined}
-                  render={
-                    <Link
-                      to={PROBE}
-                      activeOptions={{ exact: true }}
-                      search={{ ...search, page: search.page + 1 }}
-                      disabled={search.page >= count}
-                    />
-                  }
-                />
-              </PaginationItem>
-            </PaginationContent>
-          </Pagination>
-        )}
-      </FrameFooter>
-    </Frame>
+      </div>
+      <TablePages
+        text={`Page ${search.page} of ${count}, ${data.total} items`}
+        page={search.page}
+        count={count}
+      />
+    </>
   )
 }
 
