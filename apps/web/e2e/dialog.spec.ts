@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
 
 import { holdRequests } from "./helpers/hold-requests"
+import { findTooWide, setLargeText } from "./helpers/large-text"
 import { openAs } from "./helpers/sign-in"
 
 const dialog = (page: Page) => page.getByRole("dialog", { name: "New project" })
@@ -139,4 +140,13 @@ test("with less motion the dialog fades in its place", async ({ page }) => {
   )
   const places = await page.locator("body").getAttribute("data-places")
   expect(places?.split(",")).toHaveLength(1)
+})
+
+test("large text fits the dialog at 320 px", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await setLargeText(page)
+  await page.goto("/dashboard/projects")
+  await opener(page).click()
+  await expect(field(page)).toBeFocused()
+  expect(await findTooWide(page)).toEqual([])
 })

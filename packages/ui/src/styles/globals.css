@@ -233,6 +233,9 @@
   [data-slot="sheet-content"] {
     translate: none !important;
   }
+  [data-slot="skeleton"] {
+    animation: none !important;
+  }
   *,
   ::before,
   ::after {

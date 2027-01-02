@@ -2,7 +2,7 @@
 
 Stage 4 of [the plan](../2027-01-02-plain-base/plan.md), requirements 1 to 4 of [the spec](../2027-01-02-plain-base/spec.md). Lane L, risky: `packages/core`, `apps/keycloak-theme`, the sign-in page. Built by Claude Opus 5.6.
 
-Status: R1 fixed, waits for the scoped re-check
+Status: closed after R2
 
 Base: `5776396`
 
@@ -90,7 +90,7 @@ On the final tree, with `feat/optional-integrations` merged:
 | 3 old look gone, access kept          | `pnpm check`, `pnpm knip`, `pnpm test`                                                                                                              | PASS: each exits 0                                                                                   |
 | 3                                     | the whole chromium suite                                                                                                                            | PASS: 373 passed, after the fixes of R1                                                              |
 | 3                                     | the Keycloak specs, against an image with the new theme on port 8081 and a mailbox of its own, the two ports changed in the specs for this run only | PASS: 20 passed, after the fixes of R1 with a new image                                              |
-| 3                                     | `E2E_REDIS=1` against the same image                                                                                                                | PASS: 6 passed, before the fixes of R1                                                               |
+| 3                                     | `E2E_REDIS=1` against the same image                                                                                                                | PASS: 6 passed, after the fixes of R1                                                                |
 | 4 Vietnamese                          | `own-language.spec.ts` on a desktop and a phone                                                                                                     | PASS, and seen failing with three stock names put back                                               |
 | the look                              | 130 pictures at 1440 and 390 px, light and dark, beside the blocks of shadcn                                                                        | looked at; the missing border of outline links and an alert in a border inside a card came out of it |
 | WebKit, a real phone, a screen reader |                                                                                                                                                     | NOT RUN: not available here; CI runs the WebKit spec                                                 |
@@ -102,3 +102,11 @@ On the final tree, with `feat/optional-integrations` merged:
 | theme of Keycloak | 251709 (36665 gzip) | 129313 (20370 gzip) |
 
 Not explained: in the first run of the picture script the tab of a phone page crashed. 279 further visits to those pages, four at a time, did not repeat it.
+
+## R2, scoped
+
+Snapshot: 1ee2ae5. `sdlc:reviewer`: all twelve findings addressed. `must=0 should=0 minor=1`.
+
+- Minor, fixed: `markup/no-reload` refused a link to a file; one with `download` passes now.
+- Outside its scope, fixed: a skeleton pulsed with reduced motion.
+- Outside its scope, not a fault: the text of "Create project" was estimated too wide for 320 px at 200% text. It fits; `dialog.spec.ts` measures it now.
