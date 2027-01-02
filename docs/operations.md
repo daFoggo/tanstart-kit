@@ -2,7 +2,7 @@
 
 ## Content Security Policy
 
-`securityMiddleware` in `packages/core/src/request/middleware.ts` sends the policy with every page. The browser then runs only our own files and the inline scripts and styles that carry the nonce of this request. TanStack adds the nonce to what it renders.
+`securityMiddleware` in `packages/core/src/request/middleware.ts` sends the policy with every page, unless the answer of a server route brings its own. The browser then runs only our own files and the inline scripts and styles that carry the nonce of this request. TanStack adds the nonce to what it renders.
 
 - **Something from another host** (a script, an image, a font, an API that the browser calls): add the host to the matching directive in `securityMiddleware`. Without it the browser blocks the request and says so in its console.
 - **A `<style>` or `<script>` element in a component:** give it the nonce from `useNonce()` of `@workspace/ui/custom/csp`. The Base UI components take theirs from `NonceProvider` in the root route. A `style` attribute needs nothing: shared components rely on it, for example to hide the real checkbox behind the drawn one.

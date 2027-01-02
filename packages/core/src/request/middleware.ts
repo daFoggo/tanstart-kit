@@ -36,6 +36,7 @@ export const securityMiddleware = createMiddleware().server(
     try {
       const result = await next({ context: { nonce } })
       if (isRedirect(result.response)) return result
+      if (result.response.headers.has("Content-Security-Policy")) return result
       const response = new Response(result.response.body, result.response)
       response.headers.set(
         "Content-Security-Policy",

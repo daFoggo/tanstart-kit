@@ -62,11 +62,14 @@ export function ExamplePage({
         <TabsContent
           value="preview"
           keepMounted
-          className="flex min-w-0 flex-col gap-4"
+          className="flex min-w-0 flex-col gap-4 rounded-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
         >
           {children}
         </TabsContent>
-        <TabsContent value="code" className="min-w-0">
+        <TabsContent
+          value="code"
+          className="min-w-0 rounded-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
+        >
           <ExampleCode name={name} />
         </TabsContent>
       </Tabs>

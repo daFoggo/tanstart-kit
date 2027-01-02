@@ -117,7 +117,7 @@
   "start_checks": "Kiểm tra",
   "start_checks_text": "Kiểu mã, kiểu dữ liệu, kiểm thử đơn vị và kiểm thử trên trình duyệt đều chạy trước mỗi lần phát hành.",
   "start_commands": "Bắt đầu một dự án mới",
-  "start_commands_text": "Bạn cần Node.js 26 và pnpm. Các lệnh này lấy các tệp mà không kèm lịch sử của bộ khung, rồi xóa trang web này. Trên Windows, hãy đọc hướng dẫn trước.",
+  "start_commands_text": "Bạn cần Node.js 26 và pnpm. Các lệnh này lấy các tệp mà không kèm lịch sử của bộ khung, rồi xóa trang web này cùng các ví dụ của nó. Trên Windows, hãy đọc hướng dẫn trước.",
   "start_contents": "Có sẵn những gì",
   "start_data": "Dữ liệu và biểu mẫu",
   "start_data_text": "Danh sách có thể tìm, sắp xếp và chia sẻ bằng đường dẫn. Biểu mẫu chỉ ra chỗ cần sửa ngay cạnh ô nhập.",

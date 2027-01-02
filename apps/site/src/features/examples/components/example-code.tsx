@@ -107,7 +107,7 @@ export function ExampleCode({ name }: { name: ExampleName }) {
         <TabsContent
           key={path}
           value={path}
-          className="flex min-w-0 flex-col gap-2"
+          className="flex min-w-0 flex-col gap-2 rounded-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
         >
           <div className="flex min-w-0 items-center justify-between gap-2">
             <p

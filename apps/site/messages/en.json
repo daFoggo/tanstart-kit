@@ -140,7 +140,7 @@
   "start_checks": "Checks",
   "start_checks_text": "Code style, types, unit tests and browser tests run before each release.",
   "start_commands": "Start a new project",
-  "start_commands_text": "You need Node.js 26 and pnpm. These commands take the files without the history of the kit, and remove this website. On Windows, read the guide first.",
+  "start_commands_text": "You need Node.js 26 and pnpm. These commands take the files without the history of the kit, and remove this website with its examples. On Windows, read the guide first.",
   "start_contents": "What is in it",
   "start_data": "Data and forms",
   "start_data_text": "Lists you can search, sort and share as a link. Forms that say what to correct, beside the field.",

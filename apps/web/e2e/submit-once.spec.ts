@@ -4,17 +4,23 @@ import { holdRequests } from "./helpers/hold-requests"
 import { openAs } from "./helpers/sign-in"
 
 for (const { path, name, save } of [
+  { path: "/login", name: "Password", save: "Sign in" },
   { path: "/dashboard/probe", name: "Name", save: "Add" },
   { path: "/dashboard/probe-form", name: "Display name", save: "Save" },
 ]) {
   test(`${path} sends once while Enter is held down`, async ({ page }) => {
-    await openAs(page, `once-${Date.now()}`, path)
+    if (path === "/login") {
+      await page.goto(path)
+      await page.getByLabel("Email").fill("once@example.test")
+    } else {
+      await openAs(page, `once-${Date.now()}`, path)
+    }
     const release = await holdRequests(page, "**/_serverFn/**", "POST")
     const sent: string[] = []
     page.on("request", (request) => {
       if (request.method() === "POST") sent.push(request.url())
     })
-    const field = page.getByRole("textbox", { name, exact: true })
+    const field = page.getByLabel(name, { exact: true })
     await field.fill("Once")
     await Promise.all(
       Array.from({ length: 15 }, () => page.keyboard.down("Enter"))

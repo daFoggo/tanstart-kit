@@ -149,15 +149,29 @@ export const waitForWrite = defineRule({
     type: "problem",
     messages: {
       early:
-        "mutate returns at once, so the form takes the next Enter before the button is disabled and sends again. Return mutateAsync(…).catch(() => undefined): the form then waits for the answer.",
+        "This does not wait for the answer, so the form takes the next Enter before the button is disabled and sends again. Return mutateAsync(…).catch(() => undefined): the form then waits for the answer.",
     },
   },
   create: ({ report }) => ({
     CallExpression(node) {
       const { callee } = node
-      if (callee.type !== "MemberExpression") return
-      if (callee.property.type !== "Identifier") return
-      if (callee.property.name !== "mutate") return
+      const called =
+        callee.type === "MemberExpression" ? callee.property : callee
+      if (called.type !== "Identifier") return
+      if (called.name !== "mutate") {
+        if (called.name !== "mutateAsync") return
+        let sent: ESTree.Node = node
+        while (
+          sent.parent.type === "MemberExpression" ||
+          (sent.parent.type === "CallExpression" && sent.parent.callee === sent)
+        ) {
+          sent = sent.parent
+        }
+        const isDropped =
+          sent.parent.type === "ExpressionStatement" ||
+          sent.parent.type === "UnaryExpression"
+        if (!isDropped) return
+      }
       let part: ESTree.Node | null = node
       while (part && nameOf(part) !== "onSubmit") part = part.parent
       if (part) report({ node, messageId: "early" })

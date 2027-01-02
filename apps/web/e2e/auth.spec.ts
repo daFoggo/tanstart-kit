@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
 
-import { holdScripts } from "./helpers/hold-requests"
+import { holdRequests, holdScripts } from "./helpers/hold-requests"
 import { loadInParallel } from "./helpers/load-in-parallel"
 import { accountMenu, signIn, signOut } from "./helpers/sign-in"
 
@@ -43,6 +43,27 @@ test("a guest signs in, returns to the page, and signs out", async ({
   expect(await context.cookies()).toEqual([])
   await page.goto("/dashboard/probe")
   await expect(page).toHaveURL(/\/login/)
+})
+
+test("an answer does not take the focus from a person who types", async ({
+  page,
+}) => {
+  await page.goto("/login")
+  const release = await holdRequests(page, "**/_serverFn/**", "POST")
+  await signIn(page, "lan", "wrong")
+  const email = page.getByLabel("Email")
+  const password = page.getByLabel("Password", { exact: true })
+  await email.fill("")
+  await password.fill("")
+  await password.pressSequentially("pass")
+  release()
+  await expect(page.getByRole("alert").first()).toBeVisible()
+  await expect(page.getByRole("button", { name: "Sign in" })).toBeEnabled()
+  await expect(email).toHaveAttribute("aria-invalid", "true")
+  await expect(password).toBeFocused()
+  await page.keyboard.type("word")
+  await expect(password).toHaveValue("password")
+  await expect(email).toHaveValue("")
 })
 
 test("sign-out waits until the page can handle it", async ({ page }) => {

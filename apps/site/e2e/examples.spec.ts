@@ -280,10 +280,69 @@ for (const [prefix, title] of [
     )
     expect(response?.status()).toBe(400)
     await expect(heading(page)).toHaveText(title)
+    await expect(page.locator("body")).toHaveCSS("max-width", "1536px")
     await page.getByRole("link").click()
     await expect(page).toHaveURL(`${prefix}/examples/users`)
   })
 }
+
+for (const prefix of ["", "/vi"]) {
+  test(`the addresses of ${prefix}/examples/sign-in stay whole on a tablet`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 768, height: 1024 })
+    await page.goto(`${prefix}/examples/sign-in`)
+    const addresses = page.getByRole("cell", { name: "@example.test" })
+    await expect(addresses).toHaveCount(2)
+    const lines = await addresses.evaluateAll((cells) =>
+      cells.map((cell) => {
+        const range = document.createRange()
+        range.selectNodeContents(cell)
+        return range.getClientRects().length
+      })
+    )
+    expect(lines).toEqual([1, 1])
+  })
+}
+
+test("the menu of a phone closes when Back changes the page", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto("/docs")
+  const menu = page.getByRole("button", { name: "Menu", exact: true })
+  const sheet = page.getByRole("dialog")
+  await menu.click()
+  await sheet.locator('a[href="/examples/sign-in"]').click()
+  await expect(page).toHaveURL("/examples/sign-in")
+  await expect(sheet).toHaveCount(0)
+  await menu.click()
+  await expect(sheet).toBeVisible()
+  await page.goBack()
+  await expect(page).toHaveURL("/docs")
+  await expect(sheet).toHaveCount(0)
+  await page.goForward()
+  await expect(page).toHaveURL("/examples/sign-in")
+  await expect(sheet).toHaveCount(0)
+})
+
+test("a tab panel shows that it has the focus", async ({ page }) => {
+  await openAs(page, "admin", "/examples/account")
+  const panel = page.getByRole("tabpanel")
+  await expect(panel).toHaveCSS("box-shadow", "none")
+  await page.getByRole("tab", { name: "Preview" }).focus()
+  await page.keyboard.press("Tab")
+  await expect(panel).toBeFocused()
+  await expect(panel).not.toHaveCSS("box-shadow", "none")
+  await page.getByRole("tab", { name: "Code" }).click()
+  await fileTabs(page).first().focus()
+  await page.keyboard.press("Tab")
+  await expect(page.getByRole("tabpanel").last()).toBeFocused()
+  await expect(page.getByRole("tabpanel").last()).not.toHaveCSS(
+    "box-shadow",
+    "none"
+  )
+})
 
 test("a crawler without cookies gets few answers, and none for an index", async ({
   baseURL,

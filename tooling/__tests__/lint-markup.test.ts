@@ -136,6 +136,8 @@ tester.run("confirm-after-answer", confirmAfterAnswer, {
 tester.run("wait-for-write", waitForWrite, {
   valid: [
     "useAppForm({ onSubmit: () => save.mutateAsync(value).catch(() => undefined) })",
+    "useAppForm({ onSubmit: async () => { await save.mutateAsync(value); close() } })",
+    "useAppForm({ onSubmit: () => { return mutateAsync(value).catch(() => undefined) } })",
     "useAppForm({ validators: { onSubmitAsync: () => save.mutateAsync(value) } })",
     "const a = <Button onClick={() => { signOut.mutate() }} />",
   ],
@@ -143,6 +145,9 @@ tester.run("wait-for-write", waitForWrite, {
     "useAppForm({ onSubmit: () => { save.mutate(value) } })",
     "useAppForm({ onSubmit: () => save.mutate(value, { onSuccess }) })",
     "useAppForm({ onSubmit() { if (ready) save.mutate(value) } })",
+    "useAppForm({ onSubmit: () => { mutate(value) } })",
+    "useAppForm({ onSubmit: () => { save.mutateAsync(value).catch(() => undefined) } })",
+    "useAppForm({ onSubmit: () => { void mutateAsync(value) } })",
   ].map((code) => ({ code, errors: [{ messageId: "early" }] })),
 })
 

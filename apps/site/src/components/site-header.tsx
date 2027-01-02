@@ -1,5 +1,5 @@
 import { IconBrandGithub, IconMenu2, IconX } from "@tabler/icons-react"
-import { Link, useHydrated } from "@tanstack/react-router"
+import { Link, useHydrated, useLocation } from "@tanstack/react-router"
 import { Button, buttonVariants } from "@workspace/ui/components/button"
 import {
   Sheet,
@@ -36,7 +36,13 @@ export function SiteHeader({
   Menu: ComponentType<{ onOpen: () => void }>
 }) {
   const hydrated = useHydrated()
+  const { href } = useLocation()
+  const [lastHref, setLastHref] = useState(href)
   const [isOpen, setOpen] = useState(false)
+  if (href !== lastHref) {
+    setLastHref(href)
+    setOpen(false)
+  }
   const close = () => {
     setOpen(false)
   }

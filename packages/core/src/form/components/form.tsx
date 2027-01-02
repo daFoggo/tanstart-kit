@@ -29,6 +29,7 @@ export function Form({
       onSubmit={(event) => {
         event.preventDefault()
         const element = event.currentTarget
+        const sent = form.state.values
         for (const name of Object.keys(form.state.fieldMeta)) {
           form.setFieldMeta(name, (meta) => ({
             ...meta,
@@ -38,7 +39,11 @@ export function Form({
         void form
           .handleSubmit()
           .then(() =>
-            element.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
+            form.state.values === sent
+              ? element
+                  .querySelector<HTMLElement>('[aria-invalid="true"]')
+                  ?.focus()
+              : undefined
           )
       }}
     />

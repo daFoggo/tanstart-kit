@@ -84,7 +84,7 @@ export function RenameTaskForm({ task }: { task: Task }) {
 ```
 
 - Pass the schema that the server function validates with. The form checks it to help the user; the server function checks it because anyone can call it.
-- `validationLogic` checks on every change. A field shows its error once the visitor leaves it filled, or after a submit. `Form` moves the focus to the first wrong field.
+- `validationLogic` checks on every change. A field shows its error once the visitor leaves it filled, or after a submit. `Form` moves the focus to the first wrong field, unless the person has typed since the submit.
 - Send `submitted.current`, not the `value` that the form passes. The check before a submit takes a moment, and `value` holds what was typed in that moment too.
 - Read pending and failure from the mutation. The form state does not know them. `rename.reset()` in `onSubmitCapture` removes the message of the last failure before each attempt. `onSubmitInvalid` is too late: after `onSubmitAsync` it can delete the failure that just arrived.
 - `Form` ignores a submit while another one runs, before your `onSubmitCapture` sees it. Enter held down sends several before the button is disabled.
@@ -97,13 +97,13 @@ Schemas hold no text. `createAppForm` turns the code of a failed check into a me
 
 ## Show what the backend rejects
 
-The form cannot know that a name is taken. So send from `onSubmitAsync`, and give the error to `fieldErrors` with a message for each `code` or status you expect, as `rejected` does above. A form that the backend never rejects can send from `onSubmit` instead: return `save.mutateAsync(value, { onSuccess }).catch(() => undefined)`, and confirm in that `onSuccess`. Never `mutate`, which lint refuses there: it returns at once, and the form takes the next Enter before the button is disabled.
+The form cannot know that a name is taken. So send from `onSubmitAsync`, and give the error to `fieldErrors` with a message for each `code` or status you expect, as `rejected` does above. A form that the backend never rejects can send from `onSubmit` instead: return `save.mutateAsync(submitted.current, { onSuccess }).catch(() => undefined)`, and confirm in that `onSuccess`. Never `mutate`, which lint refuses there: it returns at once, and the form takes the next Enter before the button is disabled.
 
-Confirm the save after `mutateAsync`, in the same function, and not in `onSubmit`: that one also runs after a failure that names no field.
+In `onSubmitAsync`, confirm the save after `mutateAsync`, in the same function, and not in `onSubmit`: that one also runs after a failure that names no field.
 
 Name the fields with `keyof` the type of the input. A field that you add later and forget here is then a type error; give one that the backend never rejects `{}`.
 
-The field gets the message and the focus, and the user can correct it and send again. A field that the backend names without a known `code` shows "This value is not accepted. Try another one". When the backend names fields, only those get a message. `fieldErrors` returns `undefined` when no field is at fault: then [show the failure](#show-a-failed-write) next to the form.
+The field gets the message, and the focus unless the person has typed meanwhile, and the user can correct it and send again. A field that the backend names without a known `code` shows "This value is not accepted. Try another one". When the backend names fields, only those get a message. `fieldErrors` returns `undefined` when no field is at fault: then [show the failure](#show-a-failed-write) next to the form.
 
 ## Show a failed write
 
