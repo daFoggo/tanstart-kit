@@ -1,0 +1,47 @@
+{
+  "name": "site",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vp dev --port 3002",
+    "build": "vp build",
+    "messages": "paraglide-js compile --project ./project.inlang",
+    "test": "vp test run",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@tabler/icons-react": "^3.64.0",
+    "@tanstack/react-query": "^5.109.0",
+    "@tanstack/react-router": "^1.172.1",
+    "@tanstack/react-router-ssr-query": "^1.167.4",
+    "@tanstack/react-start": "^1.170.3",
+    "@workspace/core": "workspace:*",
+    "@workspace/ui": "workspace:*",
+    "nitro": "3.0.26123000",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@babel/core": "^8.1.9",
+    "@inlang/paraglide-js": "3.5.2",
+    "@inlang/plugin-message-format": "^4.6.4",
+    "@playwright/test": "^1.66.1",
+    "@rolldown/plugin-babel": "^0.3.2",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "@workspace/typescript-config": "workspace:*",
+    "babel-plugin-react-compiler": "^1.0.0",
+    "marked": "^18.4.5",
+    "shiki": "^4.8.3",
+    "tailwindcss": "^4.3.5",
+    "vite": "catalog:",
+    "vite-plus": "catalog:"
+  },
+  "engines": {
+    "node": "26.x"
+  }
+}

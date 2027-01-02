@@ -43,6 +43,6 @@ test.each(settings)("every language of %s has its own address", (file) => {
     }
 })
 
-test("both apps have languages to check", () => {
-  expect(settings).toHaveLength(2)
+test("the apps have languages to check", () => {
+  expect(settings.length).toBeGreaterThan(1)
 })

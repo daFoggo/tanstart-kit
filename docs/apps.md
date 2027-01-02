@@ -71,16 +71,15 @@ Outside the copy, add the new app to:
 | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `apps/web/vite.config.ts`                                       | web answers 404: it needs a variable for the origin, a `devProxy` rule and two `routeRules`                                                                                                                                               |
 | `apps/web/.env.example` and `Dockerfile`                        | nobody knows the variable, or the image of web is built without it and answers 404: it needs an `ARG`                                                                                                                                     |
-| `packages/core/src/request/url-patterns.ts`                     | `/<name>/vi` goes to the English page: put the app before the empty base, which matches every address                                                                                                                                     |
+| `packages/core/src/request/url-patterns.ts`                     | `/<name>/vi` goes to the English page: put the app before the empty base, which matches every address, and add its addresses to the test beside it                                                                                        |
 | the settings that [both apps share](#what-both-apps-must-share) | without a secret, or both `WEB_ORIGIN` and `REDIS_URL`, it answers 500; without the provider it asks a signed-in visitor to sign in again; another `SESSION_SECRET` sends a signed-in visitor round in a circle without a line in the log |
 | a link in web or in the dashboard                               | nobody finds it                                                                                                                                                                                                                           |
 | `apps/web/playwright.config.ts` and its ports                   | no browser test opens it                                                                                                                                                                                                                  |
 | `tooling/check-image.sh` and `.github/workflows/ci.yml`         | nothing builds its image. The step that counts forwarding routes sees only the dashboard, and stays green when the new rules are wrong: give it the new origin and a count of its own                                                     |
 | [its Vercel project](operations.md#two-projects)                | it is not deployed                                                                                                                                                                                                                        |
 
-`pnpm test` stops at three more places:
+`pnpm test` stops at two more places:
 
-- `packages/core/src/request/__tests__/url-patterns.test.ts` counts the apps and lists their addresses.
 - `tooling/__tests__/messages.test.ts` refuses a text that stands in two apps: move it to `packages/core/messages`. Only `error_home` and `error_bad_url_text` stay in each app, and there every app needs its own words.
 - `tooling/__tests__/server-functions.test.ts` lists each server function without a guard, by a name that may exist once. Rename one that you copied, such as `getSidebarOpen`, and add the new name with its reason; or move it to a shared package.
 

@@ -68,14 +68,16 @@ It comes before the examples move, as it touches nothing that stage 4 changes.
 
 Files: new `apps/site/**` with `guides.ts`, `reset.ts`, `src/features/guides/**`, `src/routes/**`; `.github/workflows/reset.yml`; root `package.json` (`"reset-project": "node apps/site/reset.ts"`); `ci.yml`.
 
-- `guides.ts` is a Vite plugin with `virtual:guides` (names, titles, groups), one lazy module for each guide, and a lazy index for the search. Slugs of headings as in `docs-links.test.ts`; both use one function in `tooling/`.
-- Pages: `/` (what the kit is, how to start, links), `/docs/$name`, in English and `/vi`. The shell is the stock sidebar. Table of contents from `h2` and `h3`. Search in the stock `Command`, opened by a button and by Ctrl or Cmd K. The site runs on port 3002 with no variable.
+- `guides.ts` is a Vite plugin with `virtual:guides` (names and titles; the groups are a list in `src/features/guides/groups.ts`), one lazy module for each guide, and a lazy index for the search. Slugs of headings as in `docs-links.test.ts`; both use `tooling/heading-slug.ts`.
+- Pages: `/` (what the kit is, how to start, links), `/docs` (the list of guides) and `/docs/<name>`, in English and `/vi`. The shell is the stock sidebar. Table of contents from `h2` and `h3`. Search in the stock `Command`, opened by a button and by Ctrl or Cmd K. The site runs on port 3002 with no variable.
 
-- [ ] Renderer with a unit test over all guides; an unknown element fails it.
-- [ ] Search, contents, copy button; e2e in `apps/site` for keyboard, phone width, both languages, no English name on the Vietnamese frame outside `lang="en"`. `ci.yml` runs the e2e suite of each app that has one.
-- [ ] `reset.ts`, started from any folder: check `git status` (or `--force`), check that all targets exist, then delete, edit `package.json`, run `pnpm install`, print the next steps.
-- [ ] `reset.yml`: copy, reset, `git status` shows only the expected paths, check, knip, test, build. Start guide: reset before the first commit.
-- [ ] Pictures beside the shadcn and Supabase docs.
+- [x] Renderer with a unit test over all guides; an unknown element fails it.
+- [x] Search, contents, copy button; e2e in `apps/site` for keyboard, phone width, both languages, no English name on the Vietnamese frame outside `lang="en"`. `ci.yml` runs the e2e suite of each app that has one.
+- [x] `reset.ts`, started from any folder: check `git status` (or `--force`), check that `apps/site` and `reset.yml` exist (stage 6 adds `apps/web/vercel.json` to both lists: the script and its test), then delete, edit `package.json`, run `pnpm install`, print the next steps.
+- [x] `reset.yml`: copy, reset, `git status` shows only the expected paths, check, knip, test, build. Start guide: reset before the first commit.
+- [x] Pictures beside the shadcn and Supabase docs.
+
+Built: [the record](../2027-01-02-plain-base-site/review.md).
 
 ## Stage 6: examples in the site, and the live address (`feat/site-examples`) [8, 11, 14, 15, 16]
 
