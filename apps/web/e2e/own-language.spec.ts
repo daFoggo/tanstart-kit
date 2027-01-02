@@ -102,11 +102,12 @@ for (const { name, ...viewport } of [
   })
 }
 
-for (const user of ["forbidden", "busy-vi", "gone", "down"]) {
+for (const user of ["forbidden", "busy", "gone", "down"]) {
   test(`the Vietnamese page for ${user} has no English word`, async ({
     page,
   }) => {
-    await openAs(page, user, "/dashboard/vi/probe")
+    const account = user === "busy" ? `busy-vi-${Date.now()}` : user
+    await openAs(page, account, "/dashboard/vi/probe")
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
     expect(await findEnglish(page.locator("html"))).toEqual([])
   })

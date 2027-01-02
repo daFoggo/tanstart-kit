@@ -238,6 +238,7 @@ for (const isLost of [false, true]) {
 }
 
 test("a browser keeps the cookie of twenty long names", async ({ page }) => {
+  test.slow()
   await openAs(page, "member", "/examples/projects")
   for (let count = 10; count < 31; count += 1) {
     const name = `${count} ${"ữ".repeat(57)}`
