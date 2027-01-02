@@ -566,13 +566,13 @@ test("no sentence of five words or more repeats across guides and skills", () =>
 test.runIf(website.length)("refuses a name that only the website has", () => {
   const app = website[0] ?? ""
   const parts = `${app}/src/features/guides/components`
-  expect(read(`${parts}/guide-nav.tsx`)).toContain("GuideNav")
+  expect(read(`${parts}/guide-body.tsx`)).toContain("GuideBody")
   expect(existsSync(`${app}/guides.ts`)).toBe(true)
-  const text = `\`${app}/guides.ts\` \`guide-nav.tsx\` \`GuideNav\` \`marked\``
+  const text = `\`${app}/guides.ts\` \`guide-body.tsx\` \`GuideBody\` \`marked\``
   expect(brokenCodePaths("README.md", text)).toEqual([
     `${app}/guides.ts`,
-    "guide-nav.tsx",
+    "guide-body.tsx",
   ])
-  expect(unknownNames("README.md", text)).toEqual(["GuideNav"])
+  expect(unknownNames("README.md", text)).toEqual(["GuideBody"])
   expect(unknownPackages(text)).toEqual(["marked"])
 })

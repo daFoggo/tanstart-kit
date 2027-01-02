@@ -1,6 +1,6 @@
 # The guides stand alone
 
-Status: waits for review
+Status: R1 fixed, waits for the scoped re-check
 
 Plan: stage 6 of [the plain base](../2027-01-02-plain-base/plan.md), the guide side. Requirement 11, and the ground for 12. `<base>`: `fd55074`.
 
@@ -25,7 +25,7 @@ Someone with only the guides and the skills builds a list with search, sort and 
 
 ## Decisions
 
-- **The script stays, no CI job runs it yet.** The test shares its parser, so its fast half (names, imports, "Change" blocks) runs in every `pnpm test`. The full proof needs a stripped copy, two builds and about a minute. `apps/site/e2e/reset.spec.ts` already makes such a copy: one more step there would run it for each pull request. That file belongs to another branch.
+- **The script stays, and CI runs it.** Its parser is shared with the test, so names, imports and "Change" blocks are checked in every `pnpm test`. `apps/site/e2e/reset.spec.ts` runs the script in its stripped copy, for each pull request.
 - **`list-pages.tsx`, not `table-pages.tsx`**: the test page of the base has a file of the old name, and lint refuses a second one.
 
 ## Proof
@@ -44,3 +44,47 @@ The copies were made outside the repository and are deleted. In each: the four e
 | A person who knows only the guides can build it | NOT RUN | nobody fresh has tried; that is requirement 12                                                                                                                                                                                                                              |
 | The tree that `feat/site-examples` will commit  | NOT RUN | it does not exist yet: run the script there once more                                                                                                                                                                                                                       |
 | `pnpm rehearse`                                 | NOT RUN | nothing is pushed from here                                                                                                                                                                                                                                                 |
+
+## Round 1
+
+Two first reads, at `cd256e2`. A is `sdlc:reviewer`, B the second read.
+
+**B1, Enter while a write is pending: not as described, but a duplicate write in Safari was real.** Measured on `/dashboard/probe` with the answer held, requests sent:
+
+| What the person does                        | Chromium | WebKit |
+| ------------------------------------------- | -------- | ------ |
+| Enter, wait half a second, Enter twice more | 1        | 1      |
+| Enter three times at once                   | 1        | 3      |
+| Enter held down, 15 repeats                 | 1        | 7      |
+| two clicks, or two submits, in one tick     | 1        | 1      |
+
+Once the button is busy, nothing gets through: Enter makes the browser click it, and Base UI stops that click, so there is no second submit event. Before the button is drawn as busy, every Enter is a submit. `Form` now ignores a submit while `isSubmitting`, before the caller's `onSubmitCapture` runs; the printed forms need no change. `apps/web/e2e/submit-once.spec.ts` runs in WebKit: 7 requests without the guard, 1 with it. Every form that uses `Form` of `@workspace/core` with `onSubmitAsync` had the fault, also the examples and projects built on the kit. The form that sends from `onSubmit` with `mutate` sent 1 request with and without the guard.
+
+- Fixed: A1 the comment is explained in `auth.md` and `standards.md`, and `apps.md` no longer speaks of a list. True only together with `feat/site-examples`, whose lint and test know the comment.
+- Fixed: A2 deleting the comment and the five lines below it is enough; done in the copy, all checks pass.
+- Fixed: A3 four rows name `/dashboard/probe`. The session rows keep any page: those accounts fail at the token.
+- Fixed: A4 the script also builds the dashboard twice and refuses a `diff` block without its "Change" line. Cost here: 80 seconds (24 for the script, 55 for the second `check`, `knip` and `test`). The whole spec took 3.3 minutes; its limit is 15. CI is slower and was not measured. On this branch alone the spec cannot pass: `lib/pages.ts` still stands in the dashboard, so the script refuses. It needs the merge.
+- Fixed: A5, A6, A7, A9 as proposed.
+- Fixed: A8 and B7 the list is "Check it" in `add-a-feature.md`; the skill links to it, `ui.md` links to the four specs in `testing.md`.
+- Fixed: B2 the sentence names only `alert-dialog`, which the base keeps.
+- Fixed: B3 one `read` for the script and the test, without `\r`. Tried with every guide in CRLF: 174 tests pass.
+- Fixed: B4 packages are compared with the `dependencies` of the base and the patched ones; a package of the website alone is refused; `+` lines are read; the self-test first asserts that its names exist, which already found one that `feat/site-examples` lacks. Names such as `code-block` without an ending still pass: the test cannot tell them from words.
+- Fixed: B5 the form of the test page, and "Probe static" as the second page.
+- Fixed: B6 the script does the builds, `standards.md` says where to run it.
+- Fixed: B8 the test waits for the answer of the second try.
+- Fixed: B9 languages come from the settings; only paths under `apps/`, `packages/` and `tooling/` are blocks; flags, several packages, comments and placeholders are read right.
+- Fixed: B10 "Add to" throws when the file does not end as expected; the guides are sorted.
+- Fixed: B11 all four.
+
+### Proof of round 1
+
+The copy: this branch at `d2628e7` merged with `feat/site-examples` at `6bb10db`, without a conflict, the lines of A2 deleted, and the new self-test of B4. It is deleted.
+
+| What                                                                      | Result  | Evidence                                                                                                                                                                                                                                     |
+| ------------------------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The merged tree                                                           | PASS    | `pnpm check`, `pnpm knip`, `pnpm test` exit 0                                                                                                                                                                                                |
+| `reset.spec.ts` with `CI=1`                                               | PASS    | 1 passed, 3.3 minutes                                                                                                                                                                                                                        |
+| The guides, pasted after `pnpm reset-project`                             | PASS    | script, `check`, `knip`, `test` exit 0; the new pages added to three measuring specs and the rename form to `submit-once`, then `tasks`, `layout`, `layout-shift`, `state-boxes`, `own-language`, `submit-once`, `forms`, `probe`: 68 passed |
+| This branch                                                               | BRANCH  |
+| The two new empty states in a browser                                     | NOT RUN | type check and lint only: the fake backend of the guide always has members and tasks                                                                                                                                                         |
+| `feat/site-examples` after `6bb10db`, `pnpm rehearse`, Linux, real Safari | NOT RUN | WebKit of Playwright stands for Safari                                                                                                                                                                                                       |
