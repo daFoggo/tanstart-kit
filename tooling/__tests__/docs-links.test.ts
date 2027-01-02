@@ -4,6 +4,8 @@ import { basename, dirname, join } from "node:path"
 
 import { expect, test } from "vite-plus/test"
 
+import { slugOf } from "../heading-slug"
+
 const skillFiles = globSync(
   ".agents/skills/{tanstart-base,ui-flow,verify-web}/SKILL.md"
 )
@@ -119,10 +121,7 @@ function brokenCodePaths(file: string, text = read(file)) {
 
 function anchors(text: string) {
   return [...withoutCode(text).matchAll(/^#+ (.+)$/gm)].map(([, title = ""]) =>
-    title
-      .toLowerCase()
-      .replaceAll(/[^\p{L}\p{N}\s_-]/gu, "")
-      .replaceAll(" ", "-")
+    slugOf(title)
   )
 }
 

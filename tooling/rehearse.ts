@@ -87,18 +87,24 @@ export function specsToRun(specs: string[], named: string[], list: List) {
   return [...new Set([...named, ...affected])]
 }
 
+// why: Playwright writes the project before the file only when the config has projects, https://playwright.dev/docs/test-projects
+export const filesIn = (listing: string) =>
+  Array.from(
+    listing.matchAll(/^ +(?:\[[^\]]+\] › )?(\S+\.spec\.ts):/gm),
+    ([, file = ""]) => file
+  )
+
 const listChanged =
   (base: string): List =>
   (app, env) =>
-    Array.from(
+    filesIn(
       execFileSync(
         "node",
         `node_modules/@playwright/test/cli.js test --only-changed=${base} --list --pass-with-no-tests`.split(
           " "
         ),
         { cwd: app, encoding: "utf8", env: { ...process.env, ...env } }
-      ).matchAll(/› (\S+\.spec\.ts):/g),
-      ([, file = ""]) => file
+      )
     )
 
 const checkout = `cd /work

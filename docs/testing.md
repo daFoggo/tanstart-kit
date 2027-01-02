@@ -90,4 +90,4 @@ The test realm accepts redirects to ports 3000 and 4173 only, so leave `E2E_PORT
 
 ## Two servers with Redis
 
-`docker compose up -d --wait` also starts a Redis. Leave `E2E_PORT` unset here too. `E2E_REDIS=1 pnpm test:e2e` runs only `e2e/redis.spec.ts`, against two servers on ports 4173 and 4175 and a Keycloak realm that takes each refresh token once. It is a run of its own, because it uses up the shared limit of browser errors.
+`docker compose up -d --wait` also starts a Redis. Leave `E2E_PORT` unset here too. `E2E_REDIS=1 pnpm --filter web test:e2e` runs only `e2e/redis.spec.ts`, against two servers on ports 4173 and 4175 and a Keycloak realm that takes each refresh token once. It is a run of its own, because it uses up the shared limit of browser errors.

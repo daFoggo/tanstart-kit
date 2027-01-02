@@ -100,7 +100,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter web exec playwright install --with-deps chromium webkit
       - run: docker compose up -d --wait
-      - run: pnpm test:e2e --shard=${{ matrix.run }} # builds the app first
+      - run: pnpm test:e2e --shard=${{ matrix.run }} # every app that has the script; each builds first
         if: matrix.run != 'redis'
         env:
           E2E_KEYCLOAK: "1"

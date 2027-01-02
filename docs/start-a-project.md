@@ -4,8 +4,8 @@ A project takes the files of the kit in one commit, without the kit's history. I
 
 ## Take the files
 
-1. Start on a clean tree. On Windows, turn on Developer Mode and run `git config core.symlinks true`.
-2. If the repository has a real folder at `.claude/skills/<name>` for a skill that the kit has too, delete it and commit that first. The kit puts a link there, and with both in one commit the hook fails: "is beyond a symbolic link".
+1. For a new project, run `git init` in an empty folder. In a repository that you have, start on a clean tree. On Windows, turn on Developer Mode and run `git config core.symlinks true`.
+2. If the repository has a real folder at `.claude/skills/<name>` for a skill that the kit has too, delete it and commit that first. The kit puts a link there, and with both in one commit the hook fails: "is beyond a symbolic link". If you have an app called `site`, rename it first too: the kit brings its own, and step 6 deletes it.
 3. Bring the files in, all but the kit's old records:
 
    ```bash
@@ -18,16 +18,19 @@ A project takes the files of the kit in one commit, without the kit's history. I
 
    Put back what you need from a replaced file: `git show HEAD:<file>` prints yours. Keep [lessons.md](sdlc/lessons.md) and [debt.md](sdlc/debt.md): they are about code that you now have.
 
-4. Rename: `name` in `package.json`, the titles of `README.md`, `CLAUDE.md` and `AGENTS.md`, the clone and deploy addresses in `README.md`, and the last rule of `CLAUDE.md` if `main` does not deploy. The Keycloak theme and its test realm are called `tanstart`; rename them only when you ship the theme. Empty `delegated` in `.claude/sdlc.json`: what an agent may approve or merge alone is for the owner of the new project to say.
+4. Rename: `name` in `package.json`, the titles of `README.md`, `CLAUDE.md` and `AGENTS.md`, and the last rule of `CLAUDE.md` if `main` does not deploy. Change the clone and deploy addresses in `README.md` later, when you have them. The Keycloak theme and its test realm are called `tanstart`; rename them only when you ship the theme. Empty `delegated` in `.claude/sdlc.json`: what an agent may approve or merge alone is for the owner of the new project to say.
 5. Keep the checks off folders that are not part of the base: add them to `generated` in `vite.config.ts` and to `ignore` in `knip.json`.
-6. Install, which also sets the hooks, then check and commit:
+6. Install, which also sets the hooks. Then remove the website of the kit, which shows these guides and deletes itself with one command, check and commit:
 
    ```bash
    pnpm install
+   pnpm reset-project --force # the files are not committed yet
    pnpm check && pnpm knip && pnpm test
    git add -A
    git commit -m "chore: start from tanstart-kit at <commit>" -m "Sdlc-Lane: S"
    ```
+
+   The install ends with a list of packages that wait for `pnpm approve`, because they bring skills for agents. Nothing in the kit needs that: leave it.
 
 Put nothing else in this commit. The commit that adds `tooling/check-sdlc.ts` owes no record for new pages, because the kit already has theirs, and the check cannot tell yours from the kit's. Everything after it is checked in full.
 
@@ -44,5 +47,5 @@ git cherry-pick -x <commit>
 node tooling/check-sdlc.ts range HEAD~1 # no hook reads a clean pick, but CI does
 ```
 
-- When Git reports a conflict for an old record that you left behind, `git rm` it.
+- When Git reports a conflict for an old record that you left behind, or for a file of the website that you removed, `git rm` it.
 - Most commits carry their own record and pass. One that only edits or cites an old record is refused. Give it a short record of yours, `docs/sdlc/<date>-<slug>/review.md`, that names the kit's commit: `git add` it, then `git cherry-pick --continue` after a conflict, or `git commit --amend` after a clean pick. In the message, remove an `Sdlc-Review:` line that names a record you do not have.

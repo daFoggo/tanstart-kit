@@ -60,7 +60,7 @@
       "reason": "skips the CI gate: the repo owner approves. Production normally deploys from main"
     }
   ],
-  "tests": ["**/__tests__/**", "apps/web/e2e/**", "apps/dashboard/e2e/**"],
+  "tests": ["**/__tests__/**", "apps/*/e2e/**"],
   "riskyPaths": [
     "packages/auth/**",
     "packages/core/**",

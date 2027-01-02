@@ -7,6 +7,7 @@ import {
   browserRuns,
   cpus,
   dockerfile,
+  filesIn,
   readWorkflow,
   specsToRun,
   steps,
@@ -134,4 +135,12 @@ test("a changed e2e file that needs Redis is named as left to CI", () => {
   )
   expect(browserRuns(found).left).toEqual(["apps/web/e2e/redis.spec.ts"])
   expect(found).toHaveLength(2)
+})
+
+test("the changed files are found in a list with and without projects", () => {
+  expect(
+    filesIn(
+      "Listing tests:\n  [chromium] › a.spec.ts:1:1 › x\n  b.spec.ts:2:1 › y\n  b.spec.ts:3:1 › see › c.spec.ts:1\nTotal: 3 tests in 2 files\n"
+    )
+  ).toEqual(["a.spec.ts", "b.spec.ts", "b.spec.ts"])
 })
