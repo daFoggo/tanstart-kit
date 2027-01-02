@@ -2,7 +2,7 @@ import { useQuery, useSuspenseQuery } from "@tanstack/react-query"
 import { createFileRoute, isRedirect } from "@tanstack/react-router"
 import { PageHeading } from "@workspace/core/components/page-heading"
 import { ApiError } from "@workspace/core/errors/api-error"
-import { Page } from "@workspace/ui/components/page"
+import { Page } from "@workspace/ui/custom/page"
 
 import { currentUserQuery } from "@/features/auth/queries"
 import { displayNameQuery } from "@/features/preferences/queries"

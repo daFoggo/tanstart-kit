@@ -5,16 +5,11 @@ function Table({ className, ...props }: React.ComponentProps<"table">) {
   return (
     <div
       data-slot="table-container"
-      role={props["aria-label"] === undefined ? undefined : "group"}
-      aria-label={props["aria-label"]}
-      className="relative w-full scroll-fade-x overflow-x-auto outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden focus-visible:ring-inset in-data-[slot=card]:first:rounded-t-xl in-data-[slot=card]:last:rounded-b-xl"
+      className="relative w-full overflow-x-auto"
     >
       <table
         data-slot="table"
-        className={cn(
-          "w-full caption-bottom text-sm tabular-nums transition-opacity aria-busy:opacity-60",
-          className
-        )}
+        className={cn("w-full caption-bottom text-sm", className)}
         {...props}
       />
     </div>
@@ -59,7 +54,7 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
     <tr
       data-slot="table-row"
       className={cn(
-        "border-b transition-colors has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted",
+        "border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted",
         className
       )}
       {...props}
@@ -72,7 +67,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
     <th
       data-slot="table-head"
       className={cn(
-        "h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground in-data-[slot=card]:first:pl-(--card-spacing) in-data-[slot=card]:last:pr-(--card-spacing) in-data-[slot=table-body]:font-normal in-data-[slot=table-body]:text-muted-foreground [&:has([role=checkbox])]:pr-0",
+        "h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props}
@@ -80,29 +75,14 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
   )
 }
 
-function TableCell({
-  className,
-  wrap = false,
-  ...props
-}: React.ComponentProps<"td"> & { wrap?: boolean }) {
+function TableCell({ className, ...props }: React.ComponentProps<"td">) {
   return (
     <td
       data-slot="table-cell"
-      data-wrap={wrap || undefined}
       className={cn(
-        "p-2 align-middle whitespace-nowrap in-data-[slot=card]:first:pl-(--card-spacing) in-data-[slot=card]:last:pr-(--card-spacing) data-wrap:min-w-24 data-wrap:wrap-anywhere data-wrap:whitespace-normal [&:has([role=checkbox])]:pr-0",
+        "p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0",
         className
       )}
-      {...props}
-    />
-  )
-}
-
-function TableMissing({ className, ...props }: React.ComponentProps<"span">) {
-  return (
-    <span
-      data-slot="table-missing"
-      className={cn("text-muted-foreground", className)}
       {...props}
     />
   )
@@ -129,6 +109,5 @@ export {
   TableHead,
   TableRow,
   TableCell,
-  TableMissing,
   TableCaption,
 }

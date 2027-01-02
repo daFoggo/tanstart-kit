@@ -1,8 +1,12 @@
 import { EventEmitter, once } from "node:events"
 
 import { expect, test } from "@playwright/test"
+import type { Page } from "@playwright/test"
 
 import { accountMenu, signIn } from "./helpers/sign-in"
+
+const mainMenu = (page: Page) =>
+  page.getByRole("navigation", { name: "Main menu" })
 
 test("every control shows its focus in forced colors", async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active" })
@@ -18,15 +22,19 @@ test("every control shows its focus in forced colors", async ({ page }) => {
   expect(await outline()).toBe("BUTTON solid")
   await signIn(page, "lan")
   await expect(accountMenu(page)).toBeEnabled()
-  for (const name of ["Next", "Probe", "Name"]) {
+  for (const link of [
+    page.getByRole("link", { name: "Next" }),
+    mainMenu(page).getByRole("link", { name: "Probe", exact: true }),
+    page.getByRole("link", { name: "Name" }),
+  ]) {
     // oxlint-disable-next-line no-await-in-loop -- one element has the focus at a time
-    await page.getByRole("link", { name, exact: true }).focus()
+    await link.focus()
     // oxlint-disable-next-line no-await-in-loop -- one element has the focus at a time
     expect(await outline()).toBe("A solid")
   }
   await accountMenu(page).focus()
   await expect(
-    page.getByRole("link", { name: "Probe", exact: true })
+    mainMenu(page).getByRole("link", { name: "Probe", exact: true })
   ).toHaveCSS("outline-style", "none")
 })
 
@@ -71,7 +79,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     await signIn(page, "lan")
     await expect(accountMenu(page)).toBeEnabled()
     for (const chosen of [
-      page.getByRole("link", { name: "Probe", exact: true }),
+      mainMenu(page).getByRole("link", { name: "Probe", exact: true }),
       page.getByRole("link", { name: "English" }),
       page.getByRole("button", { name: "System" }),
     ]) {
@@ -101,7 +109,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       })
     }
     await accountMenu(page).click()
-    for (const slot of ["frame", "card", "dropdown-menu-content"]) {
+    for (const slot of ["card", "dropdown-menu-content"]) {
       // oxlint-disable-next-line no-await-in-loop -- one panel after the other
       await expect(page.locator(`[data-slot=${slot}]`).first()).toHaveCSS(
         "outline-style",
@@ -125,53 +133,6 @@ test("one Escape closes the menu on a phone", async ({ page }) => {
   await sheet.getByRole("link", { name: "Overview" }).focus()
   await page.keyboard.press("Escape")
   await expect(sheet).toBeHidden()
-})
-
-const nested = [
-  [
-    "[data-slot=frame]",
-    "[data-slot=card], [data-slot=item], [data-slot=input-group]",
-  ],
-  ["[data-slot=dropdown-menu-content]", "[role=menuitem]"],
-  ["[data-slot=input-group]", "[data-slot=input-group-addon] > *"],
-] as const
-
-test("a corner runs parallel to the corner around it", async ({ page }) => {
-  const uneven = () =>
-    page.evaluate(
-      (pairs) =>
-        pairs.flatMap(([outside, inside]) =>
-          [...document.querySelectorAll(outside)].flatMap((outer) => {
-            const around = parseFloat(getComputedStyle(outer).borderRadius)
-            const box = outer.getBoundingClientRect()
-            return [...outer.querySelectorAll(inside)].flatMap((inner) => {
-              const radius = parseFloat(getComputedStyle(inner).borderRadius)
-              const { left, right, top, bottom } = inner.getBoundingClientRect()
-              const gap = Math.min(
-                left - box.left,
-                box.right - right,
-                top - box.top,
-                box.bottom - bottom
-              )
-              return gap < around && Math.abs(radius - (around - gap)) > 1
-                ? [`${inside}: ${radius} in ${around}, ${gap} apart`]
-                : []
-            })
-          })
-        ),
-      nested
-    )
-  await page.goto("/login?redirect=/dashboard/probe?q=1")
-  await expect(page.getByLabel("Email")).toBeEnabled()
-  expect.soft(await uneven()).toEqual([])
-  await signIn(page, "lan")
-  await expect(accountMenu(page)).toBeEnabled()
-  await accountMenu(page).click()
-  await expect(page.getByRole("menu")).toBeVisible()
-  await expect.configure({ soft: true }).poll(uneven).toEqual([])
-  await page.goto("/dashboard/probe-form")
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
-  expect(await uneven()).toEqual([])
 })
 
 test("with reduced motion the menu of a phone does not move", async ({

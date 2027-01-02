@@ -1,7 +1,7 @@
 import { IconMapPinOff } from "@tabler/icons-react"
 import { Link, useLocation } from "@tanstack/react-router"
-import { ButtonLink } from "@workspace/ui/components/button"
-import { StatePage } from "@workspace/ui/components/state"
+import { buttonVariants } from "@workspace/ui/components/button"
+import { StatePage } from "@workspace/ui/custom/state"
 
 import { ErrorHeading } from "./error-heading"
 
@@ -21,7 +21,9 @@ export function DefaultNotFound({
       title={<ErrorHeading cause={href}>{title}</ErrorHeading>}
       description={text}
     >
-      <ButtonLink render={<Link to="/" />}>{homeLabel}</ButtonLink>
+      <Link to="/" className={buttonVariants()}>
+        {homeLabel}
+      </Link>
     </StatePage>
   )
 }

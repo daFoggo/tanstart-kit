@@ -1,7 +1,6 @@
 import { IconSearch, IconX } from "@tabler/icons-react"
 import { Link, useLocation, useNavigate } from "@tanstack/react-router"
-import { ButtonLink } from "@workspace/ui/components/button"
-import { SearchForm } from "@workspace/ui/components/form"
+import { buttonVariants } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import {
   InputGroup,
@@ -9,6 +8,8 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "@workspace/ui/components/input-group"
+import { SearchForm } from "@workspace/ui/custom/form"
+import { cn } from "@workspace/ui/lib/utils"
 import { useState } from "react"
 import type { ComponentProps } from "react"
 
@@ -21,22 +22,18 @@ const FIELD = "projects-search"
 export function ClearSearch({
   search,
   ...props
-}: Omit<ComponentProps<typeof ButtonLink>, "render"> & {
+}: Pick<ComponentProps<"a">, "className" | "children" | "aria-label"> & {
   search: ProjectsSearch
 }) {
   return (
-    <ButtonLink
+    <Link
       {...props}
-      render={
-        <Link
-          to="/projects"
-          search={{ ...search, q: "", page: 1 }}
-          activeOptions={{ exact: true }}
-          onClick={() => {
-            document.getElementById(FIELD)?.focus()
-          }}
-        />
-      }
+      to="/projects"
+      search={{ ...search, q: "", page: 1 }}
+      activeOptions={{ exact: true }}
+      onClick={() => {
+        document.getElementById(FIELD)?.focus()
+      }}
     />
   )
 }
@@ -61,7 +58,7 @@ export function ProjectSearch({ search }: { search: ProjectsSearch }) {
       }}
     >
       <Input type="hidden" name="sort" value={search.sort} />
-      <InputGroup variant="panel" className="min-w-0 flex-1">
+      <InputGroup className="max-w-sm">
         <InputGroupInput
           type="search"
           id={FIELD}
@@ -83,8 +80,9 @@ export function ProjectSearch({ search }: { search: ProjectsSearch }) {
           {search.q && (
             <ClearSearch
               search={search}
-              variant="ghost"
-              size="icon-xs"
+              className={cn(
+                buttonVariants({ variant: "ghost", size: "icon-xs" })
+              )}
               aria-label={m.projects_clear()}
             >
               <IconX aria-hidden="true" />

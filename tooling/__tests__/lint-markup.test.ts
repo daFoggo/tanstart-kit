@@ -4,7 +4,13 @@ import { matchesGlob } from "node:path"
 import { RuleTester } from "vite-plus/lint/plugins-dev"
 import { describe, expect, it, test } from "vite-plus/test"
 
-import { componentsOnly, confirmAfterAnswer, noOwnText } from "../lint-markup"
+import {
+  componentsOnly,
+  confirmAfterAnswer,
+  mergeVariants,
+  noOwnText,
+  noReload,
+} from "../lint-markup"
 
 RuleTester.describe = describe
 RuleTester.it = it
@@ -20,7 +26,7 @@ tester.run("components-only", componentsOnly, {
     "const a = <section><h2>{title}</h2><p>{text}</p></section>",
     "const a = <ul><li><span /></li></ul>",
     "const a = <svg><path /></svg>",
-    "const a = <ButtonLink render={<Link to='/' />} />",
+    "const a = <CardTitle render={<a />} />",
     "const a = <form.Form />",
     "const a = createElement(Card)",
     "const a = createElement('p')",
@@ -29,7 +35,7 @@ tester.run("components-only", componentsOnly, {
     { code: "const a = <form />", errors: raw },
     { code: "const a = <img alt='' />", errors: raw },
     { code: "const a = <main />", errors: raw },
-    { code: "const a = <CardTitle render={<a />} />", errors: raw },
+    { code: "const a = <CardTitle render={<label />} />", errors: raw },
     { code: "const a = createElement('input')", errors: raw },
     { code: "const a = React.createElement('table')", errors: raw },
     {
@@ -66,6 +72,42 @@ tester.run("no-own-text", noOwnText, {
     { code: "function A({ label = 'Sidebar' }) {}", errors: text },
     { code: "function A({ closeLabel = 'Close' }) {}", errors: text },
     { code: "function A({ title: t, text = 'Next' }) {}", errors: text },
+  ],
+})
+
+tester.run("merge-variants", mergeVariants, {
+  valid: [
+    "const a = <a className={buttonVariants()} />",
+    "const a = <a className={cn(buttonVariants({ variant: 'outline' }), 'h-auto')} />",
+  ],
+  invalid: [
+    {
+      code: "const a = <a className={buttonVariants({ variant: 'outline' })} />",
+      errors: [{ messageId: "bare" }],
+    },
+  ],
+})
+
+const reload = [{ messageId: "reload" }]
+tester.run("no-reload", noReload, {
+  valid: [
+    "const a = <a href={localizeHref('/projects')} />",
+    "const a = <a href={`/auth/start?${query}`} />",
+    "const a = <a href='/auth/start' />",
+    "const a = <a href='https://example.test/' />",
+    "const a = <a href='//example.test/' />",
+    "const a = <a href='#content' />",
+    "const a = <a href='/guide.pdf' download />",
+    "const a = <Link to='/projects' />",
+  ],
+  invalid: [
+    { code: "const a = <a href='/projects' />", errors: reload },
+    { code: "const a = <a href={'/'} />", errors: reload },
+    { code: "const a = <a href={`/projects/${id}`} />", errors: reload },
+    {
+      code: "const a = <Button render={<a href='/users' />} />",
+      errors: reload,
+    },
   ],
 })
 

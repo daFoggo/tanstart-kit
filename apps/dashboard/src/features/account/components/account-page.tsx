@@ -1,16 +1,19 @@
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { PageHeading } from "@workspace/core/components/page-heading"
-import { Card } from "@workspace/ui/components/card"
-import { Frame, FrameHeader, FrameTitle } from "@workspace/ui/components/frame"
-import { Page } from "@workspace/ui/components/page"
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@workspace/ui/components/card"
 import {
   Table,
   TableBody,
   TableCell,
   TableHead,
-  TableMissing,
   TableRow,
 } from "@workspace/ui/components/table"
+import { Page } from "@workspace/ui/custom/page"
 import type { ReactNode } from "react"
 
 import { RoleBadges } from "@/components/role-badges"
@@ -19,26 +22,30 @@ import { accountQuery } from "../queries"
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <Frame>
-      <FrameHeader>
-        <FrameTitle>{title}</FrameTitle>
-      </FrameHeader>
-      <Card>
+    <Card className="max-w-2xl">
+      <CardHeader>
+        <CardTitle>
+          <h2>{title}</h2>
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
         <Table aria-label={title}>
           <TableBody>{children}</TableBody>
         </Table>
-      </Card>
-    </Frame>
+      </CardContent>
+    </Card>
   )
 }
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <TableRow>
-      <TableHead scope="row" className="w-2/5">
+      <TableHead scope="row" className="w-2/5 pl-0 whitespace-normal">
         {label}
       </TableHead>
-      <TableCell wrap>{children}</TableCell>
+      <TableCell className="pr-0 wrap-anywhere whitespace-normal">
+        {children}
+      </TableCell>
     </TableRow>
   )
 }
@@ -52,7 +59,9 @@ export function AccountPage() {
       <Group title={m.account_profile()}>
         <Row label={m.account_name()}>{account.name}</Row>
         <Row label={m.account_email()}>
-          {account.email ?? <TableMissing>{m.no_email()}</TableMissing>}
+          {account.email ?? (
+            <span className="text-muted-foreground">{m.no_email()}</span>
+          )}
         </Row>
       </Group>
       <Group title={m.account_session()}>

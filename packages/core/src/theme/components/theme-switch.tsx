@@ -6,10 +6,11 @@ import {
   ToggleGroupItem,
 } from "@workspace/ui/components/toggle-group"
 
+import { FailureAlert } from "@workspace/ui/custom/failure-alert"
+
 import { failureText } from "../../form/failure-text"
 import { saveThemeMutation, themeQuery } from "../queries"
 import { themeSchema } from "../schemas"
-import { FailureAlert } from "@workspace/ui/components/failure-alert"
 
 const themes = [
   { value: "light", Icon: IconSun },
@@ -35,8 +36,8 @@ export function ThemeSwitch({
     <>
       <ToggleGroup
         aria-label={texts.label}
-        variant="segmented"
-        spacing={0.5}
+        variant="outline"
+        spacing={showNames ? 2 : 0}
         className={showNames ? "flex-wrap" : undefined}
         disabled={!hydrated}
         value={[theme]}
@@ -45,7 +46,16 @@ export function ThemeSwitch({
         }}
       >
         {themes.map(({ value, Icon }) => (
-          <ToggleGroupItem key={value} value={value} aria-label={texts[value]}>
+          <ToggleGroupItem
+            key={value}
+            value={value}
+            aria-label={texts[value]}
+            className={
+              showNames
+                ? "h-auto min-h-8 shrink py-1 whitespace-normal"
+                : undefined
+            }
+          >
             {showNames ? texts[value] : <Icon aria-hidden="true" />}
           </ToggleGroupItem>
         ))}

@@ -3,6 +3,7 @@ import { getKcClsx } from "keycloakify/login/lib/kcClsx"
 import type { PageProps } from "keycloakify/login/pages/PageProps"
 import { Fragment } from "react"
 
+import { wrapping } from "../classes"
 import type { I18n } from "../i18n"
 import type { KcContext } from "../KcContext"
 
@@ -43,7 +44,7 @@ export default function LoginResetOtp(
             )
           )}
         </div>
-        <Button size="wrap" variant="destructive" type="submit">
+        <Button className={wrapping} variant="destructive" type="submit">
           {msg("doRemove")}
         </Button>
       </form>

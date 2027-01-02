@@ -4,7 +4,7 @@ import type { Page } from "@playwright/test"
 import { holdRequests, holdScripts } from "./helpers/hold-requests"
 import { recordProblems } from "./helpers/problems"
 
-const COLORS = { light: "oklch(0.991 0 0)", dark: "oklch(0.173 0 0)" }
+const COLORS = { light: "oklch(1 0 0)", dark: "oklch(0.145 0 0)" }
 
 const choice = (page: Page, name: "Light" | "Dark") =>
   page.getByRole("button", { name })
@@ -167,3 +167,40 @@ test("a choice that is not saved says so", async ({ page }) => {
   await choice(page, "Dark").click()
   await expect(page.getByRole("alert")).toBeVisible()
 })
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`the chosen language and theme stand out in ${colorScheme}`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme })
+    await page.goto("/")
+    const [language, otherLanguage, theme, otherTheme] = await Promise.all(
+      [
+        page.getByRole("link", { name: "English" }),
+        page.getByRole("link", { name: "Tiếng Việt" }),
+        page.getByRole("button", { name: "System" }),
+        choice(page, "Dark"),
+      ].map((control) =>
+        control.evaluate((element) => {
+          const { backgroundColor } = getComputedStyle(element)
+          return backgroundColor
+        })
+      )
+    )
+    expect([language, otherLanguage]).toEqual([theme, otherTheme])
+    expect(theme).not.toBe(otherTheme)
+  })
+}
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`an outline button with the focus has the ring in ${colorScheme}`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme })
+    await page.goto("/")
+    await page.keyboard.press("Tab")
+    const link = page.getByRole("link", { name: "English" })
+    await expect(link).toBeFocused()
+    await expect(link).toHaveCSS("border-top-color", "oklch(0.556 0 0)")
+  })
+}

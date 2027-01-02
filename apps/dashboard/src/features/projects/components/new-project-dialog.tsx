@@ -4,15 +4,14 @@ import { deepEqual, useHydrated, useNavigate } from "@tanstack/react-router"
 import { IconPlus } from "@tabler/icons-react"
 import { Button } from "@workspace/ui/components/button"
 import {
-  DrawerBody,
-  DrawerClose,
-  DrawerContent,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerTitle,
-  DrawerTrigger,
-  ResponsiveDrawer,
-} from "@workspace/ui/components/drawer"
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@workspace/ui/components/dialog"
 import { FieldGroup } from "@workspace/ui/components/field"
 import { toast } from "@workspace/ui/components/toast"
 import { useRef, useState } from "react"
@@ -28,8 +27,6 @@ import { newProjectSchema } from "../schemas"
 import type { NewProject } from "../schemas"
 
 const empty: NewProject = { name: "" }
-
-const accidents = new Set(["swipe", "outside-press", "close-watcher"])
 
 const isUnsent = (error: unknown) =>
   error instanceof ConnectionError && error.wasOffline
@@ -49,7 +46,7 @@ export function NewProjectDialog() {
   const navigate = useNavigate()
 
   return (
-    <ResponsiveDrawer
+    <Dialog
       open={open}
       onOpenChange={(next, details) => {
         if (create.isPending) {
@@ -66,20 +63,20 @@ export function NewProjectDialog() {
             setFormKey((count) => count + 1)
           }
         } else {
-          keepDraft.current = accidents.has(details.reason)
+          keepDraft.current = details.reason === "outside-press"
           if (mayExist) void navigate({ to: "/projects" })
         }
         setOpen(next)
       }}
     >
-      <DrawerTrigger render={<Button disabled={!hydrated} />}>
+      <DialogTrigger render={<Button disabled={!hydrated} />}>
         <IconPlus aria-hidden="true" data-icon="inline-start" />
         {m.projects_new()}
-      </DrawerTrigger>
-      <DrawerContent>
-        <DrawerHeader>
-          <DrawerTitle>{m.projects_new()}</DrawerTitle>
-        </DrawerHeader>
+      </DialogTrigger>
+      <DialogContent showCloseButton={false}>
+        <DialogHeader>
+          <DialogTitle>{m.projects_new()}</DialogTitle>
+        </DialogHeader>
         <NewProjectForm
           key={formKey}
           create={create}
@@ -89,8 +86,8 @@ export function NewProjectDialog() {
             setOpen(false)
           }}
         />
-      </DrawerContent>
-    </ResponsiveDrawer>
+      </DialogContent>
+    </Dialog>
   )
 }
 
@@ -146,7 +143,7 @@ function NewProjectForm({
           submitted.current = form.state.values
         }}
       >
-        <DrawerBody>
+        <div className="grid gap-4">
           <FieldGroup ref={fields}>
             <form.AppField name="name">
               {(field) => (
@@ -161,18 +158,18 @@ function NewProjectForm({
               />
             )}
           </FieldGroup>
-        </DrawerBody>
-        <DrawerFooter>
-          <DrawerClose
-            disabled={create.isPending}
-            render={<Button variant="outline" />}
-          >
-            {m.projects_cancel()}
-          </DrawerClose>
-          <form.SubmitButton pending={create.isPending}>
-            {m.projects_create()}
-          </form.SubmitButton>
-        </DrawerFooter>
+          <DialogFooter>
+            <DialogClose
+              disabled={create.isPending}
+              render={<Button variant="outline" />}
+            >
+              {m.projects_cancel()}
+            </DialogClose>
+            <form.SubmitButton pending={create.isPending}>
+              {m.projects_create()}
+            </form.SubmitButton>
+          </DialogFooter>
+        </div>
       </form.Form>
     </form.AppForm>
   )

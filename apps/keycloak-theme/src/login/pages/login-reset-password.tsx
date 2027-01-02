@@ -3,6 +3,7 @@ import { kcSanitize } from "keycloakify/lib/kcSanitize"
 import { getKcClsx } from "keycloakify/login/lib/kcClsx"
 import type { PageProps } from "keycloakify/login/pages/PageProps"
 
+import { wrapping } from "../classes"
 import type { I18n } from "../i18n"
 import type { KcContext } from "../KcContext"
 
@@ -60,7 +61,7 @@ export default function LoginResetPassword(
             />
           )}
         </div>
-        <Button size="wrap" type="submit">
+        <Button className={wrapping} type="submit">
           {msg("sendInstructions")}
         </Button>
       </form>

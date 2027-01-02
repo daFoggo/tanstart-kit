@@ -48,11 +48,6 @@ export function importRules(layer: Layer, role?: Role) {
       message:
         "Import what you need by name. Instead of an effect, load data in the route loader or a query, react to the user in the event handler, and compute the rest while rendering.",
     },
-    ...["dialog", "sheet"].map((name) => ({
-      name: `@workspace/ui/components/${name}`,
-      message:
-        "A form that creates or changes something opens in ResponsiveDrawer, a question with two answers in AlertDialog: docs/ui.md#open-something-over-the-page.",
-    })),
     ...["zod", "zod/v4"].map((name) => ({
       name,
       message: 'Import from "zod/mini": it adds less client JS.',

@@ -49,7 +49,7 @@ pnpm rehearse drawer     # also every e2e file with such a name: name those that
 A test that fails only sometimes has a cause: find it, do not run CI again in the hope that it passes. Often it measured once while the page still moved. Wait for the end of the movement, or ask again until it holds:
 
 ```ts
-await expect.poll(uneven).toEqual([]) // not: expect(await uneven()).toEqual([]) on a menu that grows
+await expect.poll(async () => (await menu.boundingBox())?.width).toBe(288) // not: expect((await menu.boundingBox())?.width).toBe(288) on a menu that still grows
 ```
 
 `tooling/ci-scope.ts` leaves out what CI need not test: nothing runs again after a merge whose files a green pull request already had, and a change of Markdown files alone, on a commit that was green, skips the images and the browsers. The images are built only when the Dockerfile, the lockfile or another file that shapes them changes. Here the browser tests run with two workers; Chromium runs with `--font-render-hinting=none`, so that text is measured without the rounding of Linux.

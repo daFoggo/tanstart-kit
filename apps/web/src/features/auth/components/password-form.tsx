@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query"
-import { FailureAlert } from "@workspace/ui/components/failure-alert"
+import { FailureAlert } from "@workspace/ui/custom/failure-alert"
 import { validationLogic } from "@workspace/core/form/create-app-form"
 import { FieldGroup } from "@workspace/ui/components/field"
 import { useRef } from "react"

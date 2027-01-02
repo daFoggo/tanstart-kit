@@ -7,7 +7,9 @@ import { accountMenu, openAs, signIn } from "./helpers/sign-in"
 const heading = (page: Page) => page.getByRole("heading", { level: 1 })
 
 const menu = (page: Page, name: string) =>
-  page.getByRole("navigation").getByRole("link", { name, exact: true })
+  page
+    .getByRole("navigation", { name: /^(?:Main menu|Menu chính)$/ })
+    .getByRole("link", { name, exact: true })
 
 test("another try on the overview keeps the focus", async ({ page }) => {
   await page.goto("/login?redirect=/dashboard/")
@@ -75,10 +77,15 @@ test("the projects that came after another try get the focus", async ({
   const retry = page.getByRole("button", { name: "Try again" })
   await expect(retry).toBeEnabled()
   await page.unroute(/_serverFn/)
+  const release = await holdRequests(page, "**/_serverFn/**")
   await retry.focus()
   await page.keyboard.press("Enter")
+  await expect(retry).toHaveAttribute("aria-disabled", "true")
+  await expect(retry.locator("[data-slot=spinner]")).toBeVisible()
+  await expect(retry).not.toHaveCSS("cursor", "pointer")
+  release()
   await expect(
-    page.getByRole("list", { name: "Newest projects" })
+    page.getByRole("table", { name: "Newest projects" })
   ).toBeVisible()
   await expect(
     page.getByRole("heading", { name: "Newest projects" })
@@ -88,8 +95,8 @@ test("the projects that came after another try get the focus", async ({
 test("the overview shows the five newest projects", async ({ page }) => {
   await openAs(page, "an", "/dashboard/")
   const projects = page
-    .getByRole("list", { name: "Newest projects" })
-    .getByRole("listitem")
+    .getByRole("table", { name: "Newest projects" })
+    .locator("tbody tr")
   await expect(projects).toHaveCount(5)
   await expect(projects.first()).toContainText("Project 01")
   await page.getByRole("link", { name: /^All projects \(\d+\)$/ }).click()

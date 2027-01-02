@@ -3,7 +3,6 @@ import type { ESTree } from "vite-plus/lint/plugins"
 
 const COMPONENTS = {
   Button: "button",
-  "Link inside a component, or ButtonLink": "a",
   "useAppForm for a form that saves, Form for a search": "form",
   "TextField from useAppForm, or Input": "input",
   "NativeSelect or Select": "select option optgroup",
@@ -12,7 +11,7 @@ const COMPONENTS = {
   "FieldSet and FieldLegend": "fieldset legend",
   "Table and its parts": "table thead tbody tfoot tr th td caption",
   "Avatar or AspectRatio": "img picture video",
-  "AlertDialog or ResponsiveDrawer": "dialog",
+  "Dialog or AlertDialog": "dialog",
   "Page, which holds the only main and the skip link": "main",
 }
 const REPLACEMENT = new Map(
@@ -25,7 +24,7 @@ export const componentsOnly = defineRule({
   meta: {
     type: "problem",
     messages: {
-      raw: "Replace <{{tag}}> with {{use}} from packages/ui: it carries the focus, the name and the scrolling.",
+      raw: "Replace <{{tag}}> with {{use}} from packages/ui, or add it with shadcn: it carries the focus, the name and the scrolling.",
     },
   },
   create: ({ report }) => {
@@ -145,9 +144,72 @@ export const confirmAfterAnswer = defineRule({
   }),
 })
 
+export const mergeVariants = defineRule({
+  meta: {
+    type: "problem",
+    messages: {
+      bare: "Wrap it in cn(), as the stock Button does: buttonVariants returns the classes of the base and of the variant, and border-transparent of the base hides the border of an outline button.",
+    },
+  },
+  create: ({ report }) => ({
+    CallExpression(node) {
+      const { callee, arguments: given, parent } = node
+      if (callee.type !== "Identifier" || callee.name !== "buttonVariants")
+        return
+      const isMerged =
+        parent.type === "CallExpression" &&
+        parent.callee.type === "Identifier" &&
+        parent.callee.name === "cn"
+      if (given.length > 0 && !isMerged) report({ node, messageId: "bare" })
+    },
+  }),
+})
+
+export const noReload = defineRule({
+  meta: {
+    type: "problem",
+    messages: {
+      reload:
+        "This address loads the whole page again and drops the language. Use Link, or localizeHref for the other app.",
+    },
+  },
+  create: ({ report }) => ({
+    JSXOpeningElement({ name, attributes }) {
+      if (name.type !== "JSXIdentifier" || name.name !== "a") return
+      const isFile = attributes.some(
+        (attribute) =>
+          attribute.type === "JSXAttribute" &&
+          attribute.name.name === "download"
+      )
+      if (isFile) return
+      for (const attribute of attributes) {
+        if (
+          attribute.type !== "JSXAttribute" ||
+          attribute.name.name !== "href" ||
+          !attribute.value
+        )
+          continue
+        const value =
+          attribute.value.type === "JSXExpressionContainer"
+            ? attribute.value.expression
+            : attribute.value
+        const address =
+          value.type === "TemplateLiteral"
+            ? value.quasis[0]?.value.raw
+            : value.type === "Literal" && value.value
+        if (typeof address === "string" && /^\/(?!\/|auth\/)/.test(address)) {
+          report({ node: attribute, messageId: "reload" })
+        }
+      }
+    },
+  }),
+})
+
 export default definePlugin({
   meta: { name: "markup" },
   rules: {
+    "merge-variants": mergeVariants,
+    "no-reload": noReload,
     "components-only": componentsOnly,
     "no-own-text": noOwnText,
     "confirm-after-answer": confirmAfterAnswer,

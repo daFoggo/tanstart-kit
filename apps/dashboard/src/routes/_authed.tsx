@@ -5,20 +5,16 @@ import {
   isRedirect,
   notFound,
   redirect,
-  useHydrated,
 } from "@tanstack/react-router"
-import {
-  SidebarInset,
-  SidebarProvider,
-  SidebarTrigger,
-} from "@workspace/ui/components/sidebar"
+import { SidebarProvider } from "@workspace/ui/components/sidebar"
+import { TooltipProvider } from "@workspace/ui/components/tooltip"
 
+import { AppHeader } from "@/components/app-header"
 import { AppSidebar } from "@/components/app-sidebar"
 import { UserMenu } from "@/features/auth/components/user-menu"
 import { currentUserQuery } from "@/features/auth/queries"
 import { sidebarOpenQuery } from "@/features/sidebar/queries"
 import { loginSearchSchema } from "@/lib/return-address"
-import { m } from "@/paraglide/messages"
 
 export const Route = createFileRoute("/_authed")({
   beforeLoad: async ({ context, location, matches }) => {
@@ -55,7 +51,6 @@ function Shell() {
   const { data: isOpen } = useSuspenseQuery(sidebarOpenQuery)
   const { data: user } = useSuspenseQuery(currentUserQuery)
   const queryClient = useQueryClient()
-  const hydrated = useHydrated()
 
   return (
     <SidebarProvider
@@ -64,15 +59,15 @@ function Shell() {
         queryClient.setQueryData(sidebarOpenQuery.queryKey, open)
       }}
     >
-      <AppSidebar roles={user.roles}>
-        <UserMenu />
-      </AppSidebar>
-      <SidebarInset data-user={user.id}>
-        <div className="flex p-2 pb-0 md:hidden">
-          <SidebarTrigger label={m.nav_toggle()} disabled={!hydrated} />
+      <TooltipProvider>
+        <AppSidebar roles={user.roles}>
+          <UserMenu />
+        </AppSidebar>
+        <div data-user={user.id} className="flex min-w-0 flex-1 flex-col">
+          <AppHeader roles={user.roles} />
+          <Outlet />
         </div>
-        <Outlet />
-      </SidebarInset>
+      </TooltipProvider>
     </SidebarProvider>
   )
 }

@@ -1,14 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { PageHeading } from "@workspace/core/components/page-heading"
-import { Frame } from "@workspace/ui/components/frame"
+import { Card, CardContent } from "@workspace/ui/components/card"
 import {
-  Item,
-  ItemActions,
-  ItemContent,
-  ItemDescription,
-  ItemTitle,
-} from "@workspace/ui/components/item"
-import { Page } from "@workspace/ui/components/page"
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldGroup,
+  FieldTitle,
+} from "@workspace/ui/components/field"
+import { Page } from "@workspace/ui/custom/page"
 
 import { LanguageSwitch } from "@/components/language-switch"
 import { ThemeSwitch } from "@/components/theme-switch"
@@ -28,27 +28,27 @@ function Preferences() {
   return (
     <Page>
       <PageHeading title={m.preferences_title()} />
-      <Frame>
-        <DisplayNameForm />
-        <Item variant="panel">
-          <ItemContent>
-            <ItemTitle>{m.theme_label()}</ItemTitle>
-            <ItemDescription>{m.preferences_theme()}</ItemDescription>
-          </ItemContent>
-          <ItemActions className="flex-wrap">
-            <ThemeSwitch showNames />
-          </ItemActions>
-        </Item>
-        <Item variant="panel">
-          <ItemContent>
-            <ItemTitle>{m.language_label()}</ItemTitle>
-            <ItemDescription>{m.preferences_language()}</ItemDescription>
-          </ItemContent>
-          <ItemActions>
-            <LanguageSwitch showNames />
-          </ItemActions>
-        </Item>
-      </Frame>
+      <DisplayNameForm />
+      <Card className="max-w-2xl">
+        <CardContent>
+          <FieldGroup>
+            <Field orientation="responsive" className="flex-wrap">
+              <FieldContent>
+                <FieldTitle>{m.theme_label()}</FieldTitle>
+                <FieldDescription>{m.preferences_theme()}</FieldDescription>
+              </FieldContent>
+              <ThemeSwitch showNames />
+            </Field>
+            <Field orientation="responsive">
+              <FieldContent>
+                <FieldTitle>{m.language_label()}</FieldTitle>
+                <FieldDescription>{m.preferences_language()}</FieldDescription>
+              </FieldContent>
+              <LanguageSwitch showNames />
+            </Field>
+          </FieldGroup>
+        </CardContent>
+      </Card>
     </Page>
   )
 }

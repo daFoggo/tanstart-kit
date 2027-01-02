@@ -56,11 +56,6 @@ export const readBoxes = (page: Page) =>
         const { top, right, bottom, left } = element.getBoundingClientRect()
         return { top, right, bottom, left }
       },
-      cellUnder(control: Element) {
-        const head = control.closest("th")
-        const row = head?.closest("table")?.querySelector("tbody tr")
-        return head && row?.children.item(head.cellIndex)
-      },
     }
 
     const layer =
@@ -82,12 +77,6 @@ export const readBoxes = (page: Page) =>
 
     return controls.map((control) => {
       const surface = dom.surfaceOf(control)
-      const label = surface.matches("[data-slot=frame]")
-        ? surface.querySelector(
-            "[data-slot=frame-title], [data-slot=frame-status]"
-          )
-        : undefined
-      const cell = dom.cellUnder(control)
       const parts = dom.partsOf(control)
       return {
         name: `${control.getAttribute("data-slot") ?? control.tagName} "${(control.getAttribute("aria-label") ?? control.textContent).trim()}"`,
@@ -95,12 +84,9 @@ export const readBoxes = (page: Page) =>
         content: dom.contentOf(control),
         surface: dom.boxOf(surface),
         isIcon: parts.length > 0 && parts.every(({ isIcon }) => isIcon),
-        isHidden: !dom.draws(control),
         holds: controls.flatMap((other, index) =>
           control.contains(other) ? [index] : []
         ),
-        textColumn: label ? dom.contentOf(label).left : undefined,
-        cellColumn: cell ? dom.contentOf(cell).left : undefined,
       }
     })
   })

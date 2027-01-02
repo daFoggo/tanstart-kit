@@ -1,7 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { createFileRoute } from "@tanstack/react-router"
 import { PageHeading } from "@workspace/core/components/page-heading"
-import { Page } from "@workspace/ui/components/page"
+import { Page } from "@workspace/ui/custom/page"
 
 import { probeAdminQuery } from "../probe/queries"
 

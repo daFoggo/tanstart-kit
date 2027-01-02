@@ -7,23 +7,39 @@ import {
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
-  DropdownMenuLinkItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-  DropdownMenuUser,
 } from "@workspace/ui/components/dropdown-menu"
 import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarUser,
 } from "@workspace/ui/components/sidebar"
+import { cn } from "@workspace/ui/lib/utils"
 
 import { FormError } from "@/components/form-error"
 import { initial } from "@/lib/initial"
 import { m } from "@/paraglide/messages"
 import { localizeHref } from "@/paraglide/runtime"
 import { currentUserQuery, signOutMutation } from "../queries"
+
+function Person({
+  name,
+  email,
+  overflow = "truncate",
+}: {
+  name: string
+  email: string | null
+  overflow?: "truncate" | "wrap-anywhere"
+}) {
+  return (
+    <span className="grid min-w-0 flex-1 text-left text-sm leading-tight">
+      <span className={cn("font-medium", overflow)}>{name}</span>
+      {email && <span className={cn("text-xs", overflow)}>{email}</span>}
+    </span>
+  )
+}
 
 export function UserMenu() {
   const { data: user } = useSuspenseQuery(currentUserQuery)
@@ -46,19 +62,29 @@ export function UserMenu() {
             <Avatar>
               <AvatarFallback>{initial(user.name)}</AvatarFallback>
             </Avatar>
-            <SidebarUser name={user.name} detail={user.email} />
-            <IconSelector aria-hidden="true" />
+            <Person name={user.name} email={user.email} />
+            <IconSelector aria-hidden="true" className="ml-auto" />
           </DropdownMenuTrigger>
-          <DropdownMenuContent side="top" align="start" className="md:min-w-56">
+          <DropdownMenuContent side="top" className="md:min-w-56">
             <DropdownMenuGroup>
-              <DropdownMenuUser name={user.name} detail={user.email} />
+              <DropdownMenuLabel className="text-sm font-normal text-foreground">
+                <Person
+                  name={user.name}
+                  email={user.email}
+                  overflow="wrap-anywhere"
+                />
+              </DropdownMenuLabel>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              <DropdownMenuLinkItem href={localizeHref("/")}>
-                <IconWorld aria-hidden="true" />
-                {m.link_web()}
-              </DropdownMenuLinkItem>
+              <DropdownMenuItem
+                render={
+                  <a href={localizeHref("/")}>
+                    <IconWorld aria-hidden="true" />
+                    {m.link_web()}
+                  </a>
+                }
+              />
               {signOut.isError && (
                 <div className="p-1">
                   <FormError

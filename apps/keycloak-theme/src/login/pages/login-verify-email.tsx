@@ -1,6 +1,6 @@
-import { ButtonLink } from "@workspace/ui/components/button"
 import type { PageProps } from "keycloakify/login/pages/PageProps"
 
+import { wrappingLink } from "../classes"
 import type { I18n } from "../i18n"
 import type { KcContext } from "../KcContext"
 
@@ -19,9 +19,9 @@ export default function LoginVerifyEmail(
       <p>{msg("emailVerifyInstruction1", user?.email ?? "")}</p>
       <div className="kc-steps">
         <p>{msg("emailVerifyInstruction2")}</p>
-        <ButtonLink size="wrap" variant="outline" href={url.loginAction}>
+        <a className={wrappingLink("outline")} href={url.loginAction}>
           {msg("sendEmailAgain")}
-        </ButtonLink>
+        </a>
       </div>
     </Template>
   )

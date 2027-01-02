@@ -13,7 +13,9 @@ import {
 const heading = (page: Page) => page.getByRole("heading", { level: 1 })
 
 const menu = (page: Page, name: string | RegExp) =>
-  page.getByRole("navigation").getByRole("link", { name, exact: true })
+  page
+    .getByRole("navigation", { name: /^(?:Main menu|Menu chính)$/ })
+    .getByRole("link", { name, exact: true })
 
 for (const { path, login } of [
   { path: "/dashboard", login: "/login?redirect=%2Fdashboard%2F" },
