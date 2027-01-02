@@ -25,7 +25,7 @@ test.runIf(isTheKit)(
     const kit = join(folder, "kit.git")
     try {
       git("init", "--bare", kit)
-      git("push", kit, "HEAD:refs/heads/main")
+      git("push", "--no-verify", kit, "HEAD:refs/heads/main")
       git("init", "-b", "main", project)
       for (const [name, value] of [
         ["user.name", "t"],
