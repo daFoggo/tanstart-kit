@@ -14,11 +14,14 @@ beforeEach(() => {
 })
 
 test.each([
-  ["Lan", "Lan"],
-  ["", null],
-  ["x".repeat(DISPLAY_NAME_MAX + 1), null],
+  ["u1 Lan", "Lan"],
+  ["u1 Lan Nguyễn", "Lan Nguyễn"],
+  ["u2 Lan", null],
+  ["Lan", null],
+  ["u1 ", null],
+  [`u1 ${"x".repeat(DISPLAY_NAME_MAX + 1)}`, null],
   [undefined, null],
-])("reads the cookie %j as %j", (cookie, name) => {
+])("for the user u1 the cookie %j holds the name %j", (cookie, name) => {
   getCookie.mockReturnValue(cookie)
-  expect(readDisplayName()).toBe(name)
+  expect(readDisplayName("u1")).toBe(name)
 })

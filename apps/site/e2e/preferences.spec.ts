@@ -31,7 +31,10 @@ test("each visitor's HTML has only their own name", async ({ page }) => {
     .join("; ")
   const pages = await Promise.all(
     names.map(async (name) => {
-      const own = name === "Nobody" ? "" : `; personal-display-name=${name}`
+      const own =
+        name === "Nobody"
+          ? ""
+          : `; personal-display-name=sample-admin%20${name}`
       const response = await fetch(new URL(path, page.url()), {
         headers: { cookie: cookies + own },
       })

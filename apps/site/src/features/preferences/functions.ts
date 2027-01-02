@@ -9,10 +9,14 @@ export const getDisplayName = createServerFn({ method: "GET" })
   .middleware([optionalUser])
   .handler(({ context: { session } }) =>
     // why: the name needs no access token, so an outage of the sign-in service must not take the page away, https://tanstack.com/start/latest/docs/framework/react/guide/middleware
-    session && session !== "unavailable" ? readDisplayName() : null
+    session && session !== "unavailable"
+      ? readDisplayName(session.user.id)
+      : null
   )
 
 export const saveDisplayName = createServerFn({ method: "POST" })
   .middleware([requireUser])
   .validator(displayNameSchema)
-  .handler(({ data }) => writeDisplayName(data))
+  .handler(({ context: { session }, data }) =>
+    writeDisplayName(session.user.id, data)
+  )

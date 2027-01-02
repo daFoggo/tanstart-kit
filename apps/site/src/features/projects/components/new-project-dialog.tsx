@@ -28,8 +28,8 @@ import type { NewProject } from "../schemas"
 
 const empty: NewProject = { name: "" }
 
-const isUnsent = (error: unknown) =>
-  error instanceof ConnectionError && error.wasOffline
+const keepsText = (error: unknown) =>
+  isUnanswered(error) || (error instanceof ConnectionError && error.wasOffline)
 
 const rejected = (error: unknown) =>
   fieldErrors<keyof NewProject>(error, {
@@ -41,9 +41,12 @@ export function NewProjectDialog() {
   const [draft, setDraft] = useState(empty)
   const [formKey, setFormKey] = useState(0)
   const keepDraft = useRef(false)
+  const lastError = useRef<Error>(null)
   const create = useMutation(createProjectMutation)
   const hydrated = useHydrated()
   const navigate = useNavigate()
+  const findError = () =>
+    create.isSuccess ? null : (create.error ?? lastError.current)
 
   return (
     <Dialog
@@ -53,18 +56,21 @@ export function NewProjectDialog() {
           details.cancel()
           return
         }
-        const mayExist = isUnanswered(create.error)
+        const error = findError()
         if (next) {
-          const keep = keepDraft.current || mayExist || isUnsent(create.error)
+          const keep = keepDraft.current || keepsText(error)
           keepDraft.current = false
-          if (!mayExist && !isUnsent(create.error)) create.reset()
+          if (!keepsText(error)) {
+            create.reset()
+            lastError.current = null
+          }
           if (!keep) {
             setDraft(empty)
             setFormKey((count) => count + 1)
           }
         } else {
           keepDraft.current = details.reason === "outside-press"
-          if (mayExist) void navigate({ to: "/examples/projects" })
+          if (isUnanswered(error)) void navigate({ to: "/examples/projects" })
         }
         setOpen(next)
       }}
@@ -82,6 +88,10 @@ export function NewProjectDialog() {
           create={create}
           draft={draft}
           onDraft={setDraft}
+          onSend={() => {
+            lastError.current = findError()
+            create.reset()
+          }}
           onCreated={() => {
             setOpen(false)
           }}
@@ -95,11 +105,13 @@ function NewProjectForm({
   create,
   draft,
   onDraft,
+  onSend,
   onCreated,
 }: {
   create: UseMutationResult<unknown, Error, NewProject>
   draft: NewProject
   onDraft: (draft: NewProject) => void
+  onSend: () => void
   onCreated: () => void
 }) {
   const [defaultValues] = useState(draft)
@@ -139,7 +151,7 @@ function NewProjectForm({
     <form.AppForm>
       <form.Form
         onSubmitCapture={() => {
-          create.reset()
+          onSend()
           submitted.current = form.state.values
         }}
       >

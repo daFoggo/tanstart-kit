@@ -390,3 +390,26 @@ test("a project that was not sent offline keeps its text and the page", async ({
     page.getByRole("cell", { name: "Written offline" })
   ).toBeVisible()
 })
+
+test("a wrong value after a lost answer still keeps the text and opens the list", async ({
+  page,
+}) => {
+  await page.goto("/examples/projects?q=35")
+  await openDialog(page)
+  await create(page, "unavailable")
+  const alert = page.getByRole("dialog").getByRole("alert")
+  await expect(alert).toHaveText(unanswered)
+  const long = "x".repeat(61)
+  await create(page, long)
+  await expect(field(page)).toHaveAttribute("aria-invalid", "true")
+  await page.getByRole("button", { name: "Cancel" }).click()
+  await expect(page).toHaveURL("/examples/projects")
+  await openDialog(page)
+  await expect(field(page)).toHaveValue(long)
+  await create(page, "Written at last")
+  await expect(
+    page.getByRole("cell", { name: "Written at last" })
+  ).toBeVisible()
+  await openDialog(page)
+  await expect(field(page)).toHaveValue("")
+})

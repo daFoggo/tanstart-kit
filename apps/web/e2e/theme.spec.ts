@@ -3,6 +3,7 @@ import type { Page } from "@playwright/test"
 
 import { holdRequests, holdScripts } from "./helpers/hold-requests"
 import { recordProblems } from "./helpers/problems"
+import { openAs } from "./helpers/sign-in"
 
 const COLORS = { light: "oklch(1 0 0)", dark: "oklch(0.145 0 0)" }
 
@@ -204,3 +205,16 @@ for (const colorScheme of ["light", "dark"] as const) {
     await expect(link).toHaveCSS("border-top-color", "oklch(0.556 0 0)")
   })
 }
+
+test("a theme chosen in the dashboard holds in web", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" })
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await openAs(page, "lan", "/dashboard/probe")
+  const saved = page.waitForResponse(
+    (response) => response.request().method() === "POST"
+  )
+  await choice(page, "Dark").click()
+  await saved
+  await page.goto("/")
+  await expect(page.locator("html")).toHaveClass("dark")
+})

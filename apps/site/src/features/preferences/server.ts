@@ -9,18 +9,20 @@ import { displayNameSchema } from "./schemas"
 
 const displayNameCookie = "personal-display-name"
 
-export function readDisplayName() {
+export function readDisplayName(userId: string) {
   setResponseHeader("Cache-Control", "private, no-store")
-  const name = displayNameSchema.safeParse(getCookie(displayNameCookie))
-  return (name.success && name.data) || null
+  const [owner, name] = (getCookie(displayNameCookie) ?? "").split(/ (.*)/s)
+  if (owner !== userId) return null
+  const checked = displayNameSchema.safeParse(name)
+  return (checked.success && checked.data) || null
 }
 
-export function writeDisplayName(name: string) {
+export function writeDisplayName(userId: string, name: string) {
   if (!name) {
     deleteCookie(displayNameCookie, { path: "/" })
     return
   }
-  setCookie(displayNameCookie, name, {
+  setCookie(displayNameCookie, `${userId} ${name}`, {
     httpOnly: true,
     maxAge: 60 * 60 * 24 * 365,
     path: "/",
