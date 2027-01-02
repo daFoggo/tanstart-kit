@@ -53,11 +53,11 @@ for (const text of texts) {
     await expect(heading).toBeFocused()
     await expect(page).toHaveTitle(text.offline)
 
-    await page.getByRole("button", { name: text.retry }).click()
+    await page.getByRole("link", { name: text.retry }).click()
     await expect(heading).toBeFocused()
 
     await context.setOffline(false)
-    await page.getByRole("button", { name: text.retry }).click()
+    await page.getByRole("link", { name: text.retry }).click()
     await expect(page.getByRole("table", { name: "Items" })).toBeVisible()
   })
 

@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import "tailwindcss" source(none);
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "geist/css/sans.css";
@@ -15,8 +15,6 @@
     }
   }
 }
-@source "../../../../apps/**/*.{ts,tsx}";
-@source "../../../*/src/**/*.{ts,tsx}";
 
 @theme inline {
   --animate-page-progress: page-progress 1.2s ease-in-out infinite;

@@ -14,6 +14,10 @@ The skill `ui-flow` holds the order of interface work; this page holds the facts
 | Text                                         | [messages](language-and-search.md#write-text)                                                                                                |
 | Why this product looks and sounds as it does | `docs/product/design-system.md`. Name the tokens, do not copy their values                                                                   |
 
+`cn` drops a custom text size such as `text-title` when a text color comes after it (and the color when the size comes last), because it reads both as colors: write the size as `text-(length:--text-title)`, which it keeps.
+
+Each app's `src/styles.css` names the folders that Tailwind reads for class names: its own `src`, and those of `packages/core` and `packages/ui`. `globals.css` reads none, so a class written anywhere else is not in the app's CSS.
+
 ## Fonts
 
 The fonts are Geist, from Vercel's `geist` package. `globals.css` imports its plain CSS files; its `geist/font/*` entries are for Next.js only.
