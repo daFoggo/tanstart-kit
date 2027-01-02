@@ -1,31 +1,48 @@
 # Review: rehearse before push, and a faster CI
 
-Status: waits for review
+Status: R1 fixed, waits for the scoped re-check
 
-Base: `ad1e844`. Lane M. Built by a child agent of the main agent; not yet read by a reviewer that built nothing.
+Base: `ad1e844`. Lane M. Built by a child agent of the main agent. R1 by `sdlc:reviewer`, which built nothing.
+
+Snapshot R1: 5794cad
+
+Counts: must=1 should=2 minor=5
+
+## R1, all fixed
+
+- Must 1: the job `checks` checked out one commit, and `start-a-project.test.ts` pushes HEAD. Now `fetch-depth: 0`; `ci-scope.test.ts` holds it.
+- Should 2: Git quotes a path that is not ASCII, so such a guide counted as code. `check-push.ts` and `ci-scope.ts` share `changedFiles`, with `-z`; `rehearse.ts` lists the e2e files the same way.
+- Should 3: the owner's words for `delegated` are in `spec.md`; `CLAUDE.md` says what a merge to `main` needs; `docs/start-a-project.md` has a new project empty the list.
+- Minor 4: `process.svg`, its description and the line in `lessons.md` are true again.
+- Minor 5: a push of a commit that `origin/main` already has passes the hook.
+- Minor 6: a changed `redis.spec.ts` is listed as left to CI, because Playwright is asked once for each set of files.
+- Minor 7: the container gets 4 processors, or fewer when Docker has fewer.
+- Minor 8: `denyBash` refuses the four commands named; `git-rules.test.ts` holds the patterns. `git push origin '+main'`, in quotes, passes: the hook blanks quoted text.
+- Also: the Redis leg runs `pnpm --filter web test:e2e`.
+
+## Merged
+
+`origin/main` at `7494a86` (pull request 37). It removed the test whose measuring this change had made wait (`access.spec.ts`), so that edit is gone.
 
 ## Proof
 
-| Requirement          | Status  | Evidence                                                                                                                                                                                                                                                                                                                                          |
-| -------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. `pnpm rehearse`   | PASS    | One run on this machine, exit 0, 4 min 26 s with the first image build and an empty pnpm store: install 36, audit 1, check 10, knip 6, test 34, `access.spec.ts` three times 121 s. Its tree was recorded.                                                                                                                                        |
-| 2. No app named      | PASS    | `pnpm test`, `rehearse.test.ts`: an app called `other` runs from its own folder; Keycloak and Redis files are listed as left to CI.                                                                                                                                                                                                               |
-| 3. The push          | PASS    | `git push` to a new bare repository: refused by the hook before the rehearsal (exit 1, no ref there), accepted after it (exit 0, the ref at the tried commit).                                                                                                                                                                                    |
-| 4. CI side by side   | PASS    | `pnpm test` (`ci-scope.test.ts`), `pnpm dlx node-actionlint` without findings, `pnpm test:e2e --list --shard=n/2`: 190 + 190 of 380 tests. CI itself has not run: nothing was pushed.                                                                                                                                                             |
-| 5. Agents, sdlc.json | PASS    | The guides read; 9 destructive git commands match `denyBash` and 6 harmless ones do not (a script over the patterns, not through the hook); `sdlc.mjs doctor` says `ok` for this worktree.                                                                                                                                                        |
-| Rules seen failing   | PASS    | Broken one at a time, each turned a test red: the tree match, the code test, the guide rule, the missing `origin/main`, the reason length, the unknown commit, the service files, `--repeat-each`, both stops of `readWorkflow`, the gate's `cancelled` and `needs`, the scope `if`, and under Git Bash a step that reads input and a shared log. |
-| Verifier             | NOT RUN | Tooling, tests, CI and guides: nobody can use it from a page.                                                                                                                                                                                                                                                                                     |
+| Requirement          | Status  | Evidence                                                                                                                                                                                                                                                                                                        |
+| -------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. `pnpm rehearse`   | PASS    | `pnpm rehearse landing` on the merge commit `d897e21`: exit 0, 2 min 36 s (install 19, check 7, knip 5, test 34, `landing.spec.ts` three times 68 s). Before the merge, with the first image build: 4 min 26 s.                                                                                                 |
+| 2. No app named      | PASS    | `pnpm test`, `rehearse.test.ts`. With real Playwright, a changed `redis.spec.ts` is listed only when asked with `E2E_REDIS`.                                                                                                                                                                                    |
+| 3. The push          | PASS    | `git push` to a bare repository before the merge: refused before the rehearsal (exit 1), accepted after it (exit 0). `check-push.test.ts` runs the hook for a branch that moves to `origin/main`.                                                                                                               |
+| 4. CI                | PASS    | Each job's commands in a Linux clone of its depth: `scope` and `checks` full, `images` and `e2e` one commit (`--list` only for the browsers; both images built on Windows from such a clone and `check-image.sh` passed). `start-a-project.test.ts` fails in the shallow one with `shallow update not allowed`. |
+| 5. Agents, sdlc.json | PASS    | 9 commands through `guard` of the plugin 0.15.1 in Bash and PowerShell, 18 answers as meant.                                                                                                                                                                                                                    |
+| Verifier             | NOT RUN | Tooling, tests, CI and guides: nobody can use it from a page.                                                                                                                                                                                                                                                   |
+
+CI itself has not run: nothing was pushed. `docker compose up`, the Playwright install and the whole browser suite were not run here.
 
 ## CI time
 
-Last ten runs: a pull request took 7 to 9 min in one job; the browser step 188 to 257 s, Redis 19 to 78 s, compose 53 to 62 s, both images 50 to 67 s, the Playwright install 30 to 34 s. Expected now: 4.5 to 6 min, set by one browser shard (install, compose, its own build of the servers, half the tests). It is an estimate: the share of the build inside the browser step is not measured.
-
-## Unit tests
-
-The kit hashes no password, so there is no slow hash to make cheap. The slowest suites start real programs (git, jsdom, a Vite config) and prove less without them. Nothing changed: 23 to 28 s in CI, about 45 s here.
+Last ten runs before this change: a pull request took 7 to 9 min in one job. Expected: 4.5 to 6 min, set by one browser shard. An estimate.
 
 ## Open
 
 - A rehearsed tree does not say which e2e files ran with it.
 - `git push --no-verify` passes the hook.
-- `apps/keycloak-theme` test "ties an error that appears while filling in the form" failed once on this machine under load (4 s limit, app source not in scope) and passed on the next run.
+- The theme test that fails now and then: see [debt](../debt.md). It failed once on this machine and once in the clone of `checks`.
