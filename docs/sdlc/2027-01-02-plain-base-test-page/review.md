@@ -1,6 +1,6 @@
 # Review: the base proves itself on pages for tests
 
-Status: R1 fixed, waits for the scoped re-check
+Status: closed after R2
 
 Stage 2 of [the plan](../2027-01-02-plain-base/plan.md), requirement 9 of [the spec](../2027-01-02-plain-base/spec.md). Built on `9df6af1`; review base `1fb0431`, after `fix/open-faults` was merged in. `Snapshot: c05a387` (R1).
 
@@ -95,9 +95,14 @@ The timeout of finding 4 was added after the suite and the copy ran. On the fina
 
 What was edited in the copy: the folders `features/{account,preferences,projects,users}` and the routes `routes/_authed/{account,preferences,projects,users}.tsx` deleted; their four entries and icons taken out of `src/lib/menu.ts`; `src/routes/_authed/index.tsx` cut to a heading with the name of the account, without the display name and the projects. Nothing else. `pnpm check` and `knip` were not run in the copy: `components/table-pages.tsx` and `role-badges.tsx`, the messages of the examples and the display name in `packages/auth` stay behind there, and stage 5 moves them.
 
+## R2, scoped
+
+Snapshot: f08a499. `sdlc:reviewer`: all findings addressed, the ruling on the builds is right; one Minor, the steps for removing a single example, fixed in `docs/add-a-feature.md`. `must=0 should=0 minor=1`.
+
+The Keycloak and Redis suites then ran against containers on this machine: both passed.
+
 ## Not proven
 
-- `redis.spec.ts`, `keycloak.spec.ts` and `keycloak-pages.spec.ts` changed their addresses and did not run: Docker is off.
 - `leave-early.spec.ts` (WebKit) did not run; it did not change.
 - Linux: the specs that measure text and movement ran on Windows only.
 - "the pages of the menu open without a connection" was not seen failing with the loading ahead switched off. The test beside it reads the requests and proves the loading ahead itself.
