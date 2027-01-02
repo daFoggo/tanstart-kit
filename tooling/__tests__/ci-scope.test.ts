@@ -105,19 +105,23 @@ test("images are built when git can name no change", () => {
   expect(buildsImages([])).toBe(true)
 })
 
-test("the slow steps of CI ask for the scope, and the records are always read", () => {
-  const steps = readFileSync(
-    new URL("../../.github/workflows/ci.yml", import.meta.url),
-    "utf8"
-  ).split(/\n {6}- /)
-  const slow = steps.filter((step) =>
-    /docker|playwright install|test:e2e|web build/.test(step)
+const workflow = readFileSync(
+  new URL("../../.github/workflows/ci.yml", import.meta.url),
+  "utf8"
+)
+const everyJob = (workflow.split("\njobs:\n")[1] ?? "")
+  .split(/^ {2}(?=\w)/m)
+  .filter(Boolean)
+const nameOf = (job: string) => job.slice(0, job.indexOf(":"))
+
+test("the slow jobs of CI ask for the scope, and the records are always read", () => {
+  const slow = everyJob.filter((job) =>
+    /docker|playwright install|test:e2e|web build/.test(job)
   )
-  expect(slow.length).toBeGreaterThan(4)
-  for (const step of slow)
-    expect(step).toMatch(
-      /if: .*steps\.left\.outputs\.scope (?:== 'all'|!= 'nothing')/
-    )
+  expect(slow.length).toBeGreaterThan(1)
+  for (const job of slow)
+    expect(job).toMatch(/^ {4}if: needs\.scope\.outputs\.scope == 'all'$/m)
+  const steps = workflow.split(/\n {6}- /)
   expect(steps.filter((step) => step.includes("docker build"))).toSatisfy(
     (images: string[]) =>
       images.every((step) => step.includes("outputs.images == 'true'"))
@@ -125,4 +129,15 @@ test("the slow steps of CI ask for the scope, and the records are always read", 
   const records = steps.find((step) => step.includes("check-sdlc.ts range"))
   expect(records).toBeDefined()
   expect(records).not.toContain("if:")
+})
+
+test("the job `check` is red when any other job is red or cancelled", () => {
+  const gate = everyJob.find((job) => nameOf(job) === "check") ?? ""
+  const others = everyJob.map(nameOf).filter((name) => name !== "check")
+  expect(others.length).toBeGreaterThan(2)
+  expect(gate).toContain(`needs: [${others.join(", ")}]`)
+  expect(gate).toMatch(/^ {4}if: always\(\)$/m)
+  expect(gate).toMatch(
+    /- run: exit 1\n {8}if: contains\(needs\.\*\.result, 'failure'\) \|\| contains\(needs\.\*\.result, 'cancelled'\)/
+  )
 })
