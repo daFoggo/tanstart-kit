@@ -12,7 +12,7 @@ const menu = (page: Page, name: string) =>
 test("another try on the overview keeps the focus", async ({ page }) => {
   await page.goto("/login?redirect=/dashboard/")
   await signIn(page, "no-list")
-  const retry = page.getByRole("link", { name: "Try again" })
+  const retry = page.getByRole("button", { name: "Try again" })
   await expect(retry).toBeEnabled()
   await retry.focus()
   const answered = page.waitForResponse(/_serverFn/)
@@ -72,7 +72,7 @@ test("the projects that came after another try get the focus", async ({
     .getByRole("navigation", { name: "Main menu" })
     .getByRole("link", { name: "Overview" })
     .click()
-  const retry = page.getByRole("link", { name: "Try again" })
+  const retry = page.getByRole("button", { name: "Try again" })
   await expect(retry).toBeEnabled()
   await page.unroute(/_serverFn/)
   await retry.focus()
@@ -174,7 +174,7 @@ test("the overview works without the projects", async ({ page }) => {
   await expect(page.getByRole("main").getByRole("alert")).toHaveText(
     "Could not load the projects."
   )
-  await expect(page.getByRole("link", { name: "Try again" })).toBeEnabled()
+  await expect(page.getByRole("button", { name: "Try again" })).toBeEnabled()
   await expect(page.getByRole("link", { name: "All projects" })).toBeVisible()
   await menu(page, "Account").click()
   await expect(heading(page)).toHaveText("Account")
