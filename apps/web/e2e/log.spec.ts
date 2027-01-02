@@ -1,7 +1,9 @@
 import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
 
+import { broken } from "./helpers/broken"
 import { originOf } from "./helpers/ports"
+import { readLog } from "./helpers/server-log"
 import { accountMenu, signIn, signOut } from "./helpers/sign-in"
 
 const backend = `${originOf("backend")}/api/v1`
@@ -26,6 +28,35 @@ test("the backend gets the id that the browser sees", async ({
   const response = await page.goto("/dashboard/probe")
   expect(await seen(response?.headers()["x-request-id"])).toBe(200)
   expect(await seen("forged")).toBe(404)
+})
+
+const readBroken = () => readLog(".output/broken/error.log")
+const loggedIds = async () => (await readBroken()).map((line) => line.requestId)
+
+test("a guest who guesses sign-in addresses writes one line at most", async ({
+  request,
+}) => {
+  const ask = async (path: string, Cookie = "") => {
+    const response = await request.get(broken + path, {
+      headers: { Cookie },
+      maxRedirects: 0,
+    })
+    return response.headers()["x-request-id"]
+  }
+  const rejected = [
+    await ask("/auth/start?provider=nope"),
+    await ask("/auth/start?provider=password"),
+  ]
+  await ask("/auth/callback?code=x&state=y")
+  await ask("/auth/callback?code=x&state=z")
+  const crashed = await ask("/", "fail=loader")
+  await expect.poll(loggedIds).toContain(crashed)
+  expect(rejected).not.toContain(undefined)
+  expect((await loggedIds()).filter((id) => rejected.includes(id))).toEqual([])
+  const hints = (await readBroken()).filter(({ message }) =>
+    message?.includes("check APP_URL and SESSION_SECRET")
+  )
+  expect(hints).toMatchObject([{ kind: "route", path: "/auth/callback" }])
 })
 
 async function nextReport(page: Page, act: () => Promise<unknown>) {

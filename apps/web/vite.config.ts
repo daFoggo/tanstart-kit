@@ -7,6 +7,8 @@ import viteReact, { reactCompilerPreset } from "@vitejs/plugin-react"
 import { nitro } from "nitro/vite"
 import { defineConfig, lazyPlugins, loadEnv } from "vite-plus"
 
+const DASHBOARD_ANSWER_MS = 60_000
+
 export default defineConfig(({ mode }) => {
   const { DASHBOARD_ORIGIN } = loadEnv(mode, import.meta.dirname, "DASHBOARD_")
   const dashboard = DASHBOARD_ORIGIN && new URL(DASHBOARD_ORIGIN).origin
@@ -40,8 +42,18 @@ export default defineConfig(({ mode }) => {
         },
         routeRules: {
           ...(dashboard && {
-            "/dashboard": { proxy: `${dashboard}/dashboard/` },
-            "/dashboard/**": { proxy: `${dashboard}/dashboard/**` },
+            "/dashboard": {
+              proxy: {
+                to: `${dashboard}/dashboard/`,
+                timeout: DASHBOARD_ANSWER_MS,
+              },
+            },
+            "/dashboard/**": {
+              proxy: {
+                to: `${dashboard}/dashboard/**`,
+                timeout: DASHBOARD_ANSWER_MS,
+              },
+            },
           }),
           "/**": {
             headers: securityHeaders,

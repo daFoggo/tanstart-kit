@@ -56,8 +56,10 @@ test("with DASHBOARD_ORIGIN, forwards /dashboard and enables the link", async ()
       "/dashboard/**": { target: "http://localhost:3001", ws: true },
     },
     routeRules: {
-      "/dashboard": { proxy: "http://localhost:3001/dashboard/" },
-      "/dashboard/**": { proxy: "http://localhost:3001/dashboard/**" },
+      "/dashboard": { proxy: { to: "http://localhost:3001/dashboard/" } },
+      "/dashboard/**": {
+        proxy: { to: "http://localhost:3001/dashboard/**" },
+      },
     },
   })
 })

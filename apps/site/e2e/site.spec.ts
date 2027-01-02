@@ -5,6 +5,7 @@ import type { Locator, Page, Route } from "@playwright/test"
 
 import { findTooWide, setLargeText } from "../../web/e2e/helpers/large-text"
 import { readGuides } from "../guides"
+import { replaceFiles } from "./helpers/deploy"
 
 const label = { en: "Search the guides", vi: "Tìm trong hướng dẫn" }
 
@@ -524,6 +525,60 @@ test("search waits for its texts once, and stays shut after the person went on",
   await expect(page.getByRole("dialog")).toBeHidden()
   await page.keyboard.press("Control+k")
   await expect(page.getByRole("combobox")).toHaveValue("")
+})
+
+test("after a deployment, another try opens a guide and the search", async ({
+  page,
+}) => {
+  await page.goto("/docs/auth")
+  await hydrated(page)
+  await replaceFiles(page)
+  await page
+    .getByRole("navigation", { name: "Guides and examples" })
+    .getByRole("link", { name: "Redis" })
+    .click()
+  const title = page.getByRole("heading", { level: 1 })
+  await expect(title).toHaveText("The service is unavailable")
+  await page.getByRole("link", { name: "Try again" }).click()
+  await expect(title).toHaveText("Redis")
+  await expect(page).toHaveURL("/docs/redis")
+
+  await hydrated(page)
+  await replaceFiles(page)
+  const button = page.getByRole("button", { name: label.en })
+  await button.click()
+  const alert = page.getByRole("banner").getByRole("alert")
+  await expect(alert).toBeVisible()
+  await button.click()
+  await expect(alert).toHaveCount(0)
+  await hydrated(page)
+  await button.click()
+  await expect(page.getByRole("combobox")).toBeVisible()
+})
+
+test("after a deployment, a search that fails late leaves the next page alone", async ({
+  page,
+}) => {
+  await page.goto("/docs/auth")
+  await hydrated(page)
+  await page
+    .getByRole("navigation", { name: "Guides and examples" })
+    .getByRole("link", { name: "Redis" })
+    .click()
+  await expect(page).toHaveURL("/docs/redis")
+  const files = await replaceFiles(page)
+  const button = page.getByRole("button", { name: label.en })
+  await button.click()
+  await expect(page.getByRole("banner").getByRole("alert")).toBeVisible()
+  const release = files.hold()
+  await button.click()
+  await expect(button).toHaveAttribute("aria-busy", "true")
+  await page.goBack()
+  await expect(page).toHaveURL("/docs/auth")
+  const answered = page.waitForResponse("**/assets/*.js")
+  release()
+  await answered
+  await files.expectNoReload()
 })
 
 for (const width of [320, 390, 1280]) {

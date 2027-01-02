@@ -10,11 +10,8 @@ overrides:
   vite@*: "catalog:"
   # Keycloakify starts `vite`, which the Vite+ core does not have. This version shares its rolldown with Vite+, so the apps keep theirs.
   "keycloak-theme>vite": 8.4.5
-minimumReleaseAgeExclude:
-  - vite-plus
-  - "@voidzero-dev/*"
-  - "@tanstack/*"
-  - knip
+# pnpm refuses a younger version only when this line is here. See docs/operations.md#updates for an exception.
+minimumReleaseAge: 1440
 patchedDependencies:
   # Keeps the error page that the server sent. Drop it when TanStack/router#9281 is released.
   # See docs/operations.md#router-patch when an install or an e2e test points here.

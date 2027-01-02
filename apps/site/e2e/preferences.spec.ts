@@ -12,8 +12,12 @@ const greeting = (page: Page, name: string) =>
 
 async function save(page: Page, name: string) {
   await page.getByLabel("Display name").fill(name)
+  const saved = page.waitForResponse(
+    (response) => response.request().method() === "POST"
+  )
   await page.getByRole("button", { name: "Save" }).click()
-  await expect(page.getByText("Name saved")).toBeVisible()
+  await saved
+  await expect(page.getByText("Name saved").first()).toBeVisible()
 }
 
 async function changePerson(page: Page, name: string) {
@@ -99,7 +103,7 @@ test("a new sign-in does not find the name of the person before", async ({
 }) => {
   await open(page)
   await save(page, "Hương")
-  await context.clearCookies({ name: "web" })
+  await context.clearCookies({ name: /web$/ })
   await page.goto(path)
   await expect(greeting(page, "Lan Nguyễn")).toBeVisible()
 })

@@ -42,7 +42,7 @@ A line whose `note` is `[auth] could not use a session` names a sign-in provider
 
 A 404 from the backend on a read writes a shorter line, with `kind` `backend` and the backend's path: many of them can mean a wrong `API_BASE_URL`.
 
-Redirects, other not-found results, rejected input and visitors who leave early write nothing. The line never has the query string, headers or the request body. `logError` in `packages/core/src/request/log.server.ts` also gives the error a `status`, because Start prints every error without one a second time, unfiltered, and the `requestId` that the page shows. An `ApiError` holds the status and the code, not the backend's text, which can contain personal data. Keep personal data out of your own error messages for the same reason.
+Redirects, other not-found results, rejected input and visitors who leave early write nothing. One exception: the first `/auth/callback` without its sign-in cookie writes a line, once for each server process. Anyone can cause it. But when nobody can sign in, it names the cause: people start on another host than `APP_URL`, or the instances have different `SESSION_SECRET`s. The line never has the query string, headers or the request body. `logError` in `packages/core/src/request/log.server.ts` also gives the error a `status`, because Start prints every error without one a second time, unfiltered, and the `requestId` that the page shows. An `ApiError` holds the status and the code, not the backend's text, which can contain personal data. Keep personal data out of your own error messages for the same reason.
 
 Watch this log, not only HTTP status codes: when the browser calls a server function that fails, Start still answers 200 and puts the error in the body. A page that crashes while the server renders it does answer 500.
 
@@ -66,7 +66,7 @@ A page that says "Something went wrong" shows this id as its reference when a li
 
 `src/client.tsx` sends errors that nobody caught, and those that an error page caught, to `/api/browser-errors`: at most 5 for each page load. It leaves out an `ApiError`, which the server wrote already. A `ConnectionError` is the exception, because no other line tells of it: the answer of a proxy that never reached this app, our own 413 for a [body that is too big](#limits-on-a-request-body), or a connection that failed. Nothing is sent when the browser was offline.
 
-Anyone can post to this address, so never trust what a `browser` line says. It takes 60 reports a minute: for all instances together with `REDIS_URL`, otherwise for each server process.
+Anyone can post to this address, so never trust what a `browser` line says. It takes 60 reports a minute: for all instances together with `REDIS_URL`, otherwise for each server process. One person who sends 60 forged ones a minute silences it for everybody, so no `browser` line does not mean no error. Limit `/api/browser-errors` and `/dashboard/api/browser-errors` by address in the proxy in front.
 
 ## The static error page
 
@@ -118,6 +118,7 @@ The image runs as user 1000, writes nothing to disk, and uses `/api/health` as i
 A proxy in front, such as Caddy or Cloudflare Tunnel, sends the requests of many visitors over the same few connections. `packages/core/src/request/connections.server.ts` keeps those usable in both apps, also for what web forwards to the dashboard:
 
 - An idle connection stays open for 95 seconds. Node closes it after 5, and a request that the proxy sends at that moment answers 502. Let the proxy close its idle connections first: Cloudflare does so after 90 seconds.
+- The dashboard has 60 seconds to begin its answer (`DASHBOARD_ANSWER_MS` in `apps/web/vite.config.ts`). Then web answers 504 with the [static page](#the-static-error-page). An answer that has begun may take as long as it likes. On Vercel the platform forwards instead, with its own limit.
 - After an answer that came before the end of the body, such as a 413, the server reads the rest and throws it away. Without that the next request on the connection waits until the connection is closed.
 
 Each app loads it in `src/connections.ts`, a plugin of Nitro. The test is `apps/web/e2e/reused-connection.spec.ts`.
@@ -187,3 +188,10 @@ Its own address answers too, but sign-in works only through web, because the coo
 ## Updates
 
 Dependabot opens pull requests every week, with minor and patch versions together and the router on its own. Change the Node major by hand: `.nvmrc`, `Dockerfile`, `@types/node` and the setting in Vercel. CI fails when a production dependency has a known vulnerability (`pnpm audit --prod`).
+
+pnpm refuses every version younger than a day, also one that is in the lockfile already, because a stolen release is mostly found within hours. When a fix cannot wait, name that one version in `pnpm-workspace.yaml`, and take it out a day later. Never exempt a name without a version:
+
+```yaml
+minimumReleaseAgeExclude:
+  - "@tanstack/react-router@1.172.2"
+```

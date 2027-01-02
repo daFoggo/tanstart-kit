@@ -114,7 +114,7 @@ Waive a rule only when it is wrong at that spot: `// oxlint-disable-next-line ou
 
 ## Before you finish
 
-Lint reads classes in the source, not the page. Open it with the `verify-web` skill, on a production build (`pnpm --filter web build`, then `pnpm --filter web preview`): the [content security policy](operations.md) is stricter there than in `pnpm dev`.
+Lint reads classes in the source, not the page. Open it with the `verify-web` skill, the last time on a production build, as the skill says: the [content security policy](operations.md) is stricter there than in `pnpm dev`.
 
 - [ ] Every state from your list.
 - [ ] From 320 to 1440 px: nothing overflows. The text of every language and a very long name still fit.

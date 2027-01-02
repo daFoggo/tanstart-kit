@@ -116,7 +116,7 @@ export function GuidePage({ guide }: { guide: Guide }) {
       {contents.length > 1 && (
         <nav
           aria-label={m.guides_contents()}
-          className="sticky top-14 hidden max-h-[calc(100svh-3.5rem)] w-60 shrink-0 flex-col gap-3 self-start overflow-y-auto px-4 py-10 xl:flex"
+          className="sticky top-16 no-scrollbar hidden max-h-[calc(100svh-4rem)] w-60 shrink-0 scroll-fade flex-col gap-3 self-start overflow-y-auto overscroll-none px-4 py-10 xl:flex"
         >
           <p className="text-sm font-medium">{m.guides_contents()}</p>
           <Contents name={name} contents={contents} />

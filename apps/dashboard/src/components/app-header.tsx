@@ -17,7 +17,7 @@ export function AppHeader({ roles }: { roles: string[] }) {
   const hydrated = useHydrated()
   const matchRoute = useMatchRoute()
   const isHome = matchRoute({ to: "/" }) !== false
-  const page = menuFor(roles).find(
+  const page = menuFor(roles).findLast(
     ({ link }) =>
       link.to !== "/" && matchRoute({ to: link.to, fuzzy: true }) !== false
   )

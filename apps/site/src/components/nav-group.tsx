@@ -5,8 +5,8 @@ import type { ReactNode } from "react"
 export const navLink = (isCurrent: boolean) =>
   cn(
     buttonVariants({ variant: "ghost" }),
-    "h-auto min-h-8 w-full justify-start px-2 py-1 whitespace-normal",
-    isCurrent ? "bg-muted" : "font-normal text-muted-foreground"
+    "h-auto min-h-8 w-full justify-start px-2 py-1 whitespace-normal md:min-h-7.5 md:w-fit",
+    isCurrent && "bg-muted"
   )
 
 export function NavGroup({

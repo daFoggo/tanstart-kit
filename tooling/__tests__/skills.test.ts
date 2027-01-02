@@ -30,7 +30,8 @@ function linkOf(name: string) {
 test("Claude Code reads every skill through a relative link: the installer leaves a junction on Windows, which git stores as copies", () => {
   const names = files.map((file) => basename(dirname(file)))
   expect(
-    names.filter((name) => linkOf(name) !== `../../.agents/skills/${name}`)
+    names.filter((name) => linkOf(name) !== `../../.agents/skills/${name}`),
+    "On Windows, turn on Developer Mode, then run: git config core.symlinks true && git checkout -- .claude/skills"
   ).toEqual([])
 })
 

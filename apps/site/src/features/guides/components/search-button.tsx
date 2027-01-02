@@ -1,5 +1,6 @@
 import { IconSearch } from "@tabler/icons-react"
 import { useHydrated } from "@tanstack/react-router"
+import { isFileMissing } from "@workspace/core/errors/missing-file"
 import { Button } from "@workspace/ui/components/button"
 import { Kbd } from "@workspace/ui/components/kbd"
 import { Spinner } from "@workspace/ui/components/spinner"
@@ -44,8 +45,12 @@ export function SearchButton() {
       setState("loading")
       try {
         setLoaded(await load())
-      } catch {
+      } catch (error) {
         setState("failed")
+        const isHere = location.href === href
+        if (state === "failed" && isHere && isFileMissing(error)) {
+          location.reload()
+        }
         return
       }
       setState("ready")

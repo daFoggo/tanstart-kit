@@ -9,6 +9,7 @@
     "./errors/api-error": "./src/errors/api-error.ts",
     "./errors/components/*": "./src/errors/components/*.tsx",
     "./errors/error-page": "./src/errors/error-page.ts",
+    "./errors/missing-file": "./src/errors/missing-file.ts",
     "./errors/report-error": "./src/errors/report-error.ts",
     "./form/create-app-form": "./src/form/create-app-form.ts",
     "./form/failure-text": "./src/form/failure-text.ts",

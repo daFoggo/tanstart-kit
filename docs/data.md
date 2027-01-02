@@ -169,6 +169,8 @@ function Tasks() {
 
 Return the `invalidateQueries` promise from the mutation's `onSettled`, except when the error is a redirect. A write without an answer may have been saved, so the list must be read again after a failure too. The mutation then stays pending until the new data has arrived, so the button does not become active over old data. The two mutations in [`queries.ts`](add-a-feature.md#write-the-data) do this.
 
+An edit overwrites what somebody else saved since the page was read, and nobody notices. Where that matters, send the version that was read, such as the `updated_at` of the backend, and let the backend answer an older one with 409 and a `code` of its own. Give [`FormError`](forms.md#show-a-failed-write) a `fallback` for that code: somebody changed this meanwhile, load the page again.
+
 For the form around it, see [Forms and toasts](forms.md).
 
 ## Errors
@@ -204,9 +206,9 @@ A `ConnectionError` is the `ApiError` of the browser, made in `packages/core/src
 
 Do not give a route its own `errorComponent`: the default already protects every route by itself and keeps the healthy layouts around it.
 
-`DefaultError` shows "no access" for 403, "could not reach the service" for 0 and "unavailable" for 429, 502, 503 and 504. For everything else it says that the problem is ours and, from status 500 up, shows the `requestId` as a reference. After a navigation or another try, `ErrorHeading` moves the focus to the heading. On a page load it does not.
+`DefaultError` shows "no access" for 403, "could not reach the service" for 0 and "unavailable" for 429, 502, 503 and 504, and for a script that is gone because a new version was deployed. For everything else it says that the problem is ours and, from status 500 up, shows the `requestId` as a reference. After a navigation or another try, `ErrorHeading` moves the focus to the heading. On a page load it does not.
 
-**Try again** is a link to the same address, so it works without JavaScript; with it, it retries in place. A page that failed in its loader or was not found has one title, the failure's. A page that crashes while it renders on the server has sent its own title by then.
+**Try again** is a link to the same address, so it works without JavaScript; with it, it retries in place. Only when a script is gone does it load the page again, which brings the new version. Code that you load with your own `import()` needs the same after a second failure: `isFileMissing` from `@workspace/core/errors/missing-file` tells it. Reload only when the person is still where the failure shows, or what they typed meanwhile is lost. A page that failed in its loader or was not found has one title, the failure's. A page that crashes while it renders on the server has sent its own title by then.
 
 A failed loader shows the route's `errorComponent` but does not call its `onCatch`, because of our [patch](operations.md#router-patch).
 

@@ -338,6 +338,8 @@ The rules for the theme in `vite.config.ts`, `tooling/lint-boundaries.ts`, `knip
 
 **Add it:** set `FASTAPI_AUTH_URL` to the address of the backend's sign-in routes, and `SESSION_SECRET`, in both apps, and for the dashboard [`WEB_ORIGIN` or `REDIS_URL`](apps.md#who-refreshes-a-session). `API_BASE_URL` is for the [calls with the token](#call-the-backend).
 
+The backend sees every sign-in come from the app, never from the visitor. So slow down failed attempts there per account, not per address: one person would lock everybody out. Limit attempts by address in the proxy in front of the app, and do not pass `X-Forwarded-For` on unless your own proxy wrote it, because anyone can send one.
+
 **Remove it:**
 
 1. Delete `packages/auth/src/providers/fastapi.server.ts` with its test.
