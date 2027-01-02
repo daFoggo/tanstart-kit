@@ -109,7 +109,9 @@ The image runs as user 1000, writes nothing to disk, and uses `/api/health` as i
 
 **Add it:** the commands above work as the kit is. For another app, add `--build-arg APP=<name>`.
 
-**Remove it:** delete `Dockerfile`, `.dockerignore` and `tooling/check-image.sh`, the two `docker build` steps in `.github/workflows/ci.yml`, and `/` from the `docker` entry of `.github/dependabot.yml`. Then delete this whole section, and what `pnpm test` names in [two apps](apps.md#add-an-app). `compose.yaml` and the Keycloak image belong to Keycloak and Redis.
+**Remove it:** delete `Dockerfile` and `tooling/check-image.sh`, the two `docker build` steps in `.github/workflows/ci.yml`, and `/` from the `docker` entry of `.github/dependabot.yml`. Then delete the whole section "Docker image", from its heading to the next `##` heading, and run `pnpm exec vp check --fix`, `pnpm check` and `pnpm test`. The tests name the links to it and the paths that are gone, in [two apps](apps.md#add-an-app), `README.md` and the `tanstart-base` skill: delete those passages. Two apps also says `Dockerfile` in plain words: delete them there. `compose.yaml` and the Keycloak image belong to Keycloak and Redis.
+
+`.dockerignore` stays while `apps/keycloak-theme` exists: its image copies the repository root, and without the file the secrets of `.env.local` land in a layer of the build. Delete it only when both images are gone.
 
 ## Connections behind a proxy
 
@@ -151,14 +153,15 @@ For build failures, logs, environment variables and domains, use the [Vercel CLI
 
 The two apps are two Vercel projects of one repository. Without the dashboard, skip this part and leave `DASHBOARD_ORIGIN` unset.
 
-| Setting                                         | Web                                                | Dashboard        |
-| ----------------------------------------------- | -------------------------------------------------- | ---------------- |
-| Root Directory                                  | `apps/web`                                         | `apps/dashboard` |
-| `APP_URL`                                       | the public address                                 | the same         |
-| `SESSION_SECRET`, `REDIS_URL`, `VITE_APP_TITLE` | with sign-in                                       | the same         |
-| `FASTAPI_AUTH_URL` or `KEYCLOAK_*`              | yes                                                | the same         |
-| `API_BASE_URL`                                  | no, it never calls the backend                     | for its data     |
-| `DASHBOARD_ORIGIN`                              | the dashboard's production address, for production | no               |
+| Setting                            | Web                                                | Dashboard        |
+| ---------------------------------- | -------------------------------------------------- | ---------------- |
+| Root Directory                     | `apps/web`                                         | `apps/dashboard` |
+| `APP_URL`                          | the public address                                 | the same         |
+| `SESSION_SECRET`, `REDIS_URL`      | with sign-in                                       | the same         |
+| `VITE_APP_TITLE`                   | your title                                         | the same         |
+| `FASTAPI_AUTH_URL` or `KEYCLOAK_*` | with sign-in                                       | the same         |
+| `API_BASE_URL`                     | no, it never calls the backend                     | for its data     |
+| `DASHBOARD_ORIGIN`                 | the dashboard's production address, for production | no               |
 
 1. Create the dashboard first and note its production address, `https://<project>.vercel.app`.
 2. Set `DASHBOARD_ORIGIN` on web for production only, then deploy web: it reads the variable when it is built. A preview with it would forward to the production dashboard.

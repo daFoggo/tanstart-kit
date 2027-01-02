@@ -69,7 +69,7 @@ Providers are listed in `packages/auth/src/instance.server.ts`. Each is on when 
 
 1. Write `packages/auth/src/providers/<name>.server.ts`. It returns a `PasswordProvider` or a `RedirectProvider`. A `RedirectProvider` gets the visitor's language and theme in `start`, and can have a logout page in `signOutUrl`.
 2. Add its variables to `packages/auth/src/env.server.ts` and `apps/web/.env.example`.
-3. List it in `packages/auth/src/instance.server.ts`, on only when its variables are set. With an empty list [everyone is a guest](#without-a-provider). Each `src/env.server.ts` imports that file, so that a setting that stops it fails at the server entry and every request has its line in the log. Sessions store the id you give it, so renaming the id signs its users out.
+3. List it in `providers` in `packages/auth/src/instance.server.ts`, on only when its variables are set. The list alone turns sign-in on: with one entry the app asks for `SESSION_SECRET`, and on Vercel for `REDIS_URL`. With an empty list [everyone is a guest](#without-a-provider). Each `src/env.server.ts` imports that file, so that a setting that stops it fails at the server entry and every request has its line in the log. Sessions store the id you give it, so renaming the id signs its users out.
 
 With one password provider the button says **Sign in**. With more, each button has the `name` of its provider, so give each one a name that users know.
 
@@ -137,28 +137,29 @@ Install the theme in one of two ways: run the image that `docker build -f apps/k
 
 ### Add or remove Keycloak
 
-**Add it:** set `KEYCLOAK_ISSUER`, `KEYCLOAK_CLIENT_ID`, `KEYCLOAK_CLIENT_SECRET` and `SESSION_SECRET`, and [prepare the realm](#in-production). `docker compose up -d --wait` starts one to try it.
+**Add it:** set `KEYCLOAK_ISSUER`, `KEYCLOAK_CLIENT_ID`, `KEYCLOAK_CLIENT_SECRET` and `SESSION_SECRET` in both apps, for the dashboard also [`WEB_ORIGIN` or `REDIS_URL`](apps.md#who-refreshes-a-session), and [prepare the realm](#in-production). `docker compose up -d --wait` starts one to try it.
 
 **Remove it:**
 
 1. Delete `apps/keycloak-theme`, `packages/auth/src/providers/keycloak.server.ts` with its test, `apps/web/e2e/keycloak.spec.ts`, `apps/web/e2e/keycloak-pages.spec.ts` and the two `apps/web/scripts/keycloak-realm*.json`.
-2. Take its block out of `packages/auth/src/instance.server.ts`, and from `packages/auth/src/env.server.ts` the three variables, their check and their part of `hasProvider`. Run `pnpm remove openid-client --filter @workspace/auth`.
+2. Take its block out of `packages/auth/src/instance.server.ts`, and from `packages/auth/src/env.server.ts` the three variables and their check. Run `pnpm remove openid-client --filter @workspace/auth`.
 3. Take out its lines: `apps/web/.env.example`; `apps/web/playwright.config.ts` (`keycloak`, `realm` and the ignored specs); `keycloak` and `mailpit` in `compose.yaml`; `E2E_KEYCLOAK` in `.github/workflows/ci.yml`; its folder and image in `.github/dependabot.yml`; the Keycloak test in `apps/web/e2e/redis.spec.ts`; its three entries in `.claude/sdlc.json`.
 4. Delete the Keycloak cases of `env.server.test.ts` and `instance.server.test.ts` in `packages/auth/src/__tests__/`.
-5. Delete this section and the rest of "Keycloak", then run `pnpm test`. It names every link, path and name in the guides, the `tanstart-base` skill and [debt.md](sdlc/debt.md) that is gone: delete those passages. In [lessons.md](sdlc/lessons.md), write `guard: none` where the guard is gone.
+5. Delete this section and the rest of "Keycloak", then run `pnpm exec vp check --fix` and `pnpm test`. The tests name every link, path and name in the guides, `README.md`, the `tanstart-base` skill and [debt.md](sdlc/debt.md) that is gone: delete those passages. In [lessons.md](sdlc/lessons.md), write `guard: none` where the guard is gone.
 
-The rules for the theme in `vite.config.ts`, `tooling/lint-boundaries.ts`, `knip.json` and `pnpm-workspace.yaml` then match nothing, and may go too.
+The rules for the theme in `vite.config.ts`, `tooling/lint-boundaries.ts`, `knip.json` and `pnpm-workspace.yaml` then match nothing, and may go too. With the rules go their tests, in `tooling/__tests__/lint-boundaries.test.ts` and `tooling/__tests__/lint-markup.test.ts`.
 
 ## FastAPI sign-in
 
-**Add it:** set `FASTAPI_AUTH_URL` to the address of the backend's sign-in routes, and `SESSION_SECRET`. `API_BASE_URL` is for the [calls with the token](#call-the-backend).
+**Add it:** set `FASTAPI_AUTH_URL` to the address of the backend's sign-in routes, and `SESSION_SECRET`, in both apps, and for the dashboard [`WEB_ORIGIN` or `REDIS_URL`](apps.md#who-refreshes-a-session). `API_BASE_URL` is for the [calls with the token](#call-the-backend).
 
 **Remove it:**
 
 1. Delete `packages/auth/src/providers/fastapi.server.ts` with its test.
 2. Take its block and the `requestIdHeader` import out of `packages/auth/src/instance.server.ts`, and its variable out of `packages/auth/src/env.server.ts`, `apps/web/.env.example` and `apps/web/playwright.config.ts`.
-3. The tests of the settings use it as their provider: give them the three `KEYCLOAK_` variables, in `packages/auth/src/__tests__/` and in `src/__tests__/env.server.test.ts` of both apps.
+3. The tests of the settings use it as their provider: give them the three `KEYCLOAK_` variables, in `packages/auth/src/__tests__/` and in `src/__tests__/env.server.test.ts` of both apps, and empty them in the cases that want no provider. Delete the tests of the trailing slash and of both providers.
 4. Delete this section. The browser tests sign in with its password form, so rewrite them for your provider. The form stays for another password provider.
+5. Run `pnpm exec vp check --fix`, then `pnpm check` and `pnpm test`, and fix what they name.
 
 ## Several server instances
 

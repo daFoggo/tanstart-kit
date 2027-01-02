@@ -6,8 +6,21 @@ const example = parseEnv(
   readFileSync(new URL("../../.env.example", import.meta.url), "utf8")
 )
 
+const unset = {
+  API_BASE_URL: "",
+  FASTAPI_AUTH_URL: "",
+  KEYCLOAK_ISSUER: "",
+  KEYCLOAK_CLIENT_ID: "",
+  KEYCLOAK_CLIENT_SECRET: "",
+  REDIS_URL: "",
+  SESSION_SECRET: "",
+  VERCEL: "",
+  WEB_ORIGIN: "",
+}
+
 function load(changes: Record<string, string>) {
-  for (const [name, value] of Object.entries({ ...example, ...changes })) {
+  const all = { ...unset, ...example, ...changes }
+  for (const [name, value] of Object.entries(all)) {
     vi.stubEnv(name, value)
   }
   return import("../env.server")

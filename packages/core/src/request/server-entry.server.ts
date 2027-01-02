@@ -7,7 +7,7 @@ import { renderPage } from "./start-handler.server"
 
 const MAX_BODY_BYTES = 2_000_000
 // why: each piece waits in the copy as an object of its own, so two million of one byte fill the memory, https://streams.spec.whatwg.org/#queue-with-sizes
-const MAX_PIECES = MAX_BODY_BYTES / 256 + 1
+const MAX_PIECES = Math.ceil(MAX_BODY_BYTES / 256)
 
 type Options = {
   appUrl: string

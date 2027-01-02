@@ -52,3 +52,16 @@ test("two password providers have different buttons", () => {
     "Continue with Partners",
   ])
 })
+
+test.each([
+  ["in development", true],
+  ["in production", false],
+])("without a provider the page says so, %s", (_name, isDev) => {
+  vi.stubEnv("DEV", isDev)
+  const html = render([])
+  expect(html).toContain('role="note"')
+  expect(html).toContain("Sign-in is not set up yet.")
+  expect(html.includes("docs/auth.md")).toBe(isDev)
+  expect(html).not.toContain("<form")
+  vi.unstubAllEnvs()
+})

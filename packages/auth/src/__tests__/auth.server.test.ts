@@ -437,6 +437,8 @@ const allPersonal = [
 function leaveCookies() {
   for (const name of [
     "personal-one",
+    "personal-a b",
+    "personal-ñ",
     "personal-two",
     "theme",
     "impersonal-x",

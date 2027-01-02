@@ -7,6 +7,7 @@ import { accountMenu, signIn } from "./helpers/sign-in"
 
 const bare = originOf("bareWeb")
 const bareDashboard = originOf("bareDashboard")
+const lostDashboard = originOf("lostDashboard")
 
 test("the landing page answers, and the log says that no sign-in is set up", async ({
   page,
@@ -48,7 +49,22 @@ test("the session of a deployment that had sign-in opens nothing", async ({
 
   await page.goto(`${bareDashboard}/dashboard/preferences`)
   await expect(page).toHaveURL(
-    `${bare}/login?redirect=%2Fdashboard%2Fpreferences`
+    `${bare}/login?redirect=%2Fdashboard%2Fpreferences&error=ended`
   )
   await expect(page.getByRole("main").getByRole("note")).toBeVisible()
+})
+
+test("a dashboard that lacks web's provider asks to sign in, and stops there", async ({
+  page,
+  baseURL,
+}) => {
+  await page.goto("/login?redirect=/dashboard/preferences")
+  await signIn(page, "lan")
+  await expect(accountMenu(page)).toBeEnabled()
+
+  await page.goto(`${lostDashboard}/dashboard/preferences`)
+  await expect(page).toHaveURL(
+    `${baseURL}/login?redirect=%2Fdashboard%2Fpreferences&error=ended`
+  )
+  await expect(page.getByRole("button", { name: "Sign in" })).toBeEnabled()
 })

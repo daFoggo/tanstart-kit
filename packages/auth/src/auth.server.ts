@@ -57,7 +57,8 @@ function remember(name: string, value: string) {
 }
 function clearPersonalCookies() {
   for (const name of Object.keys(getCookies())) {
-    if (name.startsWith("personal-")) deleteCookie(name, { path: "/" })
+    // why: deleteCookie throws on a space or a non-ASCII byte in a name, https://github.com/unjs/cookie-es
+    if (/^personal-[!-:<>-~]*$/.test(name)) deleteCookie(name, { path: "/" })
   }
 }
 const cookies = {
@@ -235,17 +236,21 @@ const refuse = async () => {
   throw new AuthRejected("No sign-in is set up")
 }
 
-export const guestsOnly: ReturnType<typeof createAuth> = {
-  load: async () => null,
-  options: () => [],
-  signIn: refuse,
-  start: refuse,
-  flow: async () => undefined,
-  finish: refuse,
-  async signOut() {
-    clearPersonalCookies()
-    return undefined
-  },
-  clear: async () => {},
-  hasEnded: () => false,
+export function guestsOnly(cookieName: string): ReturnType<typeof createAuth> {
+  const ourCookie = new RegExp(`^(__Host-)?${cookieName}(\\.|$)`)
+  return {
+    load: async () => null,
+    options: () => [],
+    signIn: refuse,
+    start: refuse,
+    flow: async () => undefined,
+    finish: refuse,
+    async signOut() {
+      clearPersonalCookies()
+      return undefined
+    },
+    clear: async () => {},
+    hasEnded: () =>
+      Object.keys(getCookies()).some((name) => ourCookie.test(name)),
+  }
 }

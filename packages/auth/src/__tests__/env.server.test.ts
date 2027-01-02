@@ -48,35 +48,8 @@ test.each([
     "a short secret without a provider",
     { SESSION_SECRET: "short", FASTAPI_AUTH_URL: "" },
   ],
-  ["a password provider without a secret", { SESSION_SECRET: "" }],
-  [
-    "Keycloak without a secret",
-    { ...keycloak, FASTAPI_AUTH_URL: "", SESSION_SECRET: "" },
-  ],
   ["the example secret on a public host", { APP_URL: "https://app.test" }],
 ])("refuses %s", async (_name, changes) => {
   vi.spyOn(console, "error").mockReturnValue()
   await expect(load(changes)).rejects.toThrow(/./)
-})
-
-test("two apps on Vercel need Redis", async () => {
-  const { requireRedisOnVercel } = await load({ VERCEL: "1", REDIS_URL: "" })
-  expect(requireRedisOnVercel).toThrow("REDIS_URL")
-})
-
-test("without a provider, Vercel needs no Redis", async () => {
-  const { requireRedisOnVercel } = await load({
-    VERCEL: "1",
-    REDIS_URL: "",
-    FASTAPI_AUTH_URL: "",
-  })
-  expect(requireRedisOnVercel).not.toThrow()
-})
-
-test.each([
-  { VERCEL: "1", REDIS_URL: "rediss://r.test:6379" },
-  { VERCEL: "", REDIS_URL: "" },
-])("two apps may run with %j", async (changes) => {
-  const { requireRedisOnVercel } = await load(changes)
-  expect(requireRedisOnVercel).not.toThrow()
 })

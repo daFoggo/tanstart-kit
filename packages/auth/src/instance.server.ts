@@ -27,22 +27,31 @@ if (
     clientSecret: env.KEYCLOAK_CLIENT_SECRET,
   })
 }
-const hasNoProvider = Object.keys(providers).length === 0
-if (hasNoProvider && import.meta.env.PROD) {
+export const hasProvider = Object.keys(providers).length > 0
+if (!hasProvider && import.meta.env.PROD) {
   writeLine({
     kind: "start",
     message: "No sign-in is set up: everyone is a guest. See docs/auth.md",
   })
 }
 
-export const auth =
-  hasNoProvider || !env.SESSION_SECRET
-    ? guestsOnly
-    : createAuth({
-        cookieName: "web",
-        secret: env.SESSION_SECRET,
-        appUrl: core.APP_URL,
-        providers,
-        store: redis,
-        webOrigin: env.WEB_ORIGIN,
-      })
+function buildAuth() {
+  if (!hasProvider) return guestsOnly("web")
+  if (!env.SESSION_SECRET) throw new Error("Set SESSION_SECRET")
+  return createAuth({
+    cookieName: "web",
+    secret: env.SESSION_SECRET,
+    appUrl: core.APP_URL,
+    providers,
+    store: redis,
+    webOrigin: env.WEB_ORIGIN,
+  })
+}
+
+export const auth = buildAuth()
+
+export function requireRedisOnVercel() {
+  if (hasProvider && env.VERCEL && !core.REDIS_URL) {
+    throw new Error("Set REDIS_URL: on Vercel two apps share it to refresh")
+  }
+}

@@ -1,52 +1,66 @@
 # Nothing to set up
 
-Stage 3 of [the plan](../2027-01-02-plain-base/plan.md), requirements 5, 6 and 7 of [the spec](../2027-01-02-plain-base/spec.md). Lane L, risky: `packages/auth`, `packages/core`. Built by a Claude sub-agent; the main agent reviews.
+Stage 3 of [the plan](../2027-01-02-plain-base/plan.md), requirements 5, 6 and 7 of [the spec](../2027-01-02-plain-base/spec.md). Lane L, risky: `packages/auth`, `packages/core`. Built by Claude Sonnet 5.6; reviewed by Gemini Neon (`sdlc:reviewer` and verifier).
 
-Status: waits for review
+Status: waits for R2
 
-Base: `c6952af`
+Base: `ed3d920`
+
+Snapshots: R1 read `048fadf`; R2 reads the commit that holds this record.
 
 ## Built
 
-- Web and the dashboard start with `APP_URL` alone. Without a provider `auth` is `guestsOnly`: it opens no cookie, so it needs no secret, and an old session cookie opens nothing. A provider without `SESSION_SECRET` stops the start; no secret has a default. `WEB_ORIGIN`, `REDIS_URL` and Redis on Vercel are asked for only with a provider, `API_BASE_URL` only by the first `api()` call.
+- Web and the dashboard start with `APP_URL` alone. Without a provider `auth` is `guestsOnly`: it opens no cookie, so it needs no secret. A request that carries our session cookie counts as an ended session. No secret has a default.
+- The list of providers in `packages/auth/src/instance.server.ts` alone decides: with one entry the start asks for `SESSION_SECRET`, and on Vercel two apps for `REDIS_URL`. The dashboard then also asks for `WEB_ORIGIN` or `REDIS_URL`. `API_BASE_URL` is asked for by the first `api()` call.
 - A production server without a provider writes one `start` line to the log, when it loads the server entry, which is at the first request.
 - The login page shows a note; in development it also names `docs/auth.md`.
-- `createAppStart(getUrlOrigin, requestMiddleware)` is in `@workspace/core/request/start`. `packages/auth/src/start.ts` is gone; each app passes `sessionMiddleware`.
-- Sign-in and sign-out clear every cookie whose name starts with `personal-`. `display-name` is now `personal-display-name`, so a name saved before the deployment is no longer shown.
+- `createAppStart(getUrlOrigin, requestMiddleware)` is in `@workspace/core/request/start`. `packages/auth/src/start.ts` is gone.
+- Sign-in and sign-out clear every cookie whose name starts with `personal-` and that can be written. `display-name` is now `personal-display-name`, so a name saved before the deployment is no longer shown.
 - The language switch shows nothing when there is one language.
-- Added by the main agent during the stage: after merging `t3/stage-1-open-faults`, `findBodyFault` counts bytes and pieces apart, so a body just below 2 MB is no longer refused ([body limit](../2027-01-02-body-limit/spec.md)). The two new unit tests failed first.
-- Guides say how to add and remove Keycloak, FastAPI sign-in, Redis, the second language, search engines and Docker.
+- After merging `t3/stage-1-open-faults`, `findBodyFault` counts bytes and pieces apart ([body limit](../2027-01-02-body-limit/spec.md)).
+
+## Review R1
+
+| #   | Finding                                                             | Result                                                                                                                                  |
+| --- | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | endless redirect when only web has a provider                       | fixed: a guest with the cookie `web` or `__Host-web`, chunks too, has an ended session; unit and browser test; `docs/apps.md` corrected |
+| 2   | a cookie name with a space or a non-ASCII byte stops sign-out       | fixed: reproduced over HTTP, such names are skipped; unit test                                                                          |
+| 3   | removing Redis fails `pnpm check`                                   | fixed: the guide names the test, the realm file and a command that lists the text that stays                                            |
+| 4   | the removals were not replayed from their own text                  | done, see Proof                                                                                                                         |
+| 5   | removing Docker drops `.dockerignore`, which Keycloak's image needs | fixed: it stays while `apps/keycloak-theme` exists                                                                                      |
+| 6   | an added provider left `hasProvider` false                          | fixed: the list decides, in `instance.server.ts`; unit tests and guide                                                                  |
+| 7   | weak test of the app start                                          | fixed: identities and the CSRF middleware are run; the dead mock is gone                                                                |
+| 8   | the guests test passed with `guestsOnly` bypassed                   | fixed: it asserts that no cookie value is read                                                                                          |
+| 9   | a shell or `.env.local` could leak settings into tests              | fixed in the tests of web and in the bare servers                                                                                       |
+| 10  | `VITE_APP_TITLE` listed as a setting of sign-in                     | fixed                                                                                                                                   |
+| 11  | guides did not set sign-in in both apps                             | fixed                                                                                                                                   |
+| 12  | theme rules without their lint tests                                | fixed                                                                                                                                   |
+| 13  | `MAX_PIECES` not a whole number                                     | fixed                                                                                                                                   |
+| 14  | the trailing-slash test stays after removing FastAPI                | fixed in the guide                                                                                                                      |
+| 15  | the start line's test did not parse it                              | fixed                                                                                                                                   |
+| 16  | no unit test of the login page with no options                      | added                                                                                                                                   |
 
 ## Proof
 
-| Requirement | Result | Evidence                                                                                                                                                                     |
-| ----------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 5           | PASS   | unit tests of the settings and of `auth`; `e2e/nothing-set.spec.ts`: both apps started with `APP_URL` alone, and a session cookie of web opens nothing on the bare dashboard |
-| 6           | PASS   | `packages/core/src/request/__tests__/start.test.ts`; `core` has no dependency on `auth`                                                                                      |
-| 7           | PASS   | the removals below                                                                                                                                                           |
+The verifier of R1, on `048fadf`:
 
-`E2E_PORT=5500 playwright test auth.spec access security log.spec errors language.spec nothing-set preferences body-limit`, which takes in `dashboard-errors`: 106 passed.
+- 5: with only `APP_URL` all routes answer; each half setup stops the start with its reason.
+- 6: `core` alone starts web: 200 with the headers, and a cross-site POST answers 403.
+- 7: **FAIL.** The second language was replayed and passed, Redis failed.
+- A provider lost in production: a saved form leads to `/login?error=ended`. Personal cookies are cleared, others stay.
 
-2,000,000 bytes through web to the dashboard, both started with `APP_URL` alone, 75 times with a `Content-Length` and 75 times in chunks: none refused. Each answered 500, because the server function `any` does not exist.
+After the fixes, by the builder:
 
-The login page was looked at in English at 1440 and in Vietnamese at 390.
+| Check                          | Result                                                                                                                          |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm check`, `knip`, `test`   | pass                                                                                                                            |
+| browser tests                  | 107 passed on port 5500 (`auth`, `access`, `security`, `log`, `errors`, `language`, `nothing-set`, `preferences`, `body-limit`) |
+| removals, from the guide alone | all six pass check, knip, test, build                                                                                           |
 
-### Removals followed
-
-Each in its own copy, until `pnpm check`, `pnpm knip`, `pnpm test` and `pnpm build` passed. The browser tests were not run in a copy.
-
-| Removed         | What it needed beyond deleting its own files                                                                                                                                                               |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Keycloak        | the settings and their tests, `openid-client`, lines of Playwright, Compose, CI and Dependabot, three entries of `sdlc.json`, then the guide passages, debt lines and lesson guards that `pnpm test` named |
-| FastAPI sign-in | the settings tests use it as their provider and need Keycloak's variables instead                                                                                                                          |
-| Redis           | the counter name of the browser errors, `requireRedisOnVercel`, the two-server setup of Playwright, the `redis-*` skills, `docs/redis.md` and its links                                                    |
-| Second language | the `/vi` rows of two tests; the switch now hides itself                                                                                                                                                   |
-| Search engines  | a build to update the route tree, then guide and skill lines                                                                                                                                               |
-| Docker          | two CI steps, one Dependabot entry, lines of `docs/apps.md`                                                                                                                                                |
+Each removal ran in its own copy. Gaps found by the replay and closed in the guides: formatting and the checks to run (all), the Keycloak variables in the FastAPI tests, the `import` of the settings in the Redis removal, and plain mentions of `Dockerfile`. The replay did not run the browser tests, and it did not rewrite those that sign in with a removed form or open `/vi`.
 
 ## Not proven
 
 - The Redis and Keycloak browser tests: Docker is off.
-- No axe check: the repository has no axe helper. The console is read on the landing and the sign-in page.
-- The guides were written from the steps that were run, and were not replayed from their own text.
-- Removing FastAPI sign-in leaves browser tests that sign in with its form.
+- No axe check: the repository has no axe helper.
+- R2 has not read the fixes.

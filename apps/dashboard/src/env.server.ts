@@ -1,9 +1,5 @@
-import {
-  env as auth,
-  hasProvider,
-  requireRedisOnVercel,
-} from "@workspace/auth/env"
-import "@workspace/auth/instance"
+import { env as auth } from "@workspace/auth/env"
+import { hasProvider, requireRedisOnVercel } from "@workspace/auth/instance"
 import { env } from "@workspace/core/env"
 
 requireRedisOnVercel()
