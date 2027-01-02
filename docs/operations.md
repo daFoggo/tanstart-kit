@@ -66,7 +66,7 @@ A page that says "Something went wrong" shows this id as its reference when a li
 
 `src/client.tsx` sends errors that nobody caught, and those that an error page caught, to `/api/browser-errors`: at most 5 for each page load. It leaves out an `ApiError`, which the server wrote already. A `ConnectionError` is the exception, because no other line tells of it: the answer of a proxy that never reached this app, our own 413 for a [body that is too big](#limits-on-a-request-body), or a connection that failed. Nothing is sent when the browser was offline.
 
-Anyone can post to this address, so never trust what a `browser` line says. It takes 60 reports a minute: for all instances together with `REDIS_URL`, otherwise for each server process.
+Anyone can post to this address, so never trust what a `browser` line says. It takes 60 reports a minute: for all instances together with `REDIS_URL`, otherwise for each server process. One person who sends 60 forged ones a minute silences it for everybody, so no `browser` line does not mean no error. Limit `/api/browser-errors` and `/dashboard/api/browser-errors` by address in the proxy in front.
 
 ## The static error page
 
@@ -118,6 +118,7 @@ The image runs as user 1000, writes nothing to disk, and uses `/api/health` as i
 A proxy in front, such as Caddy or Cloudflare Tunnel, sends the requests of many visitors over the same few connections. `packages/core/src/request/connections.server.ts` keeps those usable in both apps, also for what web forwards to the dashboard:
 
 - An idle connection stays open for 95 seconds. Node closes it after 5, and a request that the proxy sends at that moment answers 502. Let the proxy close its idle connections first: Cloudflare does so after 90 seconds.
+- The dashboard has 60 seconds to begin its answer (`DASHBOARD_ANSWER_MS` in `apps/web/vite.config.ts`). Then web answers 504 with the [static page](#the-static-error-page). An answer that has begun may take as long as it likes. On Vercel the platform forwards instead, with its own limit.
 - After an answer that came before the end of the body, such as a 413, the server reads the rest and throws it away. Without that the next request on the connection waits until the connection is closed.
 
 Each app loads it in `src/connections.ts`, a plugin of Nitro. The test is `apps/web/e2e/reused-connection.spec.ts`.
@@ -187,3 +188,10 @@ Its own address answers too, but sign-in works only through web, because the coo
 ## Updates
 
 Dependabot opens pull requests every week, with minor and patch versions together and the router on its own. Change the Node major by hand: `.nvmrc`, `Dockerfile`, `@types/node` and the setting in Vercel. CI fails when a production dependency has a known vulnerability (`pnpm audit --prod`).
+
+pnpm refuses every version younger than a day, also one that is in the lockfile already, because a stolen release is mostly found within hours. When a fix cannot wait, name that one version in `pnpm-workspace.yaml`, and take it out a day later. Never exempt a name without a version:
+
+```yaml
+minimumReleaseAgeExclude:
+  - "@tanstack/react-router@1.172.2"
+```

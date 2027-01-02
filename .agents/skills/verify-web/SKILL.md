@@ -12,7 +12,8 @@ A passing test suite does not show that the page works. Open what you changed, u
 1. Check whether the app already runs: `curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/`. Reuse it on 200, and leave it running.
 2. Otherwise start `pnpm dev`. It needs `apps/web/.env.local`; if that is missing, copy `.env.example`. Do not print or overwrite an existing one.
 3. For anything behind sign-in, take the `#` off `FASTAPI_AUTH_URL`, `SESSION_SECRET` and `API_BASE_URL` in that file. The dashboard reads `apps/dashboard/.env.local`; if that is missing, copy web's file, then add `WEB_ORIGIN=http://localhost:3000` or `REDIS_URL`. Then start the backend: `pnpm --filter web dev:api`. It is up when `http://localhost:4100` answers, even with 404.
-4. For Keycloak: `docker compose up -d --wait`. Sign in as `lan`, password `password`.
+4. Before you call it done, look once more at a production build, whose content security policy is stricter. Stop `pnpm dev`, run `pnpm build`, then `pnpm --filter web preview --port 3000` and `pnpm --filter dashboard preview --port 3001`.
+5. For Keycloak: `docker compose up -d --wait`. Sign in as `lan`, password `password`.
 
 Without a provider every visitor is a guest. A 500 on every page means a setting that an integration requires. The server log names it.
 

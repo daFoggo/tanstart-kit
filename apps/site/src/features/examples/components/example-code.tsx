@@ -1,5 +1,6 @@
 import { IconBrandGithub } from "@tabler/icons-react"
 import { useQuery } from "@tanstack/react-query"
+import { isFileMissing } from "@workspace/core/errors/missing-file"
 import { Button, buttonVariants } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { Spinner } from "@workspace/ui/components/spinner"
@@ -41,6 +42,11 @@ export function ExampleCode({ name }: { name: ExampleName }) {
     refetch,
   } = useQuery(sourcesQuery(name))
   const askedAgain = useRef(false)
+  const tryAgain = async () => {
+    askedAgain.current = true
+    const { error } = await refetch()
+    if (isFileMissing(error)) location.reload()
+  }
 
   if (!sources && errorUpdateCount > 0) {
     return (
@@ -52,10 +58,7 @@ export function ExampleCode({ name }: { name: ExampleName }) {
           variant="outline"
           disabled={isFetching}
           focusableWhenDisabled={isFetching}
-          onClick={() => {
-            askedAgain.current = true
-            void refetch()
-          }}
+          onClick={() => void tryAgain()}
         >
           {isFetching && (
             <Spinner aria-hidden="true" data-icon="inline-start" />

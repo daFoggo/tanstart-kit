@@ -403,14 +403,19 @@ test("reads only a path of the code and only packages without a placeholder", ()
   ])
 })
 
-test.runIf(isTheKit)("the changes in the guides fit the files of today", () => {
-  const now = new Map<string, string>()
-  for (const block of blocks.filter(({ verb }) => verb)) {
-    const before = now.get(block.path) ?? read(block.path)
-    now.set(block.path, paste(block, before))
+const isPasted = printed.some((file) => existsSync(file))
+
+test.runIf(isTheKit && !isPasted)(
+  "the changes in the guides fit the files of today",
+  () => {
+    const now = new Map<string, string>()
+    for (const block of blocks) {
+      const before = now.get(block.path) ?? (block.verb ? read(block.path) : "")
+      now.set(block.path, paste(block, before))
+    }
+    expect(now.size).toBeGreaterThan(0)
   }
-  expect(now.size).toBeGreaterThan(0)
-})
+)
 
 test("our skills follow the Agent Skills format", () => {
   expect(skillFiles).toHaveLength(3)
@@ -431,7 +436,10 @@ test("Claude Code has a link to every skill", () => {
     .map((name) => join(name, "SKILL.md"))
     .filter((file) => existsSync(join(".claude/skills", file)))
     .toSorted()
-  expect(linked).toEqual(skills)
+  expect(
+    linked,
+    "On Windows, turn on Developer Mode, then run: git config core.symlinks true && git checkout -- .claude/skills"
+  ).toEqual(skills)
 })
 
 test("every TanStack skill we name is installed", () => {

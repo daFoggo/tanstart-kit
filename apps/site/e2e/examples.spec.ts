@@ -7,6 +7,7 @@ import { findTooWide, setLargeText } from "../../web/e2e/helpers/large-text"
 import { holdRequests, holdScripts } from "../../web/e2e/helpers/hold-requests"
 import { recordProblems } from "../../web/e2e/helpers/problems"
 import { filesOf } from "../examples"
+import { replaceFiles } from "./helpers/deploy"
 import { openAs, personMenu, resetSample } from "./helpers/open-as"
 
 const names = [
@@ -84,11 +85,24 @@ test("the code is not sent until somebody asks for it", async ({ page }) => {
   expect(await sent()).toContain(source)
 })
 
-test("code that does not load says so each time, and another try keeps the focus", async ({
+test("after a deployment, another try for the code loads the page again", async ({
   page,
 }) => {
   await openAs(page, "admin", "/examples/account")
-  await page.route("**/assets/*.js", (route) => route.abort())
+  await replaceFiles(page)
+  await codeTab(page).click()
+  await page.getByRole("button", { name: "Try again" }).click()
+  await expect(codeTab(page)).toHaveAttribute("aria-selected", "false")
+  await codeTab(page).click()
+  await expect(fileTabs(page).first()).toBeVisible()
+})
+
+test("code that does not load says so each time, and another try keeps the focus", async ({
+  page,
+  context,
+}) => {
+  await openAs(page, "admin", "/examples/account")
+  await context.setOffline(true)
   await codeTab(page).click()
   const alert = page.getByRole("alert")
   await expect(alert).toHaveText("The code did not load. Try again.")
@@ -101,7 +115,7 @@ test("code that does not load says so each time, and another try keeps the focus
   await expect(alert).toBeVisible()
   await expect(retry).toBeFocused()
 
-  await page.unroute("**/assets/*.js")
+  await context.setOffline(false)
   const release = await holdRequests(page, "**/assets/*.js")
   await retry.press("Enter")
   await expect(retry).toBeDisabled()

@@ -101,6 +101,21 @@ for (const text of languages) {
   }
 }
 
+test("a dashboard that never answers is an error page after a minute", async ({
+  page,
+}) => {
+  test.setTimeout(90_000)
+  await page
+    .context()
+    .addCookies([{ name: "hang", value: "middleware", url: broken }])
+  const response = await page.goto(`${broken}/dashboard/`, { timeout: 80_000 })
+  expect(response?.status()).toBe(504)
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Something went wrong"
+  )
+  await expect(page.getByRole("link", { name: "Try again" })).toBeVisible()
+})
+
 test("sends a browser error report to the dashboard and writes it to the log", async ({
   page,
 }) => {

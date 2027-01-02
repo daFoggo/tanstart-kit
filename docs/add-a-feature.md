@@ -1,6 +1,6 @@
 # Add a feature
 
-Pages for signed-in visitors live in `apps/dashboard`, public ones in `apps/web`. These guides build one example in the dashboard, `tasks`: a list, a dialog that creates a task and a page for one task. Replace the word with yours and leave out what you do not need. A path above a block is where the whole block goes. "Change" shows the lines to add, with `+`, between lines that are there. Pages of this kind run on [the website of the kit](https://tanstart-kit.vercel.app).
+Pages for signed-in visitors live in `apps/dashboard`, public ones in `apps/web`. These guides build one example in the dashboard, `tasks`: a list, a dialog that creates a task and a page for one task. Replace the word with yours and leave out what you do not need. A path above a block is where the whole block goes. "Change" shows the lines to add, with `+`, between lines that are there. Pages of this kind run on [the website of the kit](https://tanstart-kit.vercel.app). [Standards](standards.md) lists what lint refuses, such as comments and `as`.
 
 | File of `apps/dashboard/src`                                                   | What it does                              | Shown in                                                         |
 | ------------------------------------------------------------------------------ | ----------------------------------------- | ---------------------------------------------------------------- |
@@ -289,6 +289,8 @@ Change `apps/dashboard/src/lib/menu.ts`:
 
  export const menuFor = (roles: string[]) =>
 ```
+
+A page under another page of the menu, such as `/tasks/costs`: give the parent `activeOptions: { exact: true, includeSearch: false }`, or both entries are marked, and put the entry of the child after it, because the breadcrumb takes the last entry that fits.
 
 Routes under `_authed` send `private, no-store`, so that no cache serves the page to someone else. A route outside it that shows data of the visitor needs the line itself: `headers: () => ({ "Cache-Control": "private, no-store" }),`.
 

@@ -165,7 +165,7 @@ export function TasksPage({ search }: { search: TasksSearch }) {
                         <Link
                           className={cn(
                             buttonVariants({ variant: "ghost" }),
-                            "-ml-2 px-2"
+                            "-ml-2 h-auto min-h-8 max-w-full shrink px-2 text-left whitespace-normal"
                           )}
                           to="/tasks"
                           activeOptions={{ exact: true }}
@@ -242,6 +242,7 @@ export function TasksPage({ search }: { search: TasksSearch }) {
 - `manualPagination` and `manualSorting` say that the backend did the work. Without them, Table sorts and cuts the ten rows it has.
 - Make the headers and the page controls `Link`s, not buttons. They then work before the page is interactive, and a link can be opened in a new tab.
 - Set `aria-sort` on the sorted header, and show the direction with an icon as well.
+- A phone has room for three short columns, because the header links wrap. Give a fourth one the class `hidden sm:table-cell`, on its `TableHead` and its `TableCell`s.
 - Keep `ListPages` under the table also when nothing was found: its text tells a screen reader how many rows there are.
 - A new search or sort goes back to page 1.
 
@@ -357,6 +358,160 @@ export function TaskSearch({ search }: { search: TasksSearch }) {
 - The box holds its own text and takes the text of the URL again when the URL changes. With only a `defaultValue`, it shows the old search after Back.
 - The `ref` keeps what was typed before the page was ready.
 - The form also works before that: the browser sends `q` and the hidden `sort` itself.
+
+## Filter by a fixed choice
+
+A row of links below the search, one for each status. Links work before the page is ready, and Back returns. Keep the row on a line of its own: beside the search it moves while the page loads, and `layout-shift.spec.ts` fails.
+
+Change `apps/dashboard/src/features/tasks/schemas.ts`:
+
+```diff
++export const taskStatusSchema = z.enum(["", "open", "done"])
++
+ export const tasksSearchSchema = z.object({
+@@
++  status: z._default(z.catch(taskStatusSchema, ""), ""),
+   sort: z._default(z.catch(tasksSortSchema, "-created"), "-created"),
+```
+
+Change `apps/dashboard/src/features/tasks/server.ts`:
+
+```diff
+-export function readTasks(session: Session, { q, sort, page }: TasksSearch) {
++export function readTasks(
++  session: Session,
++  { q, status, sort, page }: TasksSearch
++) {
+   const query = new URLSearchParams({
+     q,
++    status,
+```
+
+Change `apps/dashboard/src/routes/_authed/tasks.index.tsx`:
+
+```diff
+-  loaderDeps: ({ search: { q, sort, page } }) => ({ q, sort, page }),
++  loaderDeps: ({ search: { q, status, sort, page } }) => ({
++    q,
++    status,
++    sort,
++    page,
++  }),
+```
+
+`apps/dashboard/src/features/tasks/components/status-filter.tsx`:
+
+```tsx
+import { Link } from "@tanstack/react-router"
+import { buttonVariants } from "@workspace/ui/components/button"
+import { cn } from "@workspace/ui/lib/utils"
+
+import { m } from "@/paraglide/messages"
+import { taskStatusSchema } from "../schemas"
+import type { TasksSearch } from "../schemas"
+
+const texts = { "": m.tasks_all, open: m.tasks_open, done: m.tasks_done }
+
+export function StatusFilter({ search }: { search: TasksSearch }) {
+  return (
+    <nav aria-label={m.tasks_status()} className="flex flex-wrap gap-1">
+      {taskStatusSchema.options.map((status) => (
+        <Link
+          key={status}
+          to="/tasks"
+          search={{ ...search, status, page: 1 }}
+          activeOptions={{ exact: true }}
+          aria-current={search.status === status ? "true" : undefined}
+          className={cn(
+            buttonVariants({
+              variant: search.status === status ? "secondary" : "ghost",
+            })
+          )}
+        >
+          {texts[status]()}
+        </Link>
+      ))}
+    </nav>
+  )
+}
+```
+
+The hidden input keeps the status when somebody searches before the page is ready.
+
+Change `apps/dashboard/src/features/tasks/components/task-search.tsx`:
+
+```diff
+       <Input type="hidden" name="sort" value={search.sort} />
++      <Input type="hidden" name="status" value={search.status} />
+```
+
+An empty list now has three reasons, and its button takes both filters away.
+
+Change `apps/dashboard/src/features/tasks/components/tasks-page.tsx`:
+
+```diff
+ import { NewTaskDialog } from "./new-task-dialog"
++import { StatusFilter } from "./status-filter"
+@@
+   const count = lastPage(data.total)
++  const isFiltered = Boolean(search.q || search.status)
+@@
+       <TaskSearch search={search} />
++      <StatusFilter search={search} />
+@@
+-                {search.q ? <IconSearch /> : <IconChecklist />}
++                {isFiltered ? <IconSearch /> : <IconChecklist />}
+@@
+-                {search.q ? m.tasks_empty() : m.tasks_none()}
++                {isFiltered ? m.tasks_empty() : m.tasks_none()}
+@@
+-                {search.q
+-                  ? m.tasks_no_match({ q: search.q })
+-                  : m.tasks_none_text()}
++                {search.status
++                  ? m.tasks_no_fit()
++                  : search.q
++                    ? m.tasks_no_match({ q: search.q })
++                    : m.tasks_none_text()}
+@@
+-            {search.q && (
++            {isFiltered && (
+@@
+-                  search={search}
++                  search={{ ...search, status: "" }}
+                   className={cn(buttonVariants({ variant: "outline" }))}
+                 >
+-                  {m.tasks_clear()}
++                  {m.tasks_show_all()}
+```
+
+Add to `apps/dashboard/messages/en.json`:
+
+```json
+{
+  "tasks_all": "All",
+  "tasks_done": "Done",
+  "tasks_no_fit": "No task fits these filters.",
+  "tasks_open": "Open",
+  "tasks_show_all": "Show all",
+  "tasks_status": "Status"
+}
+```
+
+Add to `apps/dashboard/messages/vi.json`:
+
+```json
+{
+  "tasks_all": "Tất cả",
+  "tasks_done": "Đã xong",
+  "tasks_no_fit": "Không có công việc nào khớp với các bộ lọc này.",
+  "tasks_open": "Đang làm",
+  "tasks_show_all": "Hiện tất cả",
+  "tasks_status": "Trạng thái"
+}
+```
+
+An empty `status` means every status, for the backend too.
 
 ## Share the pages of a list
 

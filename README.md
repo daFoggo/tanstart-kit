@@ -7,6 +7,8 @@ To build a product on it, [start a project from the kit](docs/start-a-project.md
 Requires Node.js 26 and pnpm. `.nvmrc` names the major that CI and production run; an older one is refused. npm and yarn are not supported.
 
 ```bash
+# Windows: turn on Developer Mode first, then
+#   git config core.symlinks true && git checkout -- .claude/skills
 pnpm install
 cp apps/web/.env.example apps/web/.env.local # enough to start, as a guest
 # to sign in: take the # off FASTAPI_AUTH_URL, SESSION_SECRET and API_BASE_URL in it
@@ -96,7 +98,7 @@ Anywhere else, run the Node.js server after `pnpm build`:
 node apps/web/.output/server/index.mjs
 ```
 
-Or build the [Docker image](docs/operations.md#docker-image).
+Or build the [Docker image](docs/operations.md#docker-image). The proxy in front must compress scripts and styles: without that the dashboard sends 802 kB, and a slow phone can use it only after 5.5 seconds.
 
 ## Components
 

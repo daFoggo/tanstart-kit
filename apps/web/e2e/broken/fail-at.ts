@@ -6,7 +6,11 @@ const readCookies = createIsomorphicFn()
   .client(() => document.cookie)
 
 export function failAt(place: string) {
-  if (readCookies().split("; ").includes(`fail=${place}`)) {
+  const cookies = readCookies().split("; ")
+  if (cookies.includes(`fail=${place}`)) {
     throw new Error(`secret of ${place}`)
   }
+  return cookies.includes(`hang=${place}`)
+    ? new Promise<never>(() => {})
+    : undefined
 }

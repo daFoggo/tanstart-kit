@@ -19,13 +19,14 @@ export const Route = createFileRoute("/auth/callback")({
         if (isExpired(new URL(request.url).searchParams)) {
           throw redirect({ href: flow ? restart(flow) : "/" })
         }
+        if (!flow) throw signInFailed()
         try {
           await auth.finish(request.url)
         } catch (error) {
           logError("route", request, error)
-          throw signInFailed(flow?.returnTo)
+          throw signInFailed(flow.returnTo)
         }
-        throw redirect({ href: flow?.returnTo ?? "/" })
+        throw redirect({ href: flow.returnTo })
       },
     },
   },

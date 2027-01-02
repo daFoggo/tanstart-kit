@@ -8,6 +8,7 @@ import { StatePage } from "@workspace/ui/custom/state"
 import { cn } from "@workspace/ui/lib/utils"
 
 import { ApiError, readRequestId } from "../api-error"
+import { isFileMissing } from "../missing-file"
 import { ErrorHeading } from "./error-heading"
 
 type DefaultErrorTexts = {
@@ -45,6 +46,7 @@ function describe(status: number, texts: DefaultErrorTexts) {
 
 function readStatus(error: unknown) {
   if (error instanceof ApiError) return error.status
+  if (isFileMissing(error)) return 503
   return isModuleNotFoundError(error) ? 0 : 500
 }
 
@@ -79,6 +81,7 @@ export function DefaultError({
               if (button !== 0 || altKey || ctrlKey || metaKey || shiftKey) {
                 return
               }
+              if (isFileMissing(error)) return
               event.preventDefault()
               reset()
               void router.invalidate()

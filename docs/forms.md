@@ -89,11 +89,91 @@ export function RenameTaskForm({ task }: { task: Task }) {
 - Read pending and failure from the mutation. The form state does not know them. `rename.reset()` in `onSubmitCapture` removes the message of the last failure before each attempt. `onSubmitInvalid` is too late: after `onSubmitAsync` it can delete the failure that just arrived.
 - `Form` ignores a submit while another one runs, before your `onSubmitCapture` sees it. Enter held down sends several before the button is disabled.
 - `SubmitButton` is disabled until the page is ready and while `pending`, never for a wrong value. Any other button that only works with JavaScript, such as **Sign out**, needs `disabled={!useHydrated()}` too.
-- `TextField` and `PasswordField` keep what a person or a password manager entered before the page was ready. A new kind of field goes into `packages/core/src/form/components/fields.tsx` and needs the same: see the `ref` there.
+- `TextField` and `PasswordField` keep what a person or a password manager entered before the page was ready. [Another kind of field](#add-a-kind-of-field) needs the same.
+
+### Add a kind of field
+
+Write it in `fields.tsx` and name it in `createFormHook`; then every form has it as `field.ChoiceField`. This one offers a few fixed values. It has no input that a person could fill before the page is ready, so instead of the `ref` of `TextField` it stays disabled until then. Give it a default that the schema accepts: then only the backend can refuse it.
+
+Change `packages/core/src/form/components/fields.tsx`:
+
+```diff
+   FieldLabel,
++  FieldTitle,
+ } from "@workspace/ui/components/field"
+@@
+ } from "@workspace/ui/components/input-group"
++import {
++  ToggleGroup,
++  ToggleGroupItem,
++} from "@workspace/ui/components/toggle-group"
+@@
++export function ChoiceField({
++  label,
++  options,
++}: {
++  label: string
++  options: { value: string; label: string }[]
++}) {
++  const field = useFieldContext<string>()
++  const id = useId()
++  const hydrated = useHydrated()
++  const { errors, isValid } = field.state.meta
++
++  return (
++    <Field data-invalid={!isValid}>
++      <FieldTitle id={id}>{label}</FieldTitle>
++      <ToggleGroup
++        aria-labelledby={id}
++        aria-describedby={isValid ? undefined : `${id}-text`}
++        variant="outline"
++        className="flex-wrap"
++        disabled={!hydrated}
++        value={[field.state.value]}
++        onValueChange={([value]) => {
++          if (value) field.handleChange(value)
++        }}
++      >
++        {options.map((option) => (
++          <ToggleGroupItem
++            key={option.value}
++            value={option.value}
++            aria-invalid={!isValid}
++          >
++            {option.label}
++          </ToggleGroupItem>
++        ))}
++      </ToggleGroup>
++      {!isValid && <FieldError id={`${id}-text`} errors={errors} />}
++    </Field>
++  )
++}
++
+ export function PasswordField({
+```
+
+Change `packages/core/src/form/create-app-form.ts`:
+
+```diff
+ import {
++  ChoiceField,
+   PasswordField,
+@@
+-  fieldComponents: { PasswordField, TextField },
++  fieldComponents: { ChoiceField, PasswordField, TextField },
+```
+
+For a long list, [add the stock `Select`](ui.md#add-or-change-a-shared-component) and give it the same `value`, `onValueChange` and `disabled`.
 
 ## Error messages
 
 Schemas hold no text. `createAppForm` turns the code of a failed check into a message in the page's language. A check that is not listed there shows "This value is not accepted. Try another one", so add a line there and [a message](language-and-search.md#write-text) when a form uses a new one.
+
+An e-mail that may stay empty keeps its message with a union:
+
+```ts
+email: z.union([z.literal(""), z.email().check(z.maxLength(254))]),
+```
 
 ## Show what the backend rejects
 

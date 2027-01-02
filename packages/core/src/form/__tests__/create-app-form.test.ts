@@ -22,6 +22,9 @@ test("text limits speak about characters", () => {
 
 test("an address that is not one says so", () => {
   expect(messageFor(z.email(), "lan")).toBe("email")
+  const optional = z.union([z.literal(""), z.email().check(z.maxLength(9))])
+  expect(messageFor(optional, "lan")).toBe("email")
+  expect(messageFor(optional, "long@example.test")).toBe("at most 9")
   expect(messageFor(z.url(), "lan")).toBe("invalid")
 })
 

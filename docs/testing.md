@@ -99,7 +99,7 @@ test.each([
     { q: "a", sort: "-created", page: 1 },
   ],
 ])("the address %j lists %j", (search, expected) => {
-  expect(tasksSearchSchema.parse(search)).toEqual(expected)
+  expect(tasksSearchSchema.parse(search)).toMatchObject(expected)
 })
 
 test.each(["..", "7/../8", "a%2Fb", ""])("%j is not an id", (id) => {
@@ -181,6 +181,25 @@ test("a wrong address leads to rows that exist", async ({ page }) => {
   await expect(page.getByText("No task name contains “zzz”.")).toBeVisible()
   await page.getByRole("link", { name: "Clear search" }).first().click()
   await expect(page).toHaveURL(`${tasks}?sort=name`)
+})
+
+test("a status stays while searching, and one click shows all again", async ({
+  page,
+}) => {
+  await openAs(page, "an", tasks)
+  const status = page.getByRole("navigation", { name: "Status" })
+  const done = status.getByRole("link", { name: "Done" })
+  await done.click()
+  await expect(page).toHaveURL(`${tasks}?status=done`)
+  await expect(done).toHaveAttribute("aria-current", /./)
+  await expect(rows(page)).toHaveCount(5)
+  const box = page.getByRole("searchbox")
+  await box.fill("task 01")
+  await box.press("Enter")
+  await expect(page.getByText("No task fits these filters.")).toBeVisible()
+  await page.getByRole("link", { name: "Show all" }).click()
+  await expect(page).toHaveURL(tasks)
+  await expect(rows(page)).toHaveCount(10)
 })
 
 test("a refused name can be corrected and sent again", async ({ page }, {
@@ -328,7 +347,7 @@ test("the pages are there in Vietnamese", async ({ page }) => {
 })
 ```
 
-- Add the page to the list of addresses in `layout.spec.ts`, `layout-shift.spec.ts`, `state-boxes.spec.ts` and `own-language.spec.ts`, each in `apps/web/e2e/`. They measure that nothing is cut, moves, overlaps or stays English.
+- Add the page, without `/dashboard`, to the array of `for (const path of [` that follows `openAs(page, "admin", …)` in `layout.spec.ts` (there are two, the second for large text), `layout-shift.spec.ts`, `state-boxes.spec.ts` and `own-language.spec.ts`, each in `apps/web/e2e/`. They measure that nothing is cut, moves, overlaps or stays English.
 - A test that writes signs in under a name of its own, such as `maker-${testId}-${Date.now()}`: the tests run at the same time against one backend.
 
 ### Give the fake backend its data
@@ -340,6 +359,7 @@ Change `apps/web/scripts/fake-backend.ts`:
 +  id: String(index + 1),
 +  name: `Task ${String(index + 1).padStart(2, "0")}`,
 +  created_at: new Date(Date.UTC(2026, 10, 30 - index, 9)).toISOString(),
++  status: index % 5 === 4 ? "done" : "open",
 +}))
 +const ownTasks = new Map<string, typeof tasks>()
 +const members = [
@@ -355,8 +375,10 @@ Change `apps/web/scripts/fake-backend.ts`:
 +  const sort = params.get("sort") ?? "name"
 +  const key = sort.endsWith("created") ? "created_at" : "name"
 +  const q = (params.get("q") ?? "").toLowerCase()
++  const wanted = params.get("status")
 +  const found = tasksOf(account)
 +    .filter(({ name }) => name.toLowerCase().includes(q))
++    .filter(({ status }) => !wanted || status === wanted)
 +    .toSorted((a, b) => a[key].localeCompare(b[key]))
 +  if (sort.startsWith("-")) found.reverse()
 +  return { items: found.slice(start, start + size), total: found.length }
@@ -365,9 +387,10 @@ Change `apps/web/scripts/fake-backend.ts`:
 +function saveTask(
 +  account: Account,
 +  name: string,
-+  task: { id: string; created_at: string } = {
++  task: Omit<(typeof tasks)[number], "name"> = {
 +    id: randomUUID(),
 +    created_at: new Date().toISOString(),
++    status: "open",
 +  }
 +): [number, object] {
 +  const refused = refusal(name)
