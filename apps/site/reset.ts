@@ -10,7 +10,6 @@ import {
 import { join } from "node:path"
 
 const SITE = "apps/site"
-const WORKFLOW = ".github/workflows/reset.yml"
 
 function stop(reason: string): never {
   console.error(`${reason}\nNothing was changed.`)
@@ -70,9 +69,6 @@ if (unknown) stop(`There is no option ${unknown}. The only one is --force.`)
 process.chdir(join(import.meta.dirname, "../.."))
 
 if (!statSync(SITE).isDirectory()) stop(`${SITE} is not a folder.`)
-if (!statSync(WORKFLOW, { throwIfNoEntry: false })?.isFile()) {
-  stop(`The file ${WORKFLOW} is not here, so this is not the whole kit.`)
-}
 const before = readFileSync("package.json", "utf8")
 const after = removeScript(before)
 try {
@@ -94,7 +90,6 @@ if (!old) {
 }
 try {
   writeFileSync("package.json", after)
-  rmSync(WORKFLOW)
 } catch (error) {
   renameSync(old, SITE)
   if (readFileSync("package.json", "utf8") !== before) {
@@ -124,12 +119,12 @@ if (left.length > 0) {
 }
 
 process.stdout.write(`
-The website of the kit is removed: ${SITE}, ${WORKFLOW}, their lines in package.json and pnpm-lock.yaml.
+The website of the kit is removed: ${SITE} and its lines in package.json and pnpm-lock.yaml.
 
 Next:
   pnpm check && pnpm knip && pnpm test
   git add -A
-  git commit -m "chore: remove the website of the kit" -m "Sdlc-Lane: S"
+  git commit   # with the message in docs/start-a-project.md, step 6
 
 Then start the apps, as README.md says:
   cp apps/web/.env.example apps/web/.env.local

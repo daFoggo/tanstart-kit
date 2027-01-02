@@ -43,7 +43,7 @@ export function SiteHeader({
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background">
-      <div className="mx-auto flex min-h-14 max-w-7xl items-center gap-2 px-4">
+      <div className="mx-auto flex min-h-14 max-w-7xl flex-wrap items-center gap-2 px-4 py-2 md:flex-nowrap">
         <Sheet open={isOpen} onOpenChange={setOpen}>
           <SheetTrigger
             disabled={!hydrated}
@@ -83,7 +83,7 @@ export function SiteHeader({
             </div>
           </SheetContent>
         </Sheet>
-        <Link to="/" className="min-w-0 truncate font-semibold">
+        <Link to="/" className="font-semibold whitespace-nowrap">
           {siteName}
         </Link>
         <Link

@@ -23,8 +23,12 @@ export function SearchButton() {
   const [loaded, setLoaded] = useState<Awaited<ReturnType<typeof load>>>()
   const listen = useCallback((button: HTMLButtonElement | null) => {
     const press = (event: KeyboardEvent) => {
-      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "k")
-        return
+      const isShortcut =
+        (event.ctrlKey || event.metaKey) &&
+        !event.shiftKey &&
+        !event.altKey &&
+        event.key.toLowerCase() === "k"
+      if (!isShortcut) return
       event.preventDefault()
       button?.click()
     }

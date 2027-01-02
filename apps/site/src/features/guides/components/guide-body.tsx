@@ -92,7 +92,7 @@ function Show({ node }: { node: Node }): ReactNode {
         {
           id,
           tabIndex: -1,
-          className: `scroll-mt-20 font-heading font-semibold tracking-tight text-balance wrap-break-word outline-none ${headingClass[depth]}`,
+          className: `scroll-mt-24 font-heading font-semibold tracking-tight text-balance wrap-break-word outline-none ${headingClass[depth]}`,
         },
         showAll(nodes)
       )

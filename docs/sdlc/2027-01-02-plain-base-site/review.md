@@ -1,15 +1,16 @@
 # Review: the site with the documentation, and the reset
 
-Status: R1 fixed, waits for the scoped re-check
+Status: closed after R2
 
 Stage 5 of [the plan](../2027-01-02-plain-base/plan.md), requirements 10, 13, 17 and 18 of [the spec](../2027-01-02-plain-base/spec.md). Base: `d088349`. Built by Claude Opus 5.6.
 
 - R1, two readers. Snapshot: `2a9b024`, merge-base `ad1e844`. Must: 1 to 8, Should: 9 to 18, and the minors, in the table below.
+- R2, scoped. Snapshot: `ed47123`. Counts: must=0 should=1 minor=1; 17 of the 18 findings closed. The verifier passed 10, 13 (local), 17 and 18, and found W1.
 
 ## What was built
 
 - `apps/site`: a start page and the guides of `docs/`, in an English and a Vietnamese frame. `guides.ts`, a Vite plugin, turns each guide into data with `marked` and shiki; the page builds React elements from it, so no HTML is trusted. Each guide is a module of its own. The texts for the search load when the search opens.
-- `pnpm reset-project` and `reset.yml`, which runs it on every pull request.
+- `pnpm reset-project`, and `apps/site/e2e/reset.spec.ts`, which runs it in CI.
 - CI runs the e2e suite of every app that has one. The run with Redis is for web only.
 - `tooling/heading-slug.ts`: the site and `docs-links.test.ts` make the addresses of headings with one function.
 
@@ -19,6 +20,7 @@ Decided on the way:
 - On Vercel the site takes the address of the deployment and ignores `APP_URL`; without the System Environment Variables it does not start, because a guessed address would refuse every write.
 - Requirement 17 had asked that no titles of other pages are loaded. The sidebar shows them, so it now speaks of texts, descriptions and headings.
 - There is one way to start a project, the guide's: take the files without the history. The start page shows the same commands, and a test compares them.
+- The reset is tried by an e2e test of the site, not by a workflow. CI runs the suite of every app inside the job `check`, which a merge needs, so a red reset stops it; `ci.yml` names no site, and the test leaves with the folder. A workflow of its own would not stop a merge, and a job in `ci.yml` would have to be cut out again. Price: a change of guides alone skips it, as it skips all browser tests.
 - Left out: reports of browser errors, `/api/health`, compressed files. Nobody asked, and each costs the base a name of the site.
 - `url-patterns.test.ts` no longer wants exactly two apps, as that number differs before and after the reset.
 
@@ -57,6 +59,16 @@ The pictures were taken again with the stock look, after the fixes.
 | Minor | class `contents-nav`, `⌘ K`, landmark of the phone contents, close button on touch, old search text | fixed                                                                                                                                                                                                                                                                                                                                                             |
 | Minor | unused `CodeBlockCopyButton`                                                                        | left: a stock file                                                                                                                                                                                                                                                                                                                                                |
 
+## R2 and the verifier
+
+| From        | Finding                                                     | What was done                                                                                                                                                                                                                                                                                                |
+| ----------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Verifier W1 | text at 200% is too wide at 320 px                          | fixed: header, previous and next, long words, title. Every guide, the start page, a 404, the menu and the search are tested in both languages at 320 and 390 px with `findTooWide` of web: 72 pages failed before. Seen in the pictures and fixed too: the higher header covered a heading reached by a link |
+| R2, Should  | `reset.yml` could not fail                                  | the workflow is gone; the e2e test asserts each point                                                                                                                                                                                                                                                        |
+| R2, Minor   | Ctrl+Shift+K                                                | left to the browser; the test failed first                                                                                                                                                                                                                                                                   |
+| Request     | a wrong relative link, a description that repeats the title | both stop the build and name the guide; the two descriptions are new                                                                                                                                                                                                                                         |
+| Request     | the start guide                                             | `git init`, addresses later, one commit message, `pnpm approve`                                                                                                                                                                                                                                              |
+
 ## Proof
 
 By the builder, on Windows and Node 26, after the fixes of R1 and with `feat/stock-look` at `aa734f3`. The reset proof after R1 ran before the last two merges of that branch; `reset.ts` did not change since.
@@ -64,7 +76,7 @@ By the builder, on Windows and Node 26, after the fixes of R1 and with `feat/sto
 | Req. | Result                   | Evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | ---- | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 10   | PASS                     | before R1, two clones of this tree: `pnpm reset-project` from Git Bash, and `pnpm -w reset-project` from PowerShell in `docs/`. `git status` lists only `apps/site/`, `reset.yml`, `package.json` (1 line less) and `pnpm-lock.yaml` (92 lines less, none new). Then `install --frozen-lockfile`, `check`, `knip`, `test` and `build` exit 0 in both, and the commit that the script proposes passes the hooks. With uncommitted work, and with a program in the folder (PowerShell), it refused and changed nothing. After R1: a new project made with the commands of the guide and `pnpm reset-project -- --force`, then `check`, `knip`, `test` and `build` exit 0; and a clone with `node_modules` on another disk |
-| 13   | PASS here, NOT RUN live  | `apps/site/e2e/site.spec.ts`, 75 passed: every guide, every link inside the site, search and focus by keyboard, copy, phone menu, 404, both languages, widths from 320 px and text at 200%, canonical, sitemap, theme. The live address changes in stage 6                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| 13   | PASS here, NOT RUN live  | `apps/site/e2e/site.spec.ts`, 149 passed: every guide, every link inside the site, search and focus by keyboard, copy, phone menu, 404, both languages, widths from 320 px and text at 200%, canonical, sitemap, theme. The live address changes in stage 6                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | 17   | PASS                     | the same file: all scripts that `/docs/auth` loads, and its HTML, hold the titles of the sidebar and no description or heading of another guide                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | 18   | PASS here, NOT RUN in CI | `guides.test.ts` refuses each kind of Markdown that the site cannot show and passes all 15 guides; the e2e run of each app is in the job `check`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 
@@ -88,7 +100,7 @@ Both unit tests ran again although only a guide or a file of another package had
 
 ## Not proven
 
-- `ci.yml` and `reset.yml` have not run on GitHub.
+- `ci.yml` with the suite of the site has not run on GitHub.
 - The site has not run on Vercel. Its address there was tried with Vercel's variables on a local server.
 - The whole e2e suites of web and the dashboard did not run again; of their code only the language switch changed.
 - The case "the old folder cannot be deleted" of `reset.ts` has a test that Windows skips; it runs on Linux, in CI.
