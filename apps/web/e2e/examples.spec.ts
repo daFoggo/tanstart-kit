@@ -77,8 +77,13 @@ test("the projects that came after another try get the focus", async ({
   const retry = page.getByRole("button", { name: "Try again" })
   await expect(retry).toBeEnabled()
   await page.unroute(/_serverFn/)
+  const release = await holdRequests(page, "**/_serverFn/**")
   await retry.focus()
   await page.keyboard.press("Enter")
+  await expect(retry).toHaveAttribute("aria-disabled", "true")
+  await expect(retry.locator("[data-slot=spinner]")).toBeVisible()
+  await expect(retry).not.toHaveCSS("cursor", "pointer")
+  release()
   await expect(
     page.getByRole("table", { name: "Newest projects" })
   ).toBeVisible()

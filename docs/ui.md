@@ -44,7 +44,7 @@ The fonts are Geist, from Vercel's `geist` package. `globals.css` imports its pl
 
 ## Add or change a shared component
 
-`packages/ui/src/components` holds files exactly as `shadcn` writes them, and only those that something imports. Lint and the formatter leave the folder alone, as they do `hooks` and `lib`.
+`packages/ui/src/components` holds files exactly as `shadcn` writes them, and only those that something imports. Two are there for what comes next: `code-block` for the website, `alert-dialog` for [questions](#open-something-over-the-page). Lint and the formatter leave the folder alone, as they do `hooks` and `lib`.
 
 1. Look in `packages/ui/src/components` and `packages/ui/src/custom`. Take what is missing from shadcn:
 
@@ -59,10 +59,10 @@ The fonts are Geist, from Vercel's `geist` package. `globals.css` imports its pl
    - several places need the same composition, behaviour or translated name: a component in `packages/ui/src/custom/<name>.tsx`, which has the lint rules of our own code
    - a color misses the contrast: [the token](product/design-system.md#what-differs-from-shadcn)
 3. Pass every text that it shows or that a screen reader says. Stock parts carry English names, such as "Close", "Toggle Sidebar", "breadcrumb" and "Go to next page". Use `aria-label`, or your own part as `custom/toaster.tsx` does. `apps/web/e2e/own-language.spec.ts` reads every page in Vietnamese and refuses these words: add your page, and open what it opens.
-4. Two stock components add a `<style>` that our [security policy](operations.md#content-security-policy) blocks without a nonce. `useNonce` from `@workspace/ui/custom/csp` has it:
-   - `input-otp`: pass the property `nonce={useNonce()}`
-   - `chart`: copy the file to `custom/chart.tsx` and give its `<style>` the line `nonce={useNonce()}`
-   - `sonner` cannot take one: use `toast`
+4. Some stock components add a `<style>` that our [security policy](operations.md#content-security-policy) blocks without a nonce:
+   - `input-otp`: pass `nonce={useNonce()}`, with `useNonce` from `@workspace/ui/custom/csp`
+   - `chart`: leave `color` and `theme` out of its `config`, then it writes no `<style>`. Give the color to the shape, as in `fill="var(--chart-2)"` of a `Bar`; the token follows light and dark. Your feature imports the shapes from `recharts`, so add that to the app too, in the version that `packages/ui/package.json` names: `pnpm --filter dashboard add recharts@<version>`
+   - `sonner` cannot take a nonce: use `toast`
 5. To see that nothing was edited, commit, run `pnpm dlx shadcn@latest add -y -o <every name in the folder> -c packages/ui`, and look at `git diff`: it is empty until shadcn changes a component. Take such a change on purpose, in its own commit.
 
 A link that looks like a button is a link with the classes of one, `<Link className={cn(buttonVariants({ variant: "outline" }))}>`, as [shadcn writes it](https://ui.shadcn.com/docs/components/base/button). `Button` with `render` calls a link a button. Without `cn` the border of `outline` is missing, so lint asks for it.
@@ -106,6 +106,7 @@ A form with more than about eight fields, or one that people share as a link, is
 | `markup/components-only`: a raw control or table          | use the component it names, or [add it](#add-or-change-a-shared-component) |
 | `wrapped-libraries` or `@base-ui/`: a direct import       | use or add the component in `packages/ui`                                  |
 | `markup/merge-variants`: `buttonVariants` without `cn`    | wrap it in `cn()`                                                          |
+| `markup/no-reload`: `<a href="/projects">`                | use `Link`; for the other app, `localizeHref`                              |
 | `icon-button-label`: a button without a name              | add an `aria-label` from the messages                                      |
 | `text-contrast`: text too close to its background         | use the matching `-foreground` token, or change the token                  |
 

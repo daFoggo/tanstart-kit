@@ -39,7 +39,7 @@ function PageProgress({ label }: { label: string }) {
       data-slot="page-progress"
       className="fixed inset-x-0 top-0 z-50 block h-0.5 animate-in delay-300 fill-mode-both fade-in"
     >
-      <span className="block h-full animate-pulse bg-primary" />
+      <span className="block h-full bg-primary motion-safe:animate-pulse" />
       <span className="sr-only">{label}</span>
     </output>
   )

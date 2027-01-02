@@ -206,10 +206,14 @@
   body {
     @apply bg-background text-foreground antialiased;
   }
-  button:not(:disabled),
-  [role="button"]:not(:disabled) {
+  :is(button, [role="button"]):not(:disabled, [aria-disabled="true"]) {
     cursor: pointer;
   }
+}
+
+/* why: the focus border of a stock button misses 3:1 when it is `outline` in dark, where `dark:border-input` wins, and when it is `destructive`, https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast */
+.group\/button:focus-visible {
+  border-color: var(--ring);
 }
 
 /* why: a dialog stands in the middle of the window, so what is taller than the window could not be reached */

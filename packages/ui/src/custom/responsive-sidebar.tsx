@@ -100,4 +100,4 @@ function SidebarToggle({
   )
 }
 
-export { ResponsiveSidebar, SidebarToggle }
+export { ResponsiveSidebar, SidebarToggle, useIsNarrow }

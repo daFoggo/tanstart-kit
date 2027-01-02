@@ -16,6 +16,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@workspace/ui/components/sidebar"
+import { cn } from "@workspace/ui/lib/utils"
 
 import { FormError } from "@/components/form-error"
 import { initial } from "@/lib/initial"
@@ -23,11 +24,19 @@ import { m } from "@/paraglide/messages"
 import { localizeHref } from "@/paraglide/runtime"
 import { currentUserQuery, signOutMutation } from "../queries"
 
-function Person({ name, email }: { name: string; email: string | null }) {
+function Person({
+  name,
+  email,
+  overflow = "truncate",
+}: {
+  name: string
+  email: string | null
+  overflow?: "truncate" | "wrap-anywhere"
+}) {
   return (
-    <span className="grid flex-1 text-left text-sm leading-tight">
-      <span className="truncate font-medium">{name}</span>
-      {email && <span className="truncate text-xs">{email}</span>}
+    <span className="grid min-w-0 flex-1 text-left text-sm leading-tight">
+      <span className={cn("font-medium", overflow)}>{name}</span>
+      {email && <span className={cn("text-xs", overflow)}>{email}</span>}
     </span>
   )
 }
@@ -59,7 +68,11 @@ export function UserMenu() {
           <DropdownMenuContent side="top" className="md:min-w-56">
             <DropdownMenuGroup>
               <DropdownMenuLabel className="text-sm font-normal text-foreground">
-                <Person name={user.name} email={user.email} />
+                <Person
+                  name={user.name}
+                  email={user.email}
+                  overflow="wrap-anywhere"
+                />
               </DropdownMenuLabel>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />

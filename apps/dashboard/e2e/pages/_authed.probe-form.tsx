@@ -32,7 +32,7 @@ function ProbeForm() {
       <Card>
         <CardContent>
           <FieldGroup>
-            <Field orientation="responsive">
+            <Field orientation="responsive" className="flex-wrap">
               <FieldTitle>Theme</FieldTitle>
               <ThemeSwitch showNames />
             </Field>

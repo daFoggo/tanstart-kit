@@ -10,7 +10,10 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@workspace/ui/components/sidebar"
-import { ResponsiveSidebar } from "@workspace/ui/custom/responsive-sidebar"
+import {
+  ResponsiveSidebar,
+  useIsNarrow,
+} from "@workspace/ui/custom/responsive-sidebar"
 import type { ComponentProps, ReactNode } from "react"
 
 import { LanguageSwitch } from "@/components/language-switch"
@@ -30,11 +33,12 @@ function Entry({
 }) {
   const { setOpenMobile } = useSidebar()
   const matchRoute = useMatchRoute()
+  const isNarrow = useIsNarrow()
 
   return (
     <SidebarMenuItem>
       <SidebarMenuButton
-        tooltip={title}
+        tooltip={isNarrow ? undefined : title}
         isActive={
           matchRoute({ to: link.to, fuzzy: !link.activeOptions?.exact }) !==
           false
@@ -58,16 +62,18 @@ export function AppSidebar({
   roles: string[]
   children: ReactNode
 }) {
+  const isNarrow = useIsNarrow()
+
   return (
     <ResponsiveSidebar
       collapsible="icon"
       label={m.nav_label()}
       closeLabel={m.nav_toggle()}
     >
-      <SidebarHeader>
-        <span className="flex h-8 items-center truncate px-2 text-sm font-medium group-data-[collapsible=icon]:invisible">
-          {env.VITE_APP_TITLE}
-        </span>
+      <SidebarHeader className={isNarrow ? "pr-10" : undefined}>
+        <div className="flex h-8 items-center px-2 text-sm font-medium group-data-[collapsible=icon]:invisible">
+          <span className="truncate">{env.VITE_APP_TITLE}</span>
+        </div>
       </SidebarHeader>
       <SidebarContent>
         <nav aria-label={m.nav_label()}>

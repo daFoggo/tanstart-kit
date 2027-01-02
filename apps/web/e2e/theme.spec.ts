@@ -167,3 +167,40 @@ test("a choice that is not saved says so", async ({ page }) => {
   await choice(page, "Dark").click()
   await expect(page.getByRole("alert")).toBeVisible()
 })
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`the chosen language and theme stand out in ${colorScheme}`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme })
+    await page.goto("/")
+    const [language, otherLanguage, theme, otherTheme] = await Promise.all(
+      [
+        page.getByRole("link", { name: "English" }),
+        page.getByRole("link", { name: "Tiếng Việt" }),
+        page.getByRole("button", { name: "System" }),
+        choice(page, "Dark"),
+      ].map((control) =>
+        control.evaluate((element) => {
+          const { backgroundColor } = getComputedStyle(element)
+          return backgroundColor
+        })
+      )
+    )
+    expect([language, otherLanguage]).toEqual([theme, otherTheme])
+    expect(theme).not.toBe(otherTheme)
+  })
+}
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`an outline button with the focus has the ring in ${colorScheme}`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme })
+    await page.goto("/")
+    await page.keyboard.press("Tab")
+    const link = page.getByRole("link", { name: "English" })
+    await expect(link).toBeFocused()
+    await expect(link).toHaveCSS("border-top-color", "oklch(0.556 0 0)")
+  })
+}

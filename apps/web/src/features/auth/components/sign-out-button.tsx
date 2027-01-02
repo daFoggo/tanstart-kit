@@ -1,6 +1,7 @@
 import { useMutation } from "@tanstack/react-query"
 import { useHydrated } from "@tanstack/react-router"
 import { Button } from "@workspace/ui/components/button"
+import { Spinner } from "@workspace/ui/components/spinner"
 
 import { FormError } from "@/components/form-error"
 import { m } from "@/paraglide/messages"
@@ -21,6 +22,7 @@ export function SignOutButton({ variant }: { variant: "default" | "outline" }) {
           signOut.mutate()
         }}
       >
+        {isBusy && <Spinner aria-hidden="true" data-icon="inline-start" />}
         {m.logout()}
       </Button>
       {signOut.isError && (

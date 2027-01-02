@@ -4,8 +4,9 @@ import { cn } from "cn"
 import type { ClassKey } from "keycloakify/login/lib/kcClsx"
 
 export const wrapping = "h-auto min-h-8 py-1 whitespace-normal"
-export const wrappingLink = (variant?: "outline" | "ghost" | "link") =>
-  cn(buttonVariants({ variant }), wrapping)
+export const wrappingLink = (
+  variant?: "outline" | "ghost" | "link" | "destructive"
+) => cn(buttonVariants({ variant }), wrapping)
 
 const outline = wrappingLink("outline")
 const inputClass: string = Input({}).props.className
@@ -82,9 +83,5 @@ export const classes: Partial<Record<ClassKey, string>> = {
 
 export const removing = {
   ...classes,
-  kcButtonPrimaryClass: cn(
-    buttonVariants({ variant: "destructive" }),
-    wrapping,
-    "focus-visible:border-destructive"
-  ),
+  kcButtonPrimaryClass: wrappingLink("destructive"),
 }

@@ -32,31 +32,40 @@ export function LanguageSwitch<Locale extends string>({
 
   if (locales.length < 2) return null
 
-  return (
-    <ButtonGroup aria-label={label}>
+  const linkTo = (locale: Locale) => (
+    <a
+      key={locale}
+      data-slot="button"
+      className={cn(
+        buttonVariants({ variant: "outline" }),
+        showNames && "h-auto min-h-8 py-1 whitespace-normal",
+        locale === current
+          ? "bg-muted dark:bg-muted"
+          : "bg-transparent dark:bg-transparent"
+      )}
+      href={localize(href, { locale })}
+      lang={locale}
+      hrefLang={locale}
+      aria-current={locale === current || undefined}
+    >
+      {showNames ? (
+        nameOf(locale)
+      ) : (
+        <>
+          {locale.toUpperCase()}
+          <span className="sr-only">{nameOf(locale)}</span>
+        </>
+      )}
+    </a>
+  )
+
+  return showNames ? (
+    <ul aria-label={label} className="flex flex-wrap gap-2">
       {locales.map((locale) => (
-        <a
-          key={locale}
-          data-slot="button"
-          className={cn(
-            buttonVariants({ variant: "outline" }),
-            locale === current && "bg-muted"
-          )}
-          href={localize(href, { locale })}
-          lang={locale}
-          hrefLang={locale}
-          aria-current={locale === current || undefined}
-        >
-          {showNames ? (
-            nameOf(locale)
-          ) : (
-            <>
-              {locale.toUpperCase()}
-              <span className="sr-only">{nameOf(locale)}</span>
-            </>
-          )}
-        </a>
+        <li key={locale}>{linkTo(locale)}</li>
       ))}
-    </ButtonGroup>
+    </ul>
+  ) : (
+    <ButtonGroup aria-label={label}>{locales.map(linkTo)}</ButtonGroup>
   )
 }
