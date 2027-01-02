@@ -141,6 +141,52 @@ test("text typed while a name is saved stays, with the focus", async ({
   await expect(field).toBeFocused()
 })
 
+test("a saved name stays in the field when it cannot be read again", async ({
+  page,
+}) => {
+  await open(page)
+  const field = page.getByLabel("Display name")
+  await save(page, "Hương")
+  await expect(greeting(page, "Hương")).toBeVisible()
+  await expect(page.getByText("Name saved")).toBeHidden({ timeout: 15_000 })
+  await page.route("**/_serverFn/**", (route) =>
+    route.request().method() === "GET" ? route.abort() : route.fallback()
+  )
+  await field.fill("Lan")
+  await page.getByRole("button", { name: "Save" }).click()
+  await expect(page.getByText("Name saved")).toBeVisible({ timeout: 15_000 })
+  await expect(greeting(page, "Hương")).toBeVisible()
+  await expect(field).toHaveValue("Lan")
+  await field.fill("Hương")
+  await field.blur()
+  await page.unroute("**/_serverFn/**")
+  await page.evaluate(() => window.dispatchEvent(new Event("visibilitychange")))
+  await expect(greeting(page, "Lan")).toBeVisible()
+  await expect(field).toHaveValue("Hương")
+})
+
+for (const before of ["Hương", ""]) {
+  test(`"${before}" typed again while another name is saved stays`, async ({
+    page,
+  }) => {
+    await open(page)
+    const field = page.getByLabel("Display name")
+    if (before) {
+      await save(page, before)
+      await expect(greeting(page, before)).toBeVisible()
+    }
+    const release = await holdRequests(page, "**/_serverFn/**", "POST")
+    await field.fill("Lan")
+    await field.press("Enter")
+    await field.fill(before)
+    await field.blur()
+    release()
+    await expect(greeting(page, "Lan")).toBeVisible()
+    await expect(page.getByRole("button", { name: "Save" })).toBeEnabled()
+    await expect(field).toHaveValue(before)
+  })
+}
+
 test("no answer about the name may be kept by a cache", async ({ page }) => {
   await open(page)
   const read = page.waitForRequest(

@@ -1,4 +1,8 @@
-import { useMutation, useSuspenseQuery } from "@tanstack/react-query"
+import {
+  useMutation,
+  useQueryClient,
+  useSuspenseQuery,
+} from "@tanstack/react-query"
 import { deepEqual } from "@tanstack/react-router"
 import { validationLogic } from "@workspace/core/form/create-app-form"
 import { Card, CardContent } from "@workspace/ui/components/card"
@@ -16,6 +20,9 @@ import { displayNameSchema } from "../schemas"
 export function DisplayNameForm() {
   const { data: name } = useSuspenseQuery(displayNameQuery)
   const save = useMutation(saveDisplayNameMutation)
+  const client = useQueryClient()
+  const nameIsCurrent = () =>
+    client.getQueryState(displayNameQuery.queryKey)?.status !== "error"
   const submitted = useRef({ name: "" })
   const form = useAppForm({
     defaultValues: { name: name ?? "" },
@@ -24,13 +31,22 @@ export function DisplayNameForm() {
     listeners: {
       // why: a touched form ignores a name that changes later, and leaving the field touches it, https://tanstack.com/form/latest/docs/framework/react/guides/basic-concepts
       onBlur: ({ formApi }) => {
-        if (formApi.state.isDefaultValue) formApi.reset()
+        if (
+          formApi.state.isDefaultValue &&
+          !save.isPending &&
+          nameIsCurrent()
+        ) {
+          formApi.reset()
+        }
       },
     },
     onSubmit: () => {
       save.mutate(submitted.current.name, {
         onSuccess: () => {
-          if (deepEqual(form.state.values, submitted.current)) {
+          if (
+            nameIsCurrent() &&
+            deepEqual(form.state.values, submitted.current)
+          ) {
             form.reset(submitted.current)
           }
           toast.add({ type: "success", title: m.preferences_saved() })

@@ -1,6 +1,6 @@
 # Review: the examples live in the website
 
-Status: R1 fixed, waits for the scoped re-check
+Status: R2 closed; waits for the merge of the guides
 
 The app side of stage 6 of [the plan](../2027-01-02-plain-base/plan.md), requirements 8, 13 (live), 14, 15 and 16 of [the spec](../2027-01-02-plain-base/spec.md). Base: `fd55074`. Built by Claude Opus 5.6.
 
@@ -83,3 +83,13 @@ Two readers, at `6bb10db`. Each test named here failed on the code of that commi
 | 15  | arrow keys at the ends, order of the files, empty `redirect=`, `&` in the link | fixed. No test                                                                                                                                                                                                                                                 |
 | 15  | unused names in the fake backend                                               | not a fault: `docs/testing.md` and the skill `verify-web` on `feat/guides-alone` tell people to use them                                                                                                                                                       |
 | 15  | `VERCEL_URL` beside `VERCEL_BRANCH_URL`                                        | accepted: only a client without `Sec-Fetch-Site` is refused, under one of two preview addresses                                                                                                                                                                |
+
+## R2
+
+Scoped, at `95be979`: the 15 points of R1 and the new one below, 16 in all, are closed.
+
+| #   | Finding                                                                                                                                                                                  | What was done                                                                                                                                                                                                                                       |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 16  | an untouched name field takes over the name that was read, and the fix of point 4 made it untouched too early: after a save whose read failed, and when the field was left during a save | fixed: untouched only when no save runs and the last read did not fail. Found on the way: after the failed read, typing the old name again and leaving the field lost it at the next read; the same rule covers it. Three tests, each failed before |
+
+`pnpm --filter site exec playwright test preferences.spec.ts examples.spec.ts` after the fix: 53 passed.
