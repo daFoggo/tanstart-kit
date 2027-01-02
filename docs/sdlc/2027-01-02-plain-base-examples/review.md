@@ -137,3 +137,7 @@ Accepted: changing the person without a connection shows the page of the browser
 | Site with `CI=1`                                                                                         | PASS    | 266 passed on the files of `fdc3a47`; `reset.spec.ts` again after the commit, because it reads the last one: passed |
 | Web, whole suite, Chromium and WebKit                                                                    | PASS    | 317 passed                                                                                                          |
 | `vercel build` after these fixes, `pnpm rehearse`, Linux, real Safari, Keycloak, Redis, the live address | NOT RUN | rehearsal and live check are the coordinator's                                                                      |
+
+## Rehearsal
+
+`pnpm rehearse` in Linux, each browser test three times. At `194c464` it was red for two reasons, both in tests: the fake backend is busy once for each person, so the page "busy" worked at the second run, and twenty-one projects through the dialog took longer than 30 seconds once. Both are mended. At `725b808` every step passed.
