@@ -30,10 +30,10 @@ test("the backend gets the id that the browser sees", async ({
   expect(await seen("forged")).toBe(404)
 })
 
-const loggedIds = async () =>
-  (await readLog(".output/broken/error.log")).map((line) => line.requestId)
+const readBroken = () => readLog(".output/broken/error.log")
+const loggedIds = async () => (await readBroken()).map((line) => line.requestId)
 
-test("a guest who guesses sign-in addresses writes nothing", async ({
+test("a guest who guesses sign-in addresses writes one line at most", async ({
   request,
 }) => {
   const ask = async (path: string, Cookie = "") => {
@@ -46,12 +46,17 @@ test("a guest who guesses sign-in addresses writes nothing", async ({
   const rejected = [
     await ask("/auth/start?provider=nope"),
     await ask("/auth/start?provider=password"),
-    await ask("/auth/callback?code=x&state=y"),
   ]
+  await ask("/auth/callback?code=x&state=y")
+  await ask("/auth/callback?code=x&state=z")
   const crashed = await ask("/", "fail=loader")
   await expect.poll(loggedIds).toContain(crashed)
   expect(rejected).not.toContain(undefined)
   expect((await loggedIds()).filter((id) => rejected.includes(id))).toEqual([])
+  const hints = (await readBroken()).filter(({ message }) =>
+    message?.includes("check APP_URL and SESSION_SECRET")
+  )
+  expect(hints).toMatchObject([{ kind: "route", path: "/auth/callback" }])
 })
 
 async function nextReport(page: Page, act: () => Promise<unknown>) {

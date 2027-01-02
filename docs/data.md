@@ -208,7 +208,7 @@ Do not give a route its own `errorComponent`: the default already protects every
 
 `DefaultError` shows "no access" for 403, "could not reach the service" for 0 and "unavailable" for 429, 502, 503 and 504, and for a script that is gone because a new version was deployed. For everything else it says that the problem is ours and, from status 500 up, shows the `requestId` as a reference. After a navigation or another try, `ErrorHeading` moves the focus to the heading. On a page load it does not.
 
-**Try again** is a link to the same address, so it works without JavaScript; with it, it retries in place. Only when a script is gone does it load the page again, which brings the new version. Code that you load with your own `import()` needs the same after a second failure: `isFileMissing` from `@workspace/core/errors/missing-file` tells it. A page that failed in its loader or was not found has one title, the failure's. A page that crashes while it renders on the server has sent its own title by then.
+**Try again** is a link to the same address, so it works without JavaScript; with it, it retries in place. Only when a script is gone does it load the page again, which brings the new version. Code that you load with your own `import()` needs the same after a second failure: `isFileMissing` from `@workspace/core/errors/missing-file` tells it. Reload only when the person is still where the failure shows, or what they typed meanwhile is lost. A page that failed in its loader or was not found has one title, the failure's. A page that crashes while it renders on the server has sent its own title by then.
 
 A failed loader shows the route's `errorComponent` but does not call its `onCatch`, because of our [patch](operations.md#router-patch).
 

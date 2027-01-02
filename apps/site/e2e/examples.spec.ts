@@ -97,6 +97,26 @@ test("after a deployment, another try for the code loads the page again", async 
   await expect(fileTabs(page).first()).toBeVisible()
 })
 
+test("after a deployment, code that fails late keeps what is typed in the preview", async ({
+  page,
+}) => {
+  await openAs(page, "admin", "/examples/preferences")
+  const files = await replaceFiles(page)
+  await codeTab(page).click()
+  const retry = page.getByRole("button", { name: "Try again" })
+  await expect(retry).toBeVisible()
+  const release = files.hold()
+  await retry.click()
+  await expect(retry).toBeDisabled()
+  await page.getByRole("tab", { name: "Preview" }).click()
+  await page.getByRole("textbox").fill("Typed")
+  const answered = page.waitForResponse("**/assets/*.js")
+  release()
+  await answered
+  await files.expectNoReload()
+  await expect(page.getByRole("textbox")).toHaveValue("Typed")
+})
+
 test("code that does not load says so each time, and another try keeps the focus", async ({
   page,
   context,

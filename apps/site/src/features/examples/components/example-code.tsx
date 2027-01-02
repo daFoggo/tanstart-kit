@@ -42,15 +42,16 @@ export function ExampleCode({ name }: { name: ExampleName }) {
     refetch,
   } = useQuery(sourcesQuery(name))
   const askedAgain = useRef(false)
+  const failure = useRef<HTMLDivElement>(null)
   const tryAgain = async () => {
     askedAgain.current = true
     const { error } = await refetch()
-    if (isFileMissing(error)) location.reload()
+    if (failure.current && isFileMissing(error)) location.reload()
   }
 
   if (!sources && errorUpdateCount > 0) {
     return (
-      <div className="flex flex-col items-start gap-3">
+      <div ref={failure} className="flex flex-col items-start gap-3">
         <FailureAlert key={errorUpdateCount}>
           {m.examples_code_failed()}
         </FailureAlert>

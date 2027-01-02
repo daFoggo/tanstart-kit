@@ -47,7 +47,10 @@ export function SearchButton() {
         setLoaded(await load())
       } catch (error) {
         setState("failed")
-        if (state === "failed" && isFileMissing(error)) location.reload()
+        const isHere = location.href === href
+        if (state === "failed" && isHere && isFileMissing(error)) {
+          location.reload()
+        }
         return
       }
       setState("ready")
