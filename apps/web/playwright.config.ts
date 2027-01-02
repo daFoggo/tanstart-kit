@@ -118,7 +118,9 @@ export default defineConfig({
       reuseExistingServer: false,
     },
     {
-      command: "vp build && node .output/server/index.mjs 2> .output/error.log",
+      // why: the normal build is what e2e/probe.spec.ts searches for the test pages, and it removes .output first, https://nitro.build/config#output
+      command:
+        "vp build && vp build --config e2e/vite.config.ts && node .output/e2e/server/index.mjs 2> .output/error.log",
       cwd: "../dashboard",
       env: { PORT: String(ports.dashboard), WEB_ORIGIN: baseURL, ...app },
       url: `${dashboardOrigin}/dashboard`,

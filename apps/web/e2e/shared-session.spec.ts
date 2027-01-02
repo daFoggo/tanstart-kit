@@ -5,11 +5,11 @@ import { signIn } from "./helpers/sign-in"
 test("both apps keep the session in ten rounds of parallel refreshes", async ({
   page,
 }) => {
-  await page.goto("/login?redirect=/dashboard/account")
+  await page.goto("/login?redirect=/dashboard/probe")
   await signIn(page, "short")
-  await expect(page).toHaveURL("/dashboard/account")
+  await expect(page).toHaveURL("/dashboard/probe")
 
-  const paths = ["/", "/dashboard/account"]
+  const paths = ["/", "/dashboard/probe"]
   const asked = [...paths, ...paths, ...paths]
   for (let round = 0; round < 10; round += 1) {
     // oxlint-disable-next-line no-await-in-loop -- each round needs the cookie of the one before

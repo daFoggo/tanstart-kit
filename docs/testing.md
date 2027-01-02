@@ -14,6 +14,8 @@ Write the failing test first for new logic and for every bug. Copy, configuratio
 
 E2E tests run against the production server on port 4173 and start their own fake backend on 4174 and the dashboard on 4183. Pass a name to run one file: `pnpm --filter web exec playwright test auth`. To run in two worktrees at once, give one of them other ports: `E2E_PORT=5173`; every other port follows from it, in `e2e/helpers/ports.ts`.
 
+The e2e servers run a build of the dashboard that has pages for the tests, made with `apps/dashboard/e2e/vite.config.ts`: `/dashboard/probe`, `probe-form`, `probe-static` and `probe-admin`, in `apps/dashboard/e2e/pages/`, with their menu entries. A test of the base opens one of these, or a page that every app built on it keeps. The normal build has none of them, which `e2e/probe.spec.ts` checks. After you change a route of the dashboard, build once with that config: it rewrites `apps/dashboard/e2e/routeTree.gen.ts`, which is tracked because the types of the test pages come from it.
+
 Open a page of the dashboard with `openAs(page, name, path)`: it waits until the page answers clicks. A test that needs a retry fails CI.
 
 `setLargeText(page)` sets the text size of the browser to 32 px, as a person does in its settings. A size in CSS does not do the same: it leaves the widths of `md:` and the like as they are.
@@ -56,6 +58,8 @@ A run of CI is slow, so it comes last. `tooling/ci-scope.ts` leaves out what it 
 | `admin@example.test`       | has the role `admin`                                                          |
 
 It also serves 24 users for `/dashboard/users`, to `admin@` only, and 35 projects for `/dashboard/projects`. A new one is kept for the account that made it. A name that exists gets 409 with a `code`, and a name with a `/` gets a 422. The names `signed out`, `forbidden`, `broken` and `unavailable` get 401, 403, 500 and 503.
+
+The test pages ask it for `/probe` and `/probe/items`: `/probe` behaves as `/users/me` does, and an item is refused as a project is; the name `hang` never gets an answer.
 
 A new feature adds its endpoints to `apps/web/scripts/fake-backend.ts`.
 

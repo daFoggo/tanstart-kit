@@ -9,7 +9,7 @@ const servers = [originOf("web"), originOf("secondWeb")]
 async function loadOnBoth(page: Page) {
   const once = servers.flatMap((server) => [
     `${server}/`,
-    `${server}/dashboard/account`,
+    `${server}/dashboard/probe`,
   ])
   const addresses = [...once, ...once, ...once, ...once]
   const responses = await Promise.all(
@@ -22,7 +22,7 @@ async function loadOnBoth(page: Page) {
 test("two servers refresh once when Keycloak takes each token once", async ({
   page,
 }) => {
-  await page.goto("/dashboard/account")
+  await page.goto("/dashboard/probe")
   await page.getByRole("link", { name: "Continue with Keycloak" }).click()
   await page.locator("#username").fill("lan")
   await page.locator("#password").fill("password")
@@ -38,9 +38,9 @@ test("a copied cookie stops working on every server after sign-out", async ({
   page,
   context,
 }) => {
-  await page.goto("/login?redirect=/dashboard/account")
+  await page.goto("/login?redirect=/dashboard/probe")
   await signIn(page, "short")
-  await expect(page).toHaveURL("/dashboard/account")
+  await expect(page).toHaveURL("/dashboard/probe")
   await loadOnBoth(page)
   const copied = await context.cookies()
 
@@ -49,13 +49,13 @@ test("a copied cookie stops working on every server after sign-out", async ({
   await context.addCookies(copied)
   for (const server of servers) {
     // oxlint-disable-next-line no-await-in-loop -- one server after the other
-    const response = await page.request.get(`${server}/dashboard/account`)
+    const response = await page.request.get(`${server}/dashboard/probe`)
     expect(new URL(response.url()).pathname).toBe("/login")
   }
 })
 
 async function loadBothApps(page: Page) {
-  const paths = ["/", "/dashboard/account"]
+  const paths = ["/", "/dashboard/probe"]
   const responses = await Promise.all(
     [...paths, ...paths, ...paths].map((path) => page.request.get(path))
   )
@@ -67,9 +67,9 @@ async function loadBothApps(page: Page) {
 test("both apps share each refresh in ten parallel rounds", async ({
   page,
 }) => {
-  await page.goto("/login?redirect=/dashboard/account")
+  await page.goto("/login?redirect=/dashboard/probe")
   await signIn(page, "short")
-  await expect(page).toHaveURL("/dashboard/account")
+  await expect(page).toHaveURL("/dashboard/probe")
   for (let round = 0; round < 10; round += 1) {
     // oxlint-disable-next-line no-await-in-loop -- each round needs the one before
     await loadBothApps(page)
@@ -78,7 +78,7 @@ test("both apps share each refresh in ten parallel rounds", async ({
 
 for (const [app, from] of [
   ["web", "/"],
-  ["the dashboard", "/dashboard/account"],
+  ["the dashboard", "/dashboard/probe"],
 ] as const) {
   test(`after sign-out on ${app} both apps refuse a copied cookie`, async ({
     page,
@@ -95,7 +95,7 @@ for (const [app, from] of [
 
     await context.addCookies(copied)
     const answers = await Promise.all(
-      ["/dashboard/projects", "/dashboard/account"].map((path) =>
+      ["/dashboard/probe-form", "/dashboard/probe"].map((path) =>
         page.request.get(path)
       )
     )

@@ -23,28 +23,26 @@ for (const [path, lang, text] of [
 }
 
 test("each page has its own title in the tab", async ({ page }) => {
-  await page.goto("/login?redirect=/dashboard/account")
+  await page.goto("/login?redirect=/dashboard/probe")
   await expect(page).toHaveTitle("Sign in")
   await signIn(page, "lan")
-  await expect(page).toHaveTitle("Account")
-  await page.goto("/dashboard/projects")
-  await expect(page).toHaveTitle("Projects")
-  await page.goto("/dashboard/preferences")
-  await expect(page).toHaveTitle("Preferences")
-  await page.goto("/dashboard/vi/preferences")
-  await expect(page).toHaveTitle("Tuỳ chọn")
+  await expect(page).toHaveTitle("Probe")
+  await page.goto("/dashboard/")
+  await expect(page).toHaveTitle("Overview")
+  await page.goto("/dashboard/vi/")
+  await expect(page).toHaveTitle("Tổng quan")
 })
 
 test("the switch keeps the path and the search string", async ({ page }) => {
-  await page.goto("/login?redirect=%2Fdashboard%2Faccount&error=failed")
+  await page.goto("/login?redirect=%2Fdashboard%2Fprobe&error=failed")
   await page.getByRole("link", { name: "Tiếng Việt" }).click()
   await expect(page).toHaveURL(
-    "/vi/login?redirect=%2Fdashboard%2Faccount&error=failed"
+    "/vi/login?redirect=%2Fdashboard%2Fprobe&error=failed"
   )
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Đăng nhập")
   await page.getByRole("link", { name: "English" }).click()
   await expect(page).toHaveURL(
-    "/login?redirect=%2Fdashboard%2Faccount&error=failed"
+    "/login?redirect=%2Fdashboard%2Fprobe&error=failed"
   )
 })
 
@@ -57,10 +55,10 @@ test("the switch follows a navigation in the browser", async ({ page }) => {
 })
 
 test("sign-in and sign-out keep the language", async ({ page }) => {
-  await page.goto("/dashboard/vi/account")
-  await expect(page).toHaveURL("/vi/login?redirect=%2Fdashboard%2Fvi%2Faccount")
+  await page.goto("/dashboard/vi/probe")
+  await expect(page).toHaveURL("/vi/login?redirect=%2Fdashboard%2Fvi%2Fprobe")
   await signInVietnamese(page, "lan")
-  await expect(page).toHaveURL("/dashboard/vi/account")
+  await expect(page).toHaveURL("/dashboard/vi/probe")
   await signOut(page, /^Menu tài khoản/, "Đăng xuất")
   await expect(page).toHaveURL("/vi/login")
 
@@ -71,11 +69,11 @@ test("sign-in and sign-out keep the language", async ({ page }) => {
 test("a switch on the sign-in page also changes the next page", async ({
   page,
 }) => {
-  await page.goto("/dashboard/vi/account")
+  await page.goto("/dashboard/vi/probe")
   await page.getByRole("link", { name: "English" }).click()
   await expect(page).toHaveURL(/^[^?]*\/login\?/)
   await signIn(page, "lan")
-  await expect(page).toHaveURL("/dashboard/account")
+  await expect(page).toHaveURL("/dashboard/probe")
 })
 
 test("a session that ends in the background keeps the language", async ({
@@ -83,7 +81,7 @@ test("a session that ends in the background keeps the language", async ({
   context,
 }) => {
   await page.clock.install()
-  await page.goto("/dashboard/vi/account")
+  await page.goto("/dashboard/vi/probe")
   await signInVietnamese(page, "lan")
   await expect(page.getByRole("main")).toContainText("lan@")
   await context.clearCookies()
@@ -93,18 +91,18 @@ test("a session that ends in the background keeps the language", async ({
 })
 
 test("a session that the API refuses keeps the language", async ({ page }) => {
-  await page.goto("/dashboard/vi/account")
+  await page.goto("/dashboard/vi/probe")
   await signInVietnamese(page, "blocked")
   await expect(page).toHaveURL(
-    "/vi/login?redirect=%2Fdashboard%2Fvi%2Faccount&error=ended"
+    "/vi/login?redirect=%2Fdashboard%2Fvi%2Fprobe&error=ended"
   )
 })
 
 for (const [name, redirect, url] of [
   [
     "Vietnamese",
-    "/dashboard/vi/account",
-    "/vi/login?error=failed&redirect=%2Fdashboard%2Fvi%2Faccount",
+    "/dashboard/vi/probe",
+    "/vi/login?error=failed&redirect=%2Fdashboard%2Fvi%2Fprobe",
   ],
   ["another site", "//evil.test/vi/x", "/login?error=failed&redirect=%2F"],
   ["a hidden other site", "/.//evil.test", "/login?error=failed&redirect=%2F"],
