@@ -51,3 +51,11 @@ At `d3bb422`: `pnpm check`, `pnpm knip` and `pnpm test` exit 0; all browser test
 - With a network that is connected but leads nowhere, `navigator.onLine` is true: "Try again" for a missing script then shows the browser's own page.
 - Safari words a script that is answered with 200 and a wrong type differently. Our servers answer 404.
 - With a sign-in that was really started, a forged callback still writes a line, because it looks like a failed sign-in.
+
+## The sidebar of the site
+
+Asked for by the owner after the live check: the sidebar moved a little when the page scrolled, and it should look as smooth as the docs of shadcn. Lane S: classes only, and the list scrolls to the open page.
+
+- The header was 65 px high and both lists beside a guide stuck at 56 px, so they moved by 9 px. The header is 64 px now and both stick there. `sidebar.spec.ts` holds it at 1280 and 1920 px.
+- From `docs-sidebar.tsx` of shadcn: no scrollbar, `scroll-fade`, a line that fades at its ends, entries as wide as their text. Left out: their `Sidebar` component, which brings Ctrl+B and folding.
+- `scroll-fade` is an animation that follows the scroll and never ends, so the test of the dialog now waits only for those that follow the time.

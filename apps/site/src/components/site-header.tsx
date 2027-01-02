@@ -48,8 +48,8 @@ export function SiteHeader({
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b bg-background">
-      <div className="mx-auto flex min-h-14 max-w-7xl flex-wrap items-center gap-2 px-4 py-2 md:flex-nowrap">
+    <header className="sticky top-0 z-40 border-b bg-background md:h-16">
+      <div className="mx-auto flex min-h-14 max-w-7xl flex-wrap items-center gap-2 px-4 py-2 md:h-full md:flex-nowrap md:py-0">
         <Sheet open={isOpen} onOpenChange={setOpen}>
           <SheetTrigger
             disabled={!hydrated}

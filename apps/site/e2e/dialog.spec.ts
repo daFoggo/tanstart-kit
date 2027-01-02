@@ -136,7 +136,12 @@ test("with less motion the dialog fades in its place", async ({ page }) => {
   await opener(page).click()
   await expect(field(page)).toBeFocused()
   await page.waitForFunction(() =>
-    document.getAnimations().every(({ playState }) => playState === "finished")
+    document
+      .getAnimations()
+      .every(
+        ({ playState, timeline }) =>
+          playState === "finished" || timeline !== document.timeline
+      )
   )
   const places = await page.locator("body").getAttribute("data-places")
   expect(places?.split(",")).toHaveLength(1)
