@@ -13,14 +13,10 @@ import { Route as AuthedRouteImport } from './../src/routes/_authed'
 import { Route as LoginRouteImport } from './../src/routes/login'
 import { Route as AuthedIndexRouteImport } from './../src/routes/_authed/index'
 import { Route as AuthedSplatRouteImport } from './../src/routes/_authed/$'
-import { Route as AuthedAccountRouteImport } from './../src/routes/_authed/account'
-import { Route as AuthedPreferencesRouteImport } from './../src/routes/_authed/preferences'
 import { Route as AuthedDotprobeRouteImport } from './pages/_authed.probe'
 import { Route as AuthedDotprobeAdminRouteImport } from './pages/_authed.probe-admin'
 import { Route as AuthedDotprobeFormRouteImport } from './pages/_authed.probe-form'
 import { Route as AuthedDotprobeStaticRouteImport } from './pages/_authed.probe-static'
-import { Route as AuthedProjectsRouteImport } from './../src/routes/_authed/projects'
-import { Route as AuthedUsersRouteImport } from './../src/routes/_authed/users'
 import { Route as ApiBrowserErrorsRouteImport } from './../src/routes/api/browser-errors'
 import { Route as ApiHealthRouteImport } from './../src/routes/api/health'
 
@@ -43,16 +39,6 @@ const AuthedSplatRoute = AuthedSplatRouteImport.update({
   path: '/$',
   getParentRoute: () => AuthedRoute,
 } as any)
-const AuthedAccountRoute = AuthedAccountRouteImport.update({
-  id: '/account',
-  path: '/account',
-  getParentRoute: () => AuthedRoute,
-} as any)
-const AuthedPreferencesRoute = AuthedPreferencesRouteImport.update({
-  id: '/preferences',
-  path: '/preferences',
-  getParentRoute: () => AuthedRoute,
-} as any)
 const AuthedDotprobeRoute = AuthedDotprobeRouteImport.update({
   id: '/probe',
   path: '/probe',
@@ -73,16 +59,6 @@ const AuthedDotprobeStaticRoute = AuthedDotprobeStaticRouteImport.update({
   path: '/probe-static',
   getParentRoute: () => AuthedRoute,
 } as any)
-const AuthedProjectsRoute = AuthedProjectsRouteImport.update({
-  id: '/projects',
-  path: '/projects',
-  getParentRoute: () => AuthedRoute,
-} as any)
-const AuthedUsersRoute = AuthedUsersRouteImport.update({
-  id: '/users',
-  path: '/users',
-  getParentRoute: () => AuthedRoute,
-} as any)
 const ApiBrowserErrorsRoute = ApiBrowserErrorsRouteImport.update({
   id: '/api/browser-errors',
   path: '/api/browser-errors',
@@ -98,28 +74,20 @@ export interface FileRoutesByFullPath {
   '/': typeof AuthedIndexRoute
   '/login': typeof LoginRoute
   '/$': typeof AuthedSplatRoute
-  '/account': typeof AuthedAccountRoute
-  '/preferences': typeof AuthedPreferencesRoute
   '/probe': typeof AuthedDotprobeRoute
   '/probe-admin': typeof AuthedDotprobeAdminRoute
   '/probe-form': typeof AuthedDotprobeFormRoute
   '/probe-static': typeof AuthedDotprobeStaticRoute
-  '/projects': typeof AuthedProjectsRoute
-  '/users': typeof AuthedUsersRoute
   '/api/browser-errors': typeof ApiBrowserErrorsRoute
   '/api/health': typeof ApiHealthRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/$': typeof AuthedSplatRoute
-  '/account': typeof AuthedAccountRoute
-  '/preferences': typeof AuthedPreferencesRoute
   '/probe': typeof AuthedDotprobeRoute
   '/probe-admin': typeof AuthedDotprobeAdminRoute
   '/probe-form': typeof AuthedDotprobeFormRoute
   '/probe-static': typeof AuthedDotprobeStaticRoute
-  '/projects': typeof AuthedProjectsRoute
-  '/users': typeof AuthedUsersRoute
   '/api/browser-errors': typeof ApiBrowserErrorsRoute
   '/api/health': typeof ApiHealthRoute
   '/': typeof AuthedIndexRoute
@@ -129,14 +97,10 @@ export interface FileRoutesById {
   '/_authed': typeof AuthedRouteWithChildren
   '/login': typeof LoginRoute
   '/_authed/$': typeof AuthedSplatRoute
-  '/_authed/account': typeof AuthedAccountRoute
-  '/_authed/preferences': typeof AuthedPreferencesRoute
   '/_authed/probe': typeof AuthedDotprobeRoute
   '/_authed/probe-admin': typeof AuthedDotprobeAdminRoute
   '/_authed/probe-form': typeof AuthedDotprobeFormRoute
   '/_authed/probe-static': typeof AuthedDotprobeStaticRoute
-  '/_authed/projects': typeof AuthedProjectsRoute
-  '/_authed/users': typeof AuthedUsersRoute
   '/api/browser-errors': typeof ApiBrowserErrorsRoute
   '/api/health': typeof ApiHealthRoute
   '/_authed/': typeof AuthedIndexRoute
@@ -147,28 +111,20 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/$'
-    | '/account'
-    | '/preferences'
     | '/probe'
     | '/probe-admin'
     | '/probe-form'
     | '/probe-static'
-    | '/projects'
-    | '/users'
     | '/api/browser-errors'
     | '/api/health'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
     | '/$'
-    | '/account'
-    | '/preferences'
     | '/probe'
     | '/probe-admin'
     | '/probe-form'
     | '/probe-static'
-    | '/projects'
-    | '/users'
     | '/api/browser-errors'
     | '/api/health'
     | '/'
@@ -177,14 +133,10 @@ export interface FileRouteTypes {
     | '/_authed'
     | '/login'
     | '/_authed/$'
-    | '/_authed/account'
-    | '/_authed/preferences'
     | '/_authed/probe'
     | '/_authed/probe-admin'
     | '/_authed/probe-form'
     | '/_authed/probe-static'
-    | '/_authed/projects'
-    | '/_authed/users'
     | '/api/browser-errors'
     | '/api/health'
     | '/_authed/'
@@ -227,20 +179,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedSplatRouteImport
       parentRoute: typeof AuthedRoute
     }
-    '/_authed/account': {
-      id: '/_authed/account'
-      path: '/account'
-      fullPath: '/account'
-      preLoaderRoute: typeof AuthedAccountRouteImport
-      parentRoute: typeof AuthedRoute
-    }
-    '/_authed/preferences': {
-      id: '/_authed/preferences'
-      path: '/preferences'
-      fullPath: '/preferences'
-      preLoaderRoute: typeof AuthedPreferencesRouteImport
-      parentRoute: typeof AuthedRoute
-    }
     '/_authed/probe': {
       id: '/_authed/probe'
       path: '/probe'
@@ -269,20 +207,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedDotprobeStaticRouteImport
       parentRoute: typeof AuthedRoute
     }
-    '/_authed/projects': {
-      id: '/_authed/projects'
-      path: '/projects'
-      fullPath: '/projects'
-      preLoaderRoute: typeof AuthedProjectsRouteImport
-      parentRoute: typeof AuthedRoute
-    }
-    '/_authed/users': {
-      id: '/_authed/users'
-      path: '/users'
-      fullPath: '/users'
-      preLoaderRoute: typeof AuthedUsersRouteImport
-      parentRoute: typeof AuthedRoute
-    }
     '/api/browser-errors': {
       id: '/api/browser-errors'
       path: '/api/browser-errors'
@@ -302,27 +226,19 @@ declare module '@tanstack/react-router' {
 
 interface AuthedRouteChildren {
   AuthedSplatRoute: typeof AuthedSplatRoute
-  AuthedAccountRoute: typeof AuthedAccountRoute
-  AuthedPreferencesRoute: typeof AuthedPreferencesRoute
   AuthedDotprobeRoute: typeof AuthedDotprobeRoute
   AuthedDotprobeAdminRoute: typeof AuthedDotprobeAdminRoute
   AuthedDotprobeFormRoute: typeof AuthedDotprobeFormRoute
   AuthedDotprobeStaticRoute: typeof AuthedDotprobeStaticRoute
-  AuthedProjectsRoute: typeof AuthedProjectsRoute
-  AuthedUsersRoute: typeof AuthedUsersRoute
   AuthedIndexRoute: typeof AuthedIndexRoute
 }
 
 const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedSplatRoute: AuthedSplatRoute,
-  AuthedAccountRoute: AuthedAccountRoute,
-  AuthedPreferencesRoute: AuthedPreferencesRoute,
   AuthedDotprobeRoute: AuthedDotprobeRoute,
   AuthedDotprobeAdminRoute: AuthedDotprobeAdminRoute,
   AuthedDotprobeFormRoute: AuthedDotprobeFormRoute,
   AuthedDotprobeStaticRoute: AuthedDotprobeStaticRoute,
-  AuthedProjectsRoute: AuthedProjectsRoute,
-  AuthedUsersRoute: AuthedUsersRoute,
   AuthedIndexRoute: AuthedIndexRoute,
 }
 

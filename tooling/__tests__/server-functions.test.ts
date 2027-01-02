@@ -4,28 +4,6 @@ import { Visitor, parseSync } from "vite-plus"
 import type { ESTree } from "vite-plus"
 import { expect, test } from "vite-plus/test"
 
-const open: Record<string, Record<string, string>> = {
-  "apps/dashboard/src/features/preferences/functions.ts": {
-    getDisplayName: "answers a guest with no name",
-  },
-  "apps/dashboard/src/features/sidebar/functions.ts": {
-    getSidebarOpen: "reads a setting of this browser",
-  },
-  "apps/web/src/features/auth/functions.ts": {
-    getSignInOptions: "the sign-in page needs it",
-    signIn: "the sign-in itself",
-  },
-  "packages/auth/src/functions.ts": {
-    getCurrentUser: "tells a guest that nobody is signed in",
-    getSignedInUser: "sends a guest to the sign-in by itself",
-    signOut: "must work after the session has ended",
-  },
-  "packages/core/src/theme/functions.ts": {
-    getTheme: "reads a setting of this browser",
-    saveTheme: "writes a setting of this browser",
-  },
-}
-
 const guards = new Set(["requireUser", "requireSession"])
 
 function isGuard(item: ESTree.Node | null) {
@@ -37,6 +15,8 @@ function isGuard(item: ESTree.Node | null) {
   )
 }
 
+const reason = /^\/\/ open to guests: \S/
+
 function functionsIn(source: string, file = "a.ts") {
   const { program, errors } = parseSync(file, source)
   expect(errors).toEqual([])
@@ -45,6 +25,7 @@ function functionsIn(source: string, file = "a.ts") {
   const read = new Set<number>()
   const uses: number[] = []
   const functions: { name: string; isGuarded: boolean }[] = []
+  const lines = source.split("\n")
 
   new Visitor({
     ImportSpecifier({ imported, local }) {
@@ -63,7 +44,9 @@ function functionsIn(source: string, file = "a.ts") {
         if (callee.type === "Identifier") {
           if (names.has(callee.name) && id.type === "Identifier") {
             read.add(callee.start)
-            functions.push({ name: id.name, isGuarded })
+            const line = source.slice(0, id.start).split("\n").length
+            const isOpen = reason.test(lines[line - 2] ?? "")
+            functions.push({ name: id.name, isGuarded: isGuarded || isOpen })
           }
           return
         }
@@ -100,19 +83,13 @@ const files = globSync("{apps,packages}/*/src/**/*.{ts,tsx}", {
   found: functionsIn(readFileSync(file, "utf8"), file),
 }))
 
-test("every server function has a guard, or a reason above to be open", () => {
+test("every server function has a guard, or says above it why it is open to guests", () => {
   const unguarded = files.flatMap(({ path, found }) =>
     found.functions
       .filter(({ isGuarded }) => !isGuarded)
       .map(({ name }) => `${path} ${name}`)
   )
-  expect(unguarded.toSorted()).toEqual(
-    Object.entries(open)
-      .flatMap(([path, names]) =>
-        Object.keys(names).map((name) => `${path} ${name}`)
-      )
-      .toSorted()
-  )
+  expect(unguarded).toEqual([])
 })
 
 test("every use of createServerFn can be read", () => {
@@ -123,7 +100,7 @@ test("every use of createServerFn can be read", () => {
   ).toEqual([])
 })
 
-test("a guard counts only on the function that has it", () => {
+test("a guard or a reason counts only on the function that has it", () => {
   const source = `
 import { createServerFn, createServerFn as make } from "@tanstack/react-start"
 export const a = createServerFn({ method: "GET" }).handler(() => read())
@@ -140,6 +117,10 @@ export const e = createServerFn({ method: "GET" })
   .handler(() => read())
 export const f = make().middleware([log, requireUser]).handler(() => read())
 export const g = make().handler(() => read())
+// open to guests: it reads a setting of this browser
+export const h = make().handler(() => read())
+// open to guests:
+export const i = make().handler(() => read())
 `
   expect(functionsIn(source)).toEqual({
     functions: [
@@ -150,6 +131,8 @@ export const g = make().handler(() => read())
       { name: "e", isGuarded: false },
       { name: "f", isGuarded: true },
       { name: "g", isGuarded: false },
+      { name: "h", isGuarded: true },
+      { name: "i", isGuarded: false },
     ],
     unread: [],
   })

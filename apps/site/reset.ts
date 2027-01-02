@@ -1,5 +1,6 @@
 import { execFileSync, execSync } from "node:child_process"
 import {
+  existsSync,
   readFileSync,
   realpathSync,
   renameSync,
@@ -10,7 +11,7 @@ import {
 import { join } from "node:path"
 
 const SITE = "apps/site"
-const WORKFLOW = ".github/workflows/reset.yml"
+const FILES = [".github/workflows/reset.yml", "apps/web/vercel.json"]
 
 function stop(reason: string): never {
   console.error(`${reason}\nNothing was changed.`)
@@ -70,9 +71,13 @@ if (unknown) stop(`There is no option ${unknown}. The only one is --force.`)
 process.chdir(join(import.meta.dirname, "../.."))
 
 if (!statSync(SITE).isDirectory()) stop(`${SITE} is not a folder.`)
-if (!statSync(WORKFLOW, { throwIfNoEntry: false })?.isFile()) {
-  stop(`The file ${WORKFLOW} is not here, so this is not the whole kit.`)
+const missing = FILES.find(
+  (file) => !statSync(file, { throwIfNoEntry: false })?.isFile()
+)
+if (missing) {
+  stop(`The file ${missing} is not here, so this is not the whole kit.`)
 }
+const texts = new Map(FILES.map((file) => [file, readFileSync(file, "utf8")]))
 const before = readFileSync("package.json", "utf8")
 const after = removeScript(before)
 try {
@@ -94,9 +99,12 @@ if (!old) {
 }
 try {
   writeFileSync("package.json", after)
-  rmSync(WORKFLOW)
+  for (const file of FILES) rmSync(file)
 } catch (error) {
   renameSync(old, SITE)
+  for (const [file, text] of texts) {
+    if (!existsSync(file)) writeFileSync(file, text)
+  }
   if (readFileSync("package.json", "utf8") !== before) {
     writeFileSync("package.json", before)
   }
@@ -124,7 +132,7 @@ if (left.length > 0) {
 }
 
 process.stdout.write(`
-The website of the kit is removed: ${SITE}, ${WORKFLOW}, their lines in package.json and pnpm-lock.yaml.
+The website of the kit is removed: ${[SITE, ...FILES].join(", ")}, their lines in package.json and pnpm-lock.yaml.
 
 Next:
   pnpm check && pnpm knip && pnpm test

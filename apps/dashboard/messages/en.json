@@ -1,94 +1,14 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
-  "account_email": "Email",
-  "account_name": "Name",
-  "account_password": "Email and password",
-  "account_profile": "Profile",
-  "account_provider": "Signed in with",
-  "account_roles": "Roles",
-  "account_session": "This sign-in",
-  "account_title": "Account",
   "breadcrumb_label": "Breadcrumb",
   "error_bad_url_text": "Check the address, or go to the overview.",
   "error_home": "Go to the overview",
-  "error_role_text": "This page needs the role {role}. Your account does not have it.",
+  "home_empty": "Nothing here yet",
+  "home_empty_guide": "To add the first one, follow {file}.",
+  "home_empty_text": "Each page you add gets a place in the menu.",
   "home_hello": "Hello, {name}",
   "home_title": "Overview",
   "link_web": "Back to the website",
   "nav_label": "Main menu",
-  "nav_toggle": "Show or hide the menu",
-  "no_email": "No email",
-  "no_roles": "None",
-  "page_loading": "Loading the page",
-  "pages_label": "Pages",
-  "pages_next": "Next",
-  "pages_previous": "Previous",
-  "preferences_language": "Opens this page in the chosen language. The address keeps it.",
-  "preferences_name": "Display name",
-  "preferences_name_hint": "The overview greets you with it. Leave it empty to use the name of your account. It is forgotten when you sign out.",
-  "preferences_save": "Save",
-  "preferences_save_failed": "Could not save the name. Try again.",
-  "preferences_saved": "Name saved",
-  "preferences_theme": "Used on the website and here.",
-  "preferences_title": "Preferences",
-  "projects_all": "All projects",
-  "projects_all_count": "All projects ({total})",
-  "projects_cancel": "Cancel",
-  "projects_clear": "Clear search",
-  "projects_create": "Create project",
-  "projects_create_failed": "Could not create the project. Try again.",
-  "projects_create_unanswered": "The service did not answer, so the project may already exist. Close this window and look for it in the list. Your text is kept.",
-  "projects_created": "Project created",
-  "projects_created_at": "Created",
-  "projects_empty": "No projects found",
-  "projects_forbidden": "Your account cannot see the projects.",
-  "projects_load_failed": "Could not load the projects.",
-  "projects_name": "Name",
-  "projects_name_taken": "Another project has this name. Use a different one.",
-  "projects_new": "New project",
-  "projects_newest": "Newest projects",
-  "projects_no_match": "No project name contains “{q}”.",
-  "projects_none": "No projects yet",
-  "projects_none_text": "Create a project to start the list.",
-  "projects_owner": "Owner",
-  "projects_page": [
-    {
-      "declarations": [
-        "input page",
-        "input count",
-        "input total",
-        "local n = total: plural"
-      ],
-      "selectors": ["n"],
-      "match": {
-        "n=one": "Page {page} of {count}, {total} project",
-        "n=other": "Page {page} of {count}, {total} projects"
-      }
-    }
-  ],
-  "projects_search": "Search",
-  "projects_title": "Projects",
-  "skip_link": "Skip to the content",
-  "toast_close": "Close notification",
-  "toast_region": "Notifications",
-  "user_menu": "Account menu of {name}",
-  "users_email": "Email",
-  "users_name": "Name",
-  "users_page": [
-    {
-      "declarations": [
-        "input page",
-        "input count",
-        "input total",
-        "local n = total: plural"
-      ],
-      "selectors": ["n"],
-      "match": {
-        "n=one": "Page {page} of {count}, {total} user",
-        "n=other": "Page {page} of {count}, {total} users"
-      }
-    }
-  ],
-  "users_roles": "Roles",
-  "users_title": "Users"
+  "nav_toggle": "Show or hide the menu"
 }

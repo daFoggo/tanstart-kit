@@ -29,10 +29,10 @@ jobs:
       - run: pnpm reset-project
       - run: | # only these paths change, and the lockfile only loses lines
           git status --porcelain
-          test ! -e apps/site && test ! -e .github/workflows/reset.yml
+          test ! -e apps/site && test ! -e .github/workflows/reset.yml && test ! -e apps/web/vercel.json
           ! grep reset-project package.json
           test "$(git diff --numstat pnpm-lock.yaml | cut -f1)" = 0
-          ! git status --porcelain | grep -vE '^( D apps/site/| D \.github/workflows/reset\.yml$| M package\.json$| M pnpm-lock\.yaml$)'
+          ! git status --porcelain | grep -vE '^( D apps/site/| D \.github/workflows/reset\.yml$| D apps/web/vercel\.json$| M package\.json$| M pnpm-lock\.yaml$)'
       - run: pnpm check
       - run: pnpm knip
       - run: pnpm test

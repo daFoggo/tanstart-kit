@@ -7,12 +7,14 @@ import viteReact, { reactCompilerPreset } from "@vitejs/plugin-react"
 import { nitro } from "nitro/vite"
 import { defineConfig, lazyPlugins } from "vite-plus"
 
+import { examples } from "./examples"
 import { guides } from "./guides"
 
 export default defineConfig({
   resolve: { tsconfigPaths: true },
   plugins: lazyPlugins(() => [
     guides(),
+    examples(),
     paraglideVitePlugin({
       project: "./project.inlang",
       // why: dev and build default to different layouts in one folder, so a build breaks a running dev server, https://paraglidejs.com/compiler-options#outputstructure

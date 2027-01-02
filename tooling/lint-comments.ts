@@ -1,6 +1,6 @@
 import { definePlugin, defineRule } from "vite-plus/lint/plugins"
 
-const EXPLAINED = /^\s*(shortcut: *\S|why:.*https:\/\/\w)/
+const EXPLAINED = /^\s*(shortcut: *\S|open to guests: *\S|why:.*https:\/\/\w)/
 const SUPPRESSION = /^\s*(oxlint|eslint)-disable/
 const DIRECTIVE =
   /^\s*(@ts-expect-error|@vitest-environment|[@#]__\w+__|(oxlint|eslint)-enable|\/ *<reference)\b/

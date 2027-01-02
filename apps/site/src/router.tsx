@@ -41,7 +41,8 @@ export function getRouter() {
       output: ({ url }) => localizeUrl(url),
     },
     scrollRestoration: true,
-    defaultPreload: "intent",
+    // why: a query that meets an ended session leaves the page, and pointing at a link must not do that, https://www.w3.org/WAI/WCAG22/Understanding/on-focus
+    defaultPreload: false,
     defaultErrorComponent: DefaultError,
     defaultNotFoundComponent: DefaultNotFound,
   })

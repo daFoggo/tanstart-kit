@@ -94,6 +94,13 @@ export function SiteHeader({
         >
           {m.guides_label()}
         </Link>
+        <Link
+          to="/examples/projects"
+          activeOptions={{ includeSearch: false }}
+          className="ms-2 hidden text-sm text-muted-foreground hover:text-foreground aria-[current=page]:text-foreground md:inline"
+        >
+          {m.examples_label()}
+        </Link>
         <div className="ms-auto flex items-center gap-2">
           {search}
           <div className="hidden flex-wrap items-center justify-end gap-2 py-2 md:flex">

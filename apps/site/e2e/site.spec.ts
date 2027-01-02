@@ -146,7 +146,7 @@ test("the sidebar and the next guide move the focus to the new title", async ({
 }) => {
   await page.goto("/docs/auth")
   await hydrated(page)
-  const sidebar = page.getByRole("navigation", { name: "Guides" })
+  const sidebar = page.getByRole("navigation", { name: "Guides and examples" })
   await expect(
     sidebar.getByRole("link", { name: "Sign-in", exact: true })
   ).toHaveAttribute("aria-current", "page")
@@ -451,7 +451,7 @@ test("search waits for its texts once, and stays shut after the person went on",
   await expect(button).toHaveAttribute("aria-busy", "true")
   await page.keyboard.press("Control+k")
   await page
-    .getByRole("navigation", { name: "Guides" })
+    .getByRole("navigation", { name: "Guides and examples" })
     .getByRole("link", { name: "Redis" })
     .click()
   await expect(page).toHaveURL("/docs/redis")

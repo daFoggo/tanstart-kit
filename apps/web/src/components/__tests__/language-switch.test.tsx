@@ -28,7 +28,7 @@ function links(address: string, element = <LanguageSwitch />) {
 
 test.each([
   [
-    "/login?redirect=/dashboard/projects",
+    "/login?redirect=/dashboard/tasks",
     "/login?redirect=%2Fdashboard%2Fprojects",
   ],
   ["/login?redirect=a%20b", "/login?redirect=a+b"],

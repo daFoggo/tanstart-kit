@@ -2,21 +2,14 @@
   "$schema": "https://inlang.com/schema/inlang-message-format",
   "error_bad_url_text": "Hãy kiểm tra lại địa chỉ hoặc về trang chủ.",
   "error_home": "Về trang chủ",
-  "form_hide_password": "Ẩn mật khẩu",
-  "form_show_password": "Hiện mật khẩu",
   "home_dashboard": "Mở bảng điều khiển",
   "home_description": "Điểm khởi đầu cho ứng dụng dùng TanStack Start.",
   "home_link": "Trang chủ",
   "home_user": "Bạn đang đăng nhập bằng tài khoản {name}",
   "login_continue": "Tiếp tục với {provider}",
   "login_demo": "Tài khoản dùng thử: {accounts}. Mật khẩu: {password}",
-  "login_email": "Email",
   "login_ended": "Phiên đăng nhập đã kết thúc. Hãy đăng nhập lại.",
-  "login_failed": "Không đăng nhập được. Hãy thử lại.",
   "login_no_script": "Đăng nhập cần JavaScript. Hãy bật JavaScript trong trình duyệt rồi tải lại trang này.",
   "login_not_set_up": "Chưa thiết lập đăng nhập.",
-  "login_password": "Mật khẩu",
-  "login_rejected": "Email hoặc mật khẩu không đúng.",
-  "login_set_up_guide": "Để thiết lập, hãy làm theo {file}.",
-  "login_title": "Đăng nhập"
+  "login_set_up_guide": "Để thiết lập, hãy làm theo {file}."
 }

@@ -3,7 +3,6 @@ import { readFileSync } from "node:fs"
 import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
 
-import { examplePages } from "./helpers/example-pages"
 import { accountMenu, openAs } from "./helpers/sign-in"
 import { readBoxes } from "./helpers/state-boxes"
 import type { StateBox } from "./helpers/state-boxes"
@@ -118,7 +117,6 @@ for (const { name, ...viewport } of sizes) {
       "/probe?q=nothing",
       "/probe-form",
       "/probe-admin",
-      ...examplePages,
     ]) {
       // oxlint-disable-next-line no-await-in-loop -- one tab opens one page after the other
       await visit(
@@ -135,13 +133,6 @@ for (const { name, ...viewport } of sizes) {
     await accountMenu(page).click()
     await expect(page.getByRole("menu")).toBeVisible()
     await look("account menu")
-
-    if (examplePages.some((path) => path.startsWith("/projects"))) {
-      await page.goto("/dashboard/projects")
-      await page.getByRole("button", { name: "New project" }).click()
-      await expect(page.getByRole("dialog")).toBeVisible()
-      await look("new project")
-    }
 
     expect(measured).toBeGreaterThan(0)
   })

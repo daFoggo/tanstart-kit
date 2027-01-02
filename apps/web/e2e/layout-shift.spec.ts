@@ -1,7 +1,6 @@
 import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
 
-import { examplePages } from "./helpers/example-pages"
 import { holdRequests } from "./helpers/hold-requests"
 import { openAs } from "./helpers/sign-in"
 
@@ -110,7 +109,7 @@ for (const { width, prefix } of [
     await visit(`${prefix}/`)
     await visit(`${prefix}/login`)
     await openAs(page, "admin", `${home}/probe`)
-    for (const path of ["/", "/probe", "/probe-form", ...examplePages]) {
+    for (const path of ["/", "/probe", "/probe-form"]) {
       // oxlint-disable-next-line no-await-in-loop -- one tab opens one page after the other
       await visit(home + path)
     }

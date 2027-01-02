@@ -11,10 +11,14 @@ export function errorPage({
   status,
   request,
   requestId,
+  homeHref,
+  texts,
 }: {
   status: number
   request: Request
   requestId?: string
+  homeHref?: string
+  texts?: Partial<Parameters<typeof renderErrorPage>[0]["texts"]>
 }) {
   const locale = extractLocaleFromUrl(request.url) ?? baseLocale
   const inLocale = { locale }
@@ -23,7 +27,7 @@ export function errorPage({
     request,
     requestId,
     locale,
-    homeHref: localizeHref("/", inLocale),
+    homeHref: homeHref ?? localizeHref("/", inLocale),
     texts: {
       title: m.error_title({}, inLocale),
       text: m.error_text({}, inLocale),
@@ -34,6 +38,7 @@ export function errorPage({
       reference: m.error_reference({}, inLocale),
       retry: m.error_retry({}, inLocale),
       home: m.error_home({}, inLocale),
+      ...texts,
     },
   })
 }

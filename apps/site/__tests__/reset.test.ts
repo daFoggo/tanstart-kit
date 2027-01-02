@@ -37,6 +37,9 @@ beforeEach(() => {
     join(kit, "apps/site/reset.ts")
   )
   write(".github/workflows/reset.yml", "")
+  mkdirSync(join(kit, "apps/web"))
+  write("apps/web/package.json", "{}\n")
+  write("apps/web/vercel.json", "{}\n")
   write(".gitignore", "node_modules\n")
   write("pnpm-workspace.yaml", "packages: [apps/*]\n")
   write(
@@ -69,6 +72,7 @@ test("removes the website and its lines, from any folder", () => {
   expect(status).toBe(0)
   expect(existsSync(join(kit, "apps/site"))).toBe(false)
   expect(existsSync(join(kit, ".github/workflows/reset.yml"))).toBe(false)
+  expect(existsSync(join(kit, "apps/web/vercel.json"))).toBe(false)
   expect(readFileSync(join(kit, "package.json"), "utf8")).toBe(
     '{\n  "type": "module",\n  "scripts": {\n    "knip": "knip"\n  }\n}\n'
   )
@@ -104,6 +108,13 @@ test.each([
       git("rm", "-q", ".github/workflows/reset.yml")
     },
     "reset.yml is not here",
+  ],
+  [
+    "the settings of Vercel are missing",
+    () => {
+      git("rm", "-q", "apps/web/vercel.json")
+    },
+    "vercel.json is not here",
   ],
   [
     "package.json has no such line",
