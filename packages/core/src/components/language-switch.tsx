@@ -1,4 +1,4 @@
-import { useLocation } from "@tanstack/react-router"
+import { useHydrated, useLocation } from "@tanstack/react-router"
 import { buttonVariants } from "@workspace/ui/components/button"
 import { ButtonGroup } from "@workspace/ui/components/button-group"
 import { cn } from "@workspace/ui/lib/utils"
@@ -22,9 +22,12 @@ export function LanguageSwitch<Locale extends string>({
   current: Locale
   localize: (href: string, options: { locale: Locale }) => string
 }) {
+  const hydrated = useHydrated()
   const href = useLocation({
-    select: ({ publicHref, searchStr }) =>
-      publicHref.replace(/[?#].*/s, "") + searchStr,
+    select: ({ publicHref, searchStr, hash }) =>
+      publicHref.replace(/[?#].*/s, "") +
+      searchStr +
+      (hydrated && hash ? `#${hash}` : ""),
   })
 
   if (locales.length < 2) return null

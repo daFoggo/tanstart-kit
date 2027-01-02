@@ -46,6 +46,14 @@ test("the switch keeps the path and the search string", async ({ page }) => {
   )
 })
 
+test("the switch keeps the heading in the address", async ({ page }) => {
+  await page.goto("/login#content")
+  await expect(page.getByRole("link", { name: "Tiếng Việt" })).toHaveAttribute(
+    "href",
+    "/vi/login#content"
+  )
+})
+
 test("the switch follows a navigation in the browser", async ({ page }) => {
   await page.goto("/vi/", { waitUntil: "networkidle" })
   await page.getByRole("link", { name: "Đăng nhập" }).click()
