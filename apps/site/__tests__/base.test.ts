@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process"
 
 import { expect, test } from "vite-plus/test"
 
+const name = "apps/site|--filter[ =]site\\b|\\bsite#"
 const mayNameIt = [
   "apps/site",
   "docs/sdlc",
@@ -14,7 +15,7 @@ const mayNameIt = [
 test("nothing that stays after the reset names this app", () => {
   const { stdout, status } = spawnSync(
     "git",
-    ["grep", "--untracked", "-l", "apps/site", "--", ":/", ...mayNameIt],
+    ["grep", "--untracked", "-lE", name, "--", ":/", ...mayNameIt],
     { encoding: "utf8" }
   )
   expect(stdout).toBe("")

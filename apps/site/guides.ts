@@ -1,5 +1,5 @@
 import { readFileSync, readdirSync, statSync } from "node:fs"
-import { join } from "node:path"
+import { dirname, join, posix } from "node:path"
 
 import { marked } from "marked"
 import type { MarkedToken, Token, Tokens } from "marked"
@@ -36,9 +36,10 @@ function toGitHub(path: string, hash: string) {
 }
 
 function toLink(name: string, href: string, nodes: Node[]): Node {
-  if (/^[a-z]+:/.test(href)) return ["a", href, nodes]
-  const [path = "", id = ""] = href.split("#")
-  if (path === "") return ["guide", name, id, nodes]
+  if (/^(https?|mailto):/.test(href)) return ["a", href, nodes]
+  const [link = "", id = ""] = href.split("#")
+  if (link === "") return ["guide", name, id, nodes]
+  const path = posix.normalize(link)
   const guide = /^([\w-]+)\.md$/.exec(path)?.[1]
   return guide
     ? ["guide", guide, id, nodes]
@@ -47,6 +48,9 @@ function toLink(name: string, href: string, nodes: Node[]): Node {
 
 const isKnown = (lang: string): lang is BundledLanguage =>
   Object.hasOwn(bundledLanguages, lang)
+const isPlain = (lang = "") => lang === "" || lang === "text"
+
+const isEntity = /&#?\w+;/
 
 async function toCode({ text, lang = "" }: Tokens.Code): Promise<Node> {
   const { tokens } = await codeToTokens(text, {
@@ -80,18 +84,25 @@ async function toNode(name: string, token: MarkedToken): Promise<Node> {
     case "paragraph":
       return ["p", await all(token.tokens)]
     case "blockquote":
+      if (/^\[!\w+\]/.test(token.text)) break
+      return ["blockquote", await all(token.tokens)]
     case "strong":
     case "em":
       return [token.type, await all(token.tokens)]
     case "text":
-      return token.tokens ? ["text", await all(token.tokens)] : token.text
+      if (token.tokens) return ["text", await all(token.tokens)]
+      if (isEntity.test(token.raw)) break
+      return token.text
     case "escape":
       return token.text
     case "codespan":
       return ["code", token.text]
     case "link":
+      if (token.title || /^(?!https?:|mailto:)[\w+.-]+:/i.test(token.href))
+        break
       return toLink(name, token.href, await all(token.tokens))
     case "code":
+      if (!isKnown(token.lang ?? "") && !isPlain(token.lang)) break
       return toCode(token)
     case "list": {
       const { ordered, start, items } = token
@@ -102,6 +113,7 @@ async function toNode(name: string, token: MarkedToken): Promise<Node> {
       return ["list", isChecklist ? "checks" : kind, await each(items)]
     }
     case "table":
+      if (token.align.some(Boolean)) break
       return [
         "table",
         await each(token.header),
@@ -145,6 +157,9 @@ const textOf = (node: Node): string => {
   return Array.isArray(inner) ? inner.map(textOf).join("") : ""
 }
 
+const isWords = (tokens: Token[] = []) =>
+  tokens.every(({ type, raw }) => type === "text" && !isEntity.test(raw))
+
 function describe(name: string) {
   const table = read("README").find(
     (token): token is Tokens.Table => token.type === "table"
@@ -161,8 +176,12 @@ export async function compile(
   description = describe(name)
 ): Promise<Guide> {
   const [title, ...rest] = tokens
-  if (title?.type !== "heading" || title.depth !== 1) {
-    throw new Error(`docs/${name}.md: the first line is not a title`)
+  if (
+    title?.type !== "heading" ||
+    title.depth !== 1 ||
+    !isWords(title.tokens)
+  ) {
+    throw new Error(`docs/${name}.md: the first line is not a title in words`)
   }
   const body = await toNodes(name, rest)
   const first = body.find((node) => node[0] === "p")
@@ -180,6 +199,14 @@ export async function compile(
       ? [{ id: node[2], title: textOf(node), isInner: node[1] === 3 }]
       : []
   )
+  const ids = body.flatMap((node) =>
+    typeof node !== "string" && node[0] === "heading" ? [node[2]] : []
+  )
+  if (ids.includes("") || new Set(ids).size < ids.length) {
+    throw new Error(
+      `docs/${name}.md: two headings have the same address, or one has none`
+    )
+  }
   return { name, title: title.text, description: text, contents, body }
 }
 
@@ -213,6 +240,13 @@ const toExport = (name: string, value: unknown) =>
 
 export const guides = (): Plugin => ({
   name: "guides",
+  configureServer({ watcher }) {
+    // why: no module has read a new file yet, so Vite reloads none for it, https://vite.dev/guide/api-plugin.html#configureserver
+    watcher.add(folder)
+    watcher.on("add", (path) => {
+      if (dirname(path) === folder) watcher.emit("change", pathOf("README"))
+    })
+  },
   resolveId: (id) =>
     id === LIST || id === PARTS || id.startsWith(ONE) ? `\0${id}` : undefined,
   async load(id) {

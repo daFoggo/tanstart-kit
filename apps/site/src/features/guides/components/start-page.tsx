@@ -1,6 +1,6 @@
 import { buttonVariants } from "@workspace/ui/components/button"
 import { CodeBlockLine } from "@workspace/ui/components/code-block"
-import { Page } from "@workspace/ui/components/page"
+import { Page } from "@workspace/ui/custom/page"
 import { cn } from "@workspace/ui/lib/utils"
 
 import { Code } from "@/components/code"
@@ -9,9 +9,13 @@ import { m } from "@/paraglide/messages"
 import { GuideLink } from "./guide-link"
 
 const commands = [
-  `git clone -c core.symlinks=true ${repository} my-app`,
-  "pnpm -C my-app install",
-  "pnpm -C my-app reset-project",
+  "git init my-app",
+  "cd my-app",
+  `git remote add kit ${repository}.git`,
+  "git fetch --no-tags kit main",
+  "git checkout kit/main -- . ':!docs/sdlc/2*'",
+  "pnpm install",
+  "pnpm reset-project --force",
 ]
 
 const contents = [
@@ -46,7 +50,7 @@ const contents = [
 export function StartPage() {
   return (
     <Page className="mx-auto max-w-7xl gap-12 px-4 py-10 md:gap-16 md:px-4 md:py-20">
-      <div className="grid items-center gap-8 lg:grid-cols-[2fr_3fr] lg:gap-16">
+      <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-16">
         <div className="flex flex-col gap-4">
           <h1 className="font-heading text-4xl font-semibold tracking-tight">
             {siteName}

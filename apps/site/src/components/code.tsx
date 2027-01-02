@@ -15,11 +15,11 @@ export function Code({
   children: ReactNode
 }) {
   return (
-    <CodeBlock lang="en">
+    <CodeBlock>
       <CodeBlockActions className="[[data-slot=code-block]>&]:opacity-100">
         <CopyButton value={text} />
       </CodeBlockActions>
-      <CodeBlockContent>{children}</CodeBlockContent>
+      <CodeBlockContent lang="en">{children}</CodeBlockContent>
     </CodeBlock>
   )
 }

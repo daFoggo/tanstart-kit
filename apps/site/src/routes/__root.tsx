@@ -9,9 +9,8 @@ import {
 } from "@tanstack/react-router"
 
 import { themeQuery } from "@workspace/core/theme/queries"
-import { NonceProvider } from "@workspace/ui/components/csp"
-import { SkipLink } from "@workspace/ui/components/page"
-import { SidebarProvider } from "@workspace/ui/components/sidebar"
+import { NonceProvider } from "@workspace/ui/custom/csp"
+import { SkipLink } from "@workspace/ui/custom/page"
 import { SiteHeader } from "@/components/site-header"
 import { GuideNav } from "@/features/guides/components/guide-nav"
 import { SearchButton } from "@/features/guides/components/search-button"
@@ -52,11 +51,11 @@ export const Route = createRootRouteWithContext<{
 
 function Shell() {
   return (
-    <SidebarProvider className="flex-col">
+    <>
       <SkipLink>{m.site_skip()}</SkipLink>
       <SiteHeader search={<SearchButton />} Menu={GuideNav} />
       <Outlet />
-    </SidebarProvider>
+    </>
   )
 }
 

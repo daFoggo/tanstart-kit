@@ -14,6 +14,7 @@
   "guides_operate": "Test and run",
   "guides_previous": "Previous:",
   "guides_start": "Get started",
+  "search_close": "Close the search",
   "search_count": [
     {
       "declarations": ["input count", "local n = count: plural"],
@@ -39,8 +40,8 @@
   "start_auth_text": "Use Keycloak or your own backend. Until you choose one, the apps run and everyone is a guest.",
   "start_checks": "Checks",
   "start_checks_text": "Code style, types, unit tests and browser tests run before each release.",
-  "start_commands": "Start with three commands",
-  "start_commands_text": "You need Node.js 26 and pnpm. The last command removes this website and leaves the base. Then it says how to start the apps.",
+  "start_commands": "Start a new project",
+  "start_commands_text": "You need Node.js 26 and pnpm. These commands take the files without the history of the kit, and remove this website. On Windows, read the guide first.",
   "start_contents": "What is in it",
   "start_data": "Data and forms",
   "start_data_text": "Lists you can search, sort and share as a link. Forms that say what to correct, beside the field.",

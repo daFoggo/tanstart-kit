@@ -3,6 +3,7 @@ import { useHydrated } from "@tanstack/react-router"
 import { Button } from "@workspace/ui/components/button"
 import { Kbd } from "@workspace/ui/components/kbd"
 import { Spinner } from "@workspace/ui/components/spinner"
+import { FailureAlert } from "@workspace/ui/custom/failure-alert"
 import { useCallback, useState } from "react"
 
 import { m } from "@/paraglide/messages"
@@ -22,7 +23,8 @@ export function SearchButton() {
   const [loaded, setLoaded] = useState<Awaited<ReturnType<typeof load>>>()
   const listen = useCallback((button: HTMLButtonElement | null) => {
     const press = (event: KeyboardEvent) => {
-      if (!(event.ctrlKey || event.metaKey) || event.key !== "k") return
+      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "k")
+        return
       event.preventDefault()
       button?.click()
     }
@@ -32,7 +34,9 @@ export function SearchButton() {
     }
   }, [])
   const open = async () => {
+    if (state === "loading") return
     if (!loaded) {
+      const { href } = location
       setState("loading")
       try {
         setLoaded(await load())
@@ -41,6 +45,7 @@ export function SearchButton() {
         return
       }
       setState("ready")
+      if (location.href !== href) return
     }
     setOpen(true)
   }
@@ -48,9 +53,9 @@ export function SearchButton() {
   return (
     <>
       {state === "failed" && (
-        <p role="alert" className="text-sm text-destructive">
-          {m.search_failed()}
-        </p>
+        <div className="absolute end-4 top-full rounded-b-lg border border-t-0 bg-background p-4">
+          <FailureAlert>{m.search_failed()}</FailureAlert>
+        </div>
       )}
       <Button
         ref={listen}

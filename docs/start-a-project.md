@@ -5,7 +5,7 @@ A project takes the files of the kit in one commit, without the kit's history. I
 ## Take the files
 
 1. Start on a clean tree. On Windows, turn on Developer Mode and run `git config core.symlinks true`.
-2. If the repository has a real folder at `.claude/skills/<name>` for a skill that the kit has too, delete it and commit that first. The kit puts a link there, and with both in one commit the hook fails: "is beyond a symbolic link".
+2. If the repository has a real folder at `.claude/skills/<name>` for a skill that the kit has too, delete it and commit that first. The kit puts a link there, and with both in one commit the hook fails: "is beyond a symbolic link". If you have an app called `site`, or a workflow `reset.yml`, rename it first too: the kit brings its own, and step 6 deletes them.
 3. Bring the files in, all but the kit's old records:
 
    ```bash

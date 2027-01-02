@@ -1,12 +1,6 @@
 import { useMatch } from "@tanstack/react-router"
-import {
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarGroupLabel,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-} from "@workspace/ui/components/sidebar"
+import { buttonVariants } from "@workspace/ui/components/button"
+import { cn } from "@workspace/ui/lib/utils"
 import { guides } from "virtual:guides"
 
 import { m } from "@/paraglide/messages"
@@ -20,27 +14,33 @@ export function GuideNav({ onOpen }: { onOpen?: () => void }) {
   const current = match && (match.params.name ?? "README")
 
   return (
-    <nav aria-label={m.guides_label()}>
+    <nav aria-label={m.guides_label()} className="flex flex-col gap-6 p-2">
       {groups.map(({ label, names }) => (
-        <SidebarGroup key={names[0]}>
-          <SidebarGroupLabel>{label()}</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu aria-label={label()}>
-              {names.map((name) => (
-                <SidebarMenuItem key={name}>
-                  <SidebarMenuButton
-                    isActive={name === current}
-                    className="h-auto min-h-8"
-                    render={<GuideLink name={name} lang="en" />}
-                    onClick={onOpen}
-                  >
-                    {titles.get(name)}
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+        <div key={names[0]} className="flex flex-col gap-1">
+          <p className="px-2 text-xs font-medium text-muted-foreground">
+            {label()}
+          </p>
+          <ul aria-label={label()} className="flex flex-col gap-0.5">
+            {names.map((name) => (
+              <li key={name}>
+                <GuideLink
+                  name={name}
+                  lang="en"
+                  onClick={onOpen}
+                  className={cn(
+                    buttonVariants({ variant: "ghost" }),
+                    "h-auto min-h-8 w-full justify-start px-2 py-1 whitespace-normal",
+                    name === current
+                      ? "bg-muted"
+                      : "font-normal text-muted-foreground"
+                  )}
+                >
+                  {titles.get(name)}
+                </GuideLink>
+              </li>
+            ))}
+          </ul>
+        </div>
       ))}
     </nav>
   )

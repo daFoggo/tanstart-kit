@@ -1,7 +1,7 @@
 import { IconArrowLeft, IconArrowRight } from "@tabler/icons-react"
 import { useHydrated, useLocation } from "@tanstack/react-router"
 import { buttonVariants } from "@workspace/ui/components/button"
-import { Page } from "@workspace/ui/components/page"
+import { Page } from "@workspace/ui/custom/page"
 import { cn } from "@workspace/ui/lib/utils"
 import { useCallback, useState } from "react"
 import { guides } from "virtual:guides"
@@ -45,7 +45,7 @@ export function GuidePage({ guide }: { guide: Guide }) {
           <header className="flex flex-col gap-2">
             <h1
               tabIndex={-1}
-              className="font-heading text-3xl font-semibold tracking-tight text-balance outline-none"
+              className="scroll-mt-40 font-heading text-3xl font-semibold tracking-tight text-balance outline-none"
             >
               {title}
             </h1>
@@ -63,9 +63,13 @@ export function GuidePage({ guide }: { guide: Guide }) {
               >
                 {m.guides_contents()}
               </summary>
-              <div className="py-2">
+              <nav
+                lang={getLocale()}
+                aria-label={m.guides_contents()}
+                className="py-2"
+              >
                 <Contents name={name} contents={contents} />
-              </div>
+              </nav>
             </details>
           )}
           <GuideBody body={body} />
@@ -105,7 +109,7 @@ export function GuidePage({ guide }: { guide: Guide }) {
       {contents.length > 1 && (
         <nav
           aria-label={m.guides_contents()}
-          className="contents-nav sticky top-14 hidden max-h-[calc(100svh-3.5rem)] w-60 shrink-0 flex-col gap-3 self-start overflow-y-auto px-4 py-10 xl:flex"
+          className="sticky top-14 hidden max-h-[calc(100svh-3.5rem)] w-60 shrink-0 flex-col gap-3 self-start overflow-y-auto px-4 py-10 xl:flex"
         >
           <p className="text-sm font-medium">{m.guides_contents()}</p>
           <Contents name={name} contents={contents} />

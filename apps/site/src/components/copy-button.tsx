@@ -1,22 +1,17 @@
-import { IconCheck, IconCopy, IconX } from "@tabler/icons-react"
+import { IconCheck, IconCopy } from "@tabler/icons-react"
 import { useHydrated } from "@tanstack/react-router"
 import { Button } from "@workspace/ui/components/button"
 import { useState } from "react"
 
 import { m } from "@/paraglide/messages"
-
-const states = {
-  ready: { Icon: IconCopy, text: () => "" },
-  copied: { Icon: IconCheck, text: () => m.copy_done() },
-  failed: { Icon: IconX, text: () => m.copy_failed() },
-}
+import { getLocale } from "@/paraglide/runtime"
 
 export function CopyButton({ value }: { value: string }) {
   const hydrated = useHydrated()
-  const [state, setState] = useState<keyof typeof states>("ready")
-  const { Icon, text } = states[state]
+  const [state, setState] = useState<"ready" | "copied" | "failed">("ready")
+  const isCopied = state === "copied"
   const reset = () => {
-    setState("ready")
+    if (isCopied) setState("ready")
   }
   const copy = async () => {
     try {
@@ -28,20 +23,32 @@ export function CopyButton({ value }: { value: string }) {
   }
 
   return (
-    <>
+    <div lang={getLocale()} className="flex items-center gap-2">
+      <output
+        className={
+          state === "failed"
+            ? "rounded-md bg-background px-2 py-1 text-xs text-destructive"
+            : "sr-only"
+        }
+      >
+        {state === "failed" && m.copy_failed()}
+        {isCopied && m.copy_done()}
+      </output>
       <Button
-        variant="ghost"
+        variant="outline"
         size="icon-xs"
         aria-label={m.copy_label()}
-        title={text()}
         disabled={!hydrated}
         onClick={() => void copy()}
         onBlur={reset}
         onMouseLeave={reset}
       >
-        <Icon aria-hidden="true" />
+        {isCopied ? (
+          <IconCheck aria-hidden="true" />
+        ) : (
+          <IconCopy aria-hidden="true" />
+        )}
       </Button>
-      <output className="sr-only">{text()}</output>
-    </>
+    </div>
   )
 }

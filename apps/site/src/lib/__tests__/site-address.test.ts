@@ -12,6 +12,12 @@ const vercel = {
 test.each([
   ["nothing set", {}, "http://localhost:3002"],
   ["another port", { PORT: "5700" }, "http://localhost:5700"],
+  ["its own setting", { APP_URL: "https://my.test" }, "https://my.test"],
+  [
+    "vercel dev",
+    { VERCEL: "1", VERCEL_ENV: "development", PORT: "3000" },
+    "http://localhost:3000",
+  ],
   ["production", { ...vercel, VERCEL_ENV: "production" }, "https://site.test"],
   ["a preview", { ...vercel, VERCEL_ENV: "preview" }, "https://branch.test"],
   [

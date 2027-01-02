@@ -9,12 +9,10 @@ const show = async (markdown: string) => {
   return body
 }
 
-test("every guide can be shown, is in one group and has one place for each link", async () => {
+test("every guide can be shown, is in one group and has a description", async () => {
   const guides = await readGuides()
   expect(guides.map(({ name }) => name).toSorted()).toEqual(inOrder.toSorted())
-  for (const { name, contents, description } of guides) {
-    const ids = contents.map(({ id }) => id)
-    expect({ name, ids }).toEqual({ name, ids: [...new Set(ids)] })
+  for (const { name, description } of guides) {
     expect({ name, description }).not.toEqual({ name, description: "" })
   }
 }, 30_000)
@@ -27,8 +25,27 @@ test.each([
   ["a second title", "# Another"],
   ["a list that starts at three", "3. three"],
   ["a ticked box", "- [x] done"],
+  ["a character reference", "a&nbsp;b"],
+  ["a callout", "> [!NOTE]\n> text"],
+  ["a title on a link", '[a](auth.md "title")'],
+  ["an aligned column", "| a |\n| :-: |\n| b |"],
+  ["a code language that shiki does not know", "```nope\na\n```"],
+  ["another scheme", "[a](javascript:alert)"],
+  ["another scheme in capitals", "[a](FILE:///a)"],
 ])("%s stops the build and names the file", async (_, markdown) => {
   await expect(show(markdown)).rejects.toThrow("docs/x.md: the site cannot")
+})
+
+test.each([
+  ["markup in the title", "# A `b`"],
+  ["a character reference in the title", "# A &amp; b"],
+  ["no title", "text"],
+  ["two headings with one address", "# X\n\n## A b\n\n### A b"],
+  ["a heading without an address", "# X\n\n## ?"],
+])("%s stops the build", async (_, markdown) => {
+  await expect(compile("x", marked.lexer(markdown), "x")).rejects.toThrow(
+    /docs\/x\.md: (the first line|two headings)/
+  )
 })
 
 test("a guide that the table of guides does not list stops the build", async () => {
@@ -40,7 +57,7 @@ test("a guide that the table of guides does not list stops the build", async () 
 test("links go to the page of a guide, or to the file on GitHub", async () => {
   const main = "https://github.com/daFoggo/tanstart-kit"
   expect(
-    await show("[a](auth.md#require-a-role) [b](#here) [c](auth.md)")
+    await show("[a](./auth.md#require-a-role) [b](#here) [c](auth.md)")
   ).toEqual([
     [
       "p",

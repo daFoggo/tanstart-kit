@@ -7,9 +7,10 @@ import { publicPage } from "@/lib/seo"
 import { siteName } from "@/lib/site"
 
 export const Route = createFileRoute("/docs/{-$name}")({
-  loader: async ({ params: { name = "README" }, location }) => {
+  loader: async ({ params }) => {
+    const { name = "README" } = params
     const open = Object.hasOwn(files, name) ? files[name] : undefined
-    if (!open || location.pathname.endsWith("/README")) throw notFound()
+    if (!open || params.name === "README") throw notFound()
     const { guide } = await open()
     return guide
   },

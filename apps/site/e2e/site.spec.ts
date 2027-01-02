@@ -1,5 +1,7 @@
+import { readFileSync } from "node:fs"
+
 import { expect, test } from "@playwright/test"
-import type { Locator, Page } from "@playwright/test"
+import type { Locator, Page, Route } from "@playwright/test"
 
 import { readGuides } from "../guides"
 
@@ -178,11 +180,11 @@ test("the copy button copies the commands and says so", async ({
   await page.getByRole("button", { name: "Copy the code" }).click()
   await expect(page.getByText("Copied")).toBeAttached()
   const copied = await page.evaluate(() => navigator.clipboard.readText())
-  expect(copied.split(/\r?\n/)).toEqual([
-    expect.stringMatching(/^git clone /),
-    "pnpm -C my-app install",
-    "pnpm -C my-app reset-project",
-  ])
+  const [init, folder, ...steps] = copied.split(/\r?\n/)
+  expect([init, folder]).toEqual(["git init my-app", "cd my-app"])
+  const guide = readFileSync("../../docs/start-a-project.md", "utf8")
+  expect(steps).toHaveLength(5)
+  expect(steps.filter((step) => !guide.includes(step))).toEqual([])
 })
 
 test("the menu of a phone opens a guide and closes", async ({ page }) => {
@@ -203,6 +205,7 @@ test("the menu of a phone opens a guide and closes", async ({ page }) => {
 for (const [path, title] of [
   ["/docs/nope", "Page not found"],
   ["/docs/README", "Page not found"],
+  ["/docs/README/", "Page not found"],
   ["/docs/constructor", "Page not found"],
   ["/vi/nope", "Không tìm thấy trang"],
 ] as const) {
@@ -246,7 +249,14 @@ for (const path of ["/", "/docs/auth", "/docs/nope"]) {
     const vietnamese = await openSearch(`/vi${path}`, label.vi)
     expect(english).toContain("Search the guides")
     expect(vietnamese.length).toBeGreaterThan(8)
-    const same = new Set(["Ctrl K", "Menu", "Tiếng Việt", "VI", "tanstart-kit"])
+    const same = new Set([
+      "Ctrl K",
+      "⌘ K",
+      "Menu",
+      "Tiếng Việt",
+      "VI",
+      "tanstart-kit",
+    ])
     expect(
       vietnamese.filter(
         (name = "") => english.includes(name) && !same.has(name)
@@ -362,4 +372,157 @@ test("a page loads no text and no description of another guide", async ({
   )
   expect(texts.length).toBeGreaterThan(30)
   expect(texts.filter((text) => sent.includes(text))).toEqual([])
+})
+
+test("the theme is also kept under an address that the site does not know", async ({
+  page,
+  baseURL,
+}) => {
+  await page.goto(`${baseURL}/docs/auth`.replace("localhost", "127.0.0.1"))
+  await hydrated(page)
+  await page.getByRole("button", { name: "Dark" }).click()
+  await expect
+    .poll(async () => (await page.context().cookies()).length)
+    .toBeGreaterThan(0)
+  await page.reload()
+  await expect(page.locator("html")).toHaveClass("dark")
+})
+
+test("only the sidebar says which page is open, and the contents say which heading", async ({
+  page,
+}) => {
+  await page.goto("/docs/operations#error-log")
+  await hydrated(page)
+  await expect(page.locator("[aria-current=page]")).toHaveText(["Operations"])
+  const headings = page.locator("[aria-current=location]")
+  await expect(headings.first()).toHaveText("Error log")
+  expect(new Set(await headings.allTextContents()).size).toBe(1)
+})
+
+for (const [asked, id] of [
+  ["Error log", "error-log"],
+  ["Operations", ""],
+] as const) {
+  for (const from of [id || "docker-image", ""]) {
+    test(`search goes to "${asked}" of the guide that is open at #${from}`, async ({
+      page,
+    }) => {
+      await page.goto(`/docs/operations#${from}`)
+      await hydrated(page)
+      await page.evaluate(() => {
+        scrollTo(0, document.body.scrollHeight)
+      })
+      await page.keyboard.press("Control+k")
+      if (id) await page.getByRole("combobox").fill(asked)
+      await page.getByRole("option", { name: asked }).first().click()
+      await expect(page.getByRole("dialog")).toBeHidden()
+      const target = page.locator(id ? `#${id}` : "h1")
+      await expect(target).toBeFocused()
+      await expect.poll(() => isBelowHeader(target)).toBe(true)
+    })
+  }
+}
+
+test("Ctrl and a click on a heading leaves this page where it is", async ({
+  page,
+}) => {
+  await page.goto("/docs/operations")
+  await hydrated(page)
+  const contents = page.getByRole("navigation", { name: "On this page" })
+  const opened = page.context().waitForEvent("page")
+  await contents
+    .getByRole("link", { name: "Updates" })
+    .click({ modifiers: ["ControlOrMeta"] })
+  await opened
+  expect(await page.evaluate(() => scrollY)).toBe(0)
+})
+
+test("search waits for its texts once, and stays shut after the person went on", async ({
+  page,
+}) => {
+  await page.goto("/docs/auth")
+  await hydrated(page)
+  const held: Route[] = []
+  await page.route(/guide-parts/, (route) => {
+    held.push(route)
+  })
+  const button = page.getByRole("button", { name: label.en })
+  await page.keyboard.press("Control+K")
+  await expect(button).toHaveAttribute("aria-busy", "true")
+  await page.keyboard.press("Control+k")
+  await page
+    .getByRole("navigation", { name: "Guides" })
+    .getByRole("link", { name: "Redis" })
+    .click()
+  await expect(page).toHaveURL("/docs/redis")
+  expect(held).toHaveLength(1)
+  await held[0]?.continue()
+  await expect(button).toHaveAttribute("aria-busy", "false")
+  await expect(page.getByRole("dialog")).toBeHidden()
+  await page.keyboard.press("Control+k")
+  await page.getByRole("combobox").fill("old")
+  await page.keyboard.press("Escape")
+  await expect(page.getByRole("dialog")).toBeHidden()
+  await page.keyboard.press("Control+k")
+  await expect(page.getByRole("combobox")).toHaveValue("")
+})
+
+for (const width of [320, 390, 1280]) {
+  test(`a search and a theme that fail do not break the header at ${width}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await page.goto("/vi/docs/auth")
+    const button = page.getByRole("button", { name: label.vi })
+    await expect(button).toBeEnabled()
+    const before = await button.boundingBox()
+    await page.route(/guide-parts/, (route) => route.abort())
+    await button.click()
+    const alerts = page.getByRole("banner").getByRole("alert")
+    await expect(alerts).toBeInViewport({ ratio: 1 })
+    expect(await button.boundingBox()).toEqual(before)
+    if (width > 768) {
+      await page.route(/_serverFn/, (route) => route.abort())
+      await page.getByRole("button", { name: "Tối" }).click()
+      await expect(alerts).toHaveCount(2)
+      await expect(alerts.last()).toBeInViewport({ ratio: 1 })
+    }
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth)
+    ).toBe(width)
+    await page.screenshot({ path: `test-results/failed-${width}.png` })
+  })
+}
+
+test("copying that fails is said on the page, in its language", async ({
+  page,
+}) => {
+  await page.goto("/vi/docs/add-a-feature")
+  await expect(page.getByRole("button", { name: label.vi })).toBeEnabled()
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = () => Promise.reject(new Error("no"))
+  })
+  const button = page.getByRole("button", { name: "Sao chép đoạn mã" }).first()
+  expect(
+    await button.evaluate((element) => element.closest("[lang]")?.outerHTML)
+  ).toMatch(/^<div lang="vi"/)
+  await button.click()
+  await page.mouse.move(0, 0)
+  await expect(page.getByText("Không sao chép được.")).toBeInViewport({
+    ratio: 1,
+  })
+})
+
+test("empty lines of code are copied by a selection too", async ({ page }) => {
+  await page.goto("/docs/add-a-feature")
+  const code = await page.evaluate(() => {
+    const block = [...document.querySelectorAll("pre")].find((pre) =>
+      [...pre.querySelectorAll("[data-slot=code-block-line]")].some(
+        (line) => line.textContent.trim() === ""
+      )
+    )
+    if (block) getSelection()?.selectAllChildren(block)
+    return getSelection()?.toString()
+  })
+  expect(code).toMatch(/\S\s*\n\s*\n\s*\S/)
 })

@@ -8,8 +8,7 @@ function excerpt(text: string, terms: string[]) {
     .map((term) => text.toLowerCase().indexOf(term))
     .filter((place) => place >= 0)
   const near = Math.max(0, Math.min(...places, text.length) - BEFORE)
-  const start =
-    places.length === 0 || near === 0 ? 0 : text.indexOf(" ", near) + 1
+  const start = places.length === 0 ? 0 : text.lastIndexOf(" ", near) + 1
   const end = start + LENGTH
   return `${start > 0 ? "… " : ""}${text.slice(start, end)}${end < text.length ? "…" : ""}`
 }

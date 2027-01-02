@@ -1,5 +1,7 @@
 export function siteAddress(env: Record<string, string | undefined>) {
-  if (!env.VERCEL) return `http://localhost:${env.PORT || 3002}`
+  if (!env.VERCEL || env.VERCEL_ENV === "development") {
+    return env.APP_URL || `http://localhost:${env.PORT || 3002}`
+  }
   const domain =
     env.VERCEL_ENV === "production"
       ? env.VERCEL_PROJECT_PRODUCTION_URL

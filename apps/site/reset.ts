@@ -1,10 +1,10 @@
 import { execFileSync, execSync } from "node:child_process"
 import {
-  existsSync,
-  mkdirSync,
   readFileSync,
+  realpathSync,
   renameSync,
   rmSync,
+  statSync,
   writeFileSync,
 } from "node:fs"
 import { join } from "node:path"
@@ -17,12 +17,28 @@ function stop(reason: string): never {
   process.exit(1)
 }
 
-function findUncommitted() {
+const run = (command: string, ...options: string[]) =>
+  execFileSync(command, options, { encoding: "utf8" }).trim()
+
+function checkGit() {
+  let top = ""
+  let uncommitted = ""
   try {
-    return execFileSync("git", ["status", "--porcelain"], { encoding: "utf8" })
+    top = run("git", "rev-parse", "--show-toplevel")
+    uncommitted = run("git", "status", "--porcelain", "--untracked-files=all")
   } catch {
-    return stop(
+    stop(
       "Git cannot tell whether your work is committed. Run this in a Git repository, or add --force."
+    )
+  }
+  if (realpathSync.native(top) !== realpathSync.native(".")) {
+    stop(
+      `This folder belongs to the Git repository ${top}, which may not hold its files. Make it a repository of its own, or add --force.`
+    )
+  }
+  if (uncommitted) {
+    stop(
+      "Some files are not committed. Commit them first, or add --force: what is not committed in the website is then lost."
     )
   }
 }
@@ -37,40 +53,72 @@ function removeScript(text: string) {
   )
 }
 
-const options = process.argv.slice(2)
+const canMove = (from: string, to: string) => {
+  try {
+    renameSync(from, to)
+    return true
+  } catch {
+    return false
+  }
+}
+
+const options = process.argv.slice(2).filter((option) => option !== "--")
 const unknown = options.find((option) => option !== "--force")
 if (unknown) stop(`There is no option ${unknown}. The only one is --force.`)
 
 // why: Windows deletes no folder that a process works in, https://learn.microsoft.com/windows/win32/api/winbase/nf-winbase-setcurrentdirectory
 process.chdir(join(import.meta.dirname, "../.."))
 
-const missing = [SITE, WORKFLOW].find((path) => !existsSync(path))
-if (missing) stop(`${missing} is not here, so this is not the whole kit.`)
-const manifest = removeScript(readFileSync("package.json", "utf8"))
-if (!options.includes("--force") && findUncommitted()) {
-  stop(
-    "Some files are not committed. Commit them first, or add --force: what is not committed in the website is then lost."
-  )
+if (!statSync(SITE).isDirectory()) stop(`${SITE} is not a folder.`)
+if (!statSync(WORKFLOW, { throwIfNoEntry: false })?.isFile()) {
+  stop(`The file ${WORKFLOW} is not here, so this is not the whole kit.`)
 }
-
-const old = `node_modules/.reset-${process.pid}`
-mkdirSync("node_modules", { recursive: true })
+const before = readFileSync("package.json", "utf8")
+const after = removeScript(before)
 try {
-  renameSync(SITE, old)
+  execSync("pnpm --version", { stdio: "ignore" })
 } catch {
+  stop("pnpm does not run here. Install it first.")
+}
+if (!options.includes("--force")) checkGit()
+
+// why: a folder cannot move to another disk, where node_modules may be, https://nodejs.org/api/errors.html#common-system-errors
+const old = [
+  `node_modules/.reset-${process.pid}`,
+  `.reset-${process.pid}`,
+].find((place) => canMove(SITE, place))
+if (!old) {
   stop(
     `A program uses the folder ${SITE}. Stop its server, leave the folder in every terminal, and try again.`
   )
 }
-rmSync(WORKFLOW)
-writeFileSync("package.json", manifest)
-rmSync(old, { recursive: true, force: true, maxRetries: 5 })
+try {
+  writeFileSync("package.json", after)
+  rmSync(WORKFLOW)
+} catch (error) {
+  renameSync(old, SITE)
+  if (readFileSync("package.json", "utf8") !== before) {
+    writeFileSync("package.json", before)
+  }
+  stop(`The website could not be removed: ${String(error)}`)
+}
 
+const left: string[] = []
+try {
+  rmSync(old, { recursive: true, force: true, maxRetries: 5 })
+} catch {
+  left.push(`Delete the folder ${old} by hand: a program still uses it.`)
+}
 try {
   execSync("pnpm install --no-frozen-lockfile", { stdio: "inherit" })
 } catch {
+  left.push("Run again what failed: pnpm install --no-frozen-lockfile")
+}
+if (left.length > 0) {
   console.error(
-    "The website is removed, but pnpm install failed. Run it again: pnpm install --no-frozen-lockfile"
+    ["\nThe website is removed, but something is left to do.", ...left].join(
+      "\n"
+    )
   )
   process.exit(1)
 }

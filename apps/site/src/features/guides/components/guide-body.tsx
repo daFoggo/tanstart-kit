@@ -43,13 +43,19 @@ const showAll = (nodes: Node[]) =>
 
 const showLine = (line: Colored[]) => (
   <CodeBlockLine>
-    {h(
-      Fragment,
-      null,
-      ...line.map(([text, light, dark]) =>
-        h("span", { style: { color: `light-dark(${light}, ${dark})` } }, text)
-      )
-    )}
+    {line.length > 0
+      ? h(
+          Fragment,
+          null,
+          ...line.map(([text, light, dark]) =>
+            h(
+              "span",
+              { style: { color: `light-dark(${light}, ${dark})` } },
+              text
+            )
+          )
+        )
+      : undefined}
   </CodeBlockLine>
 )
 

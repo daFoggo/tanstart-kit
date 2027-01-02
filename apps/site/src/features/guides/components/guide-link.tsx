@@ -1,27 +1,40 @@
-import { Link } from "@tanstack/react-router"
+import { Link, createLink } from "@tanstack/react-router"
 import type { LinkComponentProps } from "@tanstack/react-router"
+import type { ComponentProps } from "react"
 
 import { guideParams } from "../guide-path"
+import { showPart } from "../show-part"
+
+const HeadingLink = createLink(
+  ({ "aria-current": current, children, ...props }: ComponentProps<"a">) => (
+    <a {...props} aria-current={current && "location"}>
+      {children}
+    </a>
+  )
+)
 
 export function GuideLink({
   name,
   hash,
+  onClick,
   ...props
-}: Omit<LinkComponentProps, "to" | "params" | "hash"> & {
+}: Omit<LinkComponentProps, "to" | "params" | "hash" | "onClick"> & {
   name: string
   hash?: string
+  onClick?: () => void
 }) {
+  const To = hash ? HeadingLink : Link
   return (
-    <Link
+    <To
       to="/docs/{-$name}"
       params={guideParams(name)}
       hash={hash}
-      activeOptions={{ exact: true, includeHash: false }}
-      onClick={() => {
-        // why: a second click on one link changes no address, so the page does not hear of it, https://tanstack.com/router/latest/docs/framework/react/api/router/RouterType#navigate-method
-        const heading = hash ? document.getElementById(hash) : undefined
-        heading?.scrollIntoView()
-        heading?.focus({ preventScroll: true })
+      activeOptions={{ exact: true, includeHash: !!hash }}
+      onClick={(event) => {
+        onClick?.()
+        const isNewTab = event.ctrlKey || event.metaKey || event.shiftKey
+        const isHere = event.currentTarget.pathname === location.pathname
+        if (isHere && !isNewTab) showPart(hash)
       }}
       {...props}
     />

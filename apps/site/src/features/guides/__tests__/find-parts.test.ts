@@ -28,6 +28,11 @@ test("every word must be there, in the part or in the name of its guide", () => 
   expect(titles("  ")).toEqual([])
 })
 
+test("a result shows a match at the very end", () => {
+  const end = [part("End", `${"word ".repeat(40)}session`)]
+  expect(findParts(end, "session")[0]?.text).toMatch(/^… word .*session$/)
+})
+
 test("a result shows the words around the match", () => {
   const text = findParts(parts, "session").at(-1)?.text
   expect(text).toMatch(/^… word .*session.*…$/)

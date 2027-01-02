@@ -1,7 +1,6 @@
 import { IconBrandGithub, IconMenu2, IconX } from "@tabler/icons-react"
 import { Link, useHydrated } from "@tanstack/react-router"
 import { Button, buttonVariants } from "@workspace/ui/components/button"
-// oxlint-disable-next-line no-restricted-imports -- the menu on a phone is a sheet, not a form; stage 4 drops the rule
 import {
   Sheet,
   SheetClose,
@@ -44,7 +43,7 @@ export function SiteHeader({
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background">
-      <div className="mx-auto flex h-14 max-w-7xl items-center gap-2 px-4">
+      <div className="mx-auto flex min-h-14 max-w-7xl items-center gap-2 px-4">
         <Sheet open={isOpen} onOpenChange={setOpen}>
           <SheetTrigger
             disabled={!hydrated}
@@ -90,13 +89,14 @@ export function SiteHeader({
         <Link
           to="/docs/{-$name}"
           params={{ name: undefined }}
+          activeOptions={{ exact: true }}
           className="ms-4 hidden text-sm text-muted-foreground hover:text-foreground aria-[current=page]:text-foreground md:inline"
         >
           {m.guides_label()}
         </Link>
         <div className="ms-auto flex items-center gap-2">
           {search}
-          <div className="hidden items-center gap-2 md:flex">
+          <div className="hidden flex-wrap items-center justify-end gap-2 py-2 md:flex">
             <GitHubLink />
             <LanguageSwitch />
             <ThemeSwitch />
