@@ -2,7 +2,6 @@ import { z } from "zod/mini"
 
 import { describeError, writeLine } from "../request/log.server"
 import { redis } from "../redis.server"
-import { readText } from "./read-text.server"
 
 const MAX_BYTES = 16_000
 const MAX_PER_MINUTE = 60
@@ -15,6 +14,20 @@ const errorSchema = z.object({
 })
 
 const answer = (status: number) => new Response(null, { status })
+
+async function readText(request: Request) {
+  const decoder = new TextDecoder()
+  let size = 0
+  let read = ""
+  // why: Node answers only after a cancelled body has ended, so what is too much stays unread, https://nodejs.org/api/webstreams.html#readablestreamvaluesoptions
+  const chunks = request.body?.values({ preventCancel: true }) ?? []
+  for await (const chunk of chunks) {
+    size += chunk.byteLength
+    if (size > MAX_BYTES) return undefined
+    read += decoder.decode(chunk, { stream: true })
+  }
+  return read + decoder.decode()
+}
 
 function parse(json: string): unknown {
   try {
@@ -51,7 +64,7 @@ export function createBrowserErrorHandler(counter: string) {
     const size = Number(request.headers.get("Content-Length"))
     if (size > MAX_BYTES) return answer(413)
     if (await isFlooded()) return answer(429)
-    const body = await readText(request, MAX_BYTES)
+    const body = await readText(request)
     if (body === undefined) return answer(413)
     const { data } = errorSchema.safeParse(parse(body))
     if (!data) return answer(400)

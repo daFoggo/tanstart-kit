@@ -16,10 +16,11 @@ A stranger must not be able to end the server, or to hold a connection for minut
 2. A smaller body arrives whole, in chunks too. Proved by: `packages/core/src/request/__tests__/server-entry.server.test.ts`, and the sign-in in chunks in `apps/web/e2e/body-limit.spec.ts`.
 3. A body that has not arrived after 30 seconds gets a 408, at the next check of Node, which comes every 30 seconds: so after 30 to 60 seconds. Proved by: `packages/core/src/request/__tests__/connections.server.test.ts` for the values, and one measured run.
 4. The next request on the connection is still answered. Proved by: `apps/web/e2e/reused-connection.spec.ts`.
+5. The same as in 1 holds for a smaller body in very many pieces, and a body that breaks off gets a 400. Proved by: `packages/core/src/request/__tests__/server-entry.server.test.ts`.
 
 ## Design
 
-- **Size**: `createEntry` refuses by `Content-Length`. Node itself holds a body to the length it declares, so such a body needs no counting. A body in chunks is read from a copy of the request up to the limit first, with the reader that `browser-errors.server.ts` already had, now in `read-text.server.ts`. The app then reads the original. The constant is `MAX_BODY_BYTES` in `packages/core/src/request/server-entry.server.ts`.
+- **Size**: `createEntry` refuses by `Content-Length` first. Every other body is read from a copy of the request up to the limit, and the app then reads the original. Each piece counts for at least 256 bytes, because it waits in the copy as an object of its own: 2 MB in pieces of one byte ended the process too. The constants are `MAX_BODY_BYTES` and `MIN_PIECE_BYTES` in `packages/core/src/request/server-entry.server.ts`.
 - **Time**: `connections.server.ts` sets `requestTimeout` and `headersTimeout` of the server, next to `keepAliveTimeout`. The constant is `RECEIVE_MS` there. Node answers the 408.
 - **The dashboard through web**: web forwards the body as it comes and keeps none of it. The dashboard refuses it, and web hands on the 413.
 
@@ -37,6 +38,8 @@ A stranger must not be able to end the server, or to hold a connection for minut
 
 ## Areas of concern
 
+- A body in chunks can reach the limit a little below 2 MB, because small pieces at the ends of chunks count for more than they hold.
+- A body is in memory twice until the app has read it, 4 MB at most.
 - The limit is for one request. Many at once still add up; a rate limit belongs in the proxy.
 - `headersTimeout` must not be larger than `requestTimeout`: Node then swaps the two without a word, and the deadline would be 60 seconds.
 - On Vercel the platform owns the connection, so its own limits hold for the time.

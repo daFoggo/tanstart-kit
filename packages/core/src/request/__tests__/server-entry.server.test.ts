@@ -18,12 +18,12 @@ const entry = createEntry({
 })
 
 let sent = 0
-function post(size: number, headers?: HeadersInit) {
+function post(size: number, headers?: HeadersInit, piece = 50_000) {
   sent = 0
   const body = new ReadableStream<Uint8Array>(
     {
       pull(controller) {
-        const chunk = new Uint8Array(Math.min(50_000, size - sent)).fill(120)
+        const chunk = new Uint8Array(Math.min(piece, size - sent)).fill(120)
         sent += chunk.byteLength
         controller.enqueue(chunk)
         if (sent >= size) controller.close()
@@ -63,6 +63,15 @@ test("stops reading a body in chunks at the limit", async () => {
   expect(renderPage).not.toHaveBeenCalled()
 })
 
+test.each([
+  ["with its length", { "Content-Length": "100000" }],
+  ["in chunks", undefined],
+])("refuses a body in very many pieces %s", async (_name, headers) => {
+  expect((await post(100_000, headers, 1)).status).toBe(413)
+  expect(sent).toBeLessThan(10_000)
+  expect(renderPage).not.toHaveBeenCalled()
+})
+
 test("a visitor who leaves in the middle of a body causes no error", async () => {
   const body = new ReadableStream({
     pull(controller) {
@@ -71,6 +80,6 @@ test("a visitor who leaves in the middle of a body causes no error", async () =>
   })
   const init = { method: "POST", body, duplex: "half" }
   const request = new Request("https://app.test/save", init)
-  await expect(entry.fetch(request)).resolves.toBeInstanceOf(Response)
+  expect((await entry.fetch(request)).status).toBe(400)
   expect(renderPage).not.toHaveBeenCalled()
 })

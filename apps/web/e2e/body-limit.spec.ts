@@ -36,10 +36,10 @@ function post(
   socket.write(body)
   if (isChunked) socket.write("\r\n0\r\n\r\n")
   return {
-    status: async () => {
+    head: async () => {
       await expect.poll(() => received).toContain("\r\n\r\n")
       socket.destroy()
-      return Number(received.split(" ")[1])
+      return received.split("\r\n\r\n")[0]
     },
   }
 }
@@ -65,7 +65,9 @@ for (const [name, port, path] of [
   for (const isChunked of [false, true]) {
     test(`${name} refuses a body of 12 MB${isChunked ? " in chunks" : ""}`, async () => {
       const body = Buffer.alloc(tooBig, "x")
-      expect(await post(port, path, body, { isChunked }).status()).toBe(413)
+      expect(await post(port, path, body, { isChunked }).head()).toContain(
+        "HTTP/1.1 413"
+      )
     })
   }
 }
@@ -73,5 +75,5 @@ for (const [name, port, path] of [
 test("a sign-in that a proxy sends in chunks still works", async ({ page }) => {
   const { path, body } = await recordSignIn(page)
   const answer = post(ports.web, path, body, { isChunked: true })
-  expect(await answer.status()).toBe(200)
+  expect(await answer.head()).toMatch(/^set-cookie: web=[^;]{50}/im)
 })
