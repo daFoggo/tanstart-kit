@@ -19,6 +19,6 @@ test("an app ships no class that only another app uses", async ({ page }) => {
   const dashboard = await readStyles(page)
 
   expect(web).toContain(".flex-col")
-  expect(dashboard).toContain("table-fixed")
-  expect(web).not.toContain("table-fixed")
+  expect(dashboard).toContain("min-h-12")
+  expect(web).not.toContain("min-h-12")
 })

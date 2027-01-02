@@ -27,10 +27,7 @@ function links(address: string, element = <LanguageSwitch />) {
 }
 
 test.each([
-  [
-    "/login?redirect=/dashboard/tasks",
-    "/login?redirect=%2Fdashboard%2Fprojects",
-  ],
+  ["/login?redirect=/dashboard/tasks", "/login?redirect=%2Fdashboard%2Ftasks"],
   ["/login?redirect=a%20b", "/login?redirect=a+b"],
   ["/login#content", "/login"],
 ])("%s gives the links that the server draws", (browser, server) => {
