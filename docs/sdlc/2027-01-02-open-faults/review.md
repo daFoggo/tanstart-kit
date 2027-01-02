@@ -19,6 +19,10 @@ Built by Claude Sonnet 5.6. R1 by `sdlc:reviewer` (Claude) and Gemini Neon. Veri
 | 5   | Minor  | Alt+click and other buttons were not left to the browser                                                                           | fixed                                                                          |
 | 6   | Minor  | the text on `src/styles.css` stood under Fonts, away from the link to it                                                           | fixed: it moved, with the `cn` note                                            |
 
+## R2, scoped
+
+Snapshot: 95fd9c5. `sdlc:reviewer`: both findings addressed, nothing new, `must=0 should=0 minor=0`. Its hint, a sentence in `docs/operations.md` on lines without a status, is in. Closed.
+
 ## Proof
 
 The verifier ran on the first snapshot and passed S1 to S7; what it ran and saw is as its report reached the builder, and it did not run again. The second column is what the builder ran on the fix commit `48d58ef`.
@@ -29,9 +33,9 @@ The verifier ran on the first snapshot and passed S1 to S7; what it ran and saw 
 | S2          | PASS: the same run, where `no-script.spec.ts` reads `page.title()`                                                                             | production builds, with and without JavaScript                                                               |
 | S3          | PASS: `playwright test security styles`, 8 passed; `vp test run` of `server-functions`, `risky-paths` and `skills`, 126 passed                 | cross-site POST, PUT, PATCH and DELETE got 403 in both apps; the route list test failed on four added routes |
 | S4          | PASS: after `vite build`, CSS is 242160 (web), 242598 (dashboard) and 251709 (Keycloak theme) bytes; `styles.spec.ts` passed in the run of S3  | the same three sizes                                                                                         |
-| S5          | PASS: `git grep` finds `--font-render-hinting=none` in `playwright.config.ts` and `docs/testing.md`; the runs above used that config           | reported PASS, no detail passed on                                                                           |
-| S6          | PASS: `cn("text-title", "text-muted-foreground")` printed `text-muted-foreground`; with `text-(length:--text-title)` both classes stayed       | reported PASS, no detail passed on                                                                           |
-| S7          | PASS: `git grep` for `features/` of account, preferences, projects and users in the two test files found nothing; both passed in the run of S3 | reported PASS, no detail passed on                                                                           |
+| S5          | PASS: `git grep` finds `--font-render-hinting=none` in `playwright.config.ts` and `docs/testing.md`; the runs above used that config           | the launch log of Playwright shows the flag; `no-script`, `styles`, `security`, `errors`: 40 passed          |
+| S6          | PASS: `cn("text-title", "text-muted-foreground")` printed `text-muted-foreground`; with `text-(length:--text-title)` both classes stayed       | the same calls, in both orders                                                                               |
+| S7          | PASS: `git grep` for `features/` of account, preferences, projects and users in the two test files found nothing; both passed in the run of S3 | a whole-word search found nothing; the three test files passed (110)                                         |
 | S8          | PASS: `vp test run` of `log.server.test.ts` inside `pnpm test`, exit 0                                                                         | added after its run                                                                                          |
 
 Also on `48d58ef`: `pnpm check`, `pnpm knip` and `pnpm test` exit 0.

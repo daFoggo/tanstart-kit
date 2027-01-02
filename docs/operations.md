@@ -34,6 +34,8 @@ Each error is one JSON line on stderr:
 
 `backend` is there when a call to the backend failed: the call, without its query, and the status that came back, or `"no answer"`. A 200 there means that the body was not what the app expects. The browser never gets this field.
 
+A line of the kind `route` or `console` has a `status` only when the error carries one, because the visitor may have got a normal page. So do not search for failed pages by `status` alone.
+
 A failed token refresh is remembered for 10 seconds and written once by the server that asked the sign-in service. A dashboard that refreshes through web writes a line for each request. For a 503 without a `cause`, look for the line whose `note` is `[auth] refresh failed` in the 10 seconds before it.
 
 A line whose `note` is `[auth] could not use a session` names a sign-in provider that this app does not have, while another app started a session with it. The app that lacks the provider asks the visitor to sign in again. When it is web, and the dashboard refreshes its sessions through web, the dashboard answers 503 once the token has run out. Set the same [sign-in variables](apps.md#what-both-apps-must-share) in every app. After you remove a provider on purpose, each request with such a session writes this line until the person signs in again.
