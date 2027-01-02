@@ -97,6 +97,7 @@ tester.run("no-reload", noReload, {
     "const a = <a href='https://example.test/' />",
     "const a = <a href='//example.test/' />",
     "const a = <a href='#content' />",
+    "const a = <a href='/guide.pdf' download />",
     "const a = <Link to='/projects' />",
   ],
   invalid: [

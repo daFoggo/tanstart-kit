@@ -176,6 +176,12 @@ export const noReload = defineRule({
   create: ({ report }) => ({
     JSXOpeningElement({ name, attributes }) {
       if (name.type !== "JSXIdentifier" || name.name !== "a") return
+      const isFile = attributes.some(
+        (attribute) =>
+          attribute.type === "JSXAttribute" &&
+          attribute.name.name === "download"
+      )
+      if (isFile) return
       for (const attribute of attributes) {
         if (
           attribute.type !== "JSXAttribute" ||
