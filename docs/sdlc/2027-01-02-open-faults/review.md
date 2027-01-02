@@ -21,17 +21,20 @@ Built by Claude Sonnet 5.6. R1 by `sdlc:reviewer` (Claude) and Gemini Neon. Veri
 
 ## Proof
 
-| Requirement | Verifier | Evidence                                                                                                     |
-| ----------- | -------- | ------------------------------------------------------------------------------------------------------------ |
-| S1          | PASS     | production builds, with and without JavaScript                                                               |
-| S2          | PASS     | production builds, with and without JavaScript                                                               |
-| S3          | PASS     | cross-site POST, PUT, PATCH and DELETE got 403 in both apps; the route list test failed on four added routes |
-| S4          | PASS     | CSS 242160 (web), 242598 (dashboard) and 251709 (Keycloak theme) bytes                                       |
-| S5          | PASS     | verifier's run on the first snapshot                                                                         |
-| S6          | PASS     | verifier's run on the first snapshot                                                                         |
-| S7          | PASS     | verifier's run on the first snapshot                                                                         |
+The verifier ran on the first snapshot and passed S1 to S7; what it ran and saw is as its report reached the builder, and it did not run again. The second column is what the builder ran on the fix commit `48d58ef`.
 
-The builder, after the fix pass: `pnpm check`, `pnpm knip` and `pnpm test` exit 0; `errors`, `dashboard-errors`, `no-script` and `log` e2e files, 38 passed. The verifier did not run again.
+| Requirement | Result                                                                                                                                         | The verifier, first snapshot                                                                                 |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| S1          | PASS: `playwright test errors dashboard-errors no-script log`, 38 passed                                                                       | production builds, with and without JavaScript                                                               |
+| S2          | PASS: the same run, where `no-script.spec.ts` reads `page.title()`                                                                             | production builds, with and without JavaScript                                                               |
+| S3          | PASS: `playwright test security styles`, 8 passed; `vp test run` of `server-functions`, `risky-paths` and `skills`, 126 passed                 | cross-site POST, PUT, PATCH and DELETE got 403 in both apps; the route list test failed on four added routes |
+| S4          | PASS: after `vite build`, CSS is 242160 (web), 242598 (dashboard) and 251709 (Keycloak theme) bytes; `styles.spec.ts` passed in the run of S3  | the same three sizes                                                                                         |
+| S5          | PASS: `git grep` finds `--font-render-hinting=none` in `playwright.config.ts` and `docs/testing.md`; the runs above used that config           | reported PASS, no detail passed on                                                                           |
+| S6          | PASS: `cn("text-title", "text-muted-foreground")` printed `text-muted-foreground`; with `text-(length:--text-title)` both classes stayed       | reported PASS, no detail passed on                                                                           |
+| S7          | PASS: `git grep` for `features/` of account, preferences, projects and users in the two test files found nothing; both passed in the run of S3 | reported PASS, no detail passed on                                                                           |
+| S8          | PASS: `vp test run` of `log.server.test.ts` inside `pnpm test`, exit 0                                                                         | added after its run                                                                                          |
+
+Also on `48d58ef`: `pnpm check`, `pnpm knip` and `pnpm test` exit 0.
 
 ## Broken once
 
