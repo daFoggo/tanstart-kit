@@ -1,6 +1,6 @@
 # The guides stand alone
 
-Status: R2 clean, merged into `feat/site-examples`
+Status: closed
 
 Plan: stage 6 of [the plain base](../2027-01-02-plain-base/plan.md), the guide side. Requirement 11, and the ground for 12. `<base>`: `fd55074`.
 
@@ -118,3 +118,7 @@ At `07aea08` of `feat/site-examples`. The copy is deleted.
 | The two new empty states                        | PASS    | members and newest tasks, with a backend that has none: 1440 and 390 px, light and dark, English and Vietnamese. Looked at six pictures of them; no overflow and no console error in any of the 16 |
 | `pnpm rehearse`, Linux, real Safari             | NOT RUN |                                                                                                                                                                                                    |
 | A person who knows only the guides can build it | NOT RUN | requirement 12, stage 7                                                                                                                                                                            |
+
+## Last read
+
+Of `d696053..c9e618e`, together with [the examples](../2027-01-02-plain-base-examples/review.md#last-read), where each fix stands. For the guides: `forms.md` sends `submitted.current` in both places, says where to confirm a save, and when the focus stays; `operations.md` says that a server route may bring its own policy; `markup/wait-for-write` refuses two more ways. The code of the guides passed again after the reset, in `reset.spec.ts` at `fdc3a47`.
