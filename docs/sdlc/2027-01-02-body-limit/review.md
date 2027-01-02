@@ -65,7 +65,7 @@ Ruling: the default timeouts hold until the very first request — there is noth
 
 Ruling: `Content-Length: -1` is not checked — the parser of Node answers 400 first, measured by the verifier — none.
 
-R2, scoped, since `f539ad1`: not run yet. The fix pass closed a Must, so it is owed.
+R2, scoped, since `f539ad1`, snapshot `72f313d`: `sdlc:reviewer` sent one-byte pieces to the built apps on all three routes with a heap of 128 MB, got 413 each time and a healthy server after it. All four findings addressed, nothing new: `must=0 should=0 minor=0`. Closed.
 
 ## Proof
 
