@@ -94,4 +94,6 @@ Files: `apps/site/{guides.ts,to-vercel.ts}`, `src/features/guides/**`, `src/rout
 
 - [ ] In a fresh copy after the reset, an agent with guides and skills alone builds a list page, a form and a protected page. Its stumbles become fixes of the guides, then a second agent repeats the part that failed.
 - [ ] Visit the live site as a stranger: every page, search, every example, 390 and 1440, light and dark.
-- [ ] Debt, lessons, the plugin's new version if it is installed, clean-up, report.
+- [ ] The sdlc plugin 0.15.0: `.claude/sdlc.json` gets `"delegated": ["spec", "merge", "last-round"]` (the owner's word of 2026-12-28, 2026-12-29 and 2027-01-02), `fix` for the checks, a `via` for the route trees and a short `verifyFull`; `CLAUDE.md` and `docs/sdlc/README.md` lose what the plugin says itself; the start guide says that a new project empties `delegated`.
+- [ ] Debt, lessons, clean-up.
+- [ ] When all is merged and live, one release audit by two fresh agents, quality and security, with the questions of the plugin's `release-audit.md`. Then the report.
