@@ -44,7 +44,7 @@ The fonts are Geist, from Vercel's `geist` package. `globals.css` imports its pl
 
 ## Add or change a shared component
 
-`packages/ui/src/components` holds files exactly as `shadcn` writes them, and only those that something imports. Two are there for what comes next: `code-block` for the website, `alert-dialog` for [questions](#open-something-over-the-page). Lint and the formatter leave the folder alone, as they do `hooks` and `lib`.
+`packages/ui/src/components` holds files exactly as `shadcn` writes them. Some wait for their first use, such as `alert-dialog` for [questions](#open-something-over-the-page); `pnpm knip` does not name those. Lint and the formatter leave the folder alone, as they do `hooks` and `lib`.
 
 1. Look in `packages/ui/src/components` and `packages/ui/src/custom`. Take what is missing from shadcn:
 
@@ -78,21 +78,21 @@ Choose the tokens with `better-colors` and `better-typography`, or apply a prese
 | `Page`, `PageHeading` | every screen: `PageHeading` from `@workspace/core` takes the title and at most one sentence as `lead`, then the content                |
 | `Card`                | things that belong together. Never a card in a card                                                                                    |
 | `Table`               | facts, one per row. A list stands in one `rounded-lg border`, or in a `Card` without one. `sm:table-fixed` keeps its columns still     |
-| `FieldGroup`, `Field` | the fields of a form, and settings: a name and a hint on one side, the control on the other. See Preferences                           |
+| `FieldGroup`, `Field` | the fields of a form, and settings: a name and a hint on one side, the control on the other                                            |
 | `ToggleGroup`         | two to five choices that apply at once                                                                                                 |
 | `StatePage`           | a page that is one message: error, not found, no access. Inside a page, use `Empty`. The landing and the sign-in use web's `EntryPage` |
 
 ## Open something over the page
 
-| Use            | For                                                                                                                        |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `Dialog`       | a form that creates or changes something, or the details of one row                                                        |
-| `AlertDialog`  | a question that needs an answer before anything else happens, such as "Delete this project?". A press outside is no answer |
-| `DropdownMenu` | actions of one thing                                                                                                       |
+| Use            | For                                                                                                                     |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `Dialog`       | a form that creates or changes something, or the details of one row                                                     |
+| `AlertDialog`  | a question that needs an answer before anything else happens, such as "Delete this task?". A press outside is no answer |
+| `DropdownMenu` | actions of one thing                                                                                                    |
 
 A form with more than about eight fields, or one that people share as a link, is a page.
 
-`new-project-dialog.tsx` is the example. [In a dialog](forms.md#in-a-dialog) says when the text stays and when the dialog may not close. `globals.css` lets a dialog that is taller than the window scroll.
+[In a dialog](forms.md#in-a-dialog) has a whole one, and says when the text stays and when the dialog may not close. `globals.css` lets a dialog that is taller than the window scroll.
 
 ## When lint stops you
 
@@ -106,7 +106,7 @@ A form with more than about eight fields, or one that people share as a link, is
 | `markup/components-only`: a raw control or table          | use the component it names, or [add it](#add-or-change-a-shared-component) |
 | `wrapped-libraries` or `@base-ui/`: a direct import       | use or add the component in `packages/ui`                                  |
 | `markup/merge-variants`: `buttonVariants` without `cn`    | wrap it in `cn()`                                                          |
-| `markup/no-reload`: `<a href="/projects">`                | use `Link`; for the other app, `localizeHref`                              |
+| `markup/no-reload`: `<a href="/tasks">`                   | use `Link`; for the other app, `localizeHref`                              |
 | `icon-button-label`: a button without a name              | add an `aria-label` from the messages                                      |
 | `text-contrast`: text too close to its background         | use the matching `-foreground` token, or change the token                  |
 
@@ -118,8 +118,8 @@ Lint reads classes in the source, not the page. Open it with the `verify-web` sk
 
 - [ ] Every state from your list.
 - [ ] From 320 to 1440 px: nothing overflows. The text of every language and a very long name still fit.
-- [ ] Nothing moves by itself. Add a new page to `apps/web/e2e/layout-shift.spec.ts`. It does not see text that grows without moving a neighbour, a narrow thing that moves up to 16 px to the side, nor what moves after a click: try those yourself.
-- [ ] Add a new page to `apps/web/e2e/state-boxes.spec.ts` and `apps/web/e2e/own-language.spec.ts`.
+- [ ] A new page is in [the four specs that measure every page](testing.md#test-a-feature).
+- [ ] Nothing moves by itself. `layout-shift.spec.ts` does not see text that grows without moving a neighbour, a narrow thing that moves up to 16 px to the side, nor what moves after a click: try those yourself.
 - [ ] Light and dark: measure the contrast of each text. Lint compares a text color only with a background on the same element.
 - [ ] Keyboard only: the focus is visible and moves in reading order.
 - [ ] Movement stops when the system asks for reduced motion. `globals.css` does this for CSS transitions and `tw-animate-css`; movement from JavaScript or your own `@keyframes` needs its own check.

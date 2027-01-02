@@ -90,7 +90,7 @@ Files: `apps/site/**`, `apps/site/to-vercel.ts`, `apps/web/vercel.json`; out of 
 - Open server functions carry `// open to guests: <reason>`.
 
 - [ ] Move the four features with their specs.
-- [ ] Guides with complete code, each proven by pasting it into a throwaway copy; `docs-links.test.ts` refuses names that only `apps/site` knows, seen failing first.
+- [x] Guides with complete code, each proven by pasting it into a throwaway copy; `docs-links.test.ts` refuses names that only `apps/site` knows, seen failing first.
 - [ ] `vercel.json`: build command; the preview deployment answers for `/`, a guide, each example, a write, and a second browser.
 
 ## Stage 7: proof (`docs/proof`) [7, 12]

@@ -22,13 +22,13 @@ Each error is one JSON line on stderr:
   "requestId": "…",
   "kind": "function",
   "method": "GET",
-  "path": "/dashboard/account",
+  "path": "/dashboard/tasks",
   "status": 502,
   "name": "ApiError",
   "message": "…",
   "stack": "…",
   "cause": "…",
-  "backend": { "method": "GET", "path": "/users/me", "answer": 200 }
+  "backend": { "method": "GET", "path": "/tasks", "answer": 200 }
 }
 ```
 

@@ -7,9 +7,10 @@ import type { ComponentProps, MouseEvent, ReactNode } from "react"
 
 import { useFormContext } from "./fields"
 
-export function Form(
-  props: Pick<ComponentProps<"form">, "children" | "onSubmitCapture">
-) {
+export function Form({
+  onSubmitCapture,
+  ...props
+}: Pick<ComponentProps<"form">, "children" | "onSubmitCapture">) {
   const form: AnyFormApi = useFormContext()
 
   return (
@@ -17,6 +18,14 @@ export function Form(
       {...props}
       method="post"
       noValidate
+      onSubmitCapture={(event) => {
+        if (form.state.isSubmitting) {
+          event.preventDefault()
+          event.stopPropagation()
+          return
+        }
+        onSubmitCapture?.(event)
+      }}
       onSubmit={(event) => {
         event.preventDefault()
         const element = event.currentTarget

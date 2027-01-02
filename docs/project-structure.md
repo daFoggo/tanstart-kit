@@ -23,6 +23,8 @@ docs/              the guides; docs/sdlc/ holds the record of each change
 .claude/           rules, hooks and settings for coding agents
 ```
 
+The kit has one more app, [its website](https://tanstart-kit.vercel.app) with the guides and the running examples. [A new project deletes it](start-a-project.md), and nothing above depends on it.
+
 The other files at the root are there because a tool looks for them there. Put a new script or lint rule in `tooling/`, not at the root.
 
 ## The app

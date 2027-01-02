@@ -8,49 +8,166 @@ Components use the options in `queries.ts` with `useQuery`, `useSuspenseQuery` o
 
 ## Load a page
 
-Await what the page cannot do without in the loader, with `context.queryClient.query(options)`, and read it with `useSuspenseQuery(options)`. The browser gets it with the HTML and does not ask again.
+Await what the page cannot do without in the loader, with `context.queryClient.query(options)`, and read it with `useSuspenseQuery(options)`, as [the page of one task](add-a-feature.md#add-a-detail-page) does. The browser gets it with the HTML and does not ask again.
 
 While a loader runs, the dashboard keeps the page and shows a progress bar at the top. A `pendingComponent` replaces the page after one second. Do not give one to a route with `loaderDeps`: it also appears on a slow sort or search, and the search text, the focus and an open dialog are lost.
 
 ## Load secondary data
 
-Start the query without awaiting it, and read it with `useQuery`:
+Start the query in the loader without awaiting it, as [the page of one task](add-a-feature.md#add-a-detail-page) does with its newest tasks: `context.queryClient.query(options).catch(() => {})`. Read it with `useQuery`:
+
+`apps/dashboard/src/features/tasks/components/newest-tasks.tsx`:
 
 ```tsx
-loader: async ({ context }) => {
-  context.queryClient.query(statsQuery).catch(() => {})
-  await context.queryClient.query(itemsQuery)
-},
+import { useQuery } from "@tanstack/react-query"
+import { Link, useHydrated } from "@tanstack/react-router"
+import { Button } from "@workspace/ui/components/button"
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@workspace/ui/components/card"
+import { Skeleton } from "@workspace/ui/components/skeleton"
+import { Spinner } from "@workspace/ui/components/spinner"
+import { FailureAlert } from "@workspace/ui/custom/failure-alert"
+import { useRef } from "react"
+
+import { m } from "@/paraglide/messages"
+import { newestTasksQuery } from "../queries"
+
+export function NewestTasks() {
+  const { data, errorUpdateCount, isFetching, refetch } =
+    useQuery(newestTasksQuery)
+  const hydrated = useHydrated()
+  const title = useRef<HTMLHeadingElement>(null)
+
+  async function retry() {
+    const { isSuccess } = await refetch()
+    if (isSuccess) title.current?.focus()
+  }
+
+  return (
+    <Card className="max-w-2xl">
+      <CardHeader>
+        <CardTitle>
+          <h2 ref={title} tabIndex={-1} className="outline-none">
+            {m.tasks_newest()}
+          </h2>
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        {data?.items.length === 0 && (
+          <p className="text-muted-foreground">{m.tasks_none()}</p>
+        )}
+        {data && data.items.length > 0 && (
+          <ul className="grid gap-2">
+            {data.items.slice(0, 5).map(({ id, name }) => (
+              <li key={id} className="wrap-anywhere">
+                <Link
+                  to="/tasks/$taskId"
+                  params={{ taskId: id }}
+                  className="underline underline-offset-4"
+                >
+                  {name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+        {!data && errorUpdateCount === 0 && (
+          <Skeleton className="h-38 w-full" />
+        )}
+        {!data && errorUpdateCount > 0 && (
+          <div className="grid justify-items-start gap-4">
+            <FailureAlert key={errorUpdateCount}>
+              {m.tasks_load_failed()}
+            </FailureAlert>
+            <Button
+              variant="outline"
+              disabled={!hydrated || isFetching}
+              focusableWhenDisabled={isFetching}
+              onClick={() => {
+                void retry()
+              }}
+            >
+              {isFetching && (
+                <Spinner aria-hidden="true" data-icon="inline-start" />
+              )}
+              {m.error_retry()}
+            </Button>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  )
+}
 ```
 
-The component shows its own state for `isPending` and `isError`. The page appears without waiting, the result streams into the same response, and a failure stays in that part of the page. With `useSuspenseQuery` here, one failure replaces the whole page with the error screen.
+- The page appears without waiting, the result streams into the same response, and a failure stays in that part of the page. With `useSuspenseQuery` here, one failure replaces the whole page with the error screen.
+- `errorUpdateCount` keeps the failure and its button in place during another try. With `isError` both vanish, and the focus with them.
+- After a try that worked the button is gone, so the focus goes to the heading.
 
-One exception: when the backend of the secondary data is the first to hear that a session is over, await the query and rethrow only a redirect, as the overview does. A stream that has started can no longer send the visitor to the sign-in or remove the cookie. The page then waits for that data.
+One exception: when the backend of the secondary data is the first to hear that a session is over, await the query and rethrow only a redirect. A stream that has started can no longer send the visitor to the sign-in or remove the cookie. The page then waits for that data.
+
+```ts
+try {
+  await context.queryClient.query(newestTasksQuery)
+} catch (error) {
+  if (isRedirect(error)) throw error
+}
+```
 
 ## Keep filters in the URL
 
+`apps/dashboard/src/routes/_authed/tasks.index.tsx`:
+
 ```tsx
-export const Route = createFileRoute("/items")({
-  validateSearch: itemsSearchSchema,
-  search: { middlewares: [stripSearchParams(itemsSearchDefaults)] },
-  loaderDeps: ({ search: { q, page } }) => ({ q, page }),
+import {
+  createFileRoute,
+  redirect,
+  stripSearchParams,
+} from "@tanstack/react-router"
+
+import { TasksPage } from "@/features/tasks/components/tasks-page"
+import { tasksQuery } from "@/features/tasks/queries"
+import {
+  tasksSearchDefaults,
+  tasksSearchSchema,
+} from "@/features/tasks/schemas"
+import { lastPage } from "@/lib/pages"
+import { m } from "@/paraglide/messages"
+
+export const Route = createFileRoute("/_authed/tasks/")({
+  validateSearch: tasksSearchSchema,
+  search: { middlewares: [stripSearchParams(tasksSearchDefaults)] },
+  loaderDeps: ({ search: { q, sort, page } }) => ({ q, sort, page }),
   loader: async ({ context, deps }) => {
-    await context.queryClient.query(itemsQuery(deps))
+    const { total } = await context.queryClient.query(tasksQuery(deps))
+    const last = lastPage(total)
+    if (deps.page > last) {
+      throw redirect({ to: "/tasks", search: { ...deps, page: last } })
+    }
   },
-  component: ItemsPage,
+  head: () => ({ meta: [{ title: m.tasks_title() }] }),
+  component: Tasks,
 })
+
+function Tasks() {
+  return <TasksPage search={Route.useLoaderDeps()} />
+}
 ```
 
-- In the schema, wrap each field as `z._default(z.catch(schema, value), value)`, so a hand-edited URL falls back instead of failing.
-- Take the defaults from the schema with `parse({})`, as `features/users/schemas.ts` in the dashboard does. Do not list them a second time.
-- `stripSearchParams` keeps defaults out of the URL. Without it, every visit to `/items` redirects to `/items?q=&page=1`.
+- In [the schema](add-a-feature.md#write-the-data), wrap each field as `z._default(z.catch(schema, value), value)`, so a hand-edited URL falls back instead of failing.
+- A text field needs `z.coerce.string<string>()`, because the router reads `?q=35` as a number.
+- Take the defaults from the schema with `parse({})`. Do not list them a second time.
+- `stripSearchParams` keeps defaults out of the URL. Without it, every visit to `/tasks` redirects to `/tasks?q=&sort=-created&page=1`.
 - `loaderDeps` picks the fields the query uses. The same values go into the query key.
-
-For a list with sorting and pages, see [Tables](tables.md).
+- A `page` past the end leads to the last page. Only the answer says which one that is, so the loader redirects.
 
 ## Write
 
-Return the `invalidateQueries` promise from the mutation's `onSettled`, except when the error is a redirect. A write without an answer may have been saved, so the list must be read again after a failure too. The mutation then stays pending until the new data has arrived, so the button does not become active over old data.
+Return the `invalidateQueries` promise from the mutation's `onSettled`, except when the error is a redirect. A write without an answer may have been saved, so the list must be read again after a failure too. The mutation then stays pending until the new data has arrived, so the button does not become active over old data. The two mutations in [`queries.ts`](add-a-feature.md#write-the-data) do this.
 
 For the form around it, see [Forms and toasts](forms.md).
 
@@ -77,13 +194,13 @@ A `ConnectionError` is the `ApiError` of the browser, made in `packages/core/src
 
 ### Which level shows what
 
-| Level                                                                                      | Mechanism                                                                  |
-| ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------- |
-| Outside the router: a malformed URL, a broken configuration, a crash of middleware or root | the [static page](operations.md#the-static-error-page)                     |
-| Root, layout, page                                                                         | `DefaultError` and `DefaultNotFound`, set once in `router.tsx`             |
-| A secondary part of a page                                                                 | `useQuery` with `isError`, see [Load secondary data](#load-secondary-data) |
-| A form                                                                                     | [`FormError`](forms.md#show-a-failed-write) next to it                     |
-| A field                                                                                    | [`fieldErrors`](forms.md#show-what-the-backend-rejects)                    |
+| Level                                                                                      | Mechanism                                                                           |
+| ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| Outside the router: a malformed URL, a broken configuration, a crash of middleware or root | the [static page](operations.md#the-static-error-page)                              |
+| Root, layout, page                                                                         | `DefaultError` and `DefaultNotFound`, set once in `router.tsx`                      |
+| A secondary part of a page                                                                 | `useQuery` with `errorUpdateCount`, see [Load secondary data](#load-secondary-data) |
+| A form                                                                                     | [`FormError`](forms.md#show-a-failed-write) next to it                              |
+| A field                                                                                    | [`fieldErrors`](forms.md#show-what-the-backend-rejects)                             |
 
 Do not give a route its own `errorComponent`: the default already protects every route by itself and keeps the healthy layouts around it.
 

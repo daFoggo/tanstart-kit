@@ -46,7 +46,7 @@ This is the part that is special to the dashboard. [Add a feature](add-a-feature
 1. Protect its data with [a guard](auth.md#protect-data), in the feature's `functions.ts`.
 2. [Protect the page](auth.md#protect-a-page) under `routes/_authed/`. A guest goes to `/dashboard/login`, which has no page: it redirects to web's sign-in with the way back.
 3. Build it with `Page` from `@workspace/ui/custom/page` and `PageHeading` from `@workspace/core/components/page-heading`. Put each group in a `Card`.
-4. Add it to the menu in `apps/dashboard/src/lib/menu.ts`. Give a page for one role its `role`, as Users has: that hides the link, and `requireRole` protects the data.
+4. Add it to the menu in `apps/dashboard/src/lib/menu.ts`. Give [a page for one role](auth.md#require-a-role) its `role`: that hides the link, and `requireRole` protects the data.
 
 The dashboard does not load a page before the click (`defaultPreload: false`): after a session has ended, a preload would open the sign-in while someone is still typing. It does load the code of the pages in this person's menu once the first one is shown, so that a lost connection leads to our own message and not to a broken page. A page that is not in the menu, such as a heavy editor, loads its code on the click.
 
@@ -54,7 +54,7 @@ Link to the other app with `<a href={localizeHref("/")}>`, [with the classes of 
 
 ## Add an app
 
-Copy `apps/dashboard` to `apps/<name>` and serve it under `/<name>`: use the same word for both, because the `Dockerfile` looks for the health check of an app under the name of its folder. Take out the pages you do not need, as in [Remove the examples](add-a-feature.md#remove-the-examples), but only in the copy. Then run `pnpm install`.
+Copy `apps/dashboard` to `apps/<name>` and serve it under `/<name>`: use the same word for both, because the `Dockerfile` looks for the health check of an app under the name of its folder. Take out the pages you do not need, with their messages and menu entries, but only in the copy. Then run `pnpm install`.
 
 In the copy, change:
 
@@ -78,10 +78,7 @@ Outside the copy, add the new app to:
 | `tooling/check-image.sh` and `.github/workflows/ci.yml`         | nothing builds its image. The step that counts forwarding routes sees only the dashboard, and stays green when the new rules are wrong: give it the new origin and a count of its own                                                     |
 | [its Vercel project](operations.md#two-projects)                | it is not deployed                                                                                                                                                                                                                        |
 
-`pnpm test` stops at two more places:
-
-- `tooling/__tests__/messages.test.ts` refuses a text that stands in two apps: move it to `packages/core/messages`. Only `error_home` and `error_bad_url_text` stay in each app, and there every app needs its own words.
-- `tooling/__tests__/server-functions.test.ts` lists each server function without a guard, by a name that may exist once. Rename one that you copied, such as `getSidebarOpen`, and add the new name with its reason; or move it to a shared package.
+`pnpm test` stops at one more place: `tooling/__tests__/messages.test.ts` refuses a text that stands in two apps: move it to `packages/core/messages`. Only `error_home` and `error_bad_url_text` stay in each app, and there every app needs its own words.
 
 Lint, `pnpm knip`, the tests and the review rules find a new folder in `apps/` by themselves. Keycloak needs nothing, because sign-in stays on web.
 

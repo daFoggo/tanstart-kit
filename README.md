@@ -28,7 +28,7 @@ The first e2e run needs two browsers: `pnpm --filter web exec playwright install
 
 ## Structure
 
-Code is split by feature, and lint enforces the boundaries. The [guides](docs/README.md) say how to add a feature, load data, protect it and test it. `/dashboard/preferences` (a form) and `/dashboard/projects` (a table and a form, needs the fake backend) are [examples you can delete](docs/add-a-feature.md#remove-the-examples).
+Code is split by feature, and lint enforces the boundaries. The [guides](docs/README.md) say how to add a feature, load data, protect it and test it. They hold the complete code of an example: a list, forms, a detail page and a page for one role. Such pages run on [the website of the kit](https://tanstart-kit.vercel.app), which [a new project deletes](docs/start-a-project.md).
 
 ## Agent skills
 
