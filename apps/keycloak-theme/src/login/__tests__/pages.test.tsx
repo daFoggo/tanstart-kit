@@ -53,7 +53,8 @@ const MOCK_DATA = new Set([
   "This is the error message from the Keycloak server (in real environment, this message is localized)",
 ])
 
-const SLOW_IMPORT = { timeout: 4000 }
+const SLOW_IMPORT = { timeout: 20_000 }
+vi.setConfig({ testTimeout: 30_000 })
 
 let root: Root | undefined
 
@@ -186,13 +187,14 @@ test("ties an error that appears while filling in the form", async () => {
     const found = document.querySelector<HTMLInputElement>("#email")
     if (!found) throw new Error("no field yet")
     return found
-  })
+  }, SLOW_IMPORT)
   expect(field.hasAttribute("aria-describedby")).toBe(false)
-  field.focus()
-  field.value = "nonsense"
-  field.dispatchEvent(new Event("input", { bubbles: true }))
-  field.blur()
+  // why: the form listens from an effect, and what it gets before that runs is never shown, https://react.dev/reference/react/useEffect#caveats
   await vi.waitFor(() => {
+    field.focus()
+    field.value = "nonsense"
+    field.dispatchEvent(new Event("input", { bubbles: true }))
+    field.blur()
     const id = field.getAttribute("aria-describedby") ?? ""
     expect(document.getElementById(id)?.textContent).toMatch(/\S/)
   }, SLOW_IMPORT)

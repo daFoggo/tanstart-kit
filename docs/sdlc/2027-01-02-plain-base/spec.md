@@ -34,9 +34,9 @@ The owner is away and gave leave to approve this spec after its fresh read, and 
 
 **Examples and the reset**
 
-8. Everything that is example or site is in `apps/site`, plus `apps/web/vercel.json` and `.github/workflows/reset.yml`. The base's apps, packages, tests, messages and dependencies name none of it. Check: 10.
+8. Everything that is example or site is in `apps/site`, plus `apps/web/vercel.json`. The base's apps, packages, tests, messages and dependencies name none of it. Check: 10.
 9. The base's e2e suite opens only pages of the base and one page that exists for tests alone, which no normal build contains. Check: the suite passes without `apps/site`; a search of the production output for the page's text finds nothing.
-10. `pnpm reset-project` at the root removes the site, its two files and itself. It stops on uncommitted work unless told otherwise. No other file changes except `package.json` and the lockfile; it never touches `docs/sdlc`, where a project's own records are. Then `pnpm check`, `knip`, `test` and `build` pass with no edit by hand. Check: `reset.yml` does this on a copy in every pull request.
+10. `pnpm reset-project` at the root removes the site, `apps/web/vercel.json` and itself. It stops on uncommitted work unless told otherwise. No other file changes except `package.json` and the lockfile; it never touches `docs/sdlc`, where a project's own records are. Then `pnpm check`, `knip`, `test` and `build` pass with no edit by hand. Check: `reset.yml` does this on a copy in every pull request.
 11. No guide, rule card or skill of the base names a file, a component or a package that only the site has, and a test fails when one does, with the site present. A guide may teach a package that the base lacks when the same guide gives the command that adds it, as `tables.md` does. Guides hold complete code. Check: that test, seen failing once; and 12.
 12. After the reset, an agent that knows nothing but the guides and skills builds a list page, a form and a protected page in a throwaway copy, and the checks pass. What it stumbled on is fixed in the guides. Check: its report in the review record.
 

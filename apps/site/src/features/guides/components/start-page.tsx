@@ -52,8 +52,8 @@ export function StartPage({ children }: { children: ReactNode }) {
   return (
     <Page className="mx-auto max-w-7xl gap-12 px-4 py-10 md:gap-16 md:px-4 md:py-20">
       <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-16">
-        <div className="flex flex-col gap-4">
-          <h1 className="font-heading text-4xl font-semibold tracking-tight">
+        <div className="flex min-w-0 flex-col gap-4">
+          <h1 className="font-heading text-3xl font-semibold tracking-tight wrap-break-word sm:text-4xl">
             {siteName}
           </h1>
           <p className="max-w-prose text-lg text-pretty text-muted-foreground">

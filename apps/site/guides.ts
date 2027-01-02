@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync, statSync } from "node:fs"
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs"
 import { dirname, join, posix } from "node:path"
 
 import { marked } from "marked"
@@ -41,6 +41,9 @@ function toLink(name: string, href: string, nodes: Node[]): Node {
   const [link = "", id = ""] = href.split("#")
   if (link === "") return ["guide", name, id, nodes]
   const path = posix.normalize(link)
+  if (!existsSync(join(folder, path))) {
+    throw new Error(`docs/${name}.md: the link ${href} leads to no file`)
+  }
   const guide = /^([\w-]+)\.md$/.exec(path)?.[1]
   return guide
     ? ["guide", guide, id, nodes]
@@ -189,6 +192,11 @@ export async function compile(
   if (!text) {
     throw new Error(
       `docs/${name}.md: the table in docs/README.md has no row for it`
+    )
+  }
+  if (text === title.text) {
+    throw new Error(
+      `docs/${name}.md: its row in docs/README.md repeats the title, say what the guide is for`
     )
   }
   const contents = body.flatMap((node) =>

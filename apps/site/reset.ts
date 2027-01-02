@@ -1,6 +1,5 @@
 import { execFileSync, execSync } from "node:child_process"
 import {
-  existsSync,
   readFileSync,
   realpathSync,
   renameSync,
@@ -11,7 +10,7 @@ import {
 import { join } from "node:path"
 
 const SITE = "apps/site"
-const FILES = [".github/workflows/reset.yml", "apps/web/vercel.json"]
+const VERCEL = "apps/web/vercel.json"
 
 function stop(reason: string): never {
   console.error(`${reason}\nNothing was changed.`)
@@ -71,13 +70,9 @@ if (unknown) stop(`There is no option ${unknown}. The only one is --force.`)
 process.chdir(join(import.meta.dirname, "../.."))
 
 if (!statSync(SITE).isDirectory()) stop(`${SITE} is not a folder.`)
-const missing = FILES.find(
-  (file) => !statSync(file, { throwIfNoEntry: false })?.isFile()
-)
-if (missing) {
-  stop(`The file ${missing} is not here, so this is not the whole kit.`)
+if (!statSync(VERCEL, { throwIfNoEntry: false })?.isFile()) {
+  stop(`The file ${VERCEL} is not here, so this is not the whole kit.`)
 }
-const texts = new Map(FILES.map((file) => [file, readFileSync(file, "utf8")]))
 const before = readFileSync("package.json", "utf8")
 const after = removeScript(before)
 try {
@@ -99,12 +94,9 @@ if (!old) {
 }
 try {
   writeFileSync("package.json", after)
-  for (const file of FILES) rmSync(file)
+  rmSync(VERCEL)
 } catch (error) {
   renameSync(old, SITE)
-  for (const [file, text] of texts) {
-    if (!existsSync(file)) writeFileSync(file, text)
-  }
   if (readFileSync("package.json", "utf8") !== before) {
     writeFileSync("package.json", before)
   }
@@ -132,12 +124,12 @@ if (left.length > 0) {
 }
 
 process.stdout.write(`
-The website of the kit is removed: ${[SITE, ...FILES].join(", ")}, their lines in package.json and pnpm-lock.yaml.
+The website of the kit is removed: ${SITE}, ${VERCEL} and the lines in package.json and pnpm-lock.yaml.
 
 Next:
   pnpm check && pnpm knip && pnpm test
   git add -A
-  git commit -m "chore: remove the website of the kit" -m "Sdlc-Lane: S"
+  git commit   # with the message in docs/start-a-project.md, step 6
 
 Then start the apps, as README.md says:
   cp apps/web/.env.example apps/web/.env.local

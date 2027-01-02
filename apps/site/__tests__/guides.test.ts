@@ -54,6 +54,21 @@ test("a guide that the table of guides does not list stops the build", async () 
   )
 })
 
+test.each(["nope.md", "../nope.md", "sdlc/nope.md#a"])(
+  "a link to %s, which is not there, stops the build and names the guide",
+  async (href) => {
+    await expect(show(`[a](${href})`)).rejects.toThrow(
+      `docs/x.md: the link ${href} leads to no file`
+    )
+  }
+)
+
+test("a description that repeats the title stops the build", async () => {
+  await expect(
+    compile("x", marked.lexer("# Add a feature"), "Add a feature")
+  ).rejects.toThrow("docs/README.md repeats the title")
+})
+
 test("links go to the page of a guide, or to the file on GitHub", async () => {
   const main = "https://github.com/daFoggo/tanstart-kit"
   expect(

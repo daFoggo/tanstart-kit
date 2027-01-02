@@ -47,6 +47,16 @@ const imageCode =
 export const buildsImages = (changed: string[]) =>
   changed.length === 0 || changed.some((path) => imageCode.test(path))
 
+export const changedFiles = (from: string, to: string, cwd = process.cwd()) =>
+  execFileSync("git", ["diff", "--name-only", "--no-renames", "-z", from, to], {
+    cwd,
+    encoding: "utf8",
+    stdio: "pipe",
+    timeout: 10_000,
+  })
+    .split("\0")
+    .filter(Boolean)
+
 const run = (command: string, ...args: string[]) =>
   execFileSync(command, args, { encoding: "utf8" }).trim()
 
@@ -60,16 +70,7 @@ if (import.meta.main) {
   let scope = "all"
   let images = true
   try {
-    const changed = run(
-      "git",
-      "diff",
-      "--name-only",
-      "--no-renames",
-      base,
-      GITHUB_SHA
-    )
-      .split("\n")
-      .filter(Boolean)
+    const changed = changedFiles(base, GITHUB_SHA)
     images = buildsImages(changed)
     scope = scopeOf(
       (path, jq) =>

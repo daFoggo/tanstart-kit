@@ -1,8 +1,9 @@
-import { readFileSync } from "node:fs"
+import { readFileSync, readdirSync } from "node:fs"
 
 import { expect, test } from "@playwright/test"
 import type { Locator, Page, Route } from "@playwright/test"
 
+import { findTooWide, setLargeText } from "../../web/e2e/helpers/large-text"
 import { readGuides } from "../guides"
 
 const label = { en: "Search the guides", vi: "Tìm trong hướng dẫn" }
@@ -18,13 +19,9 @@ function recordProblems(page: Page) {
   return problems
 }
 
-async function setLargeText(page: Page) {
-  const devtools = await page.context().newCDPSession(page)
-  await devtools.send("Page.enable")
-  await devtools.send("Page.setFontSizes", {
-    fontSizes: { standard: 32, fixed: 26 },
-  })
-}
+const guidePaths = readdirSync("../../docs")
+  .filter((file) => file.endsWith(".md"))
+  .map((file) => `/docs/${file.replace(/(README)?\.md$/, "")}`)
 
 const hydrated = (page: Page) =>
   expect(page.getByRole("button", { name: label.en })).toBeEnabled()
@@ -305,6 +302,68 @@ for (const [width, isLarge] of [
     })
   }
 }
+
+for (const width of [320, 390]) {
+  for (const language of ["", "/vi"]) {
+    for (const path of ["/", "/nope", ...guidePaths]) {
+      const address = `${language}${path}`
+      test(`${address} fits into ${width} with text at 200%`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height: 800 })
+        await setLargeText(page)
+        await page.goto(address)
+        await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
+        expect(await findTooWide(page)).toEqual([])
+      })
+    }
+
+    test(`the menu and the search${language} fit into ${width} with text at 200%`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 800 })
+      await setLargeText(page)
+      await page.goto(`${language}/docs/auth`)
+      await page.getByRole("button", { name: "Menu", exact: true }).click()
+      await expect(page.getByRole("dialog")).toBeVisible()
+      await expect.poll(() => findTooWide(page)).toEqual([])
+      await page.keyboard.press("Escape")
+      await page
+        .getByRole("button", { name: language ? label.vi : label.en })
+        .click()
+      await page.getByRole("combobox").fill("session")
+      await expect.poll(() => findTooWide(page)).toEqual([])
+    })
+  }
+}
+
+test("a heading reached by a link is below the header with text at 200%", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 800 })
+  await setLargeText(page)
+  await page.goto("/docs/auth#keycloak")
+  const heading = page.getByRole("heading", { name: "Keycloak", exact: true })
+  await expect.poll(() => isBelowHeader(heading)).toBe(true)
+})
+
+test("Ctrl+Shift+K stays with the browser", async ({ page }) => {
+  await page.goto("/")
+  await hydrated(page)
+  const isTaken = await page.evaluate(
+    () =>
+      !document.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          key: "K",
+          ctrlKey: true,
+          shiftKey: true,
+          cancelable: true,
+        })
+      )
+  )
+  expect(isTaken).toBe(false)
+  await expect(page.getByRole("dialog")).toHaveCount(0)
+})
 
 test("search engines get one address for each text", async ({
   page,
