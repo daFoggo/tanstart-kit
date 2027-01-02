@@ -69,14 +69,14 @@ R2, scoped, since `f539ad1`: not run yet. The fix pass closed a Must, so it is o
 
 ## Proof
 
-By the verifier, on `f539ad1`, before the fix pass:
+The verifier passed S1 to S4 on `f539ad1`: the exact limit on all three routes, slow and chunked bodies, 408 after 40 to 60 s, and `/api/health` 200 on the same connection. Its report reached the builder as a summary without its commands. The builder therefore ran S1 to S3 again after the fix pass, with a script over `node:net` against `node .output/server/index.mjs` of both apps, and S4 with the e2e file:
 
-| Scenario | Result | Evidence                                                                                 |
-| -------- | ------ | ---------------------------------------------------------------------------------------- |
-| S1       | PASS   | 2,000,000 bytes accepted and 2,000,001 refused: on web, on the dashboard and through web |
-| S2       | PASS   | a body in 20 chunks, and a sign-in that took over 25 s to arrive                         |
-| S3       | PASS   | 408 after 40 to 60 s on all routes                                                       |
-| S4       | PASS   | `/api/health` answered 200 on the same connection                                        |
+| Scenario | Result | Evidence                                                                                                                                                                                                                                                                                       |
+| -------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| S1       | PASS   | `POST` of 2,000,001 bytes to web, the dashboard and through web, with a length, in 1 and in 20 chunks: `HTTP/1.1 413` nine times. 2,000,000 bytes: none of 75 refused by web, none of 75 by the dashboard. Through web 38 of 75 were refused, and none at 1,990,000 bytes: the spec names this |
+| S2       | PASS   | `POST` of a sign-in to `/_serverFn/<signIn>` in 20 chunks, and one that took 24.7 s to arrive: both `HTTP/1.1 200` with the session cookie                                                                                                                                                     |
+| S3       | PASS   | `POST` of half a body to the three routes, with a length and in chunks: `HTTP/1.1 408 Request Timeout` after 55.3 s, six times                                                                                                                                                                 |
+| S4       | PASS   | `pnpm --filter web exec playwright test reused-connection`: 7 passed, each next `GET /api/health` answered `HTTP/1.1 200`                                                                                                                                                                      |
 
 By the builder:
 
@@ -86,7 +86,7 @@ By the builder:
 | 2                          | PASS    | `packages/core/src/request/__tests__/server-entry.server.test.ts`; the sign-in in chunks answered 200                                                                                                                                                                                                               |
 | 3                          | PASS    | half a body to web, the dashboard, and the dashboard through web, with a length and in chunks: `HTTP/1.1 408` after 54.6 s six times, nothing in the log                                                                                                                                                            |
 | 4                          | PASS    | `apps/web/e2e/reused-connection.spec.ts`, 7 tests                                                                                                                                                                                                                                                                   |
-| 5                          | PASS    | the second table above, and the unit tests                                                                                                                                                                                                                                                                          |
+| 5                          | PASS    | `POST` of up to 1.9 million pieces of one byte to `/_serverFn/<signIn>`, heaps of 128 and 256 MB, in chunks and with a length: `HTTP/1.1 413` after 0.9 to 1.1 s, four times, and the process went on; `vp test run request` in `packages/core`: 104 passed                                                         |
 | All checks                 | PASS    | `pnpm check`, `pnpm knip` and `pnpm test` exit 0; `E2E_PORT=5200`, the files body-limit, reused-connection, connection, log, static-error, errors, security and forms: 102 passed. After the fix pass: the three commands again exit 0, and the files body-limit, reused-connection, auth and connection: 45 passed |
 | The image, with its memory | NOT RUN | Docker was not running, and the heap of Node showed the fault without it                                                                                                                                                                                                                                            |
 | Vercel, Keycloak, Redis    | NOT RUN | CI runs the last two                                                                                                                                                                                                                                                                                                |

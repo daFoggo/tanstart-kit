@@ -38,7 +38,7 @@ A stranger must not be able to end the server, or to hold a connection for minut
 
 ## Areas of concern
 
-- A body in chunks can reach the limit a little below 2 MB, because small pieces at the ends of chunks count for more than they hold.
+- A body in chunks, and any body that web forwards to the dashboard, can be refused just below 2 MB, because small pieces at the ends of chunks count for more than they hold. Measured through web: none of 75 at 1,990,000 bytes, 1 of 75 at 1,995,000, 38 of 75 at 2,000,000.
 - A body is in memory twice until the app has read it, 4 MB at most.
 - The limit is for one request. Many at once still add up; a rate limit belongs in the proxy.
 - `headersTimeout` must not be larger than `requestTimeout`: Node then swaps the two without a word, and the deadline would be 60 seconds.
