@@ -29,7 +29,6 @@ export const createItem = createServerFn({ method: "POST" })
   .validator(newItemSchema)
   .handler(({ context, data }) => writeItem(context.session, data))
 
-// why: like a setting of the person, it must work while the sign-in service is down, https://tanstack.com/start/latest/docs/framework/react/guide/middleware
 export const getDraft = createServerFn({ method: "GET" })
   .middleware([optionalUser])
   .handler(({ context: { session } }) =>

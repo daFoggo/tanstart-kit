@@ -59,7 +59,7 @@ A run of CI is slow, so it comes last. `tooling/ci-scope.ts` leaves out what it 
 
 It also serves 24 users for `/dashboard/users`, to `admin@` only, and 35 projects for `/dashboard/projects`. A new one is kept for the account that made it. A name that exists gets 409 with a `code`, and a name with a `/` gets a 422. The names `signed out`, `forbidden`, `broken` and `unavailable` get 401, 403, 500 and 503.
 
-The test pages ask it for `/probe` and `/probe/items`: `/probe` behaves as `/users/me` does, and an item is refused as a project is; the name `hang` never gets an answer.
+The test pages ask it for `/probe` and `/probe/items`: `/probe` behaves as `/users/me` does, and an item is refused as a project is.
 
 A new feature adds its endpoints to `apps/web/scripts/fake-backend.ts`.
 

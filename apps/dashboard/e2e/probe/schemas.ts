@@ -21,7 +21,6 @@ export const itemsSearchSchema = z.object({
   page: z._default(z.catch(z.int().check(z.positive()), 1), 1),
 })
 
-// why: a page with ten rows does not fit a window of 1280 x 720, which e2e/layout.spec.ts of web asks, https://playwright.dev/docs/emulation#viewport
 const ITEMS_PER_PAGE = 3
 
 export const lastItemsPage = (total: number) =>

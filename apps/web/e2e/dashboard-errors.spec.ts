@@ -96,6 +96,7 @@ for (const text of languages) {
       await page.getByRole("link", { name: text.retry }).click()
       await expect(page).toHaveURL(address)
       await expect(heading).toHaveText(text.account)
+      await expect(page.locator("html")).toHaveAttribute("lang", text.lang)
     })
   }
 }

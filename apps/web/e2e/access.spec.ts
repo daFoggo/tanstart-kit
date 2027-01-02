@@ -170,7 +170,7 @@ test("a corner runs parallel to the corner around it", async ({ page }) => {
   await expect(page.getByRole("menu")).toBeVisible()
   expect.soft(await uneven()).toEqual([])
   await page.goto("/dashboard/probe-form")
-  await expect(page.getByRole("listitem").first()).toBeVisible()
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
   expect(await uneven()).toEqual([])
 })
 

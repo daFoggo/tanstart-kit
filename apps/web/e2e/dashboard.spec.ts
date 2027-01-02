@@ -286,6 +286,9 @@ test("the overview greets while the sign-in service is down", async ({
   await expect(heading(page)).toHaveText("Hello, no-refresh")
   await menu(page, "Probe form").click()
   await expect(page.getByLabel("Display name")).toBeEnabled()
+  await menu(page, "Probe").click()
+  await expect(heading(page)).toHaveText("The service is unavailable")
+  await expect(accountMenu(page)).toBeVisible()
 })
 
 test("a session that the backend ended leaves the page", async ({ page }) => {

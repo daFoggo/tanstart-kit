@@ -149,11 +149,7 @@ function listItems(account: Account, params: URLSearchParams) {
   return { items: found.slice(start, start + size), total: found.length }
 }
 
-function createItem(
-  account: Account,
-  name: string
-): [number, object] | Promise<never> {
-  if (name === "hang") return new Promise<never>(() => {})
+function createItem(account: Account, name: string): [number, object] {
   const refused = refusal(name)
   if (refused) return refused
   const own = createdItems.get(account.id) ?? []

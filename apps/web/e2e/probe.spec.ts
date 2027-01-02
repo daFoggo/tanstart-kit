@@ -22,10 +22,13 @@ test("only the build for the tests holds the test pages", () => {
 test("a guest gets a redirect from a test page, not the page", async ({
   request,
 }) => {
-  for (const path of ["/dashboard/probe", "/dashboard/probe-admin"]) {
+  for (const name of ["probe", "probe-form", "probe-static", "probe-admin"]) {
     // oxlint-disable-next-line no-await-in-loop -- one page after the other
-    const response = await request.get(path, { maxRedirects: 0 })
+    const response = await request.get(`/dashboard/${name}`, {
+      maxRedirects: 0,
+    })
     expect(response.status()).toBe(307)
+    expect(response.headers().location).toContain("/login")
   }
 })
 

@@ -7,17 +7,26 @@ import { dashboardConfig } from "../vite.config"
 
 const path = (file: string) => fileURLToPath(new URL(file, import.meta.url))
 
-const probeMenu: Plugin = {
-  name: "probe-menu",
+const addTo = (code: string, anchor: string, added: string) => {
+  if (!code.includes(anchor)) throw new Error(`no longer there: ${anchor}`)
+  return code.replace(anchor, `${added}\n${anchor}`)
+}
+
+const testPages: Plugin = {
+  name: "test-pages",
   enforce: "pre",
   transform(code, id) {
-    if (!id.replace(/\?.*/, "").endsWith("/apps/dashboard/src/lib/menu.ts")) {
-      return undefined
+    const file = id.replace(/\?.*/, "")
+    if (file.endsWith("/apps/dashboard/src/lib/menu.ts")) {
+      const menu = JSON.stringify(path("probe/menu.ts"))
+      return `import { probePages } from ${menu}
+${addTo(code, "export const menuFor", "pages.push(...probePages)")}`
     }
-    const anchor = "export const menuFor"
-    if (!code.includes(anchor)) throw new Error(`menu.ts lost: ${anchor}`)
-    return `import { probePages } from ${JSON.stringify(path("probe/menu.ts"))}
-${code.replace(anchor, `pages.push(...probePages)\n${anchor}`)}`
+    if (id.endsWith("/apps/dashboard/src/styles.css?url")) return undefined
+    if (file.endsWith("/apps/dashboard/src/styles.css")) {
+      return addTo(code, '@source "./";', '@source "../e2e";')
+    }
+    return undefined
   },
 }
 
@@ -35,7 +44,7 @@ const app = dashboardConfig({
 
 export default defineConfig({
   ...app,
-  plugins: [probeMenu, app.plugins],
+  plugins: [testPages, app.plugins],
   resolve: {
     ...app.resolve,
     alias: [

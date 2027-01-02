@@ -131,6 +131,7 @@ export default defineConfig({
       env: { PORT: String(ports.dashboard), WEB_ORIGIN: baseURL, ...app },
       url: `${dashboardOrigin}/dashboard`,
       reuseExistingServer: false,
+      timeout: 180_000,
     },
     ...(isRedis
       ? [secondServer]
