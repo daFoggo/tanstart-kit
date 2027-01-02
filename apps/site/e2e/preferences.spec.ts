@@ -177,9 +177,12 @@ for (const before of ["Hương", ""]) {
     }
     const release = await holdRequests(page, "**/_serverFn/**", "POST")
     await field.fill("Lan")
-    await field.press("Enter")
-    await field.fill(before)
-    await field.blur()
+    await field.evaluate((input: HTMLInputElement, typed) => {
+      input.form?.requestSubmit()
+      input.setRangeText(typed, 0, input.value.length, "end")
+      input.dispatchEvent(new Event("input", { bubbles: true }))
+      input.blur()
+    }, before)
     release()
     await expect(greeting(page, "Lan")).toBeVisible()
     await expect(page.getByRole("button", { name: "Save" })).toBeEnabled()

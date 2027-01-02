@@ -87,7 +87,7 @@ export function RenameTaskForm({ task }: { task: Task }) {
 - `validationLogic` checks on every change. A field shows its error once the visitor leaves it filled, or after a submit. `Form` moves the focus to the first wrong field.
 - Send `submitted.current`, not the `value` that the form passes. The check before a submit takes a moment, and `value` holds what was typed in that moment too.
 - Read pending and failure from the mutation. The form state does not know them. `rename.reset()` in `onSubmitCapture` removes the message of the last failure before each attempt. `onSubmitInvalid` is too late: after `onSubmitAsync` it can delete the failure that just arrived.
-- `Form` ignores a submit while another one runs, before your `onSubmitCapture` sees it. In Safari, Enter held down sends several before the button is disabled.
+- `Form` ignores a submit while another one runs, before your `onSubmitCapture` sees it. Enter held down sends several before the button is disabled.
 - `SubmitButton` is disabled until the page is ready and while `pending`, never for a wrong value. Any other button that only works with JavaScript, such as **Sign out**, needs `disabled={!useHydrated()}` too.
 - `TextField` and `PasswordField` keep what a person or a password manager entered before the page was ready. A new kind of field goes into `packages/core/src/form/components/fields.tsx` and needs the same: see the `ref` there.
 

@@ -24,7 +24,7 @@ Wait for something visible, never for a fixed time. A page is ready for input wh
 
 Three more servers only fail. Port 4176 runs a second build, made with `e2e/broken/vite.config.ts`, in which the cookie `fail=<place>` makes that place throw; `e2e/broken/fail-at.ts` lists the places. Its log is `apps/web/.output/broken/error.log`. The app itself has no such switch. Port 4177 runs the normal build without a valid `SESSION_SECRET`, and 4186 a dashboard like the first.
 
-The tests run in Chromium. Two files run in WebKit, each for a fault that only WebKit has: `e2e/leave-early.spec.ts` for [a page left while it starts](operations.md#router-patch), and `e2e/submit-once.spec.ts` for [a key held down](forms.md#build-a-form).
+The tests run in Chromium. Two files run in WebKit: `e2e/leave-early.spec.ts` for [a page left while it starts](operations.md#router-patch), a fault that only WebKit has, and `e2e/submit-once.spec.ts` for [a key held down](forms.md#build-a-form), which runs in both browsers.
 
 Ports 4178 and 4188 run web and the dashboard with `APP_URL` alone, as a project without sign-in does.
 

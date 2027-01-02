@@ -33,6 +33,7 @@ export function DisplayNameForm() {
       onBlur: ({ formApi }) => {
         if (
           formApi.state.isDefaultValue &&
+          !formApi.state.isSubmitting &&
           !save.isPending &&
           nameIsCurrent()
         ) {
