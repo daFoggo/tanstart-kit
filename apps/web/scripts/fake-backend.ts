@@ -123,13 +123,47 @@ function listUsers(params: URLSearchParams) {
   return { items: users.slice(start, start + size), total: users.length }
 }
 
-function createProject(account: Account, name: string): [number, object] {
+function refusal(name: string): [number, object] | undefined {
   if (name.includes("/")) {
     const detail = [{ loc: ["body", "name"], msg: `Bad: ${name}`, type: "x" }]
     return [422, { detail, code: "validation_error" }]
   }
-  const refused = refusedNames.get(name)
-  if (refused) return [refused, { status: refused, detail: `No ${name}.` }]
+  const status = refusedNames.get(name)
+  return status ? [status, { status, detail: `No ${name}.` }] : undefined
+}
+
+const items = Array.from({ length: 25 }, (_, index) => {
+  const name = `Item ${String(index + 1).padStart(2, "0")}`
+  return { id: name, name }
+})
+const createdItems = new Map<string, typeof items>()
+
+function listItems(account: Account, params: URLSearchParams) {
+  const size = Number(params.get("page_size"))
+  const start = (Number(params.get("page")) - 1) * size
+  const q = (params.get("q") ?? "").toLowerCase()
+  const found = [...items, ...(createdItems.get(account.id) ?? [])]
+    .filter(({ name }) => name.toLowerCase().includes(q))
+    .toSorted((a, b) => a.name.localeCompare(b.name))
+  if (params.get("sort") === "-name") found.reverse()
+  return { items: found.slice(start, start + size), total: found.length }
+}
+
+function createItem(account: Account, name: string): [number, object] {
+  const refused = refusal(name)
+  if (refused) return refused
+  const own = createdItems.get(account.id) ?? []
+  if ([...items, ...own].some((item) => item.name === name)) {
+    return [409, { detail: `${name} exists.`, code: "name_taken" }]
+  }
+  const item = { id: randomUUID(), name }
+  createdItems.set(account.id, [...own, item])
+  return [201, item]
+}
+
+function createProject(account: Account, name: string): [number, object] {
+  const refused = refusal(name)
+  if (refused) return refused
   const own = created.get(account.id) ?? []
   if ([...projects, ...own].some((project) => project.name === name)) {
     return [409, { detail: `${name} exists.`, code: "name_taken" }]
@@ -177,6 +211,7 @@ async function handle(request: IncomingMessage): Promise<[number, object]> {
         ? denied("Invalid refresh token.")
         : [200, issue(account, grow(account, token))]
     }
+    case "GET /api/v1/probe":
     case "GET /api/v1/users/me": {
       const token = request.headers.authorization?.replace("Bearer ", "") ?? ""
       const account = await findAccount(token)
@@ -203,6 +238,15 @@ async function handle(request: IncomingMessage): Promise<[number, object]> {
       return account.roles?.includes("admin")
         ? [200, listUsers(url.searchParams)]
         : [403, { status: 403, detail: "Not allowed." }]
+    }
+    case "GET /api/v1/probe/items":
+    case "POST /api/v1/probe/items": {
+      const token = request.headers.authorization?.replace("Bearer ", "") ?? ""
+      const account = await findAccount(token)
+      if (!account) return denied("Invalid token.")
+      return request.method === "GET"
+        ? [200, listItems(account, url.searchParams)]
+        : createItem(account, String((await readBody(request)).get("name")))
     }
     case "GET /api/v1/projects": {
       const token = request.headers.authorization?.replace("Bearer ", "") ?? ""

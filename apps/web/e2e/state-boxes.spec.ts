@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs"
 import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
 
+import { examplePages } from "./helpers/example-pages"
 import { accountMenu, openAs } from "./helpers/sign-in"
 import { readBoxes } from "./helpers/state-boxes"
 import type { StateBox } from "./helpers/state-boxes"
@@ -149,17 +150,20 @@ for (const { name, ...viewport } of sizes) {
     await visit("landing", "/")
     await visit("not found", "/nope")
     await visit("sign-in", "/login")
-    await openAs(page, "admin", "/dashboard/account")
-    for (const [screen, path] of [
-      ["overview", "/"],
-      ["projects", "/projects?page=2"],
-      ["projects, nothing found", "/projects?q=nothing"],
-      ["users", "/users?page=2"],
-      ["preferences", "/preferences"],
-      ["account", "/account"],
-    ] as const) {
+    await openAs(page, "admin", "/dashboard/probe")
+    for (const path of [
+      "/",
+      "/probe?page=2",
+      "/probe?q=nothing",
+      "/probe-form",
+      "/probe-admin",
+      ...examplePages,
+    ]) {
       // oxlint-disable-next-line no-await-in-loop -- one tab opens one page after the other
-      await visit(screen, `/dashboard${path}`)
+      await visit(
+        path === "/" ? "overview" : path.replaceAll(/\W+/g, "-"),
+        `/dashboard${path}`
+      )
     }
 
     if (viewport.width < 768) {
@@ -171,10 +175,12 @@ for (const { name, ...viewport } of sizes) {
     await expect(page.getByRole("menu")).toBeVisible()
     await look("account menu")
 
-    await page.goto("/dashboard/projects")
-    await page.getByRole("button", { name: "New project" }).click()
-    await expect(page.getByRole("dialog")).toBeVisible()
-    await look("new project")
+    if (examplePages.some((path) => path.startsWith("/projects"))) {
+      await page.goto("/dashboard/projects")
+      await page.getByRole("button", { name: "New project" }).click()
+      await expect(page.getByRole("dialog")).toBeVisible()
+      await look("new project")
+    }
 
     expect(Math.min(...Object.values(measured))).toBeGreaterThan(0)
   })

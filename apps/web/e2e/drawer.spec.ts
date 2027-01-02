@@ -285,7 +285,7 @@ const frames = async (page: Page, name: "places" | "opacities" | "overlays") =>
   ((await page.locator("body").getAttribute(`data-${name}`)) ?? "").split(",")
 
 async function mountOpen(page: Page) {
-  await openAs(page, "lan", "/dashboard/preferences")
+  await openAs(page, "lan", "/dashboard/probe-form")
   await watchFrames(page)
 }
 const mounter = (page: Page) =>
