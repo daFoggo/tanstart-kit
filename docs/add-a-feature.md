@@ -57,7 +57,7 @@ A 404 of the backend shows the same page by itself.
 
 1. Delete the feature folder, its route and its e2e file:
    - the form: `features/preferences`, `routes/_authed/preferences.tsx`, `apps/web/e2e/preferences.spec.ts`, and its cookie in `packages/auth/src/personal-cookies.ts`: the list stays, empty
-   - the table: `features/projects`, `routes/_authed/projects.tsx`, `apps/web/e2e/projects.spec.ts`, `apps/web/e2e/new-project.spec.ts`, and in `apps/web/e2e/drawer.spec.ts` every test but those of "a drawer that is mounted open"
+   - the table: `features/projects`, `routes/_authed/projects.tsx`, `apps/web/e2e/projects.spec.ts`, `apps/web/e2e/new-project.spec.ts`, `apps/web/e2e/dialog.spec.ts`
    - with either: `apps/web/e2e/examples.spec.ts`, or only its tests of what you delete
 2. Search the repository for `preferences` or `projects`, outside `docs/sdlc`, and remove or change what is left: messages, the sidebar, the overview, the fake backend, these guides and the `verify-web` skill.
 3. Run `pnpm dev` or a build, which updates `routeTree.gen.ts`.
