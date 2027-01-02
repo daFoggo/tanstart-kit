@@ -99,7 +99,7 @@ test("a new sign-in does not find the name of the person before", async ({
 }) => {
   await open(page)
   await save(page, "Hương")
-  await context.clearCookies({ name: "web" })
+  await context.clearCookies({ name: /web$/ })
   await page.goto(path)
   await expect(greeting(page, "Lan Nguyễn")).toBeVisible()
 })
