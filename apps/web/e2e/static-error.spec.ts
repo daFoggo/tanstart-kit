@@ -86,10 +86,10 @@ test.describe("without JavaScript", () => {
   }
 
   for (const [theme, scheme, background] of [
-    ["", "light", "oklch(0.991 0 0)"],
-    ["", "dark", "oklch(0.173 0 0)"],
-    ["dark", "light", "oklch(0.173 0 0)"],
-    ["light", "dark", "oklch(0.991 0 0)"],
+    ["", "light", "oklch(1 0 0)"],
+    ["", "dark", "oklch(0.145 0 0)"],
+    ["dark", "light", "oklch(0.145 0 0)"],
+    ["light", "dark", "oklch(1 0 0)"],
   ] as const) {
     test(`the theme ${theme || "of the system"} on a ${scheme} system`, async ({
       page,

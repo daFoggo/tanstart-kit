@@ -3,13 +3,9 @@ import { useQueryErrorResetBoundary } from "@tanstack/react-query"
 import { Link, useRouter } from "@tanstack/react-router"
 import type { ErrorComponentProps } from "@tanstack/react-router"
 import { isModuleNotFoundError } from "@tanstack/router-core"
-import { ButtonLink } from "@workspace/ui/components/button"
-import {
-  PageActions,
-  PageCode,
-  PageDescription,
-} from "@workspace/ui/components/page"
-import { StatePage } from "@workspace/ui/components/state"
+import { buttonVariants } from "@workspace/ui/components/button"
+import { StatePage } from "@workspace/ui/custom/state"
+import { cn } from "@workspace/ui/lib/utils"
 
 import { ApiError, readRequestId } from "../api-error"
 import { ErrorHeading } from "./error-heading"
@@ -69,13 +65,14 @@ export function DefaultError({
       description={text}
     >
       {id !== undefined && (
-        <PageDescription>
-          {texts.reference} <PageCode>{id}</PageCode>
-        </PageDescription>
+        <p className="text-muted-foreground">
+          {texts.reference} <code className="text-xs">{id}</code>
+        </p>
       )}
-      <PageActions>
+      <div className="flex flex-wrap justify-center gap-2">
         {status !== 403 && (
-          <ButtonLink
+          <a
+            className={buttonVariants()}
             href={sameAddress}
             onClick={(event) => {
               const { button, altKey, ctrlKey, metaKey, shiftKey } = event
@@ -88,17 +85,21 @@ export function DefaultError({
             }}
           >
             {texts.retry}
-          </ButtonLink>
+          </a>
         )}
         {(status === 403 || isUnexpected) && (
-          <ButtonLink
-            variant={status === 403 ? "default" : "outline"}
-            render={<Link to="/" />}
+          <Link
+            to="/"
+            className={cn(
+              buttonVariants({
+                variant: status === 403 ? "default" : "outline",
+              })
+            )}
           >
             {texts.home}
-          </ButtonLink>
+          </Link>
         )}
-      </PageActions>
+      </div>
     </StatePage>
   )
 }

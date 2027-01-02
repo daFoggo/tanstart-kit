@@ -1,18 +1,9 @@
-"use client"
-
 import * as React from "react"
 import { Toast as ToastPrimitive } from "@base-ui/react/toast"
 import { cn } from "cn"
 
 import { Button } from "@workspace/ui/components/button"
-import {
-  IconX,
-  IconCircleCheck,
-  IconInfoCircle,
-  IconAlertTriangle,
-  IconAlertOctagon,
-  IconLoader,
-} from "@tabler/icons-react"
+import { IconX, IconCircleCheck, IconInfoCircle, IconAlertTriangle, IconAlertOctagon, IconLoader } from "@tabler/icons-react"
 
 const toast = ToastPrimitive.createToastManager()
 
@@ -42,7 +33,7 @@ function Toast({ className, ...props }: ToastPrimitive.Root.Props) {
     <ToastPrimitive.Root
       data-slot="toast"
       className={cn(
-        "group/toast pointer-events-auto absolute right-0 bottom-0 z-[calc(1000-var(--toast-index))] w-full origin-bottom rounded-2xl border bg-popover text-popover-foreground shadow-lg will-change-transform outline-none select-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden",
+        "group/toast pointer-events-auto absolute right-0 bottom-0 z-[calc(1000-var(--toast-index))] w-full origin-bottom rounded-2xl border bg-popover text-popover-foreground shadow-lg will-change-transform outline-none select-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
         "[--gap:0.75rem] [--height:var(--toast-frontmost-height,var(--toast-height))] [--offset-y:calc(var(--toast-offset-y)*-1+calc(var(--toast-index)*var(--gap)*-1)+var(--toast-swipe-movement-y))] [--peek:0.75rem] [--scale:calc(max(0,1-(var(--toast-index)*0.1)))] [--shrink:calc(1-var(--scale))]",
         "h-(--height) [transform:translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)-(var(--toast-index)*var(--peek))-(var(--shrink)*var(--height))))_scale(var(--scale))] [transition:transform_500ms_cubic-bezier(0.22,1,0.36,1),opacity_500ms,height_150ms]",
         "after:absolute after:top-full after:left-0 after:h-[calc(var(--gap)+1px)] after:w-full after:content-['']",
@@ -100,12 +91,9 @@ function ToastDescription({
   )
 }
 
-const actionButton = <Button variant="outline" size="sm" />
-const closeButton = <Button variant="ghost" size="icon-sm" />
-
 function ToastAction({
   className,
-  render = actionButton,
+  render = <Button variant="outline" size="sm" />,
   ...props
 }: ToastPrimitive.Action.Props) {
   return (
@@ -121,12 +109,13 @@ function ToastAction({
 function ToastClose({
   className,
   children,
-  render = closeButton,
+  render = <Button variant="ghost" size="icon-sm" />,
   ...props
-}: ToastPrimitive.Close.Props & { "aria-label": string }) {
+}: ToastPrimitive.Close.Props) {
   return (
     <ToastPrimitive.Close
       data-slot="toast-close"
+      aria-label="Close toast"
       render={render}
       className={cn(
         "relative shrink-0 text-muted-foreground after:absolute after:-inset-2 after:content-[''] hover:text-foreground",
@@ -134,7 +123,9 @@ function ToastClose({
       )}
       {...props}
     >
-      {children ?? <IconX aria-hidden="true" />}
+      {children ?? (
+        <IconX aria-hidden="true" />
+      )}
     </ToastPrimitive.Close>
   )
 }
@@ -143,23 +134,33 @@ function ToastIcon({ type }: { type: string | undefined }) {
   let icon: React.ReactNode = null
 
   if (type === "success") {
-    icon = <IconCircleCheck aria-hidden="true" />
+    icon = (
+      <IconCircleCheck aria-hidden="true" />
+    )
   }
 
   if (type === "info") {
-    icon = <IconInfoCircle aria-hidden="true" />
+    icon = (
+      <IconInfoCircle aria-hidden="true" />
+    )
   }
 
   if (type === "warning") {
-    icon = <IconAlertTriangle aria-hidden="true" />
+    icon = (
+      <IconAlertTriangle aria-hidden="true" />
+    )
   }
 
   if (type === "error") {
-    icon = <IconAlertOctagon className="text-destructive" aria-hidden="true" />
+    icon = (
+      <IconAlertOctagon className="text-destructive" aria-hidden="true" />
+    )
   }
 
   if (type === "loading") {
-    icon = <IconLoader className="animate-spin" aria-hidden="true" />
+    icon = (
+      <IconLoader className="animate-spin" aria-hidden="true" />
+    )
   }
 
   if (!icon) {
@@ -176,7 +177,7 @@ function ToastIcon({ type }: { type: string | undefined }) {
   )
 }
 
-function ToastList({ closeLabel }: { closeLabel: string }) {
+function ToastList() {
   const { toasts } = ToastPrimitive.useToastManager()
 
   return toasts.map((toastItem) => (
@@ -188,7 +189,7 @@ function ToastList({ closeLabel }: { closeLabel: string }) {
           <ToastDescription />
         </div>
         <ToastAction />
-        <ToastClose aria-label={closeLabel} />
+        <ToastClose />
       </ToastContent>
     </Toast>
   ))
@@ -196,17 +197,15 @@ function ToastList({ closeLabel }: { closeLabel: string }) {
 
 function Toaster({
   children,
-  label,
-  closeLabel,
   toastManager = toast,
   ...props
-}: ToastPrimitive.Provider.Props & { label: string; closeLabel: string }) {
+}: ToastPrimitive.Provider.Props) {
   return (
     <ToastProvider toastManager={toastManager} {...props}>
       {children}
       <ToastPortal>
-        <ToastViewport aria-label={label}>
-          <ToastList closeLabel={closeLabel} />
+        <ToastViewport>
+          <ToastList />
         </ToastViewport>
       </ToastPortal>
     </ToastProvider>

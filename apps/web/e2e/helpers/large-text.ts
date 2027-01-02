@@ -14,9 +14,10 @@ export const findTooWide = (page: Page) =>
     ...(document.documentElement.scrollWidth > window.innerWidth
       ? [`the page: ${document.documentElement.scrollWidth}`]
       : []),
-    ...Array.from(
-      document.querySelectorAll("[data-slot=button], [data-slot=button-link]")
-    )
-      .filter((button) => button.scrollWidth > button.clientWidth)
+    ...Array.from(document.querySelectorAll("[data-slot=button], a"))
+      .filter(
+        (button) =>
+          button.clientWidth > 1 && button.scrollWidth > button.clientWidth
+      )
       .map((button) => `the text of a button: ${button.textContent}`),
   ])

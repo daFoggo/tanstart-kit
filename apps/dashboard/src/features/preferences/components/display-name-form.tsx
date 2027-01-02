@@ -37,7 +37,7 @@ export function DisplayNameForm() {
           submitted.current = form.state.values
         }}
       >
-        <Card>
+        <Card className="max-w-2xl">
           <CardContent>
             <FieldGroup>
               <form.AppField name="name">

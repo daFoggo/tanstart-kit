@@ -11,13 +11,3 @@ test("only Keycloak's pages, which have no loader, may not wait behind a fallbac
   for (const layer of ["route", "feature", "featureFolder", "shared"] as const)
     expect(refused(layer)).not.toContain("Suspense")
 })
-
-test("an app opens a form in a drawer, not in a plain dialog or sheet", () => {
-  for (const layer of ["route", "feature", "shared", "theme"] as const) {
-    const { paths } = importRules(layer)["no-restricted-imports"][1]
-    const names = paths.map(({ name }) => name)
-    expect(names).toContain("@workspace/ui/components/dialog")
-    expect(names).toContain("@workspace/ui/components/sheet")
-    expect(names).not.toContain("@workspace/ui/components/alert-dialog")
-  }
-})

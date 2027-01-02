@@ -6,7 +6,6 @@ const NonceContext = createContext<string | undefined>(undefined)
 
 export const useNonce = () => use(NonceContext)
 
-/** Lets the `<style>` and `<script>` elements of the components pass the Content Security Policy. */
 export function NonceProvider({
   nonce,
   children,

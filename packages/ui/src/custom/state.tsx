@@ -1,33 +1,35 @@
-import * as React from "react"
+import type * as React from "react"
 
 import {
   Empty,
   EmptyContent,
+  EmptyDescription,
   EmptyHeader,
   EmptyMedia,
+  EmptyTitle,
 } from "@workspace/ui/components/empty"
-import { Page, PageDescription } from "@workspace/ui/components/page"
+import { Page } from "@workspace/ui/custom/page"
 
 function StatePage({
   icon,
   title,
   description,
   children,
-  ...props
-}: Omit<React.ComponentProps<typeof Page>, "size" | "title"> & {
+}: {
   icon: React.ReactNode
   title: React.ReactElement
-  description?: React.ReactNode
+  description: React.ReactNode
+  children: React.ReactNode
 }) {
   return (
-    <Page size="sm" {...props}>
+    <Page>
       <Empty>
         <EmptyHeader>
           <EmptyMedia variant="icon" aria-hidden="true">
             {icon}
           </EmptyMedia>
-          {title}
-          {description && <PageDescription>{description}</PageDescription>}
+          <EmptyTitle>{title}</EmptyTitle>
+          <EmptyDescription>{description}</EmptyDescription>
         </EmptyHeader>
         <EmptyContent>{children}</EmptyContent>
       </Empty>

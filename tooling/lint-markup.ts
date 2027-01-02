@@ -3,7 +3,6 @@ import type { ESTree } from "vite-plus/lint/plugins"
 
 const COMPONENTS = {
   Button: "button",
-  "Link inside a component, or ButtonLink": "a",
   "useAppForm for a form that saves, Form for a search": "form",
   "TextField from useAppForm, or Input": "input",
   "NativeSelect or Select": "select option optgroup",
@@ -12,7 +11,7 @@ const COMPONENTS = {
   "FieldSet and FieldLegend": "fieldset legend",
   "Table and its parts": "table thead tbody tfoot tr th td caption",
   "Avatar or AspectRatio": "img picture video",
-  "AlertDialog or ResponsiveDrawer": "dialog",
+  "Dialog or AlertDialog": "dialog",
   "Page, which holds the only main and the skip link": "main",
 }
 const REPLACEMENT = new Map(
@@ -145,9 +144,31 @@ export const confirmAfterAnswer = defineRule({
   }),
 })
 
+export const mergeVariants = defineRule({
+  meta: {
+    type: "problem",
+    messages: {
+      bare: "Wrap it in cn(), as the stock Button does: buttonVariants returns the classes of the base and of the variant, and border-transparent of the base hides the border of an outline button.",
+    },
+  },
+  create: ({ report }) => ({
+    CallExpression(node) {
+      const { callee, arguments: given, parent } = node
+      if (callee.type !== "Identifier" || callee.name !== "buttonVariants")
+        return
+      const isMerged =
+        parent.type === "CallExpression" &&
+        parent.callee.type === "Identifier" &&
+        parent.callee.name === "cn"
+      if (given.length > 0 && !isMerged) report({ node, messageId: "bare" })
+    },
+  }),
+})
+
 export default definePlugin({
   meta: { name: "markup" },
   rules: {
+    "merge-variants": mergeVariants,
     "components-only": componentsOnly,
     "no-own-text": noOwnText,
     "confirm-after-answer": confirmAfterAnswer,

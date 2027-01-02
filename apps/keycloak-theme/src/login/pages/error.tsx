@@ -1,7 +1,7 @@
-import { ButtonLink } from "@workspace/ui/components/button"
 import { kcSanitize } from "keycloakify/lib/kcSanitize"
 import type { PageProps } from "keycloakify/login/pages/PageProps"
 
+import { wrappingLink } from "../classes"
 import type { I18n } from "../i18n"
 import type { KcContext } from "../KcContext"
 
@@ -16,9 +16,13 @@ export default function ErrorPage(
     <Template {...props} displayMessage={false} headerNode={msg("errorTitle")}>
       <p dangerouslySetInnerHTML={{ __html: kcSanitize(message.summary) }} />
       {!skipLink && client?.baseUrl && (
-        <ButtonLink size="wrap" id="backToApplication" href={client.baseUrl}>
+        <a
+          className={wrappingLink()}
+          id="backToApplication"
+          href={client.baseUrl}
+        >
           {msg("backToApplication")}
-        </ButtonLink>
+        </a>
       )}
     </Template>
   )

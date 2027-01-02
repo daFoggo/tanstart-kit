@@ -8,6 +8,7 @@
   "account_roles": "Roles",
   "account_session": "This sign-in",
   "account_title": "Account",
+  "breadcrumb_label": "Breadcrumb",
   "error_bad_url_text": "Check the address, or go to the overview.",
   "error_home": "Go to the overview",
   "error_role_text": "This page needs the role {role}. Your account does not have it.",
