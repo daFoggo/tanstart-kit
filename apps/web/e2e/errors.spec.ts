@@ -15,7 +15,7 @@ test("shows a refused permission, and the way home", async ({ page }) => {
   const response = await page.goto("/dashboard/account")
   expect(response?.status()).toBe(403)
   expect(await response?.text()).toContain("You do not have access")
-  await expect(page.getByRole("button", { name: "Try again" })).toHaveCount(0)
+  await expect(page.getByRole("link", { name: "Try again" })).toHaveCount(0)
   await expect(accountMenu(page)).toBeVisible()
 
   await page.getByRole("link", { name: "Go to the overview" }).click()
@@ -26,11 +26,11 @@ test("shows a refused permission, and the way home", async ({ page }) => {
 test("offers another try when the backend is down", async ({ page }) => {
   await page.goto("/login?redirect=/dashboard/account")
   await signIn(page, "down")
-  await expect(page.getByRole("button", { name: "Try again" })).toBeVisible()
+  await expect(page.getByRole("link", { name: "Try again" })).toBeVisible()
 
   const response = await page.goto("/dashboard/account")
   expect(response?.status()).toBe(500)
-  await expect(page.getByRole("button", { name: "Try again" })).toBeVisible()
+  await expect(page.getByRole("link", { name: "Try again" })).toBeVisible()
 })
 
 const languages = [
@@ -69,8 +69,18 @@ for (const text of languages) {
     const heading = page.getByRole("heading", { level: 1 })
     await expect(heading).toHaveText(text.unavailable)
 
-    await page.getByRole("button", { name: text.retry }).click()
+    const retry = page.getByRole("link", { name: text.retry })
+    const menu = accountMenu(page, /^(Account menu|Menu tài khoản)/)
+    await expect(menu).toBeEnabled()
+    const opened = page.context().waitForEvent("page")
+    await retry.click({ modifiers: ["ControlOrMeta"] })
+    await (await opened).close()
+    await expect(heading).toHaveText(text.unavailable)
+
+    await page.evaluate(() => Reflect.set(window, "stayed", true))
+    await retry.click()
     await expect(page.getByRole("main")).toContainText(`${user}@example.test`)
+    expect(await page.evaluate(() => Reflect.get(window, "stayed"))).toBe(true)
   })
 
   test(`${name}: a missing page leads home`, async ({ page }) => {
@@ -102,7 +112,7 @@ test("a thing that the backend does not have is a missing page", async ({
 })
 
 for (const [user, role, name] of [
-  ["down", "button", "Try again"],
+  ["down", "link", "Try again"],
   ["forbidden", "link", "Go to the overview"],
   ["gone", "link", "Go to the overview"],
 ] as const) {
@@ -118,7 +128,6 @@ for (const [user, role, name] of [
     const release = await holdScripts(page)
     await page.reload({ waitUntil: "commit" })
     const sent = await control.elementHandle()
-    expect(await sent?.isDisabled()).toBe(role === "button")
     release()
     await expect(accountMenu(page)).toBeEnabled()
     expect(await sent?.evaluate((element) => element.isConnected)).toBe(true)
@@ -158,10 +167,12 @@ for (const text of unexpected) {
     await failAt(page, "function")
     const response = await page.goto(address)
     const main = page.getByRole("main")
-    const retry = page.getByRole("button", { name: text.retry })
+    const retry = page.getByRole("link", { name: text.retry })
     const readReference = async () =>
       text.reference.exec(await main.innerText())?.[1] ?? ""
-    await expect(retry).toBeEnabled()
+    await expect(
+      accountMenu(page, /^(Account menu|Menu tài khoản)/)
+    ).toBeEnabled()
     await expect(page).toHaveTitle(text.title)
     await expect(main).toContainText(text.text)
     await expect(page.getByRole("link", { name: text.home })).toBeVisible()
@@ -194,11 +205,12 @@ for (const { name, place, message } of [
     await expect(page).toHaveURL(`${broken}/dashboard/account`)
     if (place) await failAt(page, place)
     const response = await page.goto(
-      broken + (place ? "/" : "/dashboard/account")
+      broken + (place ? "/" : "/dashboard/account"),
+      { waitUntil: "networkidle" }
     )
     const id = response?.headers()["x-request-id"] ?? ""
     expect(await response?.text()).toContain(id)
-    await expect(page.getByRole("button", { name: "Try again" })).toBeEnabled()
+    await expect(page.getByRole("link", { name: "Try again" })).toBeVisible()
     await expect(page.getByText(`Reference: ${id}`)).toBeVisible()
     await expectLogged(id, message, place ? undefined : dashboardLog)
   })

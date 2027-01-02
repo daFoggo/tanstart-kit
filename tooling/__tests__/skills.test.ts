@@ -85,7 +85,7 @@ test.each([
   "Add a page for invoices",
   "Create a settings page",
   "Add a new invoices page",
-  "Redo the interface of the projects list",
+  "Redo the interface of the orders list",
   "Polish the sidebar",
   "sửa lại giao diện trang tài khoản",
   "Improve the dashboard layout",
@@ -96,7 +96,7 @@ test.each([
   "the header is broken",
   "sửa header",
   "header bị lệch",
-  "design a new card for the project list",
+  "design a new card for the order list",
   "new page for invoices",
   "make the buttons bigger",
   "the sidebar overlaps the content",
@@ -114,7 +114,7 @@ test.each([
   "mùi này do cache, đui quá",
   "build a requirement for the guild",
   "make the page load faster",
-  "Add the page size to the projects API",
+  "Add the page size to the orders API",
   "which UI library does this repo use?",
   "explain the layout of the monorepo",
   "the colors of the CI log are hard to read",
@@ -155,5 +155,5 @@ test("every file that draws a screen asks for ui-flow before the first edit", ()
   expect(screens.length).toBeGreaterThan(50)
   expect(screens.filter((file) => !mapped(file))).toEqual([])
   expect(mapped("apps/web/src/routes/api/health.ts")).toBe(false)
-  expect(mapped("apps/dashboard/src/features/users/functions.ts")).toBe(false)
+  expect(mapped("apps/web/src/features/auth/functions.ts")).toBe(false)
 })

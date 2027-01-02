@@ -31,6 +31,7 @@ test("writes one line for an error, without request secrets", () => {
       kind: "function",
       method: "POST",
       path: "/notes",
+      status: 500,
       name: "Error",
       message: "boom",
       stack: error.stack,

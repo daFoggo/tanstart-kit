@@ -91,3 +91,13 @@ test("the health check answers", async ({ request }) => {
   expect(response.headers()["cache-control"]).toBe("no-store")
   expect(await response.json()).toEqual({ ok: true })
 })
+
+for (const path of ["/no-route", "/dashboard/no-route"]) {
+  test(`refuses a write to ${path} from another site`, async ({ request }) => {
+    const response = await request.post(path, {
+      headers: { "Sec-Fetch-Site": "cross-site" },
+    })
+    expect(response.status()).toBe(403)
+    expect(await response.text()).toBe("Forbidden")
+  })
+}

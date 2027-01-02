@@ -166,3 +166,21 @@ test.each([
   expect(functions).toEqual([])
   expect(unread[0]).toContain("line 1: write it as")
 })
+
+const writes: Record<string, string> = {
+  "apps/dashboard/src/routes/api/browser-errors.ts":
+    "a guest's browser has errors too: same origin, limited size and number",
+  "apps/web/src/routes/api/browser-errors.ts":
+    "a guest's browser has errors too: same origin, limited size and number",
+}
+
+test("every server route that writes says above why it needs no sign-in", () => {
+  const found = globSync("apps/*/src/routes/**/*.{ts,tsx}").filter((file) =>
+    /\b(POST|PUT|PATCH|DELETE|ANY)\b|\bhandlers\b(?!\s*:\s*\{)/.test(
+      readFileSync(file, "utf8")
+    )
+  )
+  expect(found.map((file) => file.replaceAll("\\", "/")).toSorted()).toEqual(
+    Object.keys(writes)
+  )
+})

@@ -1,9 +1,9 @@
 import { IconAlertTriangle, IconLock } from "@tabler/icons-react"
 import { useQueryErrorResetBoundary } from "@tanstack/react-query"
-import { Link, useHydrated, useRouter } from "@tanstack/react-router"
+import { Link, useRouter } from "@tanstack/react-router"
 import type { ErrorComponentProps } from "@tanstack/react-router"
 import { isModuleNotFoundError } from "@tanstack/router-core"
-import { Button, ButtonLink } from "@workspace/ui/components/button"
+import { ButtonLink } from "@workspace/ui/components/button"
 import {
   PageActions,
   PageCode,
@@ -28,6 +28,7 @@ type DefaultErrorTexts = {
   home: string
 }
 
+const sameAddress = ""
 const unavailable = new Set([429, 502, 503, 504])
 
 function describe(status: number, texts: DefaultErrorTexts) {
@@ -56,7 +57,6 @@ export function DefaultError({
   texts,
 }: Pick<ErrorComponentProps, "error"> & { texts: DefaultErrorTexts }) {
   const router = useRouter()
-  const hydrated = useHydrated()
   const { reset } = useQueryErrorResetBoundary()
   const status = readStatus(error)
   const { title, text, isUnexpected = false } = describe(status, texts)
@@ -75,15 +75,17 @@ export function DefaultError({
       )}
       <PageActions>
         {status !== 403 && (
-          <Button
-            disabled={!hydrated}
-            onClick={() => {
+          <ButtonLink
+            href={sameAddress}
+            onClick={(event) => {
+              if (event.ctrlKey || event.metaKey || event.shiftKey) return
+              event.preventDefault()
               reset()
               void router.invalidate()
             }}
           >
             {texts.retry}
-          </Button>
+          </ButtonLink>
         )}
         {(status === 403 || isUnexpected) && (
           <ButtonLink

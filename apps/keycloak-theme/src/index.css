@@ -1,4 +1,7 @@
 @import "@workspace/ui/globals.css";
+@source "./";
+@source "../../../packages/core/src";
+@source "../../../packages/ui/src";
 
 .kc-icon,
 i.kcSelectAuthListItemArrowIconClass {

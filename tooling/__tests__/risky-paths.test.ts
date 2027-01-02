@@ -24,7 +24,7 @@ test.each([
   "apps/dashboard/src/routes/login.tsx",
   "apps/dashboard/src/routes/_authed.tsx",
   "apps/dashboard/src/features/auth/queries.ts",
-  "apps/dashboard/src/features/users/functions.ts",
+  "apps/web/src/features/auth/functions.ts",
 ])("%s is a risky path", (file) => {
   const files = riskyPaths.flatMap((pattern) => globSync(pattern))
   expect(files.map((path) => path.replaceAll("\\", "/"))).toContain(file)

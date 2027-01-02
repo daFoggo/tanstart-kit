@@ -11,11 +11,11 @@ import { themeQuery } from "@workspace/core/theme/queries"
 import { NonceProvider } from "@workspace/ui/components/csp"
 import { PageProgress, SkipLink } from "@workspace/ui/components/page"
 import { Toaster } from "@workspace/ui/components/toast"
-import appCss from "@workspace/ui/globals.css?url"
 
 import { env } from "@/env"
 import { m } from "@/paraglide/messages"
 import { getLocale } from "@/paraglide/runtime"
+import appCss from "@/styles.css?url"
 
 export const Route = createRootRouteWithContext<{
   queryClient: QueryClient

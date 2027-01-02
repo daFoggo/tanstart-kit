@@ -30,6 +30,10 @@ The fonts are Geist, from Vercel's `geist` package. `globals.css` imports its pl
 - Geist Sans and Mono have no `₫`, so it comes from a font of the system. Look at it before you show prices.
 - After a change to a font, look at `ấ ầ ẩ ẫ ế ề ố ₫` in Chrome.
 
+`cn` drops a custom text size such as `text-title` when a text color comes after it (and the color when the size comes last), because it reads both as colors: write the size as `text-(length:--text-title)`, which it keeps.
+
+Each app's `src/styles.css` names the folders that Tailwind reads for class names: its own `src`, and those of `packages/core` and `packages/ui`. `globals.css` reads none, so a class written anywhere else is not in the app's CSS.
+
 ## Build a screen
 
 1. Say what the user comes to do, and list the states:
