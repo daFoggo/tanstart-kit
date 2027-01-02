@@ -111,6 +111,22 @@ A proxy in front, such as Caddy or Cloudflare Tunnel, sends the requests of many
 
 Each app loads it in `src/connections.ts`, a plugin of Nitro. The test is `apps/web/e2e/reused-connection.spec.ts`.
 
+## Limits on a request body
+
+Anyone can call a server function, so both apps limit what they take:
+
+| Limit                                                                 | Answer | Constant, in `packages/core/src/request/`    |
+| --------------------------------------------------------------------- | ------ | -------------------------------------------- |
+| 2 MB                                                                  | 413    | `MAX_BODY_BYTES` in `server-entry.server.ts` |
+| 30 seconds to arrive. Node checks every 30 seconds, so it can take 60 | 408    | `RECEIVE_MS` in `connections.server.ts`      |
+
+They hold for every address. Neither counts the time of our answer, and neither writes to the error log.
+
+- **An upload:** let the browser send the file straight to the storage, with an address that a server function signs. The file then never passes through the app. Otherwise raise `MAX_BODY_BYTES`: each such body may then be in memory at once.
+- **Many requests at once** still add up. Limit their rate in the proxy in front.
+
+The test is `apps/web/e2e/body-limit.spec.ts`. On Vercel the platform limits the time.
+
 ## Vercel
 
 For build failures, logs, environment variables and domains, use the [Vercel CLI](https://vercel.com/docs/cli). These points come first here:
