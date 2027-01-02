@@ -34,13 +34,25 @@ export function LoginPage({
       lead={env.VITE_APP_TITLE}
     >
       <FieldGroup>
-        {error === "ended" && (
+        {options.length === 0 && (
+          <Alert role="note">
+            <IconInfoCircle aria-hidden="true" />
+            <AlertDescription>
+              {m.login_not_set_up()}
+              {import.meta.env.DEV &&
+                ` ${m.login_set_up_guide({ file: "docs/auth.md" })}`}
+            </AlertDescription>
+          </Alert>
+        )}
+        {error === "ended" && options.length > 0 && (
           <Alert role="note">
             <IconInfoCircle aria-hidden="true" />
             <AlertDescription>{m.login_ended()}</AlertDescription>
           </Alert>
         )}
-        {error === "failed" && <FailureAlert>{m.login_failed()}</FailureAlert>}
+        {error === "failed" && options.length > 0 && (
+          <FailureAlert>{m.login_failed()}</FailureAlert>
+        )}
         {forms > 0 && (
           <noscript>
             <Alert role="note">

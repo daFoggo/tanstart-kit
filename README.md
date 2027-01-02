@@ -8,7 +8,8 @@ Requires Node.js 26 and pnpm. `.nvmrc` names the major that CI and production ru
 
 ```bash
 pnpm install
-cp apps/web/.env.example apps/web/.env.local
+cp apps/web/.env.example apps/web/.env.local # enough to start, as a guest
+# to sign in: take the # off FASTAPI_AUTH_URL, SESSION_SECRET and API_BASE_URL in it
 cp apps/web/.env.local apps/dashboard/.env.local
 echo "WEB_ORIGIN=http://localhost:3000" >> apps/dashboard/.env.local
 pnpm --filter web dev:api # fake backend; any email, password "password"
@@ -71,7 +72,7 @@ Whatever tool made it, a commit that changes code, lint rules, hooks or CI must 
 
 ## Environment variables
 
-`apps/web/.env.example` lists them all. When a required one is missing or invalid, every request fails with status 500 and the log names it. Add each `VITE_*` variable to `apps/web/src/env.ts`, which validates it at startup. [Where a secret goes](docs/project-structure.md#secrets). Never give one the `VITE_` prefix.
+Web and the dashboard need `APP_URL` and nothing else: without a sign-in provider, Redis or a backend, everyone is a guest. `apps/web/.env.example` lists the others. When one that an integration requires is missing or invalid, every request fails with status 500 and the log names it. Add each `VITE_*` variable to `apps/web/src/env.ts`, which validates it at startup. [Where a secret goes](docs/project-structure.md#secrets). Never give one the `VITE_` prefix.
 
 ## Languages and theme
 
@@ -79,13 +80,13 @@ English is at `/`, Vietnamese at `/vi`. Text is in the `messages` folder of each
 
 ## Sign-in
 
-Everything under `/dashboard` needs a signed-in user. Set the variables of a FastAPI backend, Keycloak, or both. `docker compose up -d --wait` starts a local Keycloak with [our theme](docs/auth.md#its-pages) (user `lan`, password `password`) and a mailbox for its emails at `http://localhost:8025`; `E2E_KEYCLOAK=1 pnpm test:e2e` tests against it. [How it works](docs/auth.md).
+Everything under `/dashboard` needs a signed-in user. Sign-in is off until you set the variables of a FastAPI backend, Keycloak, or both, with a `SESSION_SECRET`. `docker compose up -d --wait` starts a local Keycloak with [our theme](docs/auth.md#its-pages) (user `lan`, password `password`) and a mailbox for its emails at `http://localhost:8025`; `E2E_KEYCLOAK=1 pnpm test:e2e` tests against it. [How it works](docs/auth.md).
 
 ## Deploy
 
 [Nitro](https://nitro.build/) builds the server. Vercel deploys `main` to <https://tanstart-kit.vercel.app> on every push once CI passes, and gives each pull request a preview.
 
-To set up another Vercel project, import the repository and set **Root Directory** to `apps/web` and **Node.js Version** to the one in `.nvmrc`. Add the variables from `apps/web/.env.example` in the project settings, with a new `SESSION_SECRET` and the public `APP_URL`, and leave `DASHBOARD_ORIGIN` unset unless you also deploy `apps/dashboard`: [two projects](docs/operations.md#two-projects). Sign-in through Keycloak returns to `APP_URL`, so it does not work on a preview unless that preview has its own `APP_URL` and Keycloak allows its `/auth/callback`.
+To set up another Vercel project, import the repository and set **Root Directory** to `apps/web` and **Node.js Version** to the one in `.nvmrc`. Set the public `APP_URL` in the project settings, plus the variables of the integrations you use from `apps/web/.env.example`, with a new `SESSION_SECRET` for sign-in, and leave `DASHBOARD_ORIGIN` unset unless you also deploy `apps/dashboard`: [two projects](docs/operations.md#two-projects). Sign-in through Keycloak returns to `APP_URL`, so it does not work on a preview unless that preview has its own `APP_URL` and Keycloak allows its `/auth/callback`.
 
 Anywhere else, run the Node.js server after `pnpm build`:
 

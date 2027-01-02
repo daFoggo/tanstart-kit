@@ -14,7 +14,9 @@
   "login_ended": "Your session has ended. Sign in again.",
   "login_failed": "Could not sign in. Try again.",
   "login_no_script": "Signing in needs JavaScript. Turn it on in your browser, then load this page again.",
+  "login_not_set_up": "Sign-in is not set up yet.",
   "login_password": "Password",
   "login_rejected": "The email or password is wrong.",
+  "login_set_up_guide": "To set it up, follow {file}.",
   "login_title": "Sign in"
 }

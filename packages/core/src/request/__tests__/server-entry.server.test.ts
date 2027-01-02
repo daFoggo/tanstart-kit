@@ -18,11 +18,14 @@ const entry = createEntry({
 })
 
 let sent = 0
-function post(size: number, headers?: HeadersInit, piece = 50_000) {
+function post(size: number, headers?: HeadersInit, ...pieces: number[]) {
+  const sizes = pieces.length ? pieces : [50_000]
+  let next = 0
   sent = 0
   const body = new ReadableStream<Uint8Array>(
     {
       pull(controller) {
+        const piece = sizes[next++ % sizes.length] ?? 0
         const chunk = new Uint8Array(Math.min(piece, size - sent)).fill(120)
         sent += chunk.byteLength
         controller.enqueue(chunk)
@@ -48,6 +51,14 @@ test.each([
   ["in chunks", undefined],
 ])("a body of 2 MB %s arrives whole", async (_name, headers) => {
   expect(await (await post(limit, headers)).text()).toBe(String(limit))
+})
+
+test.each([
+  ["of 256 bytes, the last one shorter", [256]],
+  ["large and short in turns", [50_000, 10, 10, 10]],
+])("a body of 2 MB in pieces %s arrives whole", async (_name, sizes) => {
+  const response = await post(limit, undefined, ...sizes)
+  expect(await response.text()).toBe(String(limit))
 })
 
 test("refuses a body by its length without reading it", async () => {

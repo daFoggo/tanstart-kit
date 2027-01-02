@@ -3,7 +3,8 @@ import { expect, test } from "vite-plus/test"
 import { baseLocale, locales } from "@/paraglide/runtime"
 import { returnAddress } from "../return-address"
 
-const translated = locales
+const all: readonly string[] = locales
+const translated = all
   .filter((locale) => locale !== baseLocale)
   .map((locale) => `/dashboard/${locale}`)
 

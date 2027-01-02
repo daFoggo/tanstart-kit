@@ -52,6 +52,7 @@ Watch this log, not only HTTP status codes: when the browser calls a server func
 | `backend`                     | the backend answered 404 to a read                                                                                                                                                                                                                        |
 | `console`                     | in code that prints the error itself: React while it renders, `packages/auth` when a token refresh, a sign-out at the provider or Redis fails, or when the app lacks the provider of a session. `note` holds the text printed with it. Only in production |
 | `browser`                     | in the browser                                                                                                                                                                                                                                            |
+| `start`                       | not an error: a production server started [without a sign-in provider](auth.md#without-a-provider)                                                                                                                                                        |
 
 ### Follow one request
 
@@ -104,6 +105,14 @@ The file holds the variables from `apps/web/.env.example`, without quotes around
 
 The image runs as user 1000, writes nothing to disk, and uses `/api/health` as its health check, or `/dashboard/api/health` for the dashboard. `bash tooling/check-image.sh web` and `bash tooling/check-image.sh dashboard dashboard` prove all of this, and CI runs both when a file that shapes the images changes: `tooling/ci-scope.ts` lists them. `.dockerignore` lets in only what the build needs: when a new file or folder at the root is part of the build, add it there.
 
+### Add or remove Docker
+
+**Add it:** the commands above work as the kit is. For another app, add `--build-arg APP=<name>`.
+
+**Remove it:** delete `Dockerfile` and `tooling/check-image.sh`, the two `docker build` steps in `.github/workflows/ci.yml`, and `/` from the `docker` entry of `.github/dependabot.yml`. Then delete the whole section "Docker image", from its heading to the next `##` heading, and run `pnpm exec vp check --fix`, `pnpm check` and `pnpm test`. The tests name the links to it and the paths that are gone, in [two apps](apps.md#add-an-app), `README.md` and the `tanstart-base` skill: delete those passages. Two apps also says `Dockerfile` in plain words: delete them there. `compose.yaml` and the Keycloak image belong to Keycloak and Redis.
+
+`.dockerignore` stays while `apps/keycloak-theme` exists: its image copies the repository root, and without the file the secrets of `.env.local` land in a layer of the build. Delete it only when both images are gone.
+
 ## Connections behind a proxy
 
 A proxy in front, such as Caddy or Cloudflare Tunnel, sends the requests of many visitors over the same few connections. `packages/core/src/request/connections.server.ts` keeps those usable in both apps, also for what web forwards to the dashboard:
@@ -122,7 +131,7 @@ Anyone can call a server function, so both apps limit what they take:
 | 2 MB                                                                  | 413    | `MAX_BODY_BYTES` in `server-entry.server.ts` |
 | 30 seconds to arrive. Node checks every 30 seconds, so it can take 60 | 408    | `RECEIVE_MS` in `connections.server.ts`      |
 
-They hold for every address. A piece of a body counts for at least 256 bytes, because very many tiny ones fill the memory too: a body in chunks, and any body that web forwards to the dashboard, can therefore be refused in the last 10 kB below 2 MB. A body that breaks off gets a 400. Neither counts the time of our answer, and neither writes to the error log.
+They hold for every address. A body in more than 7,813 pieces gets a 413 too, because very many tiny ones fill the memory as well. A body that breaks off gets a 400. Neither counts the time of our answer, and neither writes to the error log.
 
 - **An upload:** let the browser send the file straight to the storage, with an address that a server function signs. The file then never passes through the app. Otherwise raise `MAX_BODY_BYTES`: each such body may then be in memory at once.
 - **Many requests at once** still add up. Limit their rate in the proxy in front.
@@ -144,14 +153,15 @@ For build failures, logs, environment variables and domains, use the [Vercel CLI
 
 The two apps are two Vercel projects of one repository. Without the dashboard, skip this part and leave `DASHBOARD_ORIGIN` unset.
 
-| Setting                                         | Web                                                | Dashboard        |
-| ----------------------------------------------- | -------------------------------------------------- | ---------------- |
-| Root Directory                                  | `apps/web`                                         | `apps/dashboard` |
-| `APP_URL`                                       | the public address                                 | the same         |
-| `SESSION_SECRET`, `REDIS_URL`, `VITE_APP_TITLE` | yes                                                | the same         |
-| `FASTAPI_AUTH_URL` or `KEYCLOAK_*`              | yes                                                | the same         |
-| `API_BASE_URL`                                  | no, it never calls the backend                     | yes              |
-| `DASHBOARD_ORIGIN`                              | the dashboard's production address, for production | no               |
+| Setting                            | Web                                                | Dashboard        |
+| ---------------------------------- | -------------------------------------------------- | ---------------- |
+| Root Directory                     | `apps/web`                                         | `apps/dashboard` |
+| `APP_URL`                          | the public address                                 | the same         |
+| `SESSION_SECRET`, `REDIS_URL`      | with sign-in                                       | the same         |
+| `VITE_APP_TITLE`                   | your title                                         | the same         |
+| `FASTAPI_AUTH_URL` or `KEYCLOAK_*` | with sign-in                                       | the same         |
+| `API_BASE_URL`                     | no, it never calls the backend                     | for its data     |
+| `DASHBOARD_ORIGIN`                 | the dashboard's production address, for production | no               |
 
 1. Create the dashboard first and note its production address, `https://<project>.vercel.app`.
 2. Set `DASHBOARD_ORIGIN` on web for production only, then deploy web: it reads the variable when it is built. A preview with it would forward to the production dashboard.

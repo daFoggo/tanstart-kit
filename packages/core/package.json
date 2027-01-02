@@ -22,6 +22,7 @@
     "./request/security-headers": "./src/request/security-headers.ts",
     "./request/server-entry": "./src/request/server-entry.server.ts",
     "./request/server-fn-fetch": "./src/request/server-fn-fetch.ts",
+    "./request/start": "./src/request/start.ts",
     "./request/start-handler": "./src/request/start-handler.server.ts",
     "./request/url-patterns": "./src/request/url-patterns.ts",
     "./theme/components/*": "./src/theme/components/*.tsx",

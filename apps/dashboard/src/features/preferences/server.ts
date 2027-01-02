@@ -1,4 +1,3 @@
-import { displayNameCookie } from "@workspace/auth/personal-cookies"
 import {
   deleteCookie,
   getCookie,
@@ -7,6 +6,8 @@ import {
 } from "@tanstack/react-start/server"
 
 import { displayNameSchema } from "./schemas"
+
+const displayNameCookie = "personal-display-name"
 
 export function readDisplayName() {
   setResponseHeader("Cache-Control", "private, no-store")
