@@ -18,7 +18,7 @@ A project takes the files of the kit in one commit, without the kit's history. I
 
    Put back what you need from a replaced file: `git show HEAD:<file>` prints yours. Keep [lessons.md](sdlc/lessons.md) and [debt.md](sdlc/debt.md): they are about code that you now have.
 
-4. Rename: `name` in `package.json`, the titles of `README.md`, `CLAUDE.md` and `AGENTS.md`, the clone and deploy addresses in `README.md`, and the last rule of `CLAUDE.md` if `main` does not deploy. The Keycloak theme and its test realm are called `tanstart`; rename them only when you ship the theme.
+4. Rename: `name` in `package.json`, the titles of `README.md`, `CLAUDE.md` and `AGENTS.md`, the clone and deploy addresses in `README.md`, and the last rule of `CLAUDE.md` if `main` does not deploy. The Keycloak theme and its test realm are called `tanstart`; rename them only when you ship the theme. Empty `delegated` in `.claude/sdlc.json`: what an agent may approve or merge alone is for the owner of the new project to say.
 5. Keep the checks off folders that are not part of the base: add them to `generated` in `vite.config.ts` and to `ignore` in `knip.json`.
 6. Install, which also sets the hooks, then check and commit:
 
