@@ -8,7 +8,7 @@ import {
 } from "@tanstack/react-router"
 
 import { themeQuery } from "@workspace/core/theme/queries"
-import { NonceProvider } from "@workspace/ui/components/csp"
+import { NonceProvider } from "@workspace/ui/custom/csp"
 import { env } from "@/env"
 import { getLocale } from "@/paraglide/runtime"
 import appCss from "@/styles.css?url"

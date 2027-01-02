@@ -1,12 +1,17 @@
 import { buttonVariants } from "@workspace/ui/components/button"
-import { inputClass } from "@workspace/ui/components/input"
+import { Input } from "@workspace/ui/components/input"
 import { cn } from "cn"
 import type { ClassKey } from "keycloakify/login/lib/kcClsx"
 
-const wrapping = "h-auto min-h-8 py-1 whitespace-normal"
-const outline = cn(buttonVariants({ variant: "outline" }), wrapping)
-const choice =
-  "size-4 shrink-0 cursor-pointer accent-primary outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+export const wrapping = "h-auto min-h-8 py-1 whitespace-normal"
+export const wrappingLink = (variant?: "outline" | "ghost" | "link") =>
+  cn(buttonVariants({ variant }), wrapping)
+
+const outline = wrappingLink("outline")
+const inputClass: string = Input({}).props.className
+const focus =
+  "outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+const choice = "size-4 shrink-0 cursor-pointer accent-primary"
 const row = "flex items-center gap-2"
 const help = "text-sm text-pretty text-muted-foreground"
 const icon = "kc-icon size-4 shrink-0"
@@ -14,7 +19,7 @@ const icon = "kc-icon size-4 shrink-0"
 export const classes: Partial<Record<ClassKey, string>> = {
   kcButtonClass:
     "w-full cursor-pointer disabled:pointer-events-none disabled:opacity-50",
-  kcButtonPrimaryClass: cn(buttonVariants(), wrapping),
+  kcButtonPrimaryClass: wrappingLink(),
   kcButtonDefaultClass: outline,
   kcButtonSecondaryClass: outline,
 
@@ -29,7 +34,7 @@ export const classes: Partial<Record<ClassKey, string>> = {
   kcInputHelperTextAfterClass: help,
   kcInputGroup: "relative [&>input]:pr-9",
   kcFormPasswordVisibilityButtonClass:
-    "absolute inset-y-0 right-0 grid w-8 place-content-center rounded-lg text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden",
+    "absolute inset-y-0 right-0 grid w-8 place-content-center rounded-lg text-muted-foreground hover:text-foreground",
   kcFormPasswordVisibilityIconShow: `${icon} kc-eye`,
   kcFormPasswordVisibilityIconHide: `${icon} kc-eye-off`,
   kcFormSettingClass: "flex-row flex-wrap items-center justify-between",
@@ -53,8 +58,10 @@ export const classes: Partial<Record<ClassKey, string>> = {
   kcFormSocialAccountListButtonClass: cn(outline, "w-full"),
 
   kcSelectAuthListClass: "flex flex-col gap-2",
-  kcSelectAuthListItemClass:
-    "flex w-full cursor-pointer items-center gap-3 rounded-lg border bg-background p-3 text-left outline-none hover:bg-muted focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden",
+  kcSelectAuthListItemClass: cn(
+    "flex w-full cursor-pointer items-center gap-3 rounded-lg border bg-background p-3 text-left hover:bg-muted",
+    focus
+  ),
   kcSelectAuthListItemBodyClass: "flex min-w-0 flex-1 flex-col gap-0.5",
   kcSelectAuthListItemHeadingClass: "text-sm font-medium",
   kcSelectAuthListItemDescriptionClass: help,
@@ -77,6 +84,7 @@ export const removing = {
   ...classes,
   kcButtonPrimaryClass: cn(
     buttonVariants({ variant: "destructive" }),
-    wrapping
+    wrapping,
+    "focus-visible:border-destructive"
   ),
 }

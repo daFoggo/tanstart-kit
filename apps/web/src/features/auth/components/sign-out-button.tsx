@@ -6,7 +6,7 @@ import { FormError } from "@/components/form-error"
 import { m } from "@/paraglide/messages"
 import { signOutMutation } from "../queries"
 
-export function SignOutButton({ variant }: { variant: "default" | "ghost" }) {
+export function SignOutButton({ variant }: { variant: "default" | "outline" }) {
   const signOut = useMutation(signOutMutation)
   const hydrated = useHydrated()
   const isBusy = signOut.isPending || signOut.isSuccess

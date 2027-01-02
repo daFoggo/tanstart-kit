@@ -3,16 +3,9 @@ import { createFileRoute } from "@tanstack/react-router"
 import { PageHeading } from "@workspace/core/components/page-heading"
 import { validationLogic } from "@workspace/core/form/create-app-form"
 import { Card, CardContent } from "@workspace/ui/components/card"
-import { Field, FieldGroup } from "@workspace/ui/components/field"
-import { Frame } from "@workspace/ui/components/frame"
-import {
-  Item,
-  ItemActions,
-  ItemContent,
-  ItemTitle,
-} from "@workspace/ui/components/item"
-import { Page } from "@workspace/ui/components/page"
+import { Field, FieldGroup, FieldTitle } from "@workspace/ui/components/field"
 import { toast } from "@workspace/ui/components/toast"
+import { Page } from "@workspace/ui/custom/page"
 import { useRef } from "react"
 import { z } from "zod/mini"
 
@@ -35,25 +28,21 @@ function ProbeForm() {
   return (
     <Page data-marker="probe-page">
       <PageHeading title="Probe form" />
-      <Frame>
-        <DraftForm />
-        <Item variant="panel">
-          <ItemContent>
-            <ItemTitle>Theme</ItemTitle>
-          </ItemContent>
-          <ItemActions className="flex-wrap">
-            <ThemeSwitch showNames />
-          </ItemActions>
-        </Item>
-        <Item variant="panel">
-          <ItemContent>
-            <ItemTitle>Language</ItemTitle>
-          </ItemContent>
-          <ItemActions>
-            <LanguageSwitch showNames />
-          </ItemActions>
-        </Item>
-      </Frame>
+      <DraftForm />
+      <Card>
+        <CardContent>
+          <FieldGroup>
+            <Field orientation="responsive">
+              <FieldTitle>Theme</FieldTitle>
+              <ThemeSwitch showNames />
+            </Field>
+            <Field orientation="responsive">
+              <FieldTitle>Language</FieldTitle>
+              <LanguageSwitch showNames />
+            </Field>
+          </FieldGroup>
+        </CardContent>
+      </Card>
     </Page>
   )
 }

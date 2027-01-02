@@ -1,4 +1,4 @@
-import { FailureAlert } from "@workspace/ui/components/failure-alert"
+import { FailureAlert } from "@workspace/ui/custom/failure-alert"
 import { failureText } from "@workspace/core/form/failure-text"
 
 import { m } from "@/paraglide/messages"

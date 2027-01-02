@@ -23,6 +23,7 @@ const generated = [
   "**/kc.gen.tsx",
   ".agents/**",
   ".claude/**",
+  "packages/ui/src/{components,hooks,lib}/**",
 ]
 
 export default defineConfig({
@@ -133,6 +134,7 @@ export default defineConfig({
         rules: {
           "markup/components-only": "error",
           "markup/confirm-after-answer": "error",
+          "markup/merge-variants": "error",
           "react/no-danger": "error",
         },
       },
@@ -210,36 +212,10 @@ export default defineConfig({
         },
       },
       {
-        files: ["packages/ui/src/components/**"],
+        files: ["packages/ui/src/custom/**"],
         rules: {
           "react/jsx-no-literals": ["error", noLiterals],
           "markup/no-own-text": "error",
-        },
-      },
-      {
-        files: ["packages/ui/src/{components,hooks,lib}/**"],
-        rules: {
-          "outtrue/no-raw-values": "off",
-          "outtrue/no-reach-in-selectors": "off",
-          "outtrue/text-contrast": "off",
-          "outtrue/no-important": "off",
-          "outtrue/prefer-shorthand": "off",
-          "comments/why-only": "off",
-          "typescript/consistent-type-assertions": "off",
-          "typescript/no-unsafe-type-assertion": "off",
-          "typescript/restrict-template-expressions": "off",
-          "typescript/consistent-return": "off",
-          "eslint/no-shadow": "off",
-          "eslint/no-underscore-dangle": "off",
-          "promise/always-return": "off",
-          "react/no-unstable-nested-components": "off",
-          "react/no-array-index-key": "off",
-          "react/jsx-no-constructed-context-values": "off",
-          "react/set-state-in-effect": "off",
-          "jsx-a11y/prefer-tag-over-role": "off",
-          "jsx-a11y/click-events-have-key-events": "off",
-          "jsx-a11y/no-noninteractive-element-interactions": "off",
-          "jsx-a11y/no-noninteractive-tabindex": "off",
         },
       },
       {

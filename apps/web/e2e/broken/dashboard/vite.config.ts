@@ -1,23 +1,10 @@
-import { fileURLToPath } from "node:url"
-
 import { defineConfig } from "vite-plus"
 
 import app from "../../../../dashboard/e2e/vite.config"
 import { addSwitches } from "../add-switches"
 import type { Switches } from "../add-switches"
 
-const mountedDrawer = fileURLToPath(
-  new URL("mounted-drawer.tsx", import.meta.url)
-)
-
 const switches: Switches = {
-  "e2e/pages/_authed.probe-form.tsx": [
-    [
-      'import { useAppForm } from "@/components/form"',
-      `$&\nimport { MountedDrawer } from ${JSON.stringify(mountedDrawer)}`,
-    ],
-    ["    </Page>", "      <MountedDrawer />\n$&"],
-  ],
   "src/routes/__root.tsx": [
     [
       "  shellComponent: RootDocument,",

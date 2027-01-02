@@ -7,16 +7,14 @@ import {
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
-  DropdownMenuLinkItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-  DropdownMenuUser,
 } from "@workspace/ui/components/dropdown-menu"
 import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarUser,
 } from "@workspace/ui/components/sidebar"
 
 import { FormError } from "@/components/form-error"
@@ -24,6 +22,15 @@ import { initial } from "@/lib/initial"
 import { m } from "@/paraglide/messages"
 import { localizeHref } from "@/paraglide/runtime"
 import { currentUserQuery, signOutMutation } from "../queries"
+
+function Person({ name, email }: { name: string; email: string | null }) {
+  return (
+    <span className="grid flex-1 text-left text-sm leading-tight">
+      <span className="truncate font-medium">{name}</span>
+      {email && <span className="truncate text-xs">{email}</span>}
+    </span>
+  )
+}
 
 export function UserMenu() {
   const { data: user } = useSuspenseQuery(currentUserQuery)
@@ -46,19 +53,25 @@ export function UserMenu() {
             <Avatar>
               <AvatarFallback>{initial(user.name)}</AvatarFallback>
             </Avatar>
-            <SidebarUser name={user.name} detail={user.email} />
-            <IconSelector aria-hidden="true" />
+            <Person name={user.name} email={user.email} />
+            <IconSelector aria-hidden="true" className="ml-auto" />
           </DropdownMenuTrigger>
-          <DropdownMenuContent side="top" align="start" className="md:min-w-56">
+          <DropdownMenuContent side="top" className="md:min-w-56">
             <DropdownMenuGroup>
-              <DropdownMenuUser name={user.name} detail={user.email} />
+              <DropdownMenuLabel className="text-sm font-normal text-foreground">
+                <Person name={user.name} email={user.email} />
+              </DropdownMenuLabel>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              <DropdownMenuLinkItem href={localizeHref("/")}>
-                <IconWorld aria-hidden="true" />
-                {m.link_web()}
-              </DropdownMenuLinkItem>
+              <DropdownMenuItem
+                render={
+                  <a href={localizeHref("/")}>
+                    <IconWorld aria-hidden="true" />
+                    {m.link_web()}
+                  </a>
+                }
+              />
               {signOut.isError && (
                 <div className="p-1">
                   <FormError

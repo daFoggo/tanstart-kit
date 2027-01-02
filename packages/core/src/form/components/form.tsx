@@ -1,7 +1,7 @@
 import type { AnyFormApi } from "@tanstack/react-form"
 import { useHydrated } from "@tanstack/react-router"
 import { Button } from "@workspace/ui/components/button"
-import { Form as BaseForm } from "@workspace/ui/components/form"
+import { Form as BaseForm } from "@workspace/ui/custom/form"
 import { Spinner } from "@workspace/ui/components/spinner"
 import type { ComponentProps, MouseEvent, ReactNode } from "react"
 

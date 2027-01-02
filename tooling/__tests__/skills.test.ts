@@ -147,12 +147,13 @@ test("every file that draws a screen asks for ui-flow before the first edit", ()
   const screens = globSync(
     [
       "{apps,packages}/*/src/**/components/**/*.tsx",
+      "packages/ui/src/custom/*.tsx",
       "apps/*/src/routes/**/*.tsx",
       "apps/keycloak-theme/src/login/**/*.tsx",
     ],
-    { exclude: ["**/paraglide/**"] }
+    { exclude: ["**/paraglide/**", "packages/ui/src/components/**"] }
   ).map((file) => file.replaceAll("\\", "/"))
-  expect(screens.length).toBeGreaterThan(50)
+  expect(screens.length).toBeGreaterThan(40)
   expect(screens.filter((file) => !mapped(file))).toEqual([])
   expect(mapped("apps/web/src/routes/api/health.ts")).toBe(false)
   expect(mapped("apps/web/src/features/auth/functions.ts")).toBe(false)

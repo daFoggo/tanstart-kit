@@ -4,7 +4,7 @@ import type { Page } from "@playwright/test"
 import { holdRequests, holdScripts } from "./helpers/hold-requests"
 import { recordProblems } from "./helpers/problems"
 
-const COLORS = { light: "oklch(0.991 0 0)", dark: "oklch(0.173 0 0)" }
+const COLORS = { light: "oklch(1 0 0)", dark: "oklch(0.145 0 0)" }
 
 const choice = (page: Page, name: "Light" | "Dark") =>
   page.getByRole("button", { name })

@@ -1,20 +1,14 @@
 import * as React from "react"
 import { cn } from "cn"
 
-import { ButtonLink } from "@workspace/ui/components/button"
-import {
-  IconChevronLeft,
-  IconChevronRight,
-  IconDots,
-} from "@tabler/icons-react"
+import { Button } from "@workspace/ui/components/button"
+import { IconChevronLeft, IconChevronRight, IconDots } from "@tabler/icons-react"
 
-function Pagination({
-  className,
-  ...props
-}: React.ComponentProps<"nav"> & { "aria-label": string }) {
+function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
   return (
     <nav
       role="navigation"
+      aria-label="pagination"
       data-slot="pagination"
       className={cn("mx-auto flex w-full justify-center", className)}
       {...props}
@@ -41,35 +35,43 @@ function PaginationItem({ ...props }: React.ComponentProps<"li">) {
 
 type PaginationLinkProps = {
   isActive?: boolean
-} & Omit<React.ComponentProps<typeof ButtonLink>, "variant">
+} & Pick<React.ComponentProps<typeof Button>, "size"> &
+  React.ComponentProps<"a">
 
 function PaginationLink({
+  className,
   isActive,
   size = "icon",
   ...props
 }: PaginationLinkProps) {
   return (
-    <ButtonLink
+    <Button
       variant={isActive ? "outline" : "ghost"}
       size={size}
-      aria-current={isActive ? "page" : undefined}
-      data-slot="pagination-link"
-      data-active={isActive}
-      {...props}
+      className={cn(className)}
+      nativeButton={false}
+      render={
+        <a
+          aria-current={isActive ? "page" : undefined}
+          data-slot="pagination-link"
+          data-active={isActive}
+          {...props}
+        />
+      }
     />
   )
 }
 
 function PaginationPrevious({
   className,
-  text,
+  text = "Previous",
   ...props
-}: React.ComponentProps<typeof PaginationLink> & { text: string }) {
+}: React.ComponentProps<typeof PaginationLink> & { text?: string }) {
   return (
     <PaginationLink
-      aria-label={text}
+      aria-label="Go to previous page"
       size="default"
-      className={cn("pl-1.5! max-sm:px-1.75!", className)}
+      className={cn("pl-1.5!", className)}
       {...props}
     >
       <IconChevronLeft data-icon="inline-start" />
@@ -80,14 +82,14 @@ function PaginationPrevious({
 
 function PaginationNext({
   className,
-  text,
+  text = "Next",
   ...props
-}: React.ComponentProps<typeof PaginationLink> & { text: string }) {
+}: React.ComponentProps<typeof PaginationLink> & { text?: string }) {
   return (
     <PaginationLink
-      aria-label={text}
+      aria-label="Go to next page"
       size="default"
-      className={cn("pr-1.5! max-sm:px-1.75!", className)}
+      className={cn("pr-1.5!", className)}
       {...props}
     >
       <span className="hidden sm:block">{text}</span>
@@ -110,7 +112,9 @@ function PaginationEllipsis({
       )}
       {...props}
     >
-      <IconDots />
+      <IconDots
+      />
+      <span className="sr-only">More pages</span>
     </span>
   )
 }

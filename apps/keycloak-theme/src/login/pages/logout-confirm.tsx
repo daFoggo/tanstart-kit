@@ -1,6 +1,7 @@
 import { Button } from "@workspace/ui/components/button"
 import type { PageProps } from "keycloakify/login/pages/PageProps"
 
+import { wrapping } from "../classes"
 import type { I18n } from "../i18n"
 import type { KcContext } from "../KcContext"
 
@@ -17,7 +18,7 @@ export default function LogoutConfirm(
       <form action={url.logoutConfirmAction} method="post">
         <input type="hidden" name="session_code" value={logoutConfirm.code} />
         <Button
-          size="wrap"
+          className={wrapping}
           type="submit"
           name="confirmLogout"
           id="kc-logout"

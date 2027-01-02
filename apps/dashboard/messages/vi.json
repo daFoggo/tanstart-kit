@@ -8,6 +8,7 @@
   "account_roles": "Vai trò",
   "account_session": "Phiên đăng nhập này",
   "account_title": "Tài khoản",
+  "breadcrumb_label": "Vị trí của trang",
   "error_bad_url_text": "Hãy kiểm tra lại địa chỉ hoặc về trang Tổng quan.",
   "error_home": "Về trang Tổng quan",
   "error_role_text": "Trang này cần vai trò {role}. Tài khoản của bạn không có vai trò đó.",

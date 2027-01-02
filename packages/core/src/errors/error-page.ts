@@ -6,8 +6,8 @@ body {
   margin: 0 auto;
   max-width: 96rem;
   padding: 4rem 1rem 1rem;
-  background: light-dark(oklch(0.991 0 0), oklch(0.173 0 0));
-  color: light-dark(oklch(0.205 0 0), oklch(0.965 0 0));
+  background: light-dark(oklch(1 0 0), oklch(0.145 0 0));
+  color: light-dark(oklch(0.145 0 0), oklch(0.985 0 0));
   font: 1rem/1.5 sans-serif;
 }
 h1, p { margin: 0; font: inherit }

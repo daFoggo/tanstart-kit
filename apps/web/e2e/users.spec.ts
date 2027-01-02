@@ -8,7 +8,9 @@ const users = "/dashboard/users"
 const heading = (page: Page) => page.getByRole("heading", { level: 1 })
 const rows = (page: Page) => page.locator("tbody tr")
 const menu = (page: Page, name: string) =>
-  page.getByRole("navigation").getByRole("link", { name })
+  page
+    .getByRole("navigation", { name: /^(?:Main menu|Menu chính)$/ })
+    .getByRole("link", { name })
 
 test("an admin finds the users in the menu, ten to a page", async ({
   page,

@@ -1,7 +1,7 @@
 import { useLocation } from "@tanstack/react-router"
-import { ButtonLink } from "@workspace/ui/components/button"
+import { buttonVariants } from "@workspace/ui/components/button"
 import { ButtonGroup } from "@workspace/ui/components/button-group"
-import { VisuallyHidden } from "@workspace/ui/components/visually-hidden"
+import { cn } from "@workspace/ui/lib/utils"
 
 const nameOf = (locale: string) =>
   new Intl.DisplayNames(locale, {
@@ -30,11 +30,15 @@ export function LanguageSwitch<Locale extends string>({
   if (locales.length < 2) return null
 
   return (
-    <ButtonGroup aria-label={label} className="flex-wrap">
+    <ButtonGroup aria-label={label}>
       {locales.map((locale) => (
-        <ButtonLink
+        <a
           key={locale}
-          variant="outline"
+          data-slot="button"
+          className={cn(
+            buttonVariants({ variant: "outline" }),
+            locale === current && "bg-muted"
+          )}
           href={localize(href, { locale })}
           lang={locale}
           hrefLang={locale}
@@ -45,10 +49,10 @@ export function LanguageSwitch<Locale extends string>({
           ) : (
             <>
               {locale.toUpperCase()}
-              <VisuallyHidden>{nameOf(locale)}</VisuallyHidden>
+              <span className="sr-only">{nameOf(locale)}</span>
             </>
           )}
-        </ButtonLink>
+        </a>
       ))}
     </ButtonGroup>
   )

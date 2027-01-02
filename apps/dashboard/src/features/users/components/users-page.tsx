@@ -1,18 +1,15 @@
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { useRouterState } from "@tanstack/react-router"
 import { PageHeading } from "@workspace/core/components/page-heading"
-import { Card } from "@workspace/ui/components/card"
-import { Frame } from "@workspace/ui/components/frame"
-import { Page } from "@workspace/ui/components/page"
 import {
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
-  TableMissing,
   TableRow,
 } from "@workspace/ui/components/table"
+import { Page } from "@workspace/ui/custom/page"
 
 import { RoleBadges } from "@/components/role-badges"
 import { TablePages } from "@/components/table-pages"
@@ -30,37 +27,45 @@ export function UsersPage({ search }: { search: UsersSearch }) {
   return (
     <Page>
       <PageHeading title={m.users_title()} />
-      <Frame>
-        <Card>
-          <Table aria-label={m.users_title()} aria-busy={isLoading}>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{m.users_name()}</TableHead>
-                <TableHead>{m.users_email()}</TableHead>
-                <TableHead>{m.users_roles()}</TableHead>
+      <div className="overflow-hidden rounded-lg border">
+        <Table
+          className="sm:table-fixed"
+          aria-label={m.users_title()}
+          aria-busy={isLoading}
+        >
+          <TableHeader>
+            <TableRow>
+              <TableHead>{m.users_name()}</TableHead>
+              <TableHead>{m.users_email()}</TableHead>
+              <TableHead>{m.users_roles()}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {data.items.map(({ id, name, email, roles }) => (
+              <TableRow key={id}>
+                <TableCell className="wrap-anywhere whitespace-normal">
+                  {name}
+                </TableCell>
+                <TableCell className="wrap-anywhere whitespace-normal">
+                  {email ?? (
+                    <span className="text-muted-foreground">
+                      {m.no_email()}
+                    </span>
+                  )}
+                </TableCell>
+                <TableCell className="wrap-anywhere whitespace-normal">
+                  <RoleBadges roles={roles} />
+                </TableCell>
               </TableRow>
-            </TableHeader>
-            <TableBody>
-              {data.items.map(({ id, name, email, roles }) => (
-                <TableRow key={id}>
-                  <TableCell wrap>{name}</TableCell>
-                  <TableCell wrap>
-                    {email ?? <TableMissing>{m.no_email()}</TableMissing>}
-                  </TableCell>
-                  <TableCell wrap>
-                    <RoleBadges roles={roles} />
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </Card>
-        <TablePages
-          text={m.users_page({ page, count, total: data.total })}
-          page={page}
-          count={count}
-        />
-      </Frame>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+      <TablePages
+        text={m.users_page({ page, count, total: data.total })}
+        page={page}
+        count={count}
+      />
     </Page>
   )
 }

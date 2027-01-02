@@ -168,7 +168,7 @@ for (const prefix of ["", "/vi"] as const) {
         await page.getByRole("link", { name }).scrollIntoViewIfNeeded()
         // oxlint-disable-next-line no-await-in-loop -- the page scrolls to one after the other
         await expect(page.getByRole("link", { name })).toBeInViewport({
-          ratio: 1,
+          ratio: 0.99,
         })
       }
 

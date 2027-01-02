@@ -6,10 +6,11 @@ import {
   ToggleGroupItem,
 } from "@workspace/ui/components/toggle-group"
 
+import { FailureAlert } from "@workspace/ui/custom/failure-alert"
+
 import { failureText } from "../../form/failure-text"
 import { saveThemeMutation, themeQuery } from "../queries"
 import { themeSchema } from "../schemas"
-import { FailureAlert } from "@workspace/ui/components/failure-alert"
 
 const themes = [
   { value: "light", Icon: IconSun },
@@ -35,9 +36,8 @@ export function ThemeSwitch({
     <>
       <ToggleGroup
         aria-label={texts.label}
-        variant="segmented"
-        spacing={0.5}
-        className={showNames ? "flex-wrap" : undefined}
+        variant="outline"
+        spacing={0}
         disabled={!hydrated}
         value={[theme]}
         onValueChange={([value]) => {

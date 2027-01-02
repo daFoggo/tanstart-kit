@@ -18,7 +18,7 @@ const texts = [
   {
     path: "/vi",
     labels: vietnamese,
-    next: "Next",
+    next: "Sau",
     offline: "Không kết nối được với dịch vụ",
     unavailable: "Dịch vụ tạm thời không hoạt động",
     retry: "Thử lại",
