@@ -42,7 +42,7 @@ Files: `apps/dashboard/vite.config.ts`; new `apps/dashboard/e2e/{vite.config.ts,
 
 Files: `packages/auth/src/{instance.server,env.server,start,personal-cookies}.ts`, `packages/core/src/request/*`, both apps' `env.server.ts`, `start.ts`, `login` page, messages; `docs/{auth,redis,operations,language-and-search,apps}.md`.
 
-- `packages/core` exports `createAppStart({ requestMiddleware?: AnyRequestMiddleware[] })` with security headers, CSRF, errors and log; `packages/auth` exports the same name and adds the session.
+- `packages/core` exports `createAppStart(getUrlOrigin, requestMiddleware)` with security headers, CSRF, errors and log. Each app passes `sessionMiddleware` to it, and `packages/auth/src/start.ts` is gone.
 - Without a provider `auth` knows only guests: `getUser` gives none, `requireUser` refuses, `signIn` refuses. `SESSION_SECRET`, `WEB_ORIGIN` or `REDIS_URL` are required only with a provider, and never have a default. A `SESSION_SECRET` that is set is still checked.
 - The login page shows a `role="note"`: no sign-in is set up, in both languages; for the person in development it names the guide.
 - Personal cookies are those whose name starts with `personal-`; sign-in and sign-out clear each.

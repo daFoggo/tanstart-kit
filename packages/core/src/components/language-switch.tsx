@@ -27,6 +27,8 @@ export function LanguageSwitch<Locale extends string>({
       publicHref.replace(/[?#].*/s, "") + searchStr,
   })
 
+  if (locales.length < 2) return null
+
   return (
     <ButtonGroup aria-label={label}>
       {locales.map((locale) => (

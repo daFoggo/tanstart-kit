@@ -12,6 +12,7 @@ const jar = vi.hoisted(() => ({
 vi.mock("@tanstack/react-start/server", () => ({
   getRequest: () => jar.current,
   getCookie: (name: string) => jar.request.get(name),
+  getCookies: () => Object.fromEntries(jar.request),
   getRequestHeader: () =>
     [...jar.request].map((pair) => pair.join("=")).join("; "),
   setCookie: (name: string, value: string) => jar.response.set(name, value),

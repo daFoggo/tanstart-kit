@@ -27,12 +27,12 @@ A provider may take each refresh token once, so two apps that refresh at the sam
 - **One server:** only web refreshes. Set `WEB_ORIGIN` for the dashboard, the address where it reaches web: `http://localhost:3000`, or `http://web:3000` between containers. The dashboard sends the visitor's cookie to `GET /api/session` there and passes the new cookie on. Use loopback, a private network or https, because the cookie travels there. Run one process of web.
 - **Several servers, Vercel included:** set `REDIS_URL` in both. It wins over `WEB_ORIGIN`.
 
-Without either, the dashboard answers every request with 500 and says so in its log. Without Redis, a copied cookie still works after sign-out until the provider refuses its token.
+With a sign-in provider and neither of them, the dashboard answers every request with 500 and says so in its log. [Without a provider](auth.md#without-a-provider) it needs neither. Without Redis, a copied cookie still works after sign-out until the provider refuses its token.
 
 ## Run both
 
 ```bash
-cp apps/web/.env.local apps/dashboard/.env.local
+cp apps/web/.env.local apps/dashboard/.env.local # after you set up sign-in there
 echo "WEB_ORIGIN=http://localhost:3000" >> apps/dashboard/.env.local
 pnpm dev
 ```
@@ -67,16 +67,16 @@ In the copy, change:
 
 Outside the copy, add the new app to:
 
-| Place                                                           | When you forget it                                                                                                                                                                    |
-| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `apps/web/vite.config.ts`                                       | web answers 404: it needs a variable for the origin, a `devProxy` rule and two `routeRules`                                                                                           |
-| `apps/web/.env.example` and `Dockerfile`                        | nobody knows the variable, or the image of web is built without it and answers 404: it needs an `ARG`                                                                                 |
-| `packages/core/src/request/url-patterns.ts`                     | `/<name>/vi` goes to the English page: put the app before the empty base, which matches every address                                                                                 |
-| the settings that [both apps share](#what-both-apps-must-share) | it answers 500; another `SESSION_SECRET` sends a signed-in visitor round in a circle without a line in the log                                                                        |
-| a link in web or in the dashboard                               | nobody finds it                                                                                                                                                                       |
-| `apps/web/playwright.config.ts` and its ports                   | no browser test opens it                                                                                                                                                              |
-| `tooling/check-image.sh` and `.github/workflows/ci.yml`         | nothing builds its image. The step that counts forwarding routes sees only the dashboard, and stays green when the new rules are wrong: give it the new origin and a count of its own |
-| [its Vercel project](operations.md#two-projects)                | it is not deployed                                                                                                                                                                    |
+| Place                                                           | When you forget it                                                                                                                                                                                                                        |
+| --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/web/vite.config.ts`                                       | web answers 404: it needs a variable for the origin, a `devProxy` rule and two `routeRules`                                                                                                                                               |
+| `apps/web/.env.example` and `Dockerfile`                        | nobody knows the variable, or the image of web is built without it and answers 404: it needs an `ARG`                                                                                                                                     |
+| `packages/core/src/request/url-patterns.ts`                     | `/<name>/vi` goes to the English page: put the app before the empty base, which matches every address                                                                                                                                     |
+| the settings that [both apps share](#what-both-apps-must-share) | without a secret, or both `WEB_ORIGIN` and `REDIS_URL`, it answers 500; without the provider it asks a signed-in visitor to sign in again; another `SESSION_SECRET` sends a signed-in visitor round in a circle without a line in the log |
+| a link in web or in the dashboard                               | nobody finds it                                                                                                                                                                                                                           |
+| `apps/web/playwright.config.ts` and its ports                   | no browser test opens it                                                                                                                                                                                                                  |
+| `tooling/check-image.sh` and `.github/workflows/ci.yml`         | nothing builds its image. The step that counts forwarding routes sees only the dashboard, and stays green when the new rules are wrong: give it the new origin and a count of its own                                                     |
+| [its Vercel project](operations.md#two-projects)                | it is not deployed                                                                                                                                                                                                                        |
 
 `pnpm test` stops at three more places:
 

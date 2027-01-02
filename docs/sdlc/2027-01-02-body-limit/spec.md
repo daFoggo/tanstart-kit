@@ -20,7 +20,7 @@ A stranger must not be able to end the server, or to hold a connection for minut
 
 ## Design
 
-- **Size**: `createEntry` refuses by `Content-Length` first. Every other body is read from a copy of the request up to the limit, and the app then reads the original. Each piece counts for at least 256 bytes, because it waits in the copy as an object of its own: 2 MB in pieces of one byte ended the process too. The constants are `MAX_BODY_BYTES` and `MIN_PIECE_BYTES` in `packages/core/src/request/server-entry.server.ts`.
+- **Size**: `createEntry` refuses by `Content-Length` first. Every other body is read from a copy of the request up to the limit, and the app then reads the original. Bytes and pieces are counted apart, and there is a limit on each, because each piece waits in the copy as an object of its own: 2 MB in pieces of one byte ended the process too. The constants are `MAX_BODY_BYTES` and `MAX_PIECES` in `packages/core/src/request/server-entry.server.ts`.
 - **Time**: `connections.server.ts` sets `requestTimeout` and `headersTimeout` of the server, next to `keepAliveTimeout`. The constant is `RECEIVE_MS` there. Node answers the 408.
 - **The dashboard through web**: web forwards the body as it comes and keeps none of it. The dashboard refuses it, and web hands on the 413.
 
@@ -38,7 +38,7 @@ A stranger must not be able to end the server, or to hold a connection for minut
 
 ## Areas of concern
 
-- A body in chunks, and any body that web forwards to the dashboard, can be refused just below 2 MB, because small pieces at the ends of chunks count for more than they hold. Measured through web: none of 75 at 1,990,000 bytes, 1 of 75 at 1,995,000, 38 of 75 at 2,000,000.
+- Stage 3 of the plain base cured the refusal of bodies just below 2 MB: bytes and pieces are counted apart.
 - A body is in memory twice until the app has read it, 4 MB at most.
 - The limit is for one request. Many at once still add up; a rate limit belongs in the proxy.
 - `headersTimeout` must not be larger than `requestTimeout`: Node then swaps the two without a word, and the deadline would be 60 seconds.

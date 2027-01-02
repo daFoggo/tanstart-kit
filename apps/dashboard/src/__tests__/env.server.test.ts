@@ -26,13 +26,18 @@ afterEach(() => {
   vi.resetModules()
 })
 
-test("a server without a provider fails here, where each request is logged", async () => {
-  await expect(load({ FASTAPI_AUTH_URL: "" })).rejects.toThrow("provider")
+test("starts with APP_URL alone, on Vercel too", async () => {
+  const nothing = {
+    API_BASE_URL: "",
+    SESSION_SECRET: "",
+    FASTAPI_AUTH_URL: "",
+    VERCEL: "1",
+  }
+  await expect(load(nothing)).resolves.toBeDefined()
 })
 
 test.each([
   ["neither web nor Redis", {}, "WEB_ORIGIN"],
-  ["no backend", { WEB_ORIGIN: web, API_BASE_URL: "" }, "API_BASE_URL"],
   ["Vercel without Redis", { VERCEL: "1", WEB_ORIGIN: web }, "REDIS_URL"],
 ])("refuses %s", async (_name, changes, text) => {
   await expect(load(changes)).rejects.toThrow(text)
@@ -42,6 +47,7 @@ test.each([
   ["web on one server", { WEB_ORIGIN: web }],
   ["Redis alone", { REDIS_URL: redis }],
   ["Redis on Vercel", { VERCEL: "1", REDIS_URL: redis }],
+  ["no backend", { WEB_ORIGIN: web, API_BASE_URL: "" }],
 ])("accepts %s", async (_name, changes) => {
   await expect(load(changes)).resolves.toBeDefined()
 })

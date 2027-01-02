@@ -3,6 +3,7 @@ import type { Locator, Page } from "@playwright/test"
 
 import { examplePages } from "./helpers/example-pages"
 import { holdRequests } from "./helpers/hold-requests"
+import { originOf } from "./helpers/ports"
 import { accountMenu, openAs } from "./helpers/sign-in"
 
 const wordsOfStockComponents =
@@ -56,6 +57,7 @@ for (const { name, ...viewport } of [
     await visit("/vi/")
     await visit("/vi/nope")
     await visit("/vi/login?error=ended")
+    await visit(`${originOf("bareWeb")}/vi/login`)
     await openAs(page, "admin", "/dashboard/vi/probe-form")
     for (const path of ["/", "/nope", ...examplePages]) {
       // oxlint-disable-next-line no-await-in-loop -- one tab opens one page after the other

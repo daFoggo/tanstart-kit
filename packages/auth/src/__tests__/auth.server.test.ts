@@ -11,10 +11,10 @@ const jar = vi.hoisted(() => ({
   maxAge: new Map<string, number | undefined>(),
   deleted: new Array<[string, string | undefined]>(),
 }))
-vi.mock("../personal-cookies", () => ({ personalCookies: ["one", "two"] }))
 vi.mock("@tanstack/react-start/server", () => ({
   getRequest: () => jar.current,
   getCookie: (name: string) => jar.request.get(name),
+  getCookies: () => Object.fromEntries(jar.request),
   setCookie: (name: string, value: string, options?: { maxAge?: number }) => {
     jar.response.set(name, value)
     jar.maxAge.set(name, options?.maxAge)
@@ -430,12 +430,26 @@ test("a session of a provider that only another app has is ended here, not delet
 })
 
 const allPersonal = [
-  ["one", "/"],
-  ["two", "/"],
+  ["personal-one", "/"],
+  ["personal-two", "/"],
 ]
+
+function leaveCookies() {
+  for (const name of [
+    "personal-one",
+    "personal-a b",
+    "personal-ñ",
+    "personal-two",
+    "theme",
+    "impersonal-x",
+  ]) {
+    jar.request.set(name, "kept by the person before")
+  }
+}
 
 test("each way to sign in clears the cookies of the person before", async () => {
   const { auth } = setup()
+  leaveCookies()
   await auth.signIn("password", credentials)
   expect(jar.deleted).toEqual(allPersonal)
   jar.deleted.length = 0
@@ -447,6 +461,7 @@ test("signing out clears the cookies of the person, also when it fails", async (
   const { auth, password } = setup()
   await auth.signIn("password", credentials)
   nextRequest()
+  leaveCookies()
   jar.deleted.length = 0
   password.signOut.mockRejectedValueOnce(new Error("down"))
   await auth.signOut("/login", hints)

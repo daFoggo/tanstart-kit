@@ -54,3 +54,22 @@ The skills `redis-core`, `redis-connections` and `redis-security` come from Redi
 ## Local and tests
 
 `docker compose up -d --wait` starts one on port 6379. It keeps nothing on disk. Set `REDIS_URL=redis://localhost:6379` in `.env.local` to use it. [How the tests use it](testing.md#two-servers-with-redis).
+
+## Add or remove it
+
+**Add it:** set `REDIS_URL`, in both apps. Nothing else changes.
+
+**Remove it**, when one server is all you will ever run. The two apps then cannot both run on Vercel.
+
+1. Delete `packages/core/src/redis.server.ts` with its test, and its export in `packages/core/package.json`. Run `pnpm remove @redis/client --filter @workspace/core`.
+2. Take `store: redis` and its import out of `packages/auth/src/instance.server.ts`, and `REDIS_URL` out of `packages/core/src/env.server.ts` and `apps/web/.env.example`.
+3. In `packages/core/src/request/browser-errors.server.ts`, count in the process only and drop the counter name, also in both `routes/api/browser-errors.ts`.
+4. Delete `requireRedisOnVercel` from `packages/auth/src/instance.server.ts`, the `VERCEL` variable from `packages/auth/src/env.server.ts`, and the two calls. Keep `import "@workspace/auth/instance"` in the `src/env.server.ts` of both apps, which checks the settings when a server starts. The check of the dashboard then asks for `WEB_ORIGIN` alone.
+5. Delete the Redis cases in the tests of these files. `packages/core/src/errors/__tests__/report-error.test.ts` still passes the counter name: take it out there too.
+6. Delete `apps/web/e2e/redis.spec.ts`, its servers in `apps/web/playwright.config.ts` and `secondWeb` in `e2e/helpers/ports.ts`, and what depends on `isRedis`, the `redis` service and the `tanstart-once` realm in `compose.yaml`, its file `apps/web/scripts/keycloak-realm-once.json`, and the `E2E_REDIS` step in `.github/workflows/ci.yml`.
+7. Delete the three `redis-*` skills, their links in `.claude/skills`, their entries in `skills-lock.json` and the Redis entry in `.claude/sdlc.json`.
+8. Delete this guide, then run `pnpm exec vp check --fix`, `pnpm check` and `pnpm test`. The tests name the links, paths and lessons that still point at Redis. They do not see plain text about Redis, which stays in other guides, `README.md` and the `verify-web` skill. This lists it:
+
+   ```bash
+   git grep -n -i redis -- README.md docs .agents/skills ':!docs/sdlc'
+   ```

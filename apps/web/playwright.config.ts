@@ -59,6 +59,48 @@ const dashboardWithSwitches = {
   url: `${brokenDashboardOrigin}/dashboard`,
   reuseExistingServer: false,
 }
+const noIntegration = Object.fromEntries(
+  [
+    "API_BASE_URL",
+    "FASTAPI_AUTH_URL",
+    "KEYCLOAK_ISSUER",
+    "KEYCLOAK_CLIENT_ID",
+    "KEYCLOAK_CLIENT_SECRET",
+    "REDIS_URL",
+    "SESSION_SECRET",
+    "VERCEL",
+    "WEB_ORIGIN",
+  ].map((name) => [name, ""])
+)
+const bareOrigin = originOf("bareWeb")
+const bareWeb = {
+  command: "node .output/server/index.mjs 2> .output/bare.log",
+  env: { ...noIntegration, PORT: String(ports.bareWeb), APP_URL: bareOrigin },
+  url: bareOrigin,
+  reuseExistingServer: false,
+}
+const bareDashboard = {
+  command: "node .output/server/index.mjs",
+  cwd: "../dashboard",
+  env: {
+    ...noIntegration,
+    PORT: String(ports.bareDashboard),
+    APP_URL: bareOrigin,
+  },
+  port: ports.bareDashboard,
+  reuseExistingServer: false,
+}
+const lostDashboard = {
+  command: "node .output/server/index.mjs",
+  cwd: "../dashboard",
+  env: {
+    ...noIntegration,
+    PORT: String(ports.lostDashboard),
+    APP_URL: baseURL,
+  },
+  port: ports.lostDashboard,
+  reuseExistingServer: false,
+}
 const appWithoutSecret = {
   command: "node .output/server/index.mjs",
   env: {
@@ -135,6 +177,13 @@ export default defineConfig({
     },
     ...(isRedis
       ? [secondServer]
-      : [appWithSwitches, dashboardWithSwitches, appWithoutSecret]),
+      : [
+          appWithSwitches,
+          dashboardWithSwitches,
+          appWithoutSecret,
+          bareWeb,
+          bareDashboard,
+          lostDashboard,
+        ]),
   ],
 })
